@@ -41,8 +41,8 @@ const dsSlugs = [
 // until then the button is silently omitted rather than linking to nothing.
 function pdfHref(role: string, mode: "resume" | "cv"): string | null {
   const filename = `${role}-${mode}.pdf`;
-  const onDisk = path.join(process.cwd(), "public", "resume", filename);
-  return fs.existsSync(onDisk) ? withBase(`/resume/${filename}`) : null;
+  const onDisk = path.join(process.cwd(), "public", "cv", filename);
+  return fs.existsSync(onDisk) ? withBase(`/cv/${filename}`) : null;
 }
 ---
 
