@@ -1,0 +1,256 @@
+// Shared shapes for src/data/*.json. Editing a JSON file is the only step
+// needed to update content; these types just document the expected shape.
+// Any field may be null when the value isn't known yet — pages must hide
+// null fields silently rather than render placeholder text.
+
+export interface Profile {
+  name: string;
+  initials: string;
+  photo: string | null;
+  oneLiner: string;
+  pronunciation: string | null;
+  researchStatement: {
+    paragraph: string;
+    openQuestion: string;
+  };
+  links: {
+    email: string | null;
+    cvPdf: string | null;
+    scholar: string | null;
+    orcid: string | null;
+    github: string | null;
+    linkedin: string | null;
+  };
+  now: {
+    now: string | null;
+    openTo: string | null;
+  };
+}
+
+export type PaperType = "journal" | "conference" | "chapter" | null;
+export type PaperStatus = "published" | "under_review" | null;
+
+export interface Reproducibility {
+  dataset: string | null;
+  splitStrategy: string | null;
+  metrics: string | null;
+  baseline: string | null;
+  code: string | null;
+  myRole: string | null;
+}
+
+export interface Paper {
+  slug: string;
+  title: string;
+  authors: string[];
+  myName: string;
+  venue: string | null;
+  year: number | null;
+  type: PaperType;
+  status: PaperStatus;
+  selected: boolean;
+  order: number | null;
+  doi: string | null;
+  paperUrl: string | null;
+  codeUrl: string | null;
+  finding: string | null;
+  role: string | null;
+  award: string | null;
+  citation: string | null; // human-readable formatted citation, shown in the "Cite" block
+  bibtex: string | null; // real BibTeX entry, copied by the BibTeX button
+  abstract: string | null;
+  figure: string | null;
+  figureCaption: string | null; // shown under the figure, e.g. an "Adapted from ..." attribution
+  reproducibility: Reproducibility | null;
+  oneLiner: string; // one sentence for the home and /papers line lists, with **topic** and __result__ markup
+}
+
+export interface Project {
+  slug: string;
+  title: string;
+  description: string;
+  image: string | null;
+  imageCaption: string | null; // shown under the image, e.g. an "Adapted from ..." attribution
+  metrics: string[];
+  tags: string[];
+  domain: string;
+  codeUrl: string | null;
+  order: number;
+  cover?: { base: string; mid: string; highlight: string } | null; // cover band shader colors; omitted or null uses the indigo/violet/amber default
+  coverImage?: string | null; // static cover image path; overrides the shader when set
+  coverVideo?: { mp4: string; webm: string; poster: string } | null; // cover video; overrides coverImage and the shader when set
+}
+
+export interface ProjectFilmStep {
+  stage: string; // short stage name shown on the timeline and as the caption's bold label, e.g. "Train"
+  yearIndex: number; // index into ProjectFilm.years, which year this step's claim is about
+  text: string; // sentence shown when this step is active
+  tag: string | null; // short status tag shown under the caption, or null for no tag
+  note: string | null; // one extra short line shown only for this step, or null
+}
+
+export interface ProjectFilm {
+  years: string[]; // timeline labels in order, e.g. ["2012-2013", "2014", "2015"]
+  steps: ProjectFilmStep[];
+  takeaway: string; // one constant bold sentence shown under the film, never swapped per step
+  result: string; // one constant sentence shown under the controls, never swapped per step
+}
+
+export interface HybridFilmTicketSample {
+  id: string;
+  customer: string;
+  text: string;
+}
+
+export interface HybridFilmExample {
+  ticketId: string;
+  orderId: string;
+  text: string; // short truncated real clause, shown inline in the diagram
+  excerpt: string; // full genuine ticket text, for the accessible description
+  answer: string;
+}
+
+export interface HybridFilmCounts {
+  total: number;
+  flatRag: number;
+  graphAlone: number;
+  hybrid: number;
+}
+
+export interface HybridFilm {
+  ticketSamples: HybridFilmTicketSample[]; // the two neutral, non-matching ticket rows, real values
+  savea: HybridFilmExample; // the worked graph-plus-ticket example, real values
+  counts: HybridFilmCounts;
+}
+
+export interface CompressionFilmConfig {
+  hiddenDim: number;
+  params: number;
+  fileBytes: number;
+  correct: number;
+  total: number; // test-set size, same for baseline and compressed
+}
+
+export interface CompressionFilm {
+  inputDim: number; // frozen embedding width feeding the classifier head
+  reductionPct: number; // hidden-unit reduction, e.g. 75
+  baseline: CompressionFilmConfig;
+  compressed: CompressionFilmConfig;
+  note: string; // small muted experimental-context line shown under the benchmark table
+}
+
+export interface ExperimentFilmScore {
+  label: string; // e.g. "Logistic regression"
+  score: number; // AUC-PR
+}
+
+export interface ExperimentFilmSplit {
+  label: string; // e.g. "Training"
+  stepRange: string; // e.g. "Time steps 1\u201334"
+  steps: number; // step count, used to size the segment proportionally
+}
+
+export interface ExperimentFilm {
+  baseline: ExperimentFilmScore; // logistic regression
+  gat: ExperimentFilmScore;
+  gnn: ExperimentFilmScore; // GraphSAGE, the strongest result
+  splits: ExperimentFilmSplit[]; // training, validation, testing, in order
+  conclusion: string; // typed character by character, first line of the final stage
+  resultSuffix: string; // appended after "GraphSAGE achieved {computed ratio}\u00d7 ", typed character by character
+}
+
+export interface ProjectDetail {
+  heading: string; // first-person sentence, with **phrase** markup for one bolded phrase
+  intro: string;
+  stack: string[];
+  status: string | null;
+  year: string | null;
+  idea: string;
+  walkthroughHeading: string | null;
+  film: ProjectFilm | null; // the stepper-driven schematic film, or null for no figure
+  hybridFilm: HybridFilm | null; // the structured-plus-semantic retrieval film, or null for no figure
+  compressionFilm: CompressionFilm | null; // the structured-pruning film, or null for no figure
+  experimentFilm: ExperimentFilm | null; // the model-selection and signal-ablation film, or null for no figure
+  figureCaption: string | null;
+  designedIn: string;
+  howFarItGoes: string;
+  whyHeading: string;
+  why: string;
+}
+
+export interface Experience {
+  slug: string;
+  org: string;
+  orgShort: string | null; // short form for the compact homepage status line
+  title: string;
+  shortTitle: string | null; // short form for the compact homepage status line
+  team: string | null; // e.g. "Payment Integrity", shown in parens on the status line
+  logo: string | null; // shown only on the career list and detail pages, never the home page
+  location: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  current: boolean;
+  bullets: string[];
+  tags: string[];
+  oneLiner: string; // one sentence for the career line lists, with __result__ markup for bold-grey metrics
+  cvOnly: boolean;
+  order: number;
+}
+
+export interface CourseworkItem {
+  code: string | null;
+  title: string;
+}
+
+export interface CourseworkGroup {
+  group: string | null; // null when there's a single ungrouped list
+  items: CourseworkItem[];
+}
+
+export interface Education {
+  institution: string;
+  degree: string;
+  location: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  gpa: string | null;
+  wesGpa: string | null;
+  coursework: CourseworkGroup[];
+  order: number;
+}
+
+export interface NewsItem {
+  date: string | null; // "YYYY-MM" or null if unconfirmed
+  text: string;
+}
+
+export interface AwardItem {
+  type: "award" | "copyright" | "design";
+  title: string;
+  venue: string | null;
+  year: string | null;
+  context: string | null;
+  home: boolean;
+}
+
+export interface ServiceData {
+  reviewer: string[];
+  memberships: string[];
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface SkillGroup {
+  group: string;
+  items: string[];
+}
+
+export interface WritingItem {
+  title: string;
+  date: string | null;
+  url: string;
+  source: string;
+}

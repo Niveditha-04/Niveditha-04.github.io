@@ -1,0 +1,28 @@
+// Descriptive alt text for figures copied in from project repos, keyed by
+// project/paper slug. Falls back to a generic description when a slug isn't listed.
+export const figureAlt: Record<string, string> = {
+  "lendsight":
+    "Three panel chart comparing a LightGBM model against a scorecard and a sub-grade baseline on ROC, KS statistic, and cumulative gains for loan default prediction.",
+  "ticketgraph":
+    "Horizontal bar chart of evaluation accuracy across five retrieval methods, with the hybrid graph and text approach reaching 23 of 23 correct against a flat RAG baseline's 5 of 23.",
+  "fraudgraph":
+    "Bar chart comparing precision, recall, and AUC-PR for logistic regression, GraphSAGE, and GAT on the Elliptic fraud detection benchmark.",
+  "multimodal-ad-quality-scorer":
+    "Six example pet ads with their ad copy, true label, predicted label and confidence score from the joint CLIP classifier, with an explanation for each flagged ad.",
+  "mclust-gene-expression-clustering":
+    "Six-panel scatter plot matrix of Mclust clustering results across principal component pairs, plus a 3D PCA projection, colored by cluster assignment.",
+  "cerebrovascular-accident-prognosis":
+    "Three confusion matrices comparing Random Forest, Decision Tree, and XGBoost on stroke prediction, each showing true versus predicted labels.",
+  "bayesian-marketing-spend-optimization":
+    "Horizontal bar chart of posterior baseline performance estimates for five marketing channels: search, display, video, social, and email.",
+  "neural-image-caption-generation":
+    "Diagram of a CNN encoder producing a feature vector from an image of a tiger, fed into an RNN decoder that generates the caption word by word.",
+  "fintech-crisis-marketing":
+    "Diagram of a promotions, rewards, and retention loop: content marketing and TV ads drive referrals and CRED coins, which drive client satisfaction and loyalty programs.",
+  "cluster-grid-computing-wireless-routing":
+    "Diagram of an autoencoder with an encoder half narrowing to a bottleneck layer and a decoder half expanding back to reconstruct the input.",
+  "malware-classification-cuckoo":
+    "Grouped bar chart of KNN-Boruta accuracy, precision, recall, specificity and F1-score across six malware families: ransomware, trojan horse, phishing, botnets, spyware and adware.",
+  "brain-tumor-globalnet-fusionnet":
+    "Four brain MRI scans with predicted tumor severity (absence, mild, moderate, critical) and the segmented tumor region size for each.",
+};

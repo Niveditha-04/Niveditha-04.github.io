@@ -1,0 +1,331 @@
+---
+import { withBase } from "../lib/url";
+import { fillTemplate } from "../lib/richtext";
+import Arrow from "./Arrow.astro";
+import profile from "../data/profile.json";
+import papersData from "../data/papers.json";
+import projectsData from "../data/projects.json";
+import experienceData from "../data/experience.json";
+import newsData from "../data/news.json";
+import site from "../data/site.json";
+import type { Paper, Project, Experience, NewsItem } from "../lib/types";
+
+const navScript = withBase("/nav.js");
+
+const papers = papersData as Paper[];
+const projects = projectsData as Project[];
+const experience = experienceData as Experience[];
+const news = newsData as NewsItem[];
+
+const publishedCount = papers.filter((p) => p.status === "published").length;
+const underReviewCount = papers.filter((p) => p.status === "under_review").length;
+const domainCount = new Set(projects.map((p) => p.domain)).size;
+const currentRole = experience.find((e) => e.current);
+const latestNewsItem = news[0];
+const openQuestionShort = profile.researchStatement.openQuestion.split("?")[0] + "?";
+
+const navLabels = Object.fromEntries(site.nav.links.map((l) => [l.key, l]));
+
+const menuLinks = [
+  {
+    href: withBase("/"),
+    label: navLabels.home.label,
+    preview: site.nav.homePreview,
+  },
+  {
+    href: withBase("/research"),
+    label: navLabels.research.label,
+    preview: openQuestionShort,
+  },
+  {
+    href: withBase("/papers"),
+    label: navLabels.papers.label,
+    preview: fillTemplate(navLabels.papers.previewTemplate, { published: publishedCount, underReview: underReviewCount }),
+  },
+  {
+    href: withBase("/projects"),
+    label: navLabels.projects.label,
+    preview: fillTemplate(navLabels.projects.previewTemplate, { count: projects.length, domains: domainCount }),
+  },
+  {
+    href: withBase("/career"),
+    label: navLabels.career.label,
+    preview: currentRole
+      ? fillTemplate(navLabels.career.previewTemplate, { role: `${currentRole.shortTitle ?? currentRole.title} at ${currentRole.orgShort ?? currentRole.org}` })
+      : navLabels.career.previewFallback,
+  },
+  {
+    href: withBase("/news"),
+    label: navLabels.news.label,
+    preview: latestNewsItem ? latestNewsItem.text : navLabels.news.previewFallback,
+  },
+  {
+    href: withBase("/resume"),
+    label: navLabels.resume.label,
+    preview: navLabels.resume.previewTemplate,
+  },
+];
+
+const path = Astro.url.pathname;
+const currentLink = menuLinks.find(
+  (link) => path === link.href || (link.href !== withBase("/") && path.startsWith(link.href))
+);
+const defaultPreview = currentLink ? currentLink.preview : menuLinks[0].preview;
+
+const { email, github, linkedin, cvPdf } = profile.links;
+---
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Primary">
+    <a href={withBase("/")} class="brand">{profile.name.split(" ")[0]}</a>
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        class="search-toggle"
+        data-search-toggle
+        aria-haspopup="dialog"
+        aria-controls="search-dialog"
+      >
+        {site.nav.searchLabel}
+      </button>
+      <button
+        id="menu-toggle"
+        class="menu-toggle"
+        type="button"
+        aria-haspopup="dialog"
+        aria-controls="site-menu"
+        aria-expanded="false"
+      >
+        <span data-menu-toggle-text>{site.nav.menuLabel}</span>
+      </button>
+    </div>
+  </nav>
+
+  <dialog id="site-menu" class="site-menu" aria-label="Site menu">
+    <div class="menu-body">
+      <ul class="menu-list" data-menu-list data-default-preview={defaultPreview}>
+        {menuLinks.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              data-menu-link
+              data-preview={link.preview}
+              aria-current={path === link.href || (link.href !== withBase("/") && path.startsWith(link.href)) ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="menu-side">
+        <p class="menu-preview" data-menu-preview>{defaultPreview}</p>
+        <p class="menu-contact">
+          {email && <a href={`mailto:${email}`}>{site.ui.links.email} <Arrow /></a>}
+          {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer">{site.ui.links.linkedin} <Arrow /></a>}
+          {github && <a href={github} target="_blank" rel="noopener noreferrer">{site.ui.links.github} <Arrow /></a>}
+          {cvPdf ? (
+            <a href={cvPdf} target="_blank" rel="noopener noreferrer">{site.ui.links.resume} <Arrow /></a>
+          ) : (
+            <a href={withBase("/resume")}>{site.ui.links.resume} <Arrow /></a>
+          )}
+        </p>
+      </div>
+    </div>
+  </dialog>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--color-bg);
+  }
+
+  .site-nav {
+    max-width: var(--col-index);
+    margin-inline: auto;
+    padding: 1.25rem var(--side-pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    font-family: var(--font-ui);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .menu-toggle {
+    min-height: var(--touch-target);
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-weight: 400;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .search-toggle {
+    font-family: var(--font-ui);
+    font-weight: 400;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    background: none;
+    border: none;
+    padding: 0;
+    min-height: var(--touch-target);
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .search-toggle:hover,
+  .menu-toggle:hover {
+    color: var(--color-accent);
+  }
+
+  .site-menu {
+    position: fixed;
+    z-index: 50;
+    inset: 0 0 auto 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0 0 28px 28px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.3);
+  }
+
+  .site-menu[open] {
+    display: block;
+    top: var(--nav-height, 5.25rem);
+    max-height: calc(100vh - var(--nav-height, 5.25rem));
+    overflow-y: auto;
+  }
+
+  .menu-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    max-width: var(--col-index);
+    width: 100%;
+    margin-inline: auto;
+    padding: 2.5rem var(--side-pad) 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .menu-body {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu-list li {
+    margin: 0;
+  }
+
+  .menu-list a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
+    font-weight: 700;
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .menu-list a[aria-current="page"] {
+    color: var(--color-text);
+  }
+
+  .menu-list a:hover,
+  .menu-list a:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .menu-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .menu-preview {
+    color: var(--color-muted);
+    font-size: clamp(1rem, 0.9rem + 0.4vw, 1.2rem);
+    margin: 0;
+  }
+
+  .menu-contact {
+    margin: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem 1.75rem;
+  }
+
+  .menu-contact a {
+    font-family: var(--font-ui);
+    font-size: 1.15rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .menu-contact a:hover {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 420px) {
+    .site-nav {
+      gap: 0.6rem;
+    }
+
+    .nav-actions {
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .site-nav {
+      flex-wrap: wrap;
+      row-gap: 0.75rem;
+    }
+
+    .nav-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+  }
+</style>
+
+<script is:inline src={navScript}></script>

@@ -1,0 +1,43 @@
+:root {
+  /* Light (default) */
+  --color-bg: #ffffff;
+  --color-text: #0a0a0a;
+  --color-muted: #767676;
+  --color-heading: #949494;
+  --color-rule: #e4e4e4;
+  --color-accent: #4b2a86;
+  --color-accent-contrast: #fff;
+  --color-green: #15803d;
+  --color-red: #b91c1c;
+  --color-green-tint: #beebda;
+  --color-red-tint: #fad8e6;
+  --color-amber: #a16207;
+  --color-amber-tint: #fdeec4;
+  --color-blue: #2b5f8a;
+  --color-blue-tint: #d6e6f2;
+  --color-neutral-tint: #e2e2e2;
+  --color-neutral-dark: #595959;
+
+  --font-body: "Geist Sans", system-ui, sans-serif;
+  --font-ui: "Geist Sans", system-ui, sans-serif;
+
+  --text-body: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  --text-small: 0.85rem;
+  --leading-body: 1.55;
+
+  --col-reading: 720px;
+  --col-wide: 880px;
+  --col-index: 1296px;
+  --side-pad: clamp(1.5rem, 6vw, 3rem);
+
+  --radius-image: 8px;
+  --transition-fast: 150ms;
+
+  --touch-target: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+  }
+}

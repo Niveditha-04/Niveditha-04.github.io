@@ -1,0 +1,105 @@
+---
+import { withBase } from "../lib/url";
+import { fillTemplate, stripMarkup } from "../lib/richtext";
+import Arrow from "./Arrow.astro";
+import profile from "../data/profile.json";
+import site from "../data/site.json";
+
+const { email, github, linkedin } = profile.links;
+const now = new Date();
+const year = now.getFullYear();
+const lastUpdated = now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+const links = [
+  { label: site.ui.links.email, href: email ? `mailto:${email}` : null, external: false },
+  { label: site.ui.links.linkedin, href: linkedin, external: true },
+  { label: site.ui.links.github, href: github, external: true },
+  { label: site.ui.links.resume, href: withBase("/resume"), external: false },
+].filter((l) => l.href);
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="bio"><strong>{profile.name}</strong> {stripMarkup(site.home.headline)}</p>
+    <p class="footer-links">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          target={link.external ? "_blank" : undefined}
+          rel={link.external ? "noopener noreferrer" : undefined}
+        >
+          {link.label}<Arrow />
+        </a>
+      ))}
+    </p>
+  </div>
+  <div class="footer-meta">
+    <p>{fillTemplate(site.footer.copyrightTemplate, { year })}</p>
+    <p>{fillTemplate(site.footer.lastUpdatedTemplate, { date: lastUpdated })}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    max-width: var(--col-index);
+    margin-inline: auto;
+    padding-inline: var(--side-pad);
+  }
+
+  .footer-inner {
+    border-top: 1px solid var(--color-rule);
+    padding: 2rem 0 1rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    .footer-inner {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .bio {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .bio strong {
+    color: var(--color-text);
+  }
+
+  .footer-links {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    font-family: var(--font-ui);
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .footer-links a:hover {
+    color: var(--color-accent);
+  }
+
+  .footer-meta {
+    padding: 1rem 0 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .footer-meta p {
+    margin: 0;
+  }
+</style>

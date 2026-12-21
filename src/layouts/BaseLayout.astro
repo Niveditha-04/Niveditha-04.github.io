@@ -1,0 +1,140 @@
+---
+import "../styles/global.css";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { withBase } from "../lib/url";
+import site from "../data/site.json";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "" } = Astro.props;
+
+// style-src needs 'unsafe-inline' only in local dev: Vite's CSS hot-reload
+// injects <style> tags at runtime. The production build has no inline
+// styles (verified: all CSS is extracted to external files), so the
+// shipped site keeps the stricter policy.
+// frame-ancestors is omitted: browsers ignore it entirely when set via
+// <meta>, which is the only CSP delivery mechanism a static host allows.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  `style-src 'self'${import.meta.env.DEV ? " 'unsafe-inline'" : ""}`,
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    <a href="#main" class="skip-link">{site.layout.skipToContent}</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <dialog id="search-dialog" class="search-dialog" data-index-src={withBase("/search-index.json")}>
+      <div class="search-box">
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder={site.layout.searchPlaceholder}
+          aria-label="Search"
+          autocomplete="off"
+        />
+        <ul id="search-results" class="search-results"></ul>
+        <p id="search-empty" class="search-empty" hidden>{site.layout.noResults}</p>
+      </div>
+    </dialog>
+
+    <script is:inline src={withBase("/bibtex-copy.js")}></script>
+    <script is:inline src={withBase("/search.js")}></script>
+  </body>
+</html>
+
+<style>
+  .search-dialog {
+    width: min(560px, calc(100vw - 2rem));
+    max-height: min(480px, calc(100vh - 4rem));
+    padding: 0;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-image);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .search-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .search-box {
+    padding: 1rem;
+  }
+
+  .search-input {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    padding: 0.6rem 0.75rem;
+    min-height: var(--touch-target);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .search-results {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  :global(.search-result) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.6rem 0.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  :global(.search-result:hover),
+  :global(.search-result:focus-visible) {
+    background: var(--color-rule);
+  }
+
+  :global(.search-result-title) {
+    font-weight: 600;
+  }
+
+  :global(.search-result-subtitle) {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .search-empty {
+    margin: 0.75rem 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+</style>
