@@ -75,7 +75,7 @@
       "Neo4j",
       "Cypher",
       "RAG",
-      "LangGraph",
+      "Anthropic API",
       "FastAPI"
     ],
     "domain": "agents",
