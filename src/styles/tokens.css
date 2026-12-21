@@ -28,12 +28,18 @@
   --col-reading: 720px;
   --col-wide: 880px;
   --col-index: 1296px;
-  --side-pad: clamp(1.5rem, 6vw, 3rem);
+  --side-pad: clamp(2.25rem, 9vw, 4.5rem);
 
   --radius-image: 8px;
   --transition-fast: 150ms;
 
   --touch-target: 44px;
+
+  /* The header is one fixed-height row at every width: 2 * 1.25rem vertical
+     padding plus the 44px touch target, which is taller than the brand
+     text's line height. Written here, not measured at runtime, since the
+     strict CSP blocks a script from setting it as an inline style. */
+  --nav-height: 5.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
