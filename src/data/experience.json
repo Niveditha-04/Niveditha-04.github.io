@@ -8,7 +8,7 @@
     "team": "Data Science",
     "logo": "/images/logos/paypal.webp",
     "location": "Bengaluru, Karnataka, India",
-    "startDate": null,
+    "startDate": "2026-12-21",
     "endDate": null,
     "current": true,
     "bullets": [],
@@ -70,9 +70,7 @@
     "startDate": "2024-01",
     "endDate": "2025-08",
     "current": false,
-    "bullets": [
-      "Worked as a research assistant in computational machine learning under Dr. Sujata Roy"
-    ],
+    "bullets": [],
     "tags": [],
     "oneLiner": "Worked as a research assistant in computational machine learning, under Dr. Sujata Roy.",
     "cvOnly": false,
