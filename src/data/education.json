@@ -1,0 +1,60 @@
+[
+  {
+    "institution": "IIT Guwahati",
+    "degree": "Micro-Degree (Credit-Linked) in Computer Science",
+    "location": "Guwahati, Assam (online)",
+    "startDate": "2024-06",
+    "endDate": "2025-10",
+    "gpa": "8.5/10",
+    "wesGpa": null,
+    "coursework": [
+      {
+        "group": null,
+        "items": [
+          { "code": "MTH101", "title": "Mathematics for Computer Science" },
+          { "code": "CSE101", "title": "Introduction to Computer Science & Programming" },
+          { "code": "CSE201", "title": "Data Structures and Algorithms" },
+          { "code": "CSE202", "title": "Database Systems" },
+          { "code": "CSE301", "title": "Principles of Computer System Design & Architecture" },
+          { "code": "CSE302", "title": "Capstone Project" }
+        ]
+      }
+    ],
+    "order": 0
+  },
+  {
+    "institution": "Rajalakshmi Engineering College (Anna University)",
+    "degree": "B.Tech in Biotechnology",
+    "location": "Chennai, Tamil Nadu, India",
+    "startDate": "2021-10",
+    "endDate": "2025-05",
+    "gpa": "8.34/10",
+    "wesGpa": null,
+    "coursework": [
+      {
+        "group": "CS / DS / Maths",
+        "items": [
+          { "code": "MA19153", "title": "Applied Calculus" },
+          { "code": "MA19251", "title": "Differential Equations & Vector Calculus" },
+          { "code": "MA19353", "title": "Transforms and Numerical Methods" },
+          { "code": "MA19453", "title": "Probability and Statistics" },
+          { "code": "GE19211", "title": "Problem Solving & Programming in Python" },
+          { "code": "CS19411", "title": "Python Programming for Machine Learning" }
+        ]
+      },
+      {
+        "group": "Biotechnology (core)",
+        "items": [
+          { "code": "BT19702", "title": "Bioinformatics" },
+          { "code": "BT19201", "title": "Biochemistry" },
+          { "code": "BT19301", "title": "Microbiology" },
+          { "code": "BT19502", "title": "Molecular Biology" },
+          { "code": "BT19303", "title": "Cell Biology" },
+          { "code": "BT19602", "title": "Genetic Engineering" },
+          { "code": "BT19504", "title": "Immunology" }
+        ]
+      }
+    ],
+    "order": 1
+  }
+]

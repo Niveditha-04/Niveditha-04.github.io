@@ -1,0 +1,326 @@
+[
+  {
+    "slug": "lendsight",
+    "title": "LendSight",
+    "description": "Scores loan default risk on 1.5M+ LendingClub loans, beating a scorecard baseline by 0.016 AUC.",
+    "image": "/images/projects/lendsight.webp",
+    "metrics": [
+      "+0.016 AUC over a WOE-logistic scorecard baseline",
+      "1.5M+ LendingClub loans, frozen train/val/test split by year",
+      "SHAP, calibration checks, and a PSI drift replay"
+    ],
+    "tags": [
+      "Python",
+      "LightGBM",
+      "SHAP",
+      "Calibration",
+      "Drift Detection (PSI)",
+      "FastAPI",
+      "Docker"
+    ],
+    "domain": "credit-risk",
+    "codeUrl": "https://github.com/Niveditha-04/LendSight",
+    "order": 11,
+    "imageCaption": null,
+    "cover": { "base": "#1b1340", "mid": "#6d3fb5", "highlight": "#e3a85e" },
+    "coverImage": "/images/cover/lendsight.webp",
+    "coverVideo": {
+      "mp4": "/videos/cover/lendsight.mp4",
+      "webm": "/videos/cover/lendsight.webm",
+      "poster": "/images/cover/lendsight-poster.webp"
+    }
+  },
+  {
+    "slug": "fraudgraph",
+    "title": "FraudGraph",
+    "description": "Flags Bitcoin wallet fraud with a graph neural network, reaching 0.542 AUC-PR against logistic regression's 0.220.",
+    "image": "/images/projects/fraudgraph.webp",
+    "metrics": [
+      "0.542 AUC-PR (GraphSAGE, temporal split)",
+      "822K+ wallet nodes at scale (Elliptic++)",
+      "6/10 flagged cases routed to human review"
+    ],
+    "tags": [
+      "Python",
+      "PyTorch Geometric",
+      "GraphSAGE / GAT",
+      "LangGraph",
+      "RAG (Chroma)",
+      "FastAPI",
+      "Pyvis"
+    ],
+    "domain": "agents",
+    "codeUrl": "https://github.com/Niveditha-04/Fraudgraph",
+    "order": 1,
+    "imageCaption": null,
+    "cover": { "base": "#0b1930", "mid": "#1f8a7a", "highlight": "#ff8266" },
+    "coverVideo": {
+      "mp4": "/videos/cover/fraudgraph.mp4",
+      "webm": "/videos/cover/fraudgraph.webm",
+      "poster": "/images/cover/fraudgraph-poster.webp"
+    }
+  },
+  {
+    "slug": "ticketgraph",
+    "title": "TicketGraph",
+    "description": "Routes enterprise questions to a knowledge graph or ticket search, with correct evidence on 23 of 23 test questions against flat RAG's 5 of 23.",
+    "image": "/images/projects/ticketgraph.webp",
+    "metrics": [
+      "23/23 correct evidence vs 5/23 for flat RAG",
+      "Neo4j knowledge graph with hybrid retrieval",
+      "23-question eval set, self-reported as small"
+    ],
+    "tags": [
+      "Python",
+      "Neo4j",
+      "Cypher",
+      "RAG",
+      "LangGraph",
+      "FastAPI"
+    ],
+    "domain": "agents",
+    "codeUrl": "https://github.com/Niveditha-04/TicketGraph",
+    "order": 12,
+    "imageCaption": null,
+    "cover": { "base": "#0e2a1c", "mid": "#35a97e", "highlight": "#e8c67a" },
+    "coverVideo": {
+      "mp4": "/videos/cover/ticketgraph.mp4",
+      "webm": "/videos/cover/ticketgraph.webm",
+      "poster": "/images/cover/ticketgraph-poster.webp"
+    }
+  },
+  {
+    "slug": "multimodal-ad-quality-scorer",
+    "title": "Multimodal AdScorer",
+    "description": "Scores pet-ad image-text pairs for policy violations, reaching 89.6% accuracy against a rule-based baseline's 75.0%.",
+    "image": "/images/projects/multimodal-ad-quality-scorer.webp",
+    "metrics": [
+      "89.6% joint model accuracy",
+      "+14.6 pts over rule-based baseline",
+      "0.792 recall on image+text-only category"
+    ],
+    "tags": [
+      "Python",
+      "PyTorch",
+      "CLIP",
+      "FastAPI",
+      "SQLAlchemy",
+      "ChromaDB",
+      "scikit-learn",
+      "Anthropic API",
+      "MCP"
+    ],
+    "domain": "agents",
+    "codeUrl": "https://github.com/Niveditha-04/Multimodal-AdScorer",
+    "order": 2,
+    "imageCaption": null,
+    "cover": { "base": "#3a1638", "mid": "#b43d8a", "highlight": "#ffb48f" },
+    "coverVideo": {
+      "mp4": "/videos/cover/adscorer.mp4",
+      "webm": "/videos/cover/adscorer.webm",
+      "poster": "/images/cover/adscorer-poster.webp"
+    }
+  },
+  {
+    "slug": "healthcare-claims-fraud-anomaly-detection",
+    "title": "Healthcare Claims Fraud & Anomaly Detection Pipeline",
+    "description": "Detected fraudulent insurance claims combining rule-based SQL flagging, provider outlier scoring, and combined anomaly ranking surfaced through a Power BI dashboard.",
+    "image": null,
+    "metrics": [
+      "1M+ claims processed",
+      "~3% of claims flagged by fraud rules",
+      "Top 1% (~128K claims) priority-queued"
+    ],
+    "tags": [
+      "Python",
+      "PostgreSQL",
+      "SQL",
+      "Scikit-learn",
+      "pandas",
+      "psycopg2",
+      "Power BI"
+    ],
+    "domain": "healthcare",
+    "codeUrl": "https://github.com/Niveditha-04/Healthcare-Claims-Fraud-Anomaly-Detection",
+    "order": 3,
+    "imageCaption": null
+  },
+  {
+    "slug": "mclust-gene-expression-clustering",
+    "title": "Mclust-Based Gene Expression Clustering for Immune Checkpoint Analysis",
+    "description": "Applied PCA + Mclust clustering on gene expression data to identify immune checkpoint regulators in T2D-associated atherosclerosis, validated with t-SNE, BIC/ICL, and STRING network hub gene ranking.",
+    "image": "/images/projects/mclust-gene-expression-clustering.webp",
+    "metrics": [
+      "49,000+ genes processed",
+      "9-cluster VVV model (BIC/ICL validated)",
+      "3 hub genes identified (Cd4, Cxcl10, Fmo3)"
+    ],
+    "tags": [
+      "R",
+      "Mclust",
+      "PCA",
+      "t-SNE",
+      "UMAP",
+      "ggplot2",
+      "KEGG",
+      "STRING",
+      "Cytoscape",
+      "Enrichr"
+    ],
+    "domain": "bioinformatics",
+    "codeUrl": "https://github.com/Niveditha-04/Immune-Gene-Clustering-for-T2D-Atherosclerosis",
+    "order": 4,
+    "imageCaption": null
+  },
+  {
+    "slug": "cerebrovascular-accident-prognosis",
+    "title": "Cerebrovascular Accident Prognosis using Supervised ML",
+    "description": "Compared Random Forest, XGBoost, and Decision Tree on clinical data to predict stroke prognosis. Applied label encoding, mean imputation, standard scaling, and hyperparameter tuning via grid search. Evaluated on AUC-ROC, precision, recall, and F1.",
+    "image": "/images/projects/cerebrovascular-accident-prognosis.webp",
+    "metrics": [
+      "Random Forest, XGBoost, and Decision Tree compared",
+      "43,400 patient records trained & tested",
+      "Evaluated on AUC-ROC, precision, recall, and F1"
+    ],
+    "tags": [
+      "Python",
+      "scikit-learn",
+      "Random Forest",
+      "XGBoost",
+      "Decision Tree",
+      "pandas",
+      "AUC-ROC analysis"
+    ],
+    "domain": "healthcare",
+    "codeUrl": "https://github.com/Niveditha-04/Cerebrovascular-Accident-Prognosis-using-Supervised-ML",
+    "order": 5,
+    "imageCaption": "Adapted from Sethuraman & Niveditha, IEEE WCONF 2023."
+  },
+  {
+    "slug": "scientific-paper-clustering",
+    "title": "Scientific Paper Clustering for Similarity Discovery",
+    "description": "Grouped arXiv abstracts by semantic similarity using NLP embeddings with topic modelling per cluster and preprocessing strategy comparisons across vectorisation and language handling variants.",
+    "image": null,
+    "metrics": [
+      "10K+ research papers clustered",
+      "40% literature retrieval efficiency improved",
+      "Multi-language preprocessing tested"
+    ],
+    "tags": [
+      "Python",
+      "TF-IDF",
+      "K-Means",
+      "PCA",
+      "t-SNE",
+      "UMAP",
+      "NLP",
+      "topic modelling"
+    ],
+    "domain": "nlp",
+    "codeUrl": "https://github.com/Niveditha-04/Scientific-Paper-Clustering-for-similarity",
+    "order": 6,
+    "imageCaption": null
+  },
+  {
+    "slug": "log-analytics-pipeline-aws",
+    "title": "Log Analytics Pipeline on AWS",
+    "description": "End-to-end serverless pipeline ingesting raw web server logs into S3, transforming via PySpark Glue ETL with data quality checks, and exposing 5-minute error-rate aggregations as Athena-queryable tables for real-time Power BI visualization.",
+    "image": null,
+    "metrics": [
+      "5M+ log records processed",
+      "~90% anomaly detection accuracy",
+      "2 Glue ETL jobs (parse + aggregate)"
+    ],
+    "tags": [
+      "Python",
+      "AWS S3",
+      "PySpark",
+      "AWS Glue",
+      "Athena",
+      "CloudWatch",
+      "Lambda",
+      "Kinesis",
+      "Power BI"
+    ],
+    "domain": "cloud",
+    "codeUrl": "https://github.com/Niveditha-04/Log-Analytics-Pipeline-on-AWS",
+    "order": 7,
+    "imageCaption": null
+  },
+  {
+    "slug": "bayesian-marketing-spend-optimization",
+    "title": "Bayesian Marketing Spend Optimization (MMM)",
+    "description": "Built a Marketing Mix Model using Bayesian inference engineering CPC/ROAS features to quantify multi-channel marketing ROI and recommend optimal budget allocation across 5 channels.",
+    "image": "/images/projects/bayesian-marketing-spend-optimization.webp",
+    "metrics": [
+      "900 multi-channel ad records",
+      "5 marketing channels modelled over 6 months",
+      "10–15% budget shift from low-ROI channels identified"
+    ],
+    "tags": [
+      "R",
+      "rstanarm",
+      "tidyverse",
+      "SQL (SQLite)",
+      "bayesplot",
+      "broom.mixed",
+      "ggplot2"
+    ],
+    "domain": "marketing",
+    "codeUrl": "https://github.com/Niveditha-04/Bayesian-Marketing-Spend-Optimization-MMM",
+    "order": 8,
+    "imageCaption": null
+  },
+  {
+    "slug": "smart-pdf-quality-security-tester",
+    "title": "Smart PDF Quality and Security Tester",
+    "description": "Multi-language system that scans PDF files for structural corruption, extraction quality, and security risks (embedded JS, attachments, insecure links, encryption) without a human opening the file. A C++ parser walks the raw object graph for broken/circular references, a Python scanner flags security risks, a Java/Spring Boot backend guards against duplicate scan jobs and caches results, and a REST API stores uploads in S3 and queues jobs via SQS, all running on real Postgres, Redis, and LocalStack through Docker Compose. A Qt desktop client submits files and polls for results, and an Anthropic API-backed module explains individual findings in plain language grounded in a small reference set.",
+    "image": null,
+    "metrics": [
+      "6 integrated modules (parser, scanner, API, worker, infra, desktop client)",
+      "3 containerized services (Postgres, Redis, LocalStack S3/SQS), all health-checked",
+      "Automated tests across C++, Python & Java layers via Testcontainers"
+    ],
+    "tags": [
+      "C++17",
+      "Python",
+      "Java / Spring Boot",
+      "PostgreSQL",
+      "Redis",
+      "Docker Compose",
+      "AWS SDK (LocalStack S3/SQS)",
+      "Qt 6",
+      "Anthropic API",
+      "GitHub Actions"
+    ],
+    "domain": "fullstack",
+    "codeUrl": "https://github.com/Niveditha-04/Smart-PDF-Quality-Security-Tester",
+    "order": 9,
+    "imageCaption": null
+  },
+  {
+    "slug": "maternal-risk-prediction",
+    "title": "Maternal Risk Prediction during Pregnancy",
+    "description": "Benchmarked 9 supervised ML classifiers to predict maternal risk level (low/mid/high) on IoT-collected clinical indicators using 10-fold cross-validation and ensemble voting to maximize predictive reliability.",
+    "image": null,
+    "metrics": [
+      "~89% classification accuracy (Random Forest)",
+      "1,014 patient samples, 3 risk classes",
+      "9 classifiers benchmarked end-to-end"
+    ],
+    "tags": [
+      "Python",
+      "XGBoost",
+      "CatBoost",
+      "Random Forest",
+      "Voting Classifier",
+      "SVM",
+      "Logistic Regression",
+      "Scikit-learn"
+    ],
+    "domain": "healthcare",
+    "codeUrl": "https://github.com/Niveditha-04/Maternal-Risk-Prediction-for-women-during-pregnancy",
+    "order": 10,
+    "imageCaption": null
+  }
+]

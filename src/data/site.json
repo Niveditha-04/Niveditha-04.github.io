@@ -1,0 +1,194 @@
+{
+  "ui": {
+    "now": "Now",
+    "openTo": "Open to",
+    "underReview": "Under review",
+    "published": "Published",
+    "code": "Code",
+    "paper": "Paper",
+    "cite": "Cite",
+    "abstract": "Abstract",
+    "bibtex": "BibTeX",
+    "copyFailed": "Copy failed. Select the text below",
+    "links": {
+      "email": "Email",
+      "resumePdf": "Resume (PDF)",
+      "scholar": "Google Scholar",
+      "orcid": "ORCID",
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "resume": "Resume"
+    }
+  },
+  "nav": {
+    "searchLabel": "Search",
+    "menuLabel": "Menu",
+    "closeLabel": "Close",
+    "links": [
+      { "key": "home", "label": "Home" },
+      { "key": "research", "label": "Research" },
+      { "key": "papers", "label": "Papers", "previewTemplate": "{published} papers published, {underReview} under review." },
+      { "key": "projects", "label": "Projects", "previewTemplate": "{count} projects across {domains} domains." },
+      { "key": "career", "label": "Career", "previewTemplate": "{role}, most recent first.", "previewFallback": "Research and engineering roles, most recent first." },
+      { "key": "news", "label": "News", "previewFallback": "Updates, most recent first." },
+      { "key": "resume", "label": "Resume", "previewTemplate": "One resume, three roles. Research, ML engineering, and data science." }
+    ],
+    "homePreview": "Everything in one place. Research, papers, projects, career, and news."
+  },
+  "layout": {
+    "skipToContent": "Skip to content",
+    "searchPlaceholder": "Search papers, projects, pages…",
+    "noResults": "No results."
+  },
+  "footer": {
+    "copyrightTemplate": "© {year} Niveditha S",
+    "lastUpdatedTemplate": "Last updated {date}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist.",
+    "backHome": "Back to home"
+  },
+  "home": {
+    "headline": "Data Science & Applied ML at **PayPal**. Open to **research assistant** roles.",
+    "careerEyebrow": "Experience",
+    "careerHeading": "Research at AI Quantalytics, then **modeling how money moves** at PayPal.",
+    "projectsEyebrow": "Projects",
+    "projectsHeading": "Things I built to catch what the baseline **misses**.",
+    "newsEyebrow": "News",
+    "newsHeading": "What has happened **lately**.",
+    "faqEyebrow": "FAQ",
+    "faqHeading": "Working with **me**.",
+    "allRolesTemplate": "All {n} roles",
+    "allProjectsTemplate": "All {n} projects",
+    "allNewsTemplate": "All {n} news",
+    "papers": {
+      "eyebrow": "Publications",
+      "heading": "How do you find **structure** when labels run out?",
+      "intro": "Today a model that flags fraud or disease learns from labels a person wrote by hand, and it misses the new patterns no one has labelled yet. I want models to find that structure in unlabelled data first, and to earn trust only after beating a simple baseline. My **papers** come from earlier work on brain tumor segmentation, malware classification, speech segmentation and stroke prognosis.",
+      "allPublicationsTemplate": "All {n} publications",
+      "researchStatementLink": "Read my research statement"
+    }
+  },
+  "papers": {
+    "eyebrow": "Papers",
+    "headingTemplate": "{count} publications, {firstAuthor} as **first** author.",
+    "intro": "Peer-reviewed work at IEEE, Springer and Elsevier venues, on medical imaging, malware detection, speech segmentation and NLP.",
+    "countStat": "Count",
+    "yearsStat": "Years",
+    "venuesStat": "Venues",
+    "awardsStat": "Awards",
+    "allPapersHeadingTemplate": "All {n} papers",
+    "filters": [
+      { "key": "all", "label": "All" },
+      { "key": "selected", "label": "Selected" },
+      { "key": "journal", "label": "Journal" },
+      { "key": "conference", "label": "Conference" },
+      { "key": "chapter", "label": "Book chapter" },
+      { "key": "under-review", "label": "Under review" }
+    ]
+  },
+  "projects": {
+    "eyebrow": "Projects",
+    "heading": "Things I have **built**.",
+    "intro": "Things I built, mostly to check if a model really works outside a notebook.",
+    "countStat": "Count",
+    "yearsStat": "Years",
+    "yearsRange": "2022–2026",
+    "allProjectsHeadingTemplate": "All {n} projects"
+  },
+  "news": {
+    "eyebrow": "News",
+    "heading": "What is **new**.",
+    "intro": "Roles, submissions, and milestones, as they happen.",
+    "updatesStat": "Updates",
+    "writingStat": "Science writing",
+    "writingHeading": "Science writing"
+  },
+  "career": {
+    "eyebrow": "Career",
+    "heading": "Places I have **worked**.",
+    "intro": "Research and engineering roles, the most recent first.",
+    "countStat": "Count",
+    "sinceStat": "Since",
+    "allRolesHeadingTemplate": "All {n} roles"
+  },
+  "careerDetail": {
+    "backToCareer": "Work",
+    "roleLabel": "Role",
+    "whereLabel": "Where",
+    "whenLabel": "When",
+    "whatIDidHeading": "What I did"
+  },
+  "research": {
+    "questionLink": "Question",
+    "theQuestionHeading": "The question",
+    "cameFromHeading": "Where it came from",
+    "cameFromParagraph": "I started in biotechnology, with coursework in molecular biology, genetic engineering, and bioinformatics at Rajalakshmi Engineering College, before moving into applied machine learning. On Cigna Healthcare's Payment Integrity team, I built composite risk-scoring and clustering pipelines (BIRCH, Local Outlier Factor) across 10M+ healthcare claims to flag fraud and anomalous providers. That same clustering lens carried over directly to gene expression data. In the {projectLink}, PCA and Mclust clustering on 49,000+ genes surfaced immune-checkpoint regulators in T2D-associated atherosclerosis.",
+    "cameFromProjectLinkText": "Mclust-based project",
+    "builtTowardHeading": "What I have built toward it",
+    "papersSubheading": "Papers",
+    "projectsSubheading": "Projects",
+    "figureTitle": "Pipeline, noisy data, to representation, to unsupervised structure, to validation",
+    "figureLabels": {
+      "noisyData": "Noisy data",
+      "representation": "Representation",
+      "unsupervisedStructureLine1": "Unsupervised",
+      "unsupervisedStructureLine2": "structure",
+      "validation": "Validation"
+    },
+    "figureCaption": "<em>Fig. 1.</em> The general pipeline this work follows is noisy data &rarr; representation &rarr; unsupervised structure &rarr; validation.",
+    "doingNowHeading": "What I am doing now",
+    "nextHeading": "What I want to work on next",
+    "nextParagraphSuffix": ", continuing to work on structure-recovery problems like this one.",
+    "allPapersLink": "All papers",
+    "allProjectsLink": "All projects"
+  },
+  "resume": {
+    "eyebrow": "Resume",
+    "heading": "My resume, by role.",
+    "roleTabs": [
+      { "key": "research", "label": "Research" },
+      { "key": "ml-engineering", "label": "ML Engineering" },
+      { "key": "data-science", "label": "Data Science" }
+    ],
+    "resumeModeLabel": "Resume",
+    "cvModeLabel": "Full CV",
+    "downloadPdf": "Download PDF"
+  },
+  "paperDetail": {
+    "backToPapers": "&larr; All papers",
+    "roleTemplate": "My role was {role}",
+    "reproducibilityHeading": "Reproducibility",
+    "reproLabels": {
+      "dataset": "Dataset",
+      "splitStrategy": "Split strategy",
+      "baseline": "Baseline",
+      "metrics": "Metrics",
+      "myRole": "My role",
+      "code": "Code"
+    }
+  },
+  "cv": {
+    "experienceHeading": "Experience",
+    "educationHeading": "Education",
+    "projectsHeading": "Projects",
+    "awardsHeading": "Awards & Honors",
+    "copyrightsHeading": "Copyrights & Registered Designs",
+    "skillsHeading": "Skills",
+    "serviceHeading": "Service",
+    "publicationsHeading": "Publications",
+    "underReviewHeading": "Under review",
+    "courseworkSummary": "Relevant coursework",
+    "gpaTemplate": "GPA {gpa}",
+    "reviewerForTemplate": "Reviewer for",
+    "membershipsLabel": "Memberships"
+  },
+  "mclustExplorer": {
+    "heading": "Explore the Mclust PCA clusters",
+    "hint": "PCA projection of the gene-expression samples from the Mclust project, colored by cluster assignment. Hub genes are outlined and labelled. Toggle clusters below to show or hide them, or hover/tap a point for details.",
+    "canvasAlt": "Scatter plot of PCA-projected gene expression samples, colored by Mclust cluster assignment, with hub genes outlined and labelled",
+    "hubGenesButton": "Hub genes",
+    "source": "<em>Data from GEO GSE57329, clustered with PCA and Mclust (VVV, G=9).</em>"
+  }
+}

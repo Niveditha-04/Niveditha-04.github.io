@@ -1,0 +1,27 @@
+{
+  "name": "Niveditha Srikanth",
+  "initials": "NS",
+  "photo": null,
+  "oneLiner": "I train models on messy data, and in meetings I am usually the one asking, \"but what was the **baseline**?\" I came from biotechnology, so I know a failed experiment still teaches something.",
+  "pronunciation": "nee-VAY-thi-thaa sree-KAANTH",
+  "researchStatement": {
+    "paragraph": "My work sits where biology, healthcare, and machine learning meet. I segment brain tumors across imaging modalities, find immune-checkpoint gene clusters in 49,000+ genes, and flag anomalous providers in 10M+ insurance claims. The common thread is learning reliable structure when labels are scarce and the data is noisy or adversarial.",
+    "openQuestion": "Which signals in sparse, adversarial data survive when labels are scarce? That is the open question I keep returning to."
+  },
+  "links": {
+    "email": "sniveditha006@gmail.com",
+    "cvPdf": null,
+    "scholar": null,
+    "orcid": null,
+    "github": "https://github.com/Niveditha-04",
+    "linkedin": "https://www.linkedin.com/in/niveditha-s04/"
+  },
+  "nowSummary": "Pricing analytics at PayPal and an Mclust gene expression manuscript under review",
+  "openTo": "Research assistant roles in ML and computational biology",
+  "now": [
+    { "text": "Working as an Analyst, Pricing at PayPal.", "href": null },
+    { "text": "An Mclust gene expression manuscript is under review.", "href": "/papers/mclust-gene-expression-clustering-immune-checkpoint" },
+    { "text": "Kernelized deep networks for speech segmentation won Best Paper at IEEE CSNT 2023.", "href": "/papers/kernelized-speech-segmentation" },
+    { "text": "Open to research collaborations in machine learning for biology and health.", "href": null }
+  ]
+}

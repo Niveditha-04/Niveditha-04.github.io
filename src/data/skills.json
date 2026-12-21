@@ -1,0 +1,46 @@
+[
+  {
+    "group": "Languages",
+    "items": ["Python", "R", "SQL", "C++17", "Java / Spring Boot"]
+  },
+  {
+    "group": "Machine Learning",
+    "items": [
+      "Scikit-learn", "XGBoost", "Random Forest", "Decision Tree", "Logistic Regression",
+      "SVM", "CatBoost", "K-Means", "Voting Classifier", "Mclust", "BIRCH", "LOF",
+      "PCA", "UMAP", "t-SNE"
+    ]
+  },
+  {
+    "group": "Deep Learning & NLP",
+    "items": ["PyTorch", "PyTorch Geometric", "TensorFlow", "CNN", "MDRNN", "GraphSAGE / GAT", "NLP", "TF-IDF", "Topic Modelling", "CLIP"]
+  },
+  {
+    "group": "Agentic & LLM Systems",
+    "items": ["LangGraph", "MCP", "RAG (Chroma)", "ChromaDB"]
+  },
+  {
+    "group": "Data & Cloud Engineering",
+    "items": [
+      "AWS S3", "AWS SageMaker", "AWS Glue", "Athena", "Lambda", "Kinesis", "CloudWatch",
+      "PySpark", "ETL Pipelines", "Docker Compose", "GitHub Actions", "PostgreSQL",
+      "Redis", "FastAPI", "SQLAlchemy"
+    ]
+  },
+  {
+    "group": "Analysis & Reporting",
+    "items": ["Pandas", "Power BI", "ggplot2", "Pyvis", "Cytoscape"]
+  },
+  {
+    "group": "Statistics (R)",
+    "items": ["rstanarm", "bayesplot", "broom.mixed", "tidyverse"]
+  },
+  {
+    "group": "Domain Methods",
+    "items": [
+      "SEM Imaging", "UV-Vis Spectrophotometry", "Nanocomposites", "Biofilm Analysis",
+      "Enrichr", "KEGG", "STRING", "FWA Detection", "Signal Segmentation",
+      "Speech Processing", "AUC-ROC Analysis"
+    ]
+  }
+]

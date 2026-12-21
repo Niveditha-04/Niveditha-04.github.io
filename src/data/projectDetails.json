@@ -1,0 +1,177 @@
+{
+  "fraudgraph": {
+    "heading": "I gave a fraud score a **second opinion** before it reached a person.",
+    "intro": "FraudGraph scores Bitcoin wallets and transactions for illicit activity with a graph neural network. An LLM agent then reviews the flagged cases through a three persona panel, drafts a memo, and routes disagreement to human review.",
+    "stack": [
+      "Python",
+      "PyTorch Geometric",
+      "LangGraph"
+    ],
+    "status": "Public project",
+    "year": "2026",
+    "idea": "The split is temporal. Time steps 1 to 34 train the model, 35 to 39 validate it, and 40 to 49 test it, so no future transaction is seen during training. GraphSAGE and GAT are compared against a logistic regression baseline on two datasets, the Elliptic transaction graph and the larger Elliptic++ wallet graph. Ten flagged cases then go through an LLM agent built as a three persona panel, which drafts a memo and sends disagreement to human review.",
+    "walkthroughHeading": null,
+    "film": null,
+    "hybridFilm": null,
+    "compressionFilm": null,
+    "experimentFilm": {
+      "baseline": { "label": "Logistic regression", "score": 0.220 },
+      "gat": { "label": "GAT", "score": 0.372 },
+      "gnn": { "label": "GraphSAGE", "score": 0.542 },
+      "inputFeatures": 165,
+      "splits": [
+        { "label": "Training", "stepRange": "Time steps 1\u201334", "steps": 34 },
+        { "label": "Validation", "stepRange": "Time steps 35\u201339", "steps": 5 },
+        { "label": "Testing", "stepRange": "Time steps 40\u201349", "steps": 10 }
+      ]
+    },
+    "figureCaption": "Neighbourhood aggregation in GraphSAGE and its measured performance on the Elliptic transaction test set. The transaction record and network are illustrated schematically.",
+    "designedIn": "GraphSAGE and GAT are trained with a class weighted loss against the logistic regression baseline, on Elliptic (203,769 transactions, 4,545 of them illicit) and on Elliptic++ (822,942 wallets, 14,266 of them illicit). A separate script scores each wallet with Benford's Law, a check on whether the leading digits of its transaction amounts follow the distribution real, unmanipulated numbers tend to follow. The investigation agent is a LangGraph graph that retrieves five FATF and FinCEN guidance documents from a Chroma vector store with a local MiniLM model, and human review is simulated with a majority vote rule. A FastAPI app and a static dashboard serve ten cached, pre-computed cases, each with its own Pyvis subgraph.",
+    "howFarItGoes": "The GNN score is the only signal in production. Blending it with Benford's Law scored worse than the GNN alone on the Elliptic++ test set, so the Benford weight in the hybrid config is set to zero. The Elliptic++ GraphSAGE run used 16 hidden units and 25 epochs, so its 0.428 AUC-PR is a lower bound, not a ceiling. The investigation panel sees aggregate wallet statistics rather than the graph's neighbor structure, and none of the ten cases reached a unanimous illicit verdict. Ten cases is too few to judge the panel on, and prompt injection against it is untested.",
+    "whyHeading": "What GraphSAGE adds beyond precomputed neighbourhood statistics",
+    "why": "Each transaction has 165 anonymized input features. Most describe the transaction itself, but 72 of them are already precomputed one-hop neighbourhood statistics, the minimum, maximum, standard deviation and correlation of its immediate neighbours' own features. Logistic regression uses this same 165-feature vector with no access to the graph's edges. GraphSAGE replaces those fixed statistics with learned aggregation instead. Two message-passing layers combine a transaction's features with a trainable summary of its neighbours, then its neighbours' neighbours, producing one embedding. On the Elliptic transaction dataset, with transactions split by time into training steps 1 to 34, validation steps 35 to 39, and a held-out test set at steps 40 to 49, this learned aggregation makes a measurable difference. The logistic regression baseline reaches 0.220 AUC-PR on the held-out test set. GraphSAGE reaches 0.542, about 2.46 times higher. The gain does not prove that graph structure alone explains the improvement, since GraphSAGE is also a different kind of model than logistic regression, but it does show that learned, multi-hop aggregation captures predictive signal beyond what the precomputed one-hop statistics already provide."
+  },
+  "lendsight": {
+    "heading": "I gave a loan model a **sealed test** and a **money check**.",
+    "intro": "LendingClub had already approved these loans. I built LendSight to help an investor decide which ones are worth funding, using only what was known on the day each loan was issued.",
+    "stack": [
+      "Python",
+      "LightGBM",
+      "FastAPI"
+    ],
+    "status": "Public project",
+    "year": "2026",
+    "idea": "The model predicts the chance each loan defaults. A loan's value is the interest it pays minus what is lost if it defaults. I split the loans by the year they were issued. 2012 and 2013 trained the models, 2014 tuned them and set one approval cutoff, and 2015 was opened only once, at the very end. Every model and the cutoff were frozen before that, so the test result never shaped any choice.",
+    "walkthroughHeading": "How the cutoff earned trust",
+    "film": {
+      "years": [
+        "2012–2013",
+        "2014",
+        "2015"
+      ],
+      "steps": [
+        {
+          "stage": "Train",
+          "yearIndex": 0,
+          "text": "The model learns from 2012 and 2013 loans.",
+          "tag": null,
+          "note": null
+        },
+        {
+          "stage": "Choose",
+          "yearIndex": 1,
+          "text": "On 2014 loans, approving 99.5% earns the most.",
+          "tag": "Locked",
+          "note": "With no cost of money counted, almost every loan was worth funding."
+        },
+        {
+          "stage": "Test once",
+          "yearIndex": 2,
+          "text": "The locked cutoff meets 2015 loans it never saw.",
+          "tag": "Run once",
+          "note": null
+        },
+        {
+          "stage": "Compare",
+          "yearIndex": 2,
+          "text": "LightGBM edges past LendingClub's own grade on AUC.",
+          "tag": null,
+          "note": null
+        },
+        {
+          "stage": "Check",
+          "yearIndex": 2,
+          "text": "It expected $276.2M. $231.6M came in.",
+          "tag": null,
+          "note": null
+        },
+        {
+          "stage": "Explain",
+          "yearIndex": 2,
+          "text": "Three causes explain most of the gap.",
+          "tag": "Reconciled",
+          "note": null
+        }
+      ],
+      "takeaway": "A cutoff is trusted only after one test on loans it never saw.",
+      "result": "$44.6M short of forecast, $42.2M of it explained."
+    },
+    "hybridFilm": null,
+    "compressionFilm": null,
+    "experimentFilm": null,
+    "figureCaption": "A schematic run of LendSight. One cutoff, trained on 2012 and 2013, chosen on 2014, tested once on 2015.",
+    "designedIn": "I kept only what LendingClub knew on the day a loan was issued, cutting 151 columns to 69 (59 original and 10 I built), so no future information could leak in. A classic logistic scorecard is the baseline every model must beat. LightGBM and XGBoost were tuned and calibrated on 2014 only. Each prediction comes with its own SHAP explanation, served through a FastAPI endpoint in Docker. A drift check replays 2016 to 2018 loans as a one-time batch, and CI tests the drift math. The API now serves v2, retrained on 2012 to 2014 and adopted by a rule I wrote down before any v2 code ran.",
+    "howFarItGoes": "These results are frozen, and the test year was read only once. The chosen cutoff approves 99.41% of loans, so in practice it declines very few and catches only 1.79% of defaults. The cutoff counts no cost of money, which is why funding almost everything looked best. At an 8% cost of funds, no approval rate makes money. The drift check replays past years, 2016 to 2018, and has never run on live loans. The model only sees loans LendingClub already approved, so it says nothing about who should be approved, only which approved loans are worth funding.",
+    "whyHeading": "Why money, not AUC",
+    "why": "A model can win on AUC and still lose on cash. With the same cutoff for every model, LightGBM and the scorecard earn almost the same return. So I let each model rank loans by its own score and compared the money that actually came in. Funding the top 70%, with no cost of funds, LightGBM earns 0.28 percentage points more, with a 95% confidence interval of 0.22 to 0.34. This is a separate test from the 99.41% cutoff in the film. Adding LendingClub's own grade as a feature raised AUC by 0.006 but lowered the return, because the interest rate already reflects that grade, so I left it out."
+  },
+  "ticketgraph": {
+    "heading": "I gave a support agent a **graph** to go with its search.",
+    "intro": "Enterprise support questions mix two kinds of facts, what a customer ordered and what a ticket says about it. I built TicketGraph to answer both kinds from one agent, backed by a knowledge graph instead of search alone.",
+    "stack": [
+      "Python",
+      "Neo4j",
+      "LangGraph"
+    ],
+    "status": "Public project",
+    "year": "2025",
+    "idea": "TicketGraph answers enterprise questions about customers, orders, and support tickets. Some questions need structured facts, like which order a customer placed or what a product is. Others need the wording inside a ticket. A router sends each question to a Neo4j knowledge graph, to ticket search, or to both, then combines what each one finds.",
+    "walkthroughHeading": null,
+    "film": null,
+    "hybridFilm": {
+      "ticketSamples": [
+        { "id": "TCK-1002", "customer": "AROUT", "text": "Damaged product" },
+        { "id": "TCK-1010", "customer": "KOENE", "text": "No response" }
+      ],
+      "savea": {
+        "ticketId": "TCK-1055",
+        "orderId": "10700",
+        "text": "Carrier delay",
+        "excerpt": "Customer SAVEA reported a delay on order 10700. Investigating carrier issue.",
+        "answer": "Yes, 1 ticket."
+      },
+      "counts": {
+        "total": 23,
+        "flatRag": 5,
+        "graphAlone": 17,
+        "hybrid": 23
+      }
+    },
+    "compressionFilm": null,
+    "experimentFilm": null,
+    "figureCaption": "Complementary structured and semantic retrieval in TicketGraph. Hybrid retrieval provides sufficient evidence for 23 of 23 evaluation questions, compared with 17 of 23 for graph only retrieval and 5 of 23 for flat RAG. Final synthesized answer accuracy is 22 of 23. Retrieval illustrations are schematic. Benchmark results are measured.",
+    "designedIn": "TicketGraph models customers, orders, products, and support tickets as a Neo4j graph, connected by PLACED, CONTAINS, FILED, and REFERENCES relationships. A LangGraph router reads each question and decides whether to run a Cypher query against the graph, search ticket text, or do both, then merges the evidence into one answer. A FastAPI endpoint serves the agent, and an ablation test removes each retrieval path in turn to measure what it alone can find.",
+    "howFarItGoes": "This ablation ran on 23 questions, a small set I built and scored myself. Evidence coverage reaching 23 of 23 does not mean every final answer was right, the written answers were correct on 22 of the 23. The graph only knows the relationships I modeled, PLACED, CONTAINS, FILED, and REFERENCES, so a question resting on a relationship outside that schema would still miss.",
+    "whyHeading": "Why hybrid retrieval works",
+    "why": "Flat text search found the answer in only 5 of 23 questions, because splitting orders into loose sentences throws away the links between them. Ticket search alone found 7, since it reads ticket wording but has no sense of which order a ticket belongs to. The graph alone found 17 by following those links directly, but some questions still need the exact wording inside a ticket. Only the graph and ticket search together covered all 23."
+  },
+  "multimodal-ad-quality-scorer": {
+    "heading": "I **shrank a classifier by 75%** without losing test accuracy.",
+    "intro": "Multimodal AdScorer flags pet product ad creatives for policy problems from the image and the text together. A frozen CLIP encoder feeds a small classifier head, and I later asked how much of that head could be removed without losing what it does.",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "CLIP",
+      "FastAPI"
+    ],
+    "status": "Public project",
+    "year": "2026",
+    "idea": "The classifier head takes the image and text embeddings from a frozen CLIP model and sorts an ad into one of four classes, approved, policy violation, misleading or low quality. It never judges the image or the text alone, both pass through together. Once that joint classifier was trained, I asked a separate question. The head itself is a small network. How much of it is doing real work, and how much can be cut away.",
+    "walkthroughHeading": null,
+    "film": null,
+    "hybridFilm": null,
+    "compressionFilm": {
+      "inputDim": 1024,
+      "reductionPct": 75,
+      "baseline": { "hiddenDim": 128, "params": 131716, "fileBytes": 529181, "correct": 86, "total": 96 },
+      "compressed": { "hiddenDim": 32, "params": 32932, "fileBytes": 134045, "correct": 90, "total": 96 },
+      "note": "Evaluated on the same 96 test ads, with overlapping confidence intervals. Checkpoint selection used validation performance, not this test score."
+    },
+    "experimentFilm": null,
+    "figureCaption": "Structured pruning of the classifier head reduces model size while preserving comparable classification performance. CLIP remains frozen.",
+    "designedIn": "The classifier head is a two layer network, 1024 to 128 to 4, trained on frozen CLIP image and text embeddings, 384 ads for training and 96 held out for testing, stratified so every class has the same split. A retrieval step grounds each flagged ad in the actual policy rule and in similar flagged examples from training, stored in a vector database, and a hosted language model writes the explanation from the image, the ad text and what was retrieved. An offline comparison against a rule based baseline, regex, blur and spam checks, shows where simple rules can and cannot catch a mismatch between a picture and its claim. Eight prompt injection attempts were run against the explanation step, and an output check looks for a leaked prompt, a bare approval or text that drifts off topic. A separate agent audits a batch of scored ads through an MCP tool and writes its own summary table.",
+    "howFarItGoes": "The test set is 96 ads from one fixed split, so a few ads moving either way changes the percentage more than it should. The ad copy is written to match or mismatch each photo, not collected from real ad campaigns, and every photo is a cat or a dog, so misleading here always means the wrong species, not a wrong breed or a subtler claim. The comparison against the rule based baseline is offline, against a baseline I wrote myself, not a system already in use. The explanation step tends to defend whatever label the classifier already gave it, so a wrong label can come with a confident, wrong explanation, and those scores came from one review pass over 32 flagged ads. The prompt injection check covers eight known attempts on one model, not an open ended red team. The confidence the classifier reports is a raw score, not a calibrated probability.",
+    "whyHeading": "Why structured pruning works",
+    "why": "Removing a hidden unit from the classifier head also removes every connection that unit carried, which is why cutting 75% of the 128 hidden units removes roughly 75% of the head's parameters too, not just 75% of one layer. The compressed checkpoint was not picked by its test score. It was picked because it was the smallest head that still matched the baseline's validation accuracy, the ordinary hold out set used during training, before the test set was touched at all. On the held out test ads, the compressed head happens to score a little higher than the baseline, 90 of 96 against 86 of 96, but with only 96 ads that gap sits inside the noise, and every interval here overlaps the baseline's."
+  }
+}

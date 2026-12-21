@@ -1,0 +1,74 @@
+[
+  {
+    "type": "award",
+    "title": "Best Paper and Presentation Award",
+    "venue": "IEEE CSNT 2023",
+    "year": "2023",
+    "context": "Kernelized Deep Networks for Speech Signal Segmentation Using Clustering and Artificial Intelligence in Neural Networks",
+    "home": true
+  },
+  {
+    "type": "award",
+    "title": "Best Presentation Award",
+    "venue": "IEEE WCONF 2023",
+    "year": "2023",
+    "context": "Cerebrovascular Accident Prognosis using Supervised Machine Learning Algorithms",
+    "home": true
+  },
+  {
+    "type": "award",
+    "title": "First Prize, Oral Presentation",
+    "venue": "DISS FEST 2024",
+    "year": "2024",
+    "context": "A Multi-functional Aqueous Phytochemical Formulation for Minimalist Skincare and Urticaria Management",
+    "home": false
+  },
+  {
+    "type": "award",
+    "title": "Second Prize, Poster Competition",
+    "venue": "ENIGMA 2023",
+    "year": "2023",
+    "context": "Optimization of the Ex-vivo Typodont Model for Dental Biofilm Associated Infections",
+    "home": false
+  },
+  {
+    "type": "award",
+    "title": "Top 10 performer",
+    "venue": "Databricks Sparkwars hackathon",
+    "year": "2023",
+    "context": null,
+    "home": false
+  },
+  {
+    "type": "award",
+    "title": "Top 20 teams",
+    "venue": "Shell.ai hackathon",
+    "year": "2023",
+    "context": null,
+    "home": false
+  },
+  {
+    "type": "copyright",
+    "title": "Enhanced Tool for Efficient Video Organizer and Splitter with Multithreading",
+    "venue": null,
+    "year": "2023",
+    "context": "ROC Number SW-16203/2023",
+    "home": false
+  },
+  {
+    "type": "copyright",
+    "title": "Cerebrovascular Accident Prognosis using improved advanced ML Algorithm",
+    "venue": null,
+    "year": "2023",
+    "context": "ROC Number SW-16851/2023",
+    "home": false
+  },
+  {
+    "type": "design",
+    "title": "UK Registered Design No. 6291782 (2023), AI-based nano robotic arm to operate endoscope motion",
+    "venue": null,
+    "year": "2023",
+    "context": null,
+    "home": false
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What kind of role are you looking for?",
+    "answer": "Research assistant or collaborator roles in ML, computational biology, and ML for healthcare/security."
+  },
+  {
+    "question": "What can you contribute from day one?",
+    "answer": "Build and evaluate ML pipelines end to end (PyTorch, scikit-learn, R), work with messy real-world data at scale (10M+ claims at Cigna), and write up results clearly."
+  },
+  {
+    "question": "How do you approach a new problem?",
+    "answer": "Read the closest prior work, reproduce a baseline, change one thing at a time, report what did not work alongside what did."
+  },
+  {
+    "question": "What is your current availability?",
+    "answer": "Full-time at PayPal (IST, UTC+5:30). Available for remote research collaboration for a set number of hours per week."
+  },
+  {
+    "question": "How do I reach you?",
+    "answer": "Email. I reply within 2 working days."
+  }
+]
