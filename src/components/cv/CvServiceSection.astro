@@ -1,0 +1,32 @@
+---
+import serviceData from "../../data/service.json";
+import site from "../../data/site.json";
+import type { ServiceData } from "../../lib/types";
+
+const service = serviceData as ServiceData;
+---
+
+{(service.reviewer.length > 0 || service.memberships.length > 0) && (
+  <section data-mode="cv-only">
+    <h2>{site.cv.serviceHeading}</h2>
+    {service.reviewer.length > 0 && (
+      <p><strong>{site.cv.reviewerForTemplate}</strong> {service.reviewer.join(", ")}</p>
+    )}
+    {service.memberships.length > 0 && (
+      <p><strong>{site.cv.membershipsLabel}</strong> {service.memberships.join(", ")}</p>
+    )}
+  </section>
+)}
+
+<style>
+  section {
+    margin-block: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+</style>

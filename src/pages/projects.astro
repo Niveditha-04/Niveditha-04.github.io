@@ -1,0 +1,140 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/url";
+import { bold, fillTemplate, paperLine } from "../lib/richtext";
+import { figureAlt } from "../lib/figureAlt";
+import { projectLines } from "../lib/projectLines";
+import projectsData from "../data/projects.json";
+import projectDetailsData from "../data/projectDetails.json";
+import profile from "../data/profile.json";
+import site from "../data/site.json";
+import type { Project, ProjectDetail } from "../lib/types";
+
+const projectDetails = projectDetailsData as Record<string, ProjectDetail>;
+const featuredProjectSlugs = ["lendsight", "fraudgraph", "ticketgraph", "multimodal-ad-quality-scorer"];
+const allProjects = projectsData as Project[];
+const projects = featuredProjectSlugs
+  .map((slug) => allProjects.find((p) => p.slug === slug))
+  .filter((p): p is Project => Boolean(p));
+
+const allProjectsHeading = fillTemplate(site.projects.allProjectsHeadingTemplate, { n: projects.length });
+---
+
+<BaseLayout title={`Projects | ${profile.name}`} description="Applied machine learning and data engineering projects.">
+  <div class="index-column page-pad">
+    <div class="split-row">
+      <div>
+        <p class="eyebrow">{site.projects.eyebrow}</p>
+        <h1 class="split-heading" set:html={bold(site.projects.heading)} />
+      </div>
+      <div>
+        <p class="split-lede">{site.projects.intro}</p>
+        <dl class="stat-row">
+          <div>
+            <dt>{site.projects.countStat}</dt>
+            <dd>{projects.length}</dd>
+          </div>
+          <div>
+            <dt>{site.projects.yearsStat}</dt>
+            <dd>{site.projects.yearsRange}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{allProjectsHeading}</h2>
+      </div>
+      <div>
+        <ul class="project-list">
+          {projects.map((project) => {
+            const hasDetail = Boolean(projectDetails[project.slug]);
+            const thumb = project.image && (
+              <img
+                class="thumb"
+                src={withBase(project.image)}
+                alt={figureAlt[project.slug] ?? `Figure from ${project.title}`}
+                width="160"
+                height="107"
+                loading="lazy"
+              />
+            );
+            const titleEl = <p class="project-title" set:html={paperLine(projectLines[project.slug] ?? project.description)} />;
+            return (
+              <li class="project-row" id={project.slug}>
+                {hasDetail ? (
+                  <a class="project-main" href={withBase(`/projects/${project.slug}`)}>
+                    {thumb}
+                    {titleEl}
+                  </a>
+                ) : (
+                  <div class="project-main">
+                    {thumb}
+                    {titleEl}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .project-list {
+    list-style: none;
+    margin: 0 0 3rem;
+    padding: 0;
+  }
+
+  .project-row {
+    margin-bottom: 2rem;
+  }
+
+  .project-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .project-main {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  a.project-main:hover .project-title :global(.line-topic) {
+    color: var(--color-accent);
+  }
+
+  .thumb {
+    flex-shrink: 0;
+    width: 160px;
+    height: 107px;
+    object-fit: contain;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-image);
+  }
+
+  .project-title {
+    margin: 0;
+    min-width: 0;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 599px) {
+    .project-main {
+      flex-direction: column;
+    }
+
+    .thumb {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>

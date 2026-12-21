@@ -1,0 +1,100 @@
+---
+import { formatMonthYear } from "../../lib/format";
+import { fillTemplate } from "../../lib/richtext";
+import educationData from "../../data/education.json";
+import site from "../../data/site.json";
+import type { Education } from "../../lib/types";
+
+const education = (educationData as Education[]).sort((a, b) => a.order - b.order);
+
+function dateRange(startDate: string | null, endDate: string | null): string | null {
+  if (!startDate) return null;
+  const start = formatMonthYear(startDate);
+  const end = endDate ? formatMonthYear(endDate) : "Present";
+  return `${start} – ${end}`;
+}
+---
+
+{education.length > 0 && (
+  <section>
+    <h2>{site.cv.educationHeading}</h2>
+    {education.map((e) => (
+      <div class="entry">
+        <p class="entry-title">
+          <strong>{e.institution}</strong> · {e.degree}
+        </p>
+        <p class="entry-meta">
+          {[e.location, dateRange(e.startDate, e.endDate), e.gpa ? fillTemplate(site.cv.gpaTemplate, { gpa: e.gpa }) : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        {e.coursework.length > 0 && (
+          <details class="coursework" data-mode="cv-only">
+            <summary>{site.cv.courseworkSummary}</summary>
+            {e.coursework.map((group) => (
+              <p class="coursework-group">
+                {group.group && <span class="coursework-label">{group.group}, </span>}
+                {group.items.map((c) => c.title).join(", ")}
+              </p>
+            ))}
+          </details>
+        )}
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  section {
+    margin-block: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .entry {
+    margin-bottom: 1.75rem;
+  }
+
+  .entry:last-child {
+    margin-bottom: 0;
+  }
+
+  .entry-title {
+    margin: 0;
+  }
+
+  .entry-meta {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .coursework {
+    margin-top: 0.5rem;
+  }
+
+  .coursework summary {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-accent);
+    cursor: pointer;
+    min-height: var(--touch-target);
+    display: flex;
+    align-items: center;
+  }
+
+  .coursework-group {
+    margin: 0.4rem 0 0;
+    font-size: 0.95rem;
+  }
+
+  .coursework-label {
+    color: var(--color-muted);
+  }
+</style>

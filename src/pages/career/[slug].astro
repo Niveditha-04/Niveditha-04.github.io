@@ -1,0 +1,118 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/url";
+import { formatMonthYear } from "../../lib/format";
+import { paperLine, stripMarkup } from "../../lib/richtext";
+import experienceData from "../../data/experience.json";
+import profile from "../../data/profile.json";
+import site from "../../data/site.json";
+import type { Experience } from "../../lib/types";
+
+export function getStaticPaths() {
+  const experience = experienceData as Experience[];
+  return experience.map((exp) => ({
+    params: { slug: exp.slug },
+    props: { exp },
+  }));
+}
+
+interface Props {
+  exp: Experience;
+}
+
+const { exp } = Astro.props;
+
+const when = exp.startDate
+  ? exp.current
+    ? `${formatMonthYear(exp.startDate)} to Present`
+    : exp.endDate
+      ? `${formatMonthYear(exp.startDate)} to ${formatMonthYear(exp.endDate)}`
+      : formatMonthYear(exp.startDate)
+  : null;
+---
+
+<BaseLayout title={`${exp.title} | ${exp.org} | ${profile.name}`} description={stripMarkup(exp.oneLiner)}>
+  <div class="index-column page-pad">
+    <div class="split-row">
+      <div>
+        <p class="eyebrow"><a href={withBase("/career")}>{site.careerDetail.backToCareer}</a></p>
+        <h1 class="split-heading">
+          {exp.logo && (
+            <img class="org-logo-large" src={withBase(exp.logo)} alt={`${exp.orgShort ?? exp.org} logo`} />
+          )}
+          <span class="line-topic">{exp.orgShort ?? exp.org}</span>
+          <span class="line-sep">|</span>
+          <span set:html={paperLine(exp.oneLiner)} />
+        </h1>
+      </div>
+      <div>
+        <dl class="stat-row">
+          <div>
+            <dt>{site.careerDetail.roleLabel}</dt>
+            <dd>{exp.title}</dd>
+          </div>
+          {exp.location && (
+            <div>
+              <dt>{site.careerDetail.whereLabel}</dt>
+              <dd>{exp.location}</dd>
+            </div>
+          )}
+          {when && (
+            <div>
+              <dt>{site.careerDetail.whenLabel}</dt>
+              <dd>{when}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+
+    {exp.bullets.length > 0 && (
+      <div class="split-row">
+        <div>
+          <h2 class="split-subheading">{site.careerDetail.whatIDidHeading}</h2>
+        </div>
+        <div>
+          <ul class="bullet-list">
+            {exp.bullets.map((bullet) => (
+              <li>{bullet}</li>
+            ))}
+          </ul>
+          {exp.tags.length > 0 && <p class="tags">{exp.tags.join(" · ")}</p>}
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .org-logo-large {
+    display: block;
+    height: 2.4em;
+    width: auto;
+    max-width: 7em;
+    object-fit: contain;
+    margin-bottom: 0.5rem;
+  }
+
+  .bullet-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--color-muted);
+  }
+
+  .bullet-list li {
+    margin-bottom: 0.9rem;
+  }
+
+  .bullet-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .tags {
+    margin: 1.25rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-accent);
+  }
+</style>

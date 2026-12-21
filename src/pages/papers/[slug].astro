@@ -1,0 +1,222 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BibtexBlock from "../../components/BibtexBlock.astro";
+import { withBase } from "../../lib/url";
+import { figureAlt } from "../../lib/figureAlt";
+import { fillTemplate } from "../../lib/richtext";
+import papersData from "../../data/papers.json";
+import profile from "../../data/profile.json";
+import site from "../../data/site.json";
+import type { Paper, Reproducibility } from "../../lib/types";
+
+export function getStaticPaths() {
+  const papers = papersData as Paper[];
+  return papers
+    .filter((paper) => paper.selected)
+    .map((paper) => ({
+      params: { slug: paper.slug },
+      props: { paper },
+    }));
+}
+
+interface Props {
+  paper: Paper;
+}
+
+const { paper } = Astro.props;
+
+const badgeParts = [paper.venue, paper.year].filter(Boolean);
+const statusLabel = paper.status === "under_review" ? site.ui.underReview : paper.status === "published" ? site.ui.published : null;
+
+function hasReproducibility(r: Reproducibility | null): r is Reproducibility {
+  if (!r) return false;
+  return Object.values(r).some((v) => v !== null);
+}
+const repro = hasReproducibility(paper.reproducibility) ? paper.reproducibility : null;
+---
+
+<BaseLayout title={`${paper.title} | ${profile.name}`} description={paper.abstract ?? paper.title}>
+  <div class="reading-column page-pad">
+    <p><a href={withBase("/papers")} set:html={site.paperDetail.backToPapers} /></p>
+
+    <h1>{paper.title}</h1>
+    <p class="authors">
+      {paper.authors.map((author, i) => (
+        <>
+          {author === paper.myName ? <strong>{author}</strong> : author}
+          {i < paper.authors.length - 1 ? ", " : ""}
+        </>
+      ))}
+    </p>
+    <p class="meta">
+      {badgeParts.length > 0 && <span class="badge">{badgeParts.join(" ")}</span>}
+      {statusLabel && <span class="status">{statusLabel}</span>}
+      {paper.award && <span class="award">{paper.award}</span>}
+    </p>
+
+    {paper.role && <p class="role">{fillTemplate(site.paperDetail.roleTemplate, { role: paper.role })}</p>}
+    {paper.finding && <p class="finding">{paper.finding}</p>}
+
+    {paper.figure && (
+      <figure class="thumb-figure">
+        <img
+          class="figure"
+          src={withBase(paper.figure)}
+          alt={figureAlt[paper.slug] ?? `Figure from ${paper.title}`}
+          width="720"
+          height="480"
+          loading="lazy"
+        />
+        {paper.figureCaption && <figcaption>{paper.figureCaption}</figcaption>}
+      </figure>
+    )}
+
+    {paper.abstract && (
+      <section>
+        <h2>{site.ui.abstract}</h2>
+        <p>{paper.abstract}</p>
+      </section>
+    )}
+
+    {repro && (
+      <section>
+        <h2>{site.paperDetail.reproducibilityHeading}</h2>
+        <dl class="repro">
+          {repro.dataset && <><dt>{site.paperDetail.reproLabels.dataset}</dt><dd>{repro.dataset}</dd></>}
+          {repro.splitStrategy && <><dt>{site.paperDetail.reproLabels.splitStrategy}</dt><dd>{repro.splitStrategy}</dd></>}
+          {repro.baseline && <><dt>{site.paperDetail.reproLabels.baseline}</dt><dd>{repro.baseline}</dd></>}
+          {repro.metrics && <><dt>{site.paperDetail.reproLabels.metrics}</dt><dd>{repro.metrics}</dd></>}
+          {repro.myRole && <><dt>{site.paperDetail.reproLabels.myRole}</dt><dd>{repro.myRole}</dd></>}
+          {repro.code && <><dt>{site.paperDetail.reproLabels.code}</dt><dd>{repro.code}</dd></>}
+        </dl>
+      </section>
+    )}
+
+    {paper.citation && (
+      <section>
+        <h2>{site.ui.cite}</h2>
+        <p class="citation">{paper.citation}</p>
+      </section>
+    )}
+
+    <div class="actions">
+      {paper.paperUrl && (
+        <a class="btn" href={paper.paperUrl} target="_blank" rel="noopener noreferrer">{site.ui.paper}</a>
+      )}
+      {paper.codeUrl && (
+        <a class="btn" href={paper.codeUrl} target="_blank" rel="noopener noreferrer">{site.ui.code}</a>
+      )}
+      <BibtexBlock bibtex={paper.bibtex} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  h1 {
+    margin-top: 1.5rem;
+  }
+
+  .authors {
+    color: var(--color-muted);
+  }
+
+  .meta {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .badge {
+    color: var(--color-accent);
+  }
+
+  .status,
+  .award {
+    color: var(--color-muted);
+  }
+
+  .role {
+    color: var(--color-muted);
+  }
+
+  .thumb-figure {
+    margin-block: 1.5rem;
+  }
+
+  .figure {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: contain;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-image);
+    display: block;
+  }
+
+  .thumb-figure figcaption {
+    margin-top: 0.4rem;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  section {
+    margin-block: 2rem;
+  }
+
+  h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .repro {
+    margin: 0;
+  }
+
+  .repro dt {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    margin-top: 0.75rem;
+  }
+
+  .repro dd {
+    margin: 0.15rem 0 0;
+  }
+
+  .citation {
+    padding: 1rem 1.25rem;
+    border-left: 2px solid var(--color-accent);
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+
+  .actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .btn {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text);
+    background: none;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    min-height: var(--touch-target);
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+</style>

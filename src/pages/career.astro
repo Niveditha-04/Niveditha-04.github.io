@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatMonthYear } from "../lib/format";
+import { bold, fillTemplate } from "../lib/richtext";
+import ExperienceLine from "../components/ExperienceLine.astro";
+import experienceData from "../data/experience.json";
+import profile from "../data/profile.json";
+import site from "../data/site.json";
+import type { Experience } from "../lib/types";
+
+const experience = (experienceData as Experience[]).sort((a, b) => a.order - b.order);
+
+const years = experience
+  .map((e) => e.startDate)
+  .filter((d): d is string => Boolean(d))
+  .map((d) => parseInt(d.slice(0, 4), 10));
+const earliestYear = years.length > 0 ? Math.min(...years) : null;
+
+function metaLine(e: Experience): string {
+  const parts = [e.location, formatMonthYear(e.startDate) && e.current ? `${formatMonthYear(e.startDate)} to Present` : null]
+    .filter(Boolean);
+  if (!e.current && e.startDate) {
+    const end = e.endDate ? formatMonthYear(e.endDate) : null;
+    parts.push(end ? `${formatMonthYear(e.startDate)} to ${end}` : formatMonthYear(e.startDate)!);
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+---
+
+<BaseLayout title={`Career | ${profile.name}`} description="Research and engineering roles, the most recent first.">
+  <div class="index-column page-pad">
+    <div class="split-row">
+      <div>
+        <p class="eyebrow">{site.career.eyebrow}</p>
+        <h1 class="split-heading" set:html={bold(site.career.heading)} />
+      </div>
+      <div>
+        <p class="split-lede">{site.career.intro}</p>
+        <dl class="stat-row">
+          <div>
+            <dt>{site.career.countStat}</dt>
+            <dd>{experience.length}</dd>
+          </div>
+          {earliestYear && (
+            <div>
+              <dt>{site.career.sinceStat}</dt>
+              <dd>{earliestYear}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{fillTemplate(site.career.allRolesHeadingTemplate, { n: experience.length })}</h2>
+      </div>
+      <div>
+        <ul class="line-list">
+          {experience.map((e) => (
+            <li>
+              <ExperienceLine exp={e} />
+              <p class="role-meta">{metaLine(e)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .role-meta {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+</style>

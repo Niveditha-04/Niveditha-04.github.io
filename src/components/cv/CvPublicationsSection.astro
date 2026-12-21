@@ -1,0 +1,123 @@
+---
+import papersData from "../../data/papers.json";
+import site from "../../data/site.json";
+import type { Paper } from "../../lib/types";
+
+interface Props {
+  // true: always show only the 5 selected papers, in both resume and cv mode
+  // (used for the ML Engineering / Data Science views).
+  // false: show all papers in cv mode, selected-only in resume mode
+  // (used for the Research view).
+  alwaysSelectedOnly: boolean;
+}
+
+const { alwaysSelectedOnly } = Astro.props;
+
+const papers = papersData as Paper[];
+const selectedCount = papers.filter((p) => p.selected).length;
+const allCount = papers.length;
+
+const publishedPapers = papers
+  .filter((p) => p.status === "published")
+  .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+const underReviewPapers = papers.filter((p) => p.status === "under_review");
+
+const papersToShow = alwaysSelectedOnly ? publishedPapers.filter((p) => p.selected) : publishedPapers;
+---
+
+{(papersToShow.length > 0 || (!alwaysSelectedOnly && underReviewPapers.length > 0)) && (
+  <section>
+    <h2>
+      {site.cv.publicationsHeading}
+      {alwaysSelectedOnly ? (
+        ` (${selectedCount})`
+      ) : (
+        <>
+          {" ("}
+          <span data-mode="cv-only">{allCount}</span>
+          <span data-mode="resume-only" hidden>{selectedCount}</span>
+          {")"}
+        </>
+      )}
+    </h2>
+    {papersToShow.length > 0 && (
+      <ol class="pub-list">
+        {papersToShow.map((p) => {
+          const linkUrl = p.doi ? `https://doi.org/${p.doi}` : p.paperUrl;
+          return (
+            <li data-mode={!alwaysSelectedOnly && !p.selected ? "cv-only" : undefined}>
+              {p.authors.map((author, i) => (
+                <>
+                  {author === p.myName ? <strong>{author}</strong> : author}
+                  {i < p.authors.length - 1 ? ", " : ""}
+                </>
+              ))}
+              {". "}
+              {linkUrl ? (
+                <a href={linkUrl} target="_blank" rel="noopener noreferrer">{p.title}</a>
+              ) : (
+                p.title
+              )}
+              {". "}
+              {[p.venue, p.year].filter(Boolean).join(", ")}
+              {p.award && <span class="pub-award"> &middot; {p.award}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    )}
+    {!alwaysSelectedOnly && underReviewPapers.length > 0 && (
+      <div data-mode="cv-only">
+        <h3>{site.cv.underReviewHeading}</h3>
+        <ul class="pub-list">
+          {underReviewPapers.map((p) => (
+            <li>
+              {p.authors.map((author, i) => (
+                <>
+                  {author === p.myName ? <strong>{author}</strong> : author}
+                  {i < p.authors.length - 1 ? ", " : ""}
+                </>
+              ))}
+              {". "}
+              {p.title}
+              {p.venue && `. ${p.venue}`}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  section {
+    margin-block: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-family: var(--font-ui);
+    color: var(--color-muted);
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  .pub-list {
+    margin: 0;
+    padding-left: 1.3rem;
+  }
+
+  .pub-list li {
+    margin-bottom: 0.9rem;
+  }
+
+  .pub-award {
+    color: var(--color-muted);
+  }
+</style>

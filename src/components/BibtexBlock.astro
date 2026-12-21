@@ -1,0 +1,61 @@
+---
+import site from "../data/site.json";
+
+interface Props {
+  bibtex: string | null;
+}
+
+const { bibtex } = Astro.props;
+---
+
+{bibtex && (
+  <>
+    <button class="btn" type="button" data-copy-bibtex={bibtex}>{site.ui.bibtex}</button>
+    <span class="visually-hidden" role="status" aria-live="polite" data-bibtex-status></span>
+    <p class="copy-error" data-bibtex-error hidden>{site.ui.copyFailed}</p>
+    <pre class="bibtex-fallback" data-bibtex-fallback hidden><code>{bibtex}</code></pre>
+  </>
+)}
+
+<style>
+  .btn {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text);
+    background: none;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    min-height: var(--touch-target);
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .copy-error {
+    flex-basis: 100%;
+    margin: 0.6rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .bibtex-fallback {
+    flex-basis: 100%;
+    margin: 0.5rem 0 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: all;
+  }
+</style>

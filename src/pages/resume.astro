@@ -1,0 +1,345 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib/url";
+import profile from "../data/profile.json";
+import site from "../data/site.json";
+import CvEducationSection from "../components/cv/CvEducationSection.astro";
+import CvExperienceSection from "../components/cv/CvExperienceSection.astro";
+import CvPublicationsSection from "../components/cv/CvPublicationsSection.astro";
+import CvProjectsSection from "../components/cv/CvProjectsSection.astro";
+import CvSkillsSection from "../components/cv/CvSkillsSection.astro";
+import CvAwardsSection from "../components/cv/CvAwardsSection.astro";
+import CvServiceSection from "../components/cv/CvServiceSection.astro";
+
+const links = [
+  { label: site.ui.links.email, href: profile.links.email ? `mailto:${profile.links.email}` : null, external: false },
+  { label: site.ui.links.resumePdf, href: profile.links.cvPdf, external: true },
+  { label: site.ui.links.scholar, href: profile.links.scholar, external: true },
+  { label: site.ui.links.orcid, href: profile.links.orcid, external: true },
+  { label: site.ui.links.github, href: profile.links.github, external: true },
+  { label: site.ui.links.linkedin, href: profile.links.linkedin, external: true },
+].filter((l) => l.href);
+
+const roleTabs = site.resume.roleTabs;
+
+const mlSlugs = [
+  "fraudgraph",
+  "multimodal-ad-quality-scorer",
+  "healthcare-claims-fraud-anomaly-detection",
+  "smart-pdf-quality-security-tester",
+];
+const dsSlugs = [
+  "healthcare-claims-fraud-anomaly-detection",
+  "bayesian-marketing-spend-optimization",
+  "log-analytics-pipeline-aws",
+  "mclust-gene-expression-clustering",
+];
+
+// A PDF only becomes downloadable once a real file is placed at this path;
+// until then the button is silently omitted rather than linking to nothing.
+function pdfHref(role: string, mode: "resume" | "cv"): string | null {
+  const filename = `${role}-${mode}.pdf`;
+  const onDisk = path.join(process.cwd(), "public", "resume", filename);
+  return fs.existsSync(onDisk) ? withBase(`/resume/${filename}`) : null;
+}
+---
+
+<BaseLayout title={`Resume | ${profile.name}`} description={`Resume and curriculum vitae for ${profile.name}.`}>
+  <div class="reading-column page-pad">
+    <p class="eyebrow">{site.resume.eyebrow}</p>
+    <h1>{site.resume.heading}</h1>
+    <p class="name">{profile.name}</p>
+    {links.length > 0 && (
+      <p class="links-row">
+        {links.map((link, i) => (
+          <>
+            <a
+              href={link.href!}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+            >
+              {link.label}
+            </a>
+            {i < links.length - 1 ? " · " : ""}
+          </>
+        ))}
+      </p>
+    )}
+
+    <div class="view-controls" role="group" aria-label="View resume by role">
+      {roleTabs.map((r) => (
+        <button
+          type="button"
+          class="tab-cell"
+          data-role-tab={r.key}
+          aria-pressed={r.key === "research" ? "true" : "false"}
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+    <div class="view-controls" role="group" aria-label="Resume or full CV">
+      <button type="button" class="tab-cell" data-mode-tab="resume" aria-pressed="false">{site.resume.resumeModeLabel}</button>
+      <button type="button" class="tab-cell" data-mode-tab="cv" aria-pressed="true">{site.resume.cvModeLabel}</button>
+    </div>
+
+    <div class="role-panel" data-role="research">
+      <CvPublicationsSection alwaysSelectedOnly={false} />
+      <CvExperienceSection />
+      <CvEducationSection />
+      <CvAwardsSection />
+      <CvServiceSection />
+      <CvSkillsSection />
+      {(pdfHref("research", "resume") || pdfHref("research", "cv")) && (
+        <p class="download-pdf">
+          {pdfHref("research", "resume") && (
+            <a class="btn" href={pdfHref("research", "resume")!} data-mode="resume-only" hidden download>{site.resume.downloadPdf}</a>
+          )}
+          {pdfHref("research", "cv") && (
+            <a class="btn" href={pdfHref("research", "cv")!} data-mode="cv-only" download>{site.resume.downloadPdf}</a>
+          )}
+        </p>
+      )}
+    </div>
+
+    <div class="role-panel" data-role="ml-engineering" hidden>
+      <CvExperienceSection />
+      <CvProjectsSection slugs={mlSlugs} />
+      <CvSkillsSection />
+      <CvPublicationsSection alwaysSelectedOnly={true} />
+      <CvEducationSection />
+      {(pdfHref("ml-engineering", "resume") || pdfHref("ml-engineering", "cv")) && (
+        <p class="download-pdf">
+          {pdfHref("ml-engineering", "resume") && (
+            <a class="btn" href={pdfHref("ml-engineering", "resume")!} data-mode="resume-only" hidden download>{site.resume.downloadPdf}</a>
+          )}
+          {pdfHref("ml-engineering", "cv") && (
+            <a class="btn" href={pdfHref("ml-engineering", "cv")!} data-mode="cv-only" download>{site.resume.downloadPdf}</a>
+          )}
+        </p>
+      )}
+    </div>
+
+    <div class="role-panel" data-role="data-science" hidden>
+      <CvExperienceSection />
+      <CvProjectsSection slugs={dsSlugs} />
+      <CvSkillsSection />
+      <CvEducationSection />
+      <CvPublicationsSection alwaysSelectedOnly={true} />
+      {(pdfHref("data-science", "resume") || pdfHref("data-science", "cv")) && (
+        <p class="download-pdf">
+          {pdfHref("data-science", "resume") && (
+            <a class="btn" href={pdfHref("data-science", "resume")!} data-mode="resume-only" hidden download>{site.resume.downloadPdf}</a>
+          )}
+          {pdfHref("data-science", "cv") && (
+            <a class="btn" href={pdfHref("data-science", "cv")!} data-mode="cv-only" download>{site.resume.downloadPdf}</a>
+          )}
+        </p>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline src={withBase("/cv-view.js")}></script>
+
+<style>
+  h1 {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  }
+
+  .eyebrow {
+    margin-top: 1.5rem;
+  }
+
+  .name {
+    font-family: var(--font-ui);
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .links-row {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    margin-top: 0.5rem;
+  }
+
+  .view-controls {
+    margin: 1.25rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 320px;
+    border: 1px solid var(--color-rule);
+  }
+
+  .view-controls:last-of-type {
+    margin-bottom: 1.5rem;
+  }
+
+  .tab-cell {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: none;
+    border-right: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0.6rem 0.75rem;
+    min-height: var(--touch-target);
+    cursor: pointer;
+    margin: -1px 0 0 -1px;
+  }
+
+  .tab-cell:hover {
+    color: var(--color-accent);
+  }
+
+  .tab-cell[aria-pressed="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .download-pdf {
+    margin-top: 0.5rem;
+  }
+
+  .btn {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text);
+    background: none;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.35rem 0.75rem;
+    min-height: var(--touch-target);
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  @media print {
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.skip-link) {
+      display: none !important;
+    }
+
+    :global(.view-controls),
+    :global(.download-pdf),
+    :global(.eyebrow) {
+      display: none !important;
+    }
+
+    :global(body) {
+      background: #fff !important;
+      font-size: 9.5pt !important;
+      line-height: 1.35 !important;
+    }
+
+    :global(*) {
+      color: #000 !important;
+    }
+
+    :global(a) {
+      text-decoration: underline;
+    }
+
+    :global(a[href^="http"])::after {
+      content: " (" attr(href) ")";
+      font-size: 0.75em;
+    }
+
+    :global(.reading-column) {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+
+    :global(.page-pad) {
+      padding-block: 0 !important;
+    }
+
+    :global(h1) {
+      font-size: 1.3rem !important;
+      margin: 0 0 0.1rem !important;
+    }
+
+    :global(h2) {
+      font-size: 1rem !important;
+      margin: 0.9rem 0 0.4rem !important;
+      padding-bottom: 0.2rem !important;
+    }
+
+    :global(h3) {
+      font-size: 0.85rem !important;
+      margin: 0.5rem 0 0.3rem !important;
+    }
+
+    :global(.name) {
+      margin: 0 !important;
+    }
+
+    :global(.links-row) {
+      margin-top: 0.15rem !important;
+    }
+
+    :global(section) {
+      margin-block: 0.6rem !important;
+    }
+
+    :global(.entry) {
+      margin-bottom: 0.6rem !important;
+    }
+
+    :global(.entry-meta) {
+      margin-top: 0.05rem !important;
+    }
+
+    :global(.bullets),
+    :global(.metrics) {
+      margin-top: 0.2rem !important;
+    }
+
+    :global(.bullets li),
+    :global(.metrics li) {
+      margin-bottom: 0.05rem !important;
+    }
+
+    :global(.tags) {
+      margin-top: 0.2rem !important;
+    }
+
+    :global(.pub-list) {
+      margin-top: 0 !important;
+    }
+
+    :global(.pub-list li) {
+      margin-bottom: 0.4rem !important;
+    }
+
+    :global(.plain-list li) {
+      padding-block: 0.25rem !important;
+    }
+
+    :global(.skills dt) {
+      margin-top: 0.4rem !important;
+    }
+
+    :global(.skills dd) {
+      margin-top: 0.05rem !important;
+    }
+
+    :global(.entry),
+    :global(.pub-list li),
+    :global(.plain-list li) {
+      page-break-inside: avoid;
+    }
+  }
+</style>

@@ -1,0 +1,3059 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/url";
+import { bold, stripMarkup } from "../../lib/richtext";
+import projectsData from "../../data/projects.json";
+import projectDetailsData from "../../data/projectDetails.json";
+import profile from "../../data/profile.json";
+import site from "../../data/site.json";
+import type { Project, ProjectDetail } from "../../lib/types";
+
+const projectDetails = projectDetailsData as Record<string, ProjectDetail>;
+const allProjects = projectsData as Project[];
+
+export function getStaticPaths() {
+  const details = projectDetailsData as Record<string, ProjectDetail>;
+  return Object.keys(details).map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const detail = projectDetails[slug as string];
+const project = allProjects.find((p) => p.slug === slug);
+const title = project?.title ?? slug;
+const lastStep = detail.film ? detail.film.steps.length - 1 : 0;
+
+const filmSpans: { year: string; start: number; end: number }[] = [];
+if (detail.film) {
+  let i = 0;
+  while (i < detail.film.steps.length) {
+    const yearIndex = detail.film.steps[i].yearIndex;
+    let j = i;
+    while (j + 1 < detail.film.steps.length && detail.film.steps[j + 1].yearIndex === yearIndex) j++;
+    filmSpans.push({ year: detail.film.years[yearIndex], start: i, end: j });
+    i = j + 1;
+  }
+}
+
+const hybrid = detail.hybridFilm;
+const hybridCells = hybrid ? Array.from({ length: hybrid.counts.total }, (_, i) => i + 1) : [];
+
+type StripKey = "flatRag" | "graphAlone" | "hybrid";
+const hybridStrips: { key: StripKey; label: string; count: number; colorClass: string }[] = hybrid
+  ? (["flatRag", "graphAlone", "hybrid"] as StripKey[]).map((key) => {
+      const labels: Record<StripKey, string> = {
+        flatRag: "Flat RAG",
+        graphAlone: "Graph alone",
+        hybrid: "Hybrid (graph + tickets)",
+      };
+      const colorClasses: Record<StripKey, string> = {
+        flatRag: "is-neutral",
+        graphAlone: "is-neutral",
+        hybrid: "is-hybrid",
+      };
+      return { key, label: labels[key], count: hybrid.counts[key], colorClass: colorClasses[key] };
+    })
+  : [];
+
+const hybridPhases = hybrid
+  ? [
+      {
+        label: "Independent retrieval",
+        text: `Searched alone, flat text finds ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions and the graph finds ${hybrid.counts.graphAlone}.`,
+      },
+      {
+        label: "Combining the evidence",
+        text: "The graph and ticket evidence are combined into one path toward an answer.",
+      },
+      {
+        label: "Answer retrieval",
+        text: `${hybrid.savea.answer} Evidence comes from the ${hybrid.savea.ticketId} ticket.`,
+      },
+      {
+        label: "Hybrid benchmark",
+        text: `Combined, graph and ticket evidence cover all ${hybrid.counts.hybrid} of ${hybrid.counts.total} questions.`,
+      },
+      {
+        label: "Research conclusion",
+        text: `Complementary retrieval provides sufficient evidence for all ${hybrid.counts.total} questions.`,
+      },
+    ]
+  : [];
+
+const compression = detail.compressionFilm;
+const fmtInt = (n: number) => n.toLocaleString("en-US");
+const fmtAcc = (correct: number, total: number) => `${((correct / total) * 100).toFixed(2)}% (${correct}/${total})`;
+
+// Eight representative hidden neurons stand in for the baseline's 128.
+// Indices 3 and 4 (the middle two) are the ones structured pruning keeps,
+// so the compressed network's two neurons line up at the same height.
+const compKeptIdx = [3, 4];
+const compYShift = 14; // leaves room above the boxes for one shared CLIP label
+const compInputY = [100, 112, 124, 136].map((y) => y + compYShift);
+const compBaselineHiddenY = [88, 101, 114, 127, 140, 153, 166, 179].map((y) => y + compYShift);
+const compCompressedHiddenY = compKeptIdx.map((i) => compBaselineHiddenY[i]);
+const compOutputY = [96, 128, 160, 192].map((y) => y + compYShift);
+const compBaselineX = { input: 35, hidden: 139, output: 243 };
+const compCompressedX = { input: 377, hidden: 481, output: 585 };
+
+type CompLine = { x1: number; y1: number; y2: number; hiddenIdx: number };
+const compBaselineInputLines: CompLine[] = compBaselineHiddenY.flatMap((hy, hIdx) =>
+  compInputY.map((iy) => ({ x1: compBaselineX.input, y1: iy, y2: hy, hiddenIdx: hIdx }))
+);
+const compBaselineOutputLines: CompLine[] = compBaselineHiddenY.flatMap((hy, hIdx) =>
+  compOutputY.map((oy) => ({ x1: compBaselineX.output, y1: oy, y2: hy, hiddenIdx: hIdx }))
+);
+const compCompressedInputLines: CompLine[] = compCompressedHiddenY.flatMap((hy, hIdx) =>
+  compInputY.map((iy) => ({ x1: compCompressedX.input, y1: iy, y2: hy, hiddenIdx: hIdx }))
+);
+const compCompressedOutputLines: CompLine[] = compCompressedHiddenY.flatMap((hy, hIdx) =>
+  compOutputY.map((oy) => ({ x1: compCompressedX.output, y1: oy, y2: hy, hiddenIdx: hIdx }))
+);
+
+const compClasses = [
+  { key: "approved", label: "Approved", cls: "approved" },
+  { key: "violation", label: "Policy violation", cls: "violation" },
+  { key: "misleading", label: "Misleading", cls: "misleading" },
+  { key: "lowquality", label: "Low quality", cls: "lowquality" },
+];
+
+const compConclusionText = compression
+  ? `The compressed head retains all four classification outputs with ${compression.reductionPct}% fewer parameters.`
+  : "";
+
+const compressionPhases = compression
+  ? [
+      {
+        label: "The original classifier",
+        captionLabel: "The original classifier.",
+        text: `Frozen CLIP embeddings pass through ${compression.baseline.hiddenDim} hidden units to produce four classification outputs.`,
+      },
+      {
+        label: "Structured pruning",
+        captionLabel: "Structured pruning.",
+        text: `Removing ${compression.reductionPct}% of the hidden units eliminates their associated connections.`,
+      },
+      {
+        label: "A smaller classifier",
+        captionLabel: "A smaller classifier.",
+        text: `The hidden layer is reduced from ${compression.baseline.hiddenDim} to ${compression.compressed.hiddenDim} units, while all four classification outputs are preserved.`,
+      },
+      {
+        label: "Compression benchmark",
+        captionLabel: "Compression benchmark.",
+        text: "Substantially fewer parameters and a smaller model file, with comparable test accuracy.",
+      },
+      {
+        label: "Research conclusion",
+        captionLabel: compConclusionText,
+        text: "",
+      },
+    ]
+  : [];
+
+// FraudGraph's research film: a transaction record feeds a branching
+// transaction network (the largest, central element), which feeds a
+// learned representation and a classification output, joined by straight
+// black arrows so the whole thing reads as one mechanism. Each visual
+// zone (the transaction record, the network, the representation and
+// classifier) is its own small, fixed-coordinate SVG, so every node,
+// edge, feature cell and box has a deliberately defined position rather
+// than depending on how HTML text happens to wrap; the three zones are
+// arranged by fixed percentage shares (25% / 45% / 30%), stacking on
+// narrow widths so the network keeps a legible size on a phone rather
+// than being squeezed to a fixed fraction of an already-narrow screen.
+// Verified against the live repository (github.com/Niveditha-04/Fraudgraph)
+// and the original Elliptic paper (Weber et al. 2019): GraphSAGE is two
+// stacked SAGEConv layers (mean aggregation); the raw Elliptic graph is
+// directed by payment flow, but both GraphSAGE and the baseline are
+// evaluated with edges converted to undirected for message passing, so
+// the network here draws plain undirected connections rather than
+// implying payments running backwards. The Elliptic transaction graph has
+// 165 node features. 93 of them describe the transaction itself; the
+// other 72 are precomputed one-hop neighbourhood statistics (min, max,
+// standard deviation and correlation of the neighbouring transactions'
+// own features), already present in the same feature vector the baseline
+// uses. GraphSAGE does not introduce neighbourhood information where
+// there was none; it replaces those fixed, one-hop statistics with a
+// learned, multi-hop aggregation. All features are anonymized with no
+// published real-world meaning, so the transaction record shows that
+// real, verified feature count rather than inventing names, amounts,
+// dates or a transaction id. No held-out prediction probability is shown,
+// since none was extracted from the project; the classification output is
+// schematic only.
+const experiment = detail.experimentFilm;
+
+// One shared set of fixed percentage shares and node sizes, used by both
+// the frontmatter below and nothing else: every position in this film is
+// computed from these few numbers, never guessed independently per element.
+const EXP_SHARE = { card: 25, network: 45, repr: 30 };
+const EXP_NET_VB = { w: 640, h: 420 };
+
+const EXP_NODE_R = 13;
+const EXP_DISTANT_R = 8;
+const EXP_TARGET_R = 25;
+
+const EXP_TARGET = { id: 0, x: 330, y: 210 };
+// Five direct neighbours, at irregular angles and distances, each then
+// forking into one or two further transactions: a branching, organic
+// neighbourhood, never a symmetrical star or a grid.
+const expNeighbors = [
+  { id: 1, x: 170, y: 90 },
+  { id: 2, x: 110, y: 225 },
+  { id: 3, x: 190, y: 355 },
+  { id: 4, x: 470, y: 320 },
+  { id: 5, x: 480, y: 95 },
+];
+const expDistantNodes = [
+  { id: 6, x: 55, y: 45, parent: 1 },
+  { id: 7, x: 70, y: 150, parent: 1 },
+  { id: 8, x: 25, y: 165, parent: 2 },
+  { id: 9, x: 35, y: 295, parent: 2 },
+  { id: 10, x: 115, y: 400, parent: 3 },
+  { id: 11, x: 290, y: 395, parent: 3 },
+  { id: 12, x: 580, y: 370, parent: 4 },
+  { id: 13, x: 595, y: 260, parent: 4 },
+  { id: 14, x: 600, y: 50, parent: 5 },
+  { id: 15, x: 420, y: 30, parent: 5 },
+];
+const expNodes = [EXP_TARGET, ...expNeighbors, ...expDistantNodes];
+const expNodeById = Object.fromEntries(expNodes.map((n) => [n.id, n]));
+
+// Target-to-neighbour connections, the ones the aggregation step travels
+// along, each paired with its neighbour's own id for the sequential reveal.
+const expTargetEdgePairs = expNeighbors.map((n) => [EXP_TARGET.id, n.id]);
+// Each distant node's single connection back to its own neighbour.
+const expDistantEdgePairs = expDistantNodes.map((n) => [n.parent, n.id]);
+const expNeighborIndexById = Object.fromEntries(expNeighbors.map((n, i) => [n.id, i]));
+function expEdgeFrom(pair) {
+  const a = expNodeById[pair[0]];
+  const b = expNodeById[pair[1]];
+  return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+}
+const expTargetEdges = expTargetEdgePairs.map(expEdgeFrom);
+const expDistantEdges = expDistantEdgePairs.map(expEdgeFrom);
+
+// Two signal sets travel from each neighbour to the target along its own
+// existing connection, one for each of GraphSAGE's two message-passing
+// layers: the first carries a neighbour's own original features, the
+// second carries its representation after it has already gathered its
+// own neighbours (see the distant-node signals below), so the target's
+// second update genuinely reflects two-hop information, not a repeat.
+const expSignalsHop1 = expNeighbors.map((n) => ({
+  path: `M${n.x},${n.y} L${EXP_TARGET.x},${EXP_TARGET.y}`,
+}));
+const expSignalsHop2 = expNeighbors.map((n) => ({
+  path: `M${n.x},${n.y} L${EXP_TARGET.x},${EXP_TARGET.y}`,
+}));
+
+// Two of the five neighbours are singled out to show the mechanism
+// concretely: a small feature strip beside each, fed by signals from its
+// own distant (two-hop) nodes before it sends an enriched signal onward.
+// The other three neighbours still aggregate the same way; only the
+// animation's spotlight is schematic, as the figure caption discloses.
+const EXP_SELECTED_NEIGHBOR_IDX = [0, 3];
+const expDistantToNeighborSignals = expDistantNodes.map((n) => {
+  const parent = expNodeById[n.parent];
+  return { path: `M${n.x},${n.y} L${parent.x},${parent.y}`, parentIndex: expNeighborIndexById[n.parent] };
+});
+
+const EXP_NEIGHBOR_STRIP_CELLS = 4;
+const EXP_NEIGHBOR_STRIP_CELL = { w: 17, h: 13, gap: 3 };
+function expNeighborStripCells(n) {
+  // Positioned above and to the side of the node, clear of its own edges.
+  const dir = n.y < EXP_TARGET.y ? -1 : 1;
+  const baseY = n.y + dir * 24 - (dir < 0 ? EXP_NEIGHBOR_STRIP_CELL.h : 0);
+  const totalW = EXP_NEIGHBOR_STRIP_CELLS * (EXP_NEIGHBOR_STRIP_CELL.w + EXP_NEIGHBOR_STRIP_CELL.gap) - EXP_NEIGHBOR_STRIP_CELL.gap;
+  const baseX = n.x - totalW / 2;
+  return Array.from({ length: EXP_NEIGHBOR_STRIP_CELLS }).map((_, i) => ({
+    x: baseX + i * (EXP_NEIGHBOR_STRIP_CELL.w + EXP_NEIGHBOR_STRIP_CELL.gap),
+    y: baseY,
+  }));
+}
+
+// The transaction card is its own small, fixed-coordinate SVG: a border,
+// a BTC icon, and a feature strip, all placed explicitly so nothing can
+// extend past the card's own border at any width. Verified against the
+// original Elliptic paper and the project's own preprocessing: of the
+// 165 input features, 93 describe the transaction itself (the paper's 94
+// local features, minus the time step, which this project's preprocessing
+// excludes) and 72 are precomputed one-hop neighbourhood statistics. The
+// strip shows that real split (6 cells to 4, the same ~56/44 ratio) rather
+// than ten identical cells, and sits right under the title, with no
+// empty middle, so the feature vector reads as the card's main content.
+const EXP_CARD_VB = { w: 280, h: 270 };
+const EXP_TX_FEATURE_CELLS = 10;
+const EXP_CARD_LOCAL_COUNT = 6;
+const EXP_CARD_GROUP_GAP = 7;
+// The icon sits beside the title, vertically centred on it, rather than
+// alone in the corner. The card keeps a tall viewBox (set below) so that
+// even where the title wraps to two lines at the card's narrowest real
+// rendered width, there is still clearance before the feature strip.
+const EXP_CARD_ICON = { cx: 16, cy: 19, r: 11 };
+const EXP_CARD_STRIP = { x: 20, y: 120, w: 240, h: 54, gap: 3 };
+const EXP_CARD_CELL_W =
+  (EXP_CARD_STRIP.w - (EXP_TX_FEATURE_CELLS - 1) * EXP_CARD_STRIP.gap - EXP_CARD_GROUP_GAP) / EXP_TX_FEATURE_CELLS;
+function expCardCellX(i) {
+  const extra = i >= EXP_CARD_LOCAL_COUNT ? EXP_CARD_GROUP_GAP : 0;
+  return EXP_CARD_STRIP.x + i * (EXP_CARD_CELL_W + EXP_CARD_STRIP.gap) + extra;
+}
+
+// The learned representation and classifier share one small, fixed SVG,
+// stacked vertically so the embedding strip can be wide and prominent
+// rather than squeezed beside the classifier box: the strip populates
+// cell by cell as aggregation reaches the target, and only once it has
+// fully formed does the arrow to the classifier, and the box itself,
+// appear.
+const EXP_REPR_VB = { w: 300, h: 326 };
+const expRepresentationCells = [
+  "#d5d9dd",
+  "#b8bdc2",
+  "#d5d9dd",
+  "#8fb3b0",
+  "#5f9b96",
+  "#205b65",
+  "#3d7d78",
+  "#205b65",
+];
+const EXP_REPR_STRIP = { x: 20, y: 86, w: 260, h: 50, gap: 3 };
+const EXP_REPR_CELL_W =
+  (EXP_REPR_STRIP.w - (expRepresentationCells.length - 1) * EXP_REPR_STRIP.gap) / expRepresentationCells.length;
+function expReprCellX(i) {
+  return EXP_REPR_STRIP.x + i * (EXP_REPR_CELL_W + EXP_REPR_STRIP.gap);
+}
+const EXP_CLASSIFIER_BOX = { x: 70, y: 190, w: 160, h: 92 };
+
+const expRatio = experiment ? experiment.gnn.score / experiment.baseline.score : 0;
+const expResultText = experiment
+  ? `GraphSAGE improves held-out AUC-PR from ${experiment.baseline.score.toFixed(3)} to ${experiment.gnn.score.toFixed(3)}.`
+  : "";
+const expRatioText = experiment ? `${expRatio.toFixed(2)}\u00d7` : "";
+
+// AUC-PR is bounded in [0, 1] by definition, so the benchmark uses that
+// fixed, shared scale rather than one derived from the two scores: both
+// bars plot directly against it, with ticks at 0, 0.5 and 1.0.
+const expBaselinePct = experiment ? experiment.baseline.score * 100 : 0;
+const expGnnPct = experiment ? experiment.gnn.score * 100 : 0;
+
+const expPhases = experiment
+  ? [
+      { label: "Transaction features" },
+      { label: "Neighbourhood aggregation" },
+      { label: "Learned representation" },
+      { label: "Experimental result" },
+    ]
+  : [];
+---
+
+<BaseLayout title={`${title} | ${profile.name}`} description={stripMarkup(detail.intro)}>
+  <div class="index-column page-pad project-page-pad">
+    <div class="split-row hero-row">
+      <div>
+        <p class="eyebrow"><a href={withBase("/projects")}>{site.projects.eyebrow}</a></p>
+        <h1 class="split-heading" set:html={bold(detail.heading)} />
+      </div>
+      <div>
+        <p class="split-lede">{detail.intro}</p>
+        <dl class="stat-row">
+          <div>
+            <dt>Stack</dt>
+            <dd>
+              {detail.stack.map((item) => (
+                <span class="stack-line">{item}</span>
+              ))}
+            </dd>
+          </div>
+          {detail.status && (
+          <div>
+            <dt>Status</dt>
+            <dd>{detail.status}</dd>
+          </div>
+          )}
+          {detail.year && (
+            <div>
+              <dt>Year</dt>
+              <dd>{detail.year}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+
+    {project?.coverVideo ? (
+      <video
+        class="project-cover project-cover-video"
+        aria-hidden="true"
+        muted
+        playsinline
+        loop
+        preload="metadata"
+        poster={withBase(project.coverVideo.poster)}
+      >
+        <source src={withBase(project.coverVideo.webm)} type="video/webm" />
+        <source src={withBase(project.coverVideo.mp4)} type="video/mp4" />
+      </video>
+    ) : project?.coverImage ? (
+      <div class="project-cover project-cover-image" aria-hidden="true">
+        <img class="cover-base" src={withBase(project.coverImage)} alt="" />
+      </div>
+    ) : (
+      <canvas
+        class="project-cover"
+        aria-hidden="true"
+        data-cover-base={project?.cover?.base ?? "#1b1340"}
+        data-cover-mid={project?.cover?.mid ?? "#6d3fb5"}
+        data-cover-highlight={project?.cover?.highlight ?? "#e3a85e"}
+        data-cover-fallback={withBase(`/images/cover/${project?.cover ? slug : "default"}.webp`)}
+      ></canvas>
+    )}
+
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">The idea</h2>
+      </div>
+      <div>
+        <p class="body-text">{detail.idea}</p>
+
+        {detail.film && (
+        <div class="walkthrough-col">
+        <div class="walkthrough-rule"></div>
+        <div class="walkthrough-header">
+          <h2 class="split-subheading">{detail.walkthroughHeading}</h2>
+          <span class="walkthrough-kicker">Film</span>
+        </div>
+        <figure class="walkthrough" data-film>
+        <div class="stepper">
+          <div class="stepper-track">
+            {detail.film.steps.map((step, i) => (
+              <div
+                class={`stepper-node${i === lastStep ? " is-active" : i < lastStep ? " is-past" : ""}`}
+                data-step-node
+                data-step-index={i}
+              >
+                <span class="stepper-dot"></span>
+                <span class="stepper-stage">{step.stage}</span>
+              </div>
+            ))}
+          </div>
+          <div class="timeline-band">
+            {filmSpans.map((span) => (
+              <span class="timeline-span" style={`grid-column: ${span.start + 1} / ${span.end + 2}`}>{span.year}</span>
+            ))}
+          </div>
+        </div>
+
+        <div class="film-stage">
+            <svg class={`film-panel${lastStep === 0 ? " is-active" : ""}`} data-film-panel data-step-index="0" viewBox="0 36 700 140" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect x="78" y="88" width="110" height="50" rx="6" class="film-card film-box" data-film-card data-card-index="0" />
+              <rect x="72" y="82" width="110" height="50" rx="6" class="film-card film-box" data-film-card data-card-index="1" />
+              <rect x="66" y="76" width="110" height="50" rx="6" class="film-card film-box" data-film-card data-card-index="2" />
+              <rect x="60" y="70" width="110" height="50" rx="6" class="film-card film-box" data-film-card data-card-index="3" />
+              <g class="film-card" data-film-card data-card-index="4">
+                <text x="68" y="86" text-anchor="start" class="film-label-tiny">Income</text>
+                <text x="68" y="98" text-anchor="start" class="film-label-tiny">Credit history</text>
+                <text x="68" y="110" text-anchor="start" class="film-label-tiny">Loan amount</text>
+              </g>
+              <text x="124" y="166" text-anchor="middle" class="film-label-muted">2012&#8211;2013 loans</text>
+              <path d="M198 104 H260" class="film-arrow film-arrow-draw film-arrow-draw-64" data-film-arrow marker-end="url(#film-arrowhead-0)" />
+              <rect x="260" y="50" width="360" height="110" class="film-box" />
+              <text x="440" y="72" text-anchor="middle" class="film-label">Model</text>
+              <line x1="420" y1="96" x2="470" y2="96" class="film-learn-line" data-film-learn-line />
+              <line x1="420" y1="120" x2="580" y2="120" class="film-learn-line" data-film-learn-line />
+              <line x1="420" y1="144" x2="520" y2="144" class="film-learn-line" data-film-learn-line />
+              <defs>
+                <marker id="film-arrowhead-0" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                  <path d="M0,0 L9,4.5 L0,9 Z" class="film-arrowhead-fill" />
+                </marker>
+              </defs>
+            </svg>
+
+            <svg class={`film-panel${lastStep === 1 ? " is-active" : ""}`} data-film-panel data-step-index="1" viewBox="0 30 700 120" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <text x="646" y="56" text-anchor="end" class="film-label">99.5% approved</text>
+              <rect x="40" y="80" width="620" height="28" class="film-box" />
+              <rect x="40" y="80" width="616.9" height="28" class="film-fill" data-film-fill />
+              <line x1="656.9" y1="65" x2="656.9" y2="115" class="film-cutoff-line is-locked" data-film-cutoff />
+              <text x="660" y="132" text-anchor="end" class="film-label-muted film-callout" data-film-callout>0.5% declined</text>
+            </svg>
+
+            <svg class={`film-panel${lastStep === 2 ? " is-active" : ""}`} data-film-panel data-step-index="2" viewBox="0 0 700 260" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="90" width="120" height="80" class="film-box film-box-flow" data-film-box="loan" />
+              <text x="70" y="136" text-anchor="middle" class="film-label">Loan</text>
+              <path d="M130 130 H185" class="film-arrow film-arrow-draw film-arrow-draw-55 is-drawn" data-film-arrow="0" marker-end="url(#film-arrowhead-2)" />
+              <rect x="185" y="90" width="120" height="80" class="film-box film-box-flow" data-film-box="score" />
+              <text x="245" y="136" text-anchor="middle" class="film-label">Score</text>
+              <path d="M305 130 H360" class="film-arrow film-arrow-draw film-arrow-draw-55 is-drawn" data-film-arrow="1" marker-end="url(#film-arrowhead-2)" />
+              <rect x="360" y="90" width="160" height="80" class="film-box film-box-flow" data-film-box="cutoff" />
+              <text x="440" y="136" text-anchor="middle" class="film-label">Locked cutoff</text>
+              <path d="M520 120 L590 75" class="film-arrow film-arrow-draw film-arrow-draw-83 is-drawn" data-film-arrow="2" marker-end="url(#film-arrowhead-2)" />
+              <text x="595" y="25" text-anchor="middle" class="film-label-muted film-label-small">score at or below cutoff</text>
+              <g class="film-branch is-hit" data-film-approved>
+                <rect x="590" y="40" width="110" height="70" class="film-box film-box-tint-approved" />
+                <text x="645" y="81" text-anchor="middle" class="film-label">Approved</text>
+              </g>
+              <path d="M520 140 L590 185" class="film-arrow film-arrow-draw film-arrow-draw-83 is-drawn" data-film-arrow="3" marker-end="url(#film-arrowhead-2)" />
+              <text x="615" y="247" text-anchor="middle" class="film-label-muted film-label-small">score above cutoff</text>
+              <g class="film-branch is-hit" data-film-declined>
+                <rect x="590" y="150" width="110" height="70" class="film-box film-box-tint-declined" />
+                <text x="645" y="191" text-anchor="middle" class="film-label">Declined</text>
+              </g>
+              <defs>
+                <marker id="film-arrowhead-2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                  <path d="M0,0 L9,4.5 L0,9 Z" class="film-arrowhead-fill" />
+                </marker>
+              </defs>
+            </svg>
+
+            <svg class={`film-panel${lastStep === 3 ? " is-active" : ""}`} data-film-panel data-step-index="3" viewBox="0 5 700 255" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <line x1="60" y1="55" x2="60" y2="200" class="film-reference-line" />
+              <line x1="40" y1="200" x2="520" y2="200" class="film-baseline" />
+              <line x1="60" y1="200" x2="60" y2="206" class="film-lane" />
+              <line x1="500" y1="200" x2="500" y2="206" class="film-lane" />
+              <line x1="60" y1="80" x2="500" y2="80" class="film-lane" />
+              <line x1="60" y1="130" x2="500" y2="130" class="film-lane" />
+              <line x1="60" y1="180" x2="500" y2="180" class="film-lane" />
+              <circle cx="436.2" cy="80" r="6" class="film-dot" data-film-dot="0" />
+              <text x="448.2" y="74" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="0">Scorecard 0.671</text>
+              <circle cx="453.8" cy="130" r="6" class="film-dot" data-film-dot="1" />
+              <text x="465.8" y="124" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="1">LendingClub grade 0.679</text>
+              <circle cx="471.4" cy="180" r="6" class="film-dot" data-film-dot="2" />
+              <text x="483.4" y="174" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="2">LightGBM 0.687</text>
+              <text x="60" y="226" text-anchor="middle" class="film-label-muted film-label-small">0.50</text>
+              <text x="60" y="250" text-anchor="middle" class="film-label-muted film-label-small">chance</text>
+              <text x="500" y="226" text-anchor="middle" class="film-label-muted film-label-small">0.70</text>
+            </svg>
+
+            <svg class={`film-panel${lastStep === 4 ? " is-active" : ""}`} data-film-panel data-step-index="4" viewBox="0 15 700 190" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <line x1="30" y1="170" x2="670" y2="170" class="film-baseline" />
+              <rect x="200" y="69.4" width="100" height="100.6" class="film-bar" data-film-bar="expected-base" />
+              <rect x="200" y="50" width="100" height="19.4" class="film-bar-red" data-film-bar="expected-top" />
+              <text x="250" y="42" text-anchor="middle" class="film-label">$276.2M</text>
+              <text x="250" y="188" text-anchor="middle" class="film-label-muted">Expected</text>
+              <rect x="430" y="69.4" width="100" height="100.6" class="film-bar" data-film-bar="realized" />
+              <text x="480" y="61.4" text-anchor="middle" class="film-label">$231.6M</text>
+              <text x="480" y="188" text-anchor="middle" class="film-label-muted">Realized</text>
+              <line x1="300" y1="69.4" x2="430" y2="69.4" class="film-connector is-in" data-film-connector />
+              <text x="365" y="40" text-anchor="middle" class="film-label film-gap-label is-in" data-film-gap-label>$44.6M gap</text>
+            </svg>
+
+            <svg class={`film-panel${lastStep === 5 ? " is-active" : ""}`} data-film-panel data-step-index="5" viewBox="0 0 700 240" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <g class="film-intro-group">
+                <line x1="30" y1="170" x2="670" y2="170" class="film-baseline" />
+                <rect x="200" y="69.4" width="100" height="100.6" class="film-bar" />
+                <rect x="200" y="50" width="100" height="19.4" class="film-bar-red" data-film-lift-source />
+                <text x="250" y="42" text-anchor="middle" class="film-label">$276.2M</text>
+                <text x="250" y="188" text-anchor="middle" class="film-label-muted">Expected</text>
+                <rect x="430" y="69.4" width="100" height="100.6" class="film-bar" />
+                <text x="480" y="61.4" text-anchor="middle" class="film-label">$231.6M</text>
+                <text x="480" y="188" text-anchor="middle" class="film-label-muted">Realized</text>
+                <line x1="300" y1="69.4" x2="430" y2="69.4" class="film-connector is-in" />
+              </g>
+              <rect x="200" y="50" width="100" height="19.4" class="film-bar-red film-lift" data-film-lift />
+              <g class="film-breakdown-group">
+                <text x="322" y="20" text-anchor="middle" class="film-label">$44.6M gap</text>
+                <rect x="252" y="40" width="140" height="73.7" class="film-gap-slice" data-film-slice="0" />
+                <rect x="252" y="113.7" width="140" height="43.6" class="film-gap-slice" data-film-slice="1" />
+                <rect x="252" y="157.3" width="140" height="24.7" class="film-gap-slice" data-film-slice="2" />
+                <rect x="252" y="182" width="140" height="18" class="film-gap-slice" data-film-slice="3" />
+                <g class="film-row" data-film-row="0">
+                  <line x1="392" y1="76.85" x2="408" y2="76.85" class="film-leader" />
+                  <text x="413" y="81" text-anchor="start" class="film-label-muted">More defaults $21.9M</text>
+                </g>
+                <g class="film-row" data-film-row="1">
+                  <line x1="392" y1="135.5" x2="408" y2="135.5" class="film-leader" />
+                  <text x="413" y="139.5" text-anchor="start" class="film-label-muted">Early payback $12.9M</text>
+                </g>
+                <g class="film-row" data-film-row="2">
+                  <line x1="392" y1="169.65" x2="408" y2="169.65" class="film-leader" />
+                  <text x="413" y="173.65" text-anchor="start" class="film-label-muted">Bigger losses per default $7.3M</text>
+                </g>
+                <g class="film-row" data-film-row="3">
+                  <line x1="392" y1="191" x2="408" y2="191" class="film-leader" />
+                  <text x="413" y="195" text-anchor="start" class="film-label-muted">Not explained $2.4M</text>
+                </g>
+                <text x="322" y="222" text-anchor="middle" class="film-label-muted film-label-small">parts rounded</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="film-narration">
+            <p class="walkthrough-caption" data-film-caption aria-live="polite">
+              <strong data-film-caption-label>{detail.film.steps[lastStep].stage}.</strong> <span data-film-caption-text>{detail.film.steps[lastStep].text}</span>
+            </p>
+            <p class="walkthrough-tag" data-film-tag hidden={!detail.film.steps[lastStep].tag}>{detail.film.steps[lastStep].tag}</p>
+          </div>
+          <p class="walkthrough-note" data-film-note>{detail.film.steps[lastStep].note}</p>
+
+          <p class="walkthrough-takeaway" data-film-takeaway hidden={lastStep !== detail.film.steps.length - 1}>{detail.film.takeaway}</p>
+
+          <p class="walkthrough-result" data-film-result hidden={lastStep !== detail.film.steps.length - 1}><strong>Result.</strong> {detail.film.result}</p>
+
+          <div class="walkthrough-controls">
+            <button type="button" class="film-toggle" data-film-toggle data-state="again" aria-label="Replay">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
+              <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
+            </button>
+            <div class="film-track" role="group" aria-label="Jump to a step">
+              {detail.film.steps.map((step, i) => (
+                <button type="button" class={`film-tick${i <= lastStep ? " is-past" : ""}`} data-film-tick data-step-index={i} aria-label={`Show ${step.stage}`}></button>
+              ))}
+            </div>
+            <span class="film-position" data-film-position>{lastStep + 1} / {detail.film.steps.length}</span>
+          </div>
+
+          <figcaption><span class="figure-number">Fig. 1</span> {detail.figureCaption}</figcaption>
+
+          <ul hidden>
+            {detail.film.steps.map((step) => (
+              <li data-step-caption-label={step.stage} data-step-caption-text={step.text} data-step-caption-tag={step.tag} data-step-caption-note={step.note}></li>
+            ))}
+          </ul>
+        </figure>
+        </div>
+        )}
+      </div>
+    </div>
+
+    {hybrid && (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{detail.whyHeading}</h2>
+      </div>
+      <div>
+        <p class="body-text" set:html={bold(detail.why)} />
+        <figure class="walkthrough hybrid-film" data-hybrid-film>
+          <div class="walkthrough-rule"></div>
+          <div class="walkthrough-header">
+            <h3 class="hybrid-title">Complementary retrieval in TicketGraph</h3>
+            <span class="walkthrough-kicker">Film</span>
+          </div>
+
+          <div class="hybrid-canvas" data-hybrid-canvas>
+            <svg class="hybrid-svg" data-hybrid-svg viewBox="0 0 480 180" role="img" aria-label={`A diagram. Customer SAVEA filed ticket ${hybrid.savea.ticketId}, which references order ${hybrid.savea.orderId}. ${hybrid.savea.excerpt} Graph and ticket evidence combine to answer, ${hybrid.savea.answer} Flat text retrieval alone finds evidence for ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions, the graph alone finds ${hybrid.counts.graphAlone}, and hybrid retrieval finds all ${hybrid.counts.hybrid}.`}>
+              <defs>
+                <marker id="hybrid-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path class="hybrid-arrowhead-fill" d="M0,0L10,5L0,10Z" />
+                </marker>
+                <marker id="hybrid-arrowhead-answer" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path class="hybrid-arrowhead-fill hybrid-arrowhead-fill-answer is-shown" data-answer-arrowhead d="M0,0L10,5L0,10Z" />
+                </marker>
+              </defs>
+
+              <text class="hybrid-heading" x="0" y="10">Graph (structured)</text>
+              <text class="hybrid-heading" x="326" y="10">Tickets (unstructured)</text>
+
+              <path class="hybrid-link-base" data-link="filed" d="M76,46 L110,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" x="93" y="38">FILED</text>
+
+              <path class="hybrid-link-base" data-link="references" d="M176,46 L246,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" x="211" y="38">REFERENCES</text>
+
+              <g class="hybrid-node" data-node="customer">
+                <rect class="hybrid-node-rect" x="0" y="26" width="76" height="40" rx="0" />
+                <text class="hybrid-node-text" x="38" y="42">Customer</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" x="38" y="56">SAVEA</text>
+              </g>
+              <g class="hybrid-node" data-node="ticket">
+                <rect class="hybrid-node-rect" x="110" y="26" width="66" height="40" rx="0" />
+                <text class="hybrid-node-text" x="143" y="42">Ticket</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" x="143" y="56">{hybrid.savea.ticketId}</text>
+              </g>
+              <g class="hybrid-node" data-node="order">
+                <rect class="hybrid-node-rect" x="246" y="26" width="60" height="40" rx="0" />
+                <text class="hybrid-node-text" x="276" y="42">Order</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" x="276" y="56">{hybrid.savea.orderId}</text>
+              </g>
+
+              <g class="hybrid-ticket-row" data-ticket-row="match">
+                <rect class="hybrid-ticket-rect" x="326" y="26" width="154" height="26" rx="0" />
+                <rect class="hybrid-ticket-highlight is-shown" data-ticket-highlight="match" x="326" y="26" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" x="334" y="42"><tspan class="hybrid-ticket-id">{hybrid.savea.ticketId}</tspan><tspan> · {hybrid.savea.text}</tspan></text>
+              </g>
+              <g class="hybrid-ticket-row" data-ticket-row="other">
+                <rect class="hybrid-ticket-rect" x="326" y="56" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" x="334" y="72"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[0].id}</tspan><tspan> · {hybrid.ticketSamples[0].text}</tspan></text>
+              </g>
+              <g class="hybrid-ticket-row" data-ticket-row="other">
+                <rect class="hybrid-ticket-rect" x="326" y="86" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" x="334" y="102"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[1].id}</tspan><tspan> · {hybrid.ticketSamples[1].text}</tspan></text>
+              </g>
+
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-left" d="M143,66 L143,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-right" d="M403,112 L403,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="answer" d="M278,130 L278,142" marker-end="url(#hybrid-arrowhead-answer)" />
+
+              <g class="hybrid-answer is-shown" data-answer>
+                <rect class="hybrid-answer-rect" x="203" y="142" width="150" height="28" rx="0" />
+                <rect class="hybrid-answer-highlight" x="203" y="142" width="150" height="28" rx="0" />
+                <text class="hybrid-answer-text" x="278" y="160">{hybrid.savea.answer}</text>
+              </g>
+            </svg>
+
+            <div class="hybrid-evidence" data-evidence>
+              {hybridStrips.map((strip) => (
+                <div class={`hybrid-strip-row${strip.key === "hybrid" ? " is-emphasized" : ""}`} data-strip={strip.key}>
+                  <span class="hybrid-strip-label">{strip.label}</span>
+                  <span class="hybrid-strip-cells" aria-hidden="true">
+                    {hybridCells.map((n) => (
+                      <span class={`hybrid-cell${n <= strip.count ? ` is-lit ${strip.colorClass}` : ""}`} data-cell={n}></span>
+                    ))}
+                  </span>
+                  <span class="hybrid-strip-count">{strip.count} / {hybrid.counts.total}</span>
+                  {strip.key === "hybrid" && (
+                    <span class="hybrid-tick is-shown" data-hybrid-benchmark-tick aria-hidden="true">&#x2713;</span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <p class="walkthrough-caption hybrid-caption is-conclusion" data-hybrid-caption aria-live="polite">
+              <strong data-hybrid-caption-label></strong><span data-hybrid-caption-text>{hybridPhases[4].text}</span>
+            </p>
+
+            <p class="walkthrough-result is-revealed" data-hybrid-result><strong>Result.</strong> Complete evidence coverage, with 95.7% synthesized answer accuracy.</p>
+          </div>
+
+          <div class="walkthrough-controls">
+            <button type="button" class="film-toggle" data-hybrid-toggle data-state="again" aria-label="Replay">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
+              <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
+            </button>
+            <div class="film-track" role="group" aria-label="Jump to a part">
+              {hybridPhases.map((phase, i) => (
+                <button type="button" class="film-tick is-past" data-hybrid-tick data-phase-index={i} aria-label={`Show ${phase.label}`}></button>
+              ))}
+            </div>
+            <span class="film-position" data-hybrid-position>{hybridPhases.length} / {hybridPhases.length}</span>
+          </div>
+
+          <figcaption><span class="figure-number">Fig. 1</span> {detail.figureCaption}</figcaption>
+
+          <ul hidden>
+            {hybridPhases.map((phase) => (
+              <li data-phase-caption-label={phase.label} data-phase-caption-text={phase.text}></li>
+            ))}
+          </ul>
+        </figure>
+      </div>
+    </div>
+    )}
+
+    {compression && (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{detail.whyHeading}</h2>
+      </div>
+      <div>
+        <p class="body-text" set:html={bold(detail.why)} />
+        <figure class="walkthrough compression-film" data-compression-film>
+          <div class="walkthrough-rule"></div>
+          <div class="walkthrough-header">
+            <h3 class="hybrid-title">Model compression in Multimodal AdScorer</h3>
+            <span class="walkthrough-kicker">Film</span>
+          </div>
+
+          <div class="compression-canvas" data-compression-canvas>
+            <svg class="hybrid-svg compression-svg" data-compression-svg viewBox="0 0 620 248" role="img" aria-label={`A schematic diagram. The baseline classifier head, ${compression.baseline.hiddenDim} hidden units, ${fmtInt(compression.baseline.params)} parameters, is structurally pruned by ${compression.reductionPct} percent to a compressed head of ${compression.compressed.hiddenDim} hidden units, ${fmtInt(compression.compressed.params)} parameters. Both keep the same four classification outputs, approved, policy violation, misleading and low quality. Test accuracy is ${fmtAcc(compression.baseline.correct, compression.baseline.total)} for the baseline and ${fmtAcc(compression.compressed.correct, compression.compressed.total)} for the compressed head, within noise of each other on the same test ads.`}>
+              <defs>
+                <marker id="compression-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path class="hybrid-arrowhead-fill" d="M0,0L10,5L0,10Z" />
+                </marker>
+              </defs>
+
+              <text class="compression-legend-note" x="0" y="10">Schematic representation. Input and hidden units are illustrative, not drawn to scale.</text>
+
+              <g class="compression-legend" data-compression-legend>
+                {compClasses.map((c, i) => (
+                  <g transform={`translate(${i * 155}, 0)`}>
+                    <circle class={`compression-legend-dot compression-color-${c.cls}`} cx="4" cy="23" r="4" />
+                    <text class="compression-legend-text" x="12" y="26">{c.label}</text>
+                  </g>
+                ))}
+              </g>
+
+              <text class="compression-io-label" x="310" y="40">Frozen CLIP image and text embeddings, {compression.inputDim} dimensions</text>
+
+              <rect class="compression-box-rect" x="4" y="50" width="270" height="190" />
+              <text class="compression-box-title" x="139" y="68">Classifier head (baseline)</text>
+              <text class="compression-box-arch" x="139" y="82">{compression.inputDim} &#8594; {compression.baseline.hiddenDim} &#8594; 4</text>
+              <text class="compression-box-params" x="139" y="94">({fmtInt(compression.baseline.params)} parameters)</text>
+
+              {compInputY.map((iy) => (
+                <circle class="compression-io-dot" cx={compBaselineX.input} cy={iy} r="2.5" />
+              ))}
+
+              {compBaselineInputLines.map((l) => (
+                <line class="compression-link is-shown" data-compression-leg="in" data-hidden-idx={l.hiddenIdx} x1={l.x1} y1={l.y1} x2={compBaselineX.hidden} y2={l.y2} />
+              ))}
+              {compBaselineOutputLines.map((l) => (
+                <line class="compression-link is-shown" data-compression-leg="out" data-hidden-idx={l.hiddenIdx} x1={l.x1} y1={l.y1} x2={compBaselineX.hidden} y2={l.y2} />
+              ))}
+              {compBaselineHiddenY.map((hy, i) => (
+                <circle class="compression-hidden-dot" data-hidden-idx={i} cx={compBaselineX.hidden} cy={hy} r="5" />
+              ))}
+
+              {compOutputY.map((oy, i) => (
+                <circle class={`compression-output-dot is-colored compression-color-${compClasses[i].cls}`} data-compression-output cx={compBaselineX.output} cy={oy} r="5.5" />
+              ))}
+
+              <path class="compression-link-draw hybrid-link-base hybrid-link-draw is-drawn has-arrowhead" data-compression-prune-arrow d="M280,147 L338,147" marker-end="url(#compression-arrowhead)" />
+              <text class="compression-prune-label is-shown" data-compression-prune-label x="309" y="127">Structured</text>
+              <text class="compression-prune-label is-shown" data-compression-prune-label x="309" y="139">pruning ({compression.reductionPct}%)</text>
+
+              <g class="compression-build is-shown" data-compression-build>
+                <rect class="compression-mint-highlight" data-compression-mint x="356" y="58" width="250" height="18" />
+                <rect class="compression-box-rect" x="346" y="50" width="270" height="190" />
+                <text class="compression-box-title" x="481" y="68">Compressed head</text>
+                <text class="compression-box-arch" x="481" y="82">{compression.inputDim} &#8594; {compression.compressed.hiddenDim} &#8594; 4</text>
+                <text class="compression-box-params" x="481" y="94">({fmtInt(compression.compressed.params)} parameters)</text>
+
+                {compInputY.map((iy) => (
+                  <circle class="compression-io-dot" cx={compCompressedX.input} cy={iy} r="2.5" />
+                ))}
+
+                {compCompressedHiddenY.map((hy) => (
+                  <>
+                    {compCompressedInputLines.filter((l) => l.y2 === hy).map((l) => (
+                      <line class="compression-link compression-link-static" x1={l.x1} y1={l.y1} x2={compCompressedX.hidden} y2={l.y2} />
+                    ))}
+                    {compCompressedOutputLines.filter((l) => l.y2 === hy).map((l) => (
+                      <line class="compression-link compression-link-static" x1={l.x1} y1={l.y1} x2={compCompressedX.hidden} y2={l.y2} />
+                    ))}
+                    <circle class="compression-hidden-dot" cx={compCompressedX.hidden} cy={hy} r="5" />
+                  </>
+                ))}
+
+                {compOutputY.map((oy, i) => (
+                  <circle class={`compression-output-dot is-colored compression-color-${compClasses[i].cls}`} cx={compCompressedX.output} cy={oy} r="5.5" />
+                ))}
+              </g>
+            </svg>
+
+            <div class="compression-evidence" data-compression-evidence>
+              <div class="compression-table-wrap">
+              <table class="compression-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">Parameters</th>
+                    <th scope="col">File size</th>
+                    <th scope="col">Test accuracy</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-revealed" data-compression-row="baseline">
+                    <th scope="row">Baseline</th>
+                    <td>{fmtInt(compression.baseline.params)}</td>
+                    <td>{fmtInt(compression.baseline.fileBytes)} B</td>
+                    <td>{fmtAcc(compression.baseline.correct, compression.baseline.total)}</td>
+                  </tr>
+                  <tr class="is-highlighted" data-compression-row="compressed">
+                    <th scope="row">Compressed ({compression.reductionPct}%)</th>
+                    <td class="is-revealed" data-compression-cell="params">{fmtInt(compression.compressed.params)}</td>
+                    <td class="is-revealed" data-compression-cell="file">{fmtInt(compression.compressed.fileBytes)} B</td>
+                    <td class="is-revealed" data-compression-cell="accuracy">{fmtAcc(compression.compressed.correct, compression.compressed.total)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              </div>
+              <p class="walkthrough-note compression-note is-shown" data-compression-note>{compression.note}</p>
+            </div>
+
+            <p class="walkthrough-caption hybrid-caption compression-caption is-conclusion" data-compression-caption aria-live="polite">
+              <strong data-compression-caption-label>{compConclusionText}</strong><span data-compression-caption-text></span>
+            </p>
+
+            <p class="walkthrough-result is-revealed" data-compression-result><strong data-compression-result-label>Result.</strong><span data-compression-result-text>{` ${compression.reductionPct}% fewer classifier parameters, with comparable test accuracy.`}</span></p>
+          </div>
+
+          <div class="walkthrough-controls">
+            <button type="button" class="film-toggle" data-compression-toggle data-state="again" aria-label="Replay">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
+              <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
+            </button>
+            <div class="film-track" role="group" aria-label="Jump to a part">
+              {compressionPhases.map((phase, i) => (
+                <button type="button" class="film-tick is-past" data-compression-tick data-phase-index={i} aria-label={`Show ${phase.label}`}></button>
+              ))}
+            </div>
+            <span class="film-position" data-compression-position>{compressionPhases.length} / {compressionPhases.length}</span>
+          </div>
+
+          <figcaption><span class="figure-number">Fig. 1</span> {detail.figureCaption}</figcaption>
+
+          <ul hidden>
+            {compressionPhases.map((phase) => (
+              <li data-phase-caption-label={phase.captionLabel} data-phase-caption-text={phase.text}></li>
+            ))}
+          </ul>
+        </figure>
+      </div>
+    </div>
+    )}
+
+    {experiment && (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{detail.whyHeading}</h2>
+      </div>
+      <div>
+        <p class="body-text" set:html={bold(detail.why)} />
+        <figure class="walkthrough experiment-film" data-experiment-film>
+          <div class="walkthrough-rule"></div>
+          <div class="walkthrough-header">
+            <h3 class="hybrid-title">Learning from transaction networks</h3>
+            <span class="walkthrough-kicker">Film</span>
+          </div>
+
+          <div class="experiment-canvas" data-experiment-canvas>
+            <div class="experiment-main" data-experiment-main>
+              <div class="experiment-zone experiment-zone-card" style={`--exp-share:${EXP_SHARE.card}`}>
+                <div class="experiment-frame" style={`aspect-ratio:${EXP_CARD_VB.w}/${EXP_CARD_VB.h}`}>
+                  <svg class="experiment-frame-svg" viewBox={`0 0 ${EXP_CARD_VB.w} ${EXP_CARD_VB.h}`} preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="experiment-box-border" x="2" y="2" width={EXP_CARD_VB.w - 4} height={EXP_CARD_VB.h - 4} />
+                    <circle class="experiment-btc-circle" cx={EXP_CARD_ICON.cx} cy={EXP_CARD_ICON.cy} r={EXP_CARD_ICON.r} />
+                    <text class="experiment-btc-glyph" x={EXP_CARD_ICON.cx} y={EXP_CARD_ICON.cy + 5} text-anchor="middle">&#8383;</text>
+                    <g data-experiment-tx-feature-cells>
+                      {Array.from({ length: EXP_TX_FEATURE_CELLS }).map((_, i) => (
+                        <rect
+                          class={`experiment-tx-feature-cell ${i < EXP_CARD_LOCAL_COUNT ? "is-local" : "is-aggregated"}`}
+                          data-experiment-tx-feature-cell
+                          data-index={i}
+                          x={expCardCellX(i)}
+                          y={EXP_CARD_STRIP.y}
+                          width={EXP_CARD_CELL_W}
+                          height={EXP_CARD_STRIP.h}
+                        />
+                      ))}
+                    </g>
+                  </svg>
+                  <p
+                    class="experiment-overlay-text experiment-tx-title"
+                    style={`left:${((EXP_CARD_ICON.cx + EXP_CARD_ICON.r + 8) / EXP_CARD_VB.w) * 100}%;top:${((EXP_CARD_ICON.cy - 9) / EXP_CARD_VB.h) * 100}%;width:${((EXP_CARD_STRIP.x + EXP_CARD_STRIP.w - (EXP_CARD_ICON.cx + EXP_CARD_ICON.r + 8)) / EXP_CARD_VB.w) * 100}%;`}
+                  >
+                    Transaction <em>t</em>
+                  </p>
+                  <p
+                    class="experiment-overlay-text experiment-tx-caption"
+                    style={`left:${(EXP_CARD_STRIP.x / EXP_CARD_VB.w) * 100}%;top:${((EXP_CARD_STRIP.y + EXP_CARD_STRIP.h + 10) / EXP_CARD_VB.h) * 100}%;width:${(EXP_CARD_STRIP.w / EXP_CARD_VB.w) * 100}%;`}
+                  >
+                    93 local + 72 aggregated = {experiment.inputFeatures}
+                  </p>
+                </div>
+              </div>
+
+              <div class="experiment-arrow" data-experiment-arrow="1" aria-hidden="true">
+                <svg viewBox="0 0 32 16" preserveAspectRatio="none">
+                  <line x1="1" y1="8" x2="23" y2="8" />
+                  <path d="M17 2L25 8L17 14" />
+                </svg>
+              </div>
+
+              <div class="experiment-zone experiment-zone-network" style={`--exp-share:${EXP_SHARE.network}`}>
+                <div class="experiment-network-wrap">
+                  <svg
+                    class="experiment-svg"
+                    data-experiment-svg
+                    viewBox={`0 0 ${EXP_NET_VB.w} ${EXP_NET_VB.h}`}
+                    preserveAspectRatio="xMidYMid meet"
+                    role="img"
+                    aria-label="The target transaction and its branching neighbourhood of connected transactions. The connections are undirected, since GraphSAGE aggregates both incoming and outgoing neighbours. Two selected neighbours carry their own small feature strip, fed in turn by their own further connections, before every direct neighbour sends a signal to the target; a second round of signals, now carrying what the selected neighbours gathered, follows, and the target grows at each round as its representation updates, representing two rounds of neighbourhood aggregation."
+                  >
+                    <circle class="experiment-aggregation-halo" data-experiment-halo cx={EXP_TARGET.x} cy={EXP_TARGET.y} r="78" />
+
+                    <g data-experiment-distant-edges>
+                      {expDistantEdges.map((e) => (
+                        <line class="experiment-edge" data-experiment-edge data-kind="distant" x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} />
+                      ))}
+                    </g>
+                    <g data-experiment-target-edges>
+                      {expTargetEdges.map((e, i) => (
+                        <line class="experiment-edge" data-experiment-edge data-kind="target" data-index={i} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} />
+                      ))}
+                    </g>
+
+                    <g data-experiment-distant-nodes>
+                      {expDistantNodes.map((n) => (
+                        <circle
+                          class="experiment-node experiment-node-distant"
+                          data-experiment-node
+                          data-kind="distant"
+                          data-parent-index={expNeighborIndexById[n.parent]}
+                          cx={n.x}
+                          cy={n.y}
+                          r={EXP_DISTANT_R}
+                        />
+                      ))}
+                    </g>
+                    <g data-experiment-neighbor-nodes>
+                      {expNeighbors.map((n, i) => (
+                        <circle class="experiment-node experiment-node-neighbor" data-experiment-node data-kind="neighbor" data-index={i} cx={n.x} cy={n.y} r={EXP_NODE_R} />
+                      ))}
+                    </g>
+
+                    <g data-experiment-neighbor-strips>
+                      {EXP_SELECTED_NEIGHBOR_IDX.map((ni) => (
+                        <g data-experiment-neighbor-strip data-neighbor-index={ni}>
+                          {expNeighborStripCells(expNeighbors[ni]).map((c, ci) => (
+                            <rect
+                              class="experiment-neighbor-strip-cell"
+                              data-experiment-neighbor-strip-cell
+                              data-cell-index={ci}
+                              x={c.x}
+                              y={c.y}
+                              width={EXP_NEIGHBOR_STRIP_CELL.w}
+                              height={EXP_NEIGHBOR_STRIP_CELL.h}
+                            />
+                          ))}
+                        </g>
+                      ))}
+                    </g>
+
+                    <g data-experiment-distant-signals>
+                      {expDistantToNeighborSignals.map((s, i) => (
+                        <rect
+                          class="experiment-signal experiment-signal-distant"
+                          data-experiment-distant-signal
+                          data-index={i}
+                          data-parent-index={s.parentIndex}
+                          width="13"
+                          height="8"
+                          style={`offset-path: path('${s.path}')`}
+                        />
+                      ))}
+                    </g>
+
+                    <g data-experiment-signals-hop1>
+                      {expSignalsHop1.map((s, i) => (
+                        <rect class="experiment-signal" data-experiment-signal data-hop="1" data-index={i} width="16" height="10" style={`offset-path: path('${s.path}')`} />
+                      ))}
+                    </g>
+                    <g data-experiment-signals-hop2>
+                      {expSignalsHop2.map((s, i) => (
+                        <rect class="experiment-signal experiment-signal-hop2" data-experiment-signal data-hop="2" data-index={i} width="16" height="10" style={`offset-path: path('${s.path}')`} />
+                      ))}
+                    </g>
+
+                    <circle class="experiment-node experiment-node-target" data-experiment-target cx={EXP_TARGET.x} cy={EXP_TARGET.y} r={EXP_TARGET_R} />
+                  </svg>
+                  <p
+                    class="experiment-overlay-text experiment-target-label"
+                    style={`left:${(EXP_TARGET.x / EXP_NET_VB.w) * 100}%;top:${(EXP_TARGET.y / EXP_NET_VB.h) * 100}%;`}
+                    aria-hidden="true"
+                  >
+                    t
+                  </p>
+                </div>
+              </div>
+
+              <div class="experiment-arrow" data-experiment-arrow="2" aria-hidden="true">
+                <svg viewBox="0 0 32 16" preserveAspectRatio="none">
+                  <line x1="1" y1="8" x2="23" y2="8" />
+                  <path d="M17 2L25 8L17 14" />
+                </svg>
+              </div>
+
+              <div class="experiment-zone experiment-zone-repr" style={`--exp-share:${EXP_SHARE.repr}`}>
+                <div class="experiment-frame" style={`aspect-ratio:${EXP_REPR_VB.w}/${EXP_REPR_VB.h}`}>
+                  <svg class="experiment-frame-svg" viewBox={`0 0 ${EXP_REPR_VB.w} ${EXP_REPR_VB.h}`} preserveAspectRatio="none" aria-hidden="true">
+                    <g data-experiment-repr-cells>
+                      {expRepresentationCells.map((shade, i) => (
+                        <rect
+                          class="experiment-repr-cell"
+                          data-experiment-repr-cell
+                          data-index={i}
+                          x={expReprCellX(i)}
+                          y={EXP_REPR_STRIP.y}
+                          width={EXP_REPR_CELL_W}
+                          height={EXP_REPR_STRIP.h}
+                          fill={shade}
+                        />
+                      ))}
+                    </g>
+                    <g class="experiment-arrow-small" data-experiment-arrow="3">
+                      <line
+                        x1={EXP_REPR_STRIP.x + EXP_REPR_STRIP.w / 2}
+                        y1={EXP_REPR_STRIP.y + EXP_REPR_STRIP.h + 6}
+                        x2={EXP_REPR_STRIP.x + EXP_REPR_STRIP.w / 2}
+                        y2={EXP_CLASSIFIER_BOX.y - 8}
+                      />
+                      <path
+                        d={`M${EXP_REPR_STRIP.x + EXP_REPR_STRIP.w / 2 - 6} ${EXP_CLASSIFIER_BOX.y - 14}
+                            L${EXP_REPR_STRIP.x + EXP_REPR_STRIP.w / 2} ${EXP_CLASSIFIER_BOX.y - 8}
+                            L${EXP_REPR_STRIP.x + EXP_REPR_STRIP.w / 2 + 6} ${EXP_CLASSIFIER_BOX.y - 14}`}
+                      />
+                    </g>
+                    <rect class="experiment-score-box" data-experiment-score-box x={EXP_CLASSIFIER_BOX.x} y={EXP_CLASSIFIER_BOX.y} width={EXP_CLASSIFIER_BOX.w} height={EXP_CLASSIFIER_BOX.h} />
+                  </svg>
+                  <p
+                    class="experiment-overlay-text experiment-embedding-label"
+                    style={`left:${(EXP_REPR_STRIP.x / EXP_REPR_VB.w) * 100}%;top:${((EXP_REPR_STRIP.y - 44) / EXP_REPR_VB.h) * 100}%;width:${(EXP_REPR_STRIP.w / EXP_REPR_VB.w) * 100}%;`}
+                  >
+                    Learned embedding
+                  </p>
+                  <p
+                    class="experiment-overlay-text experiment-score-box-text"
+                    data-experiment-score-text
+                    style={`left:${(EXP_CLASSIFIER_BOX.x / EXP_REPR_VB.w) * 100}%;top:${(EXP_CLASSIFIER_BOX.y / EXP_REPR_VB.h) * 100}%;width:${(EXP_CLASSIFIER_BOX.w / EXP_REPR_VB.w) * 100}%;height:${(EXP_CLASSIFIER_BOX.h / EXP_REPR_VB.h) * 100}%;`}
+                  >
+                    Illicit score
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="experiment-stage-labels" data-experiment-stage-labels>
+              <p class="experiment-stage-label" style={`--exp-share:${EXP_SHARE.card}`}>Transaction features</p>
+              <p class="experiment-stage-label" style={`--exp-share:${EXP_SHARE.network}`}>Neighbourhood aggregation</p>
+              <p class="experiment-stage-label" style={`--exp-share:${EXP_SHARE.repr}`}>Learned representation</p>
+            </div>
+
+            <div class="experiment-benchmark-divider" data-experiment-benchmark-divider></div>
+
+            <div class="experiment-benchmark" data-experiment-benchmark>
+              <p class="experiment-eval-heading">Detection performance &middot; Elliptic transactions (AUC-PR)</p>
+              <div class="experiment-benchmark-rows">
+                <div class="experiment-benchmark-row" data-experiment-result-row="baseline">
+                  <span class="experiment-benchmark-name">{experiment.baseline.label}</span>
+                  <div class="experiment-benchmark-track">
+                    <div class="experiment-benchmark-bar experiment-benchmark-bar-baseline" data-experiment-benchmark-bar="baseline" data-target-pct={expBaselinePct}></div>
+                  </div>
+                  <div class="experiment-benchmark-value-cell">
+                    <span class="experiment-benchmark-value" data-experiment-benchmark-value="baseline">{experiment.baseline.score.toFixed(3)}</span>
+                  </div>
+                </div>
+                <div class="experiment-benchmark-row experiment-benchmark-row-gnn" data-experiment-result-row="gnn">
+                  <span class="experiment-benchmark-name">{experiment.gnn.label}</span>
+                  <div class="experiment-benchmark-track">
+                    <div class="experiment-benchmark-bar experiment-benchmark-bar-gnn" data-experiment-benchmark-bar="gnn" data-target-pct={expGnnPct}></div>
+                  </div>
+                  <div class="experiment-benchmark-value-cell">
+                    <span class="experiment-benchmark-value" data-experiment-benchmark-value="gnn">{experiment.gnn.score.toFixed(3)}</span>
+                    <span class="experiment-ratio" data-experiment-ratio>{expRatioText}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="experiment-benchmark-axis" data-experiment-benchmark-axis>
+                <span class="experiment-axis-label">0</span>
+                <span class="experiment-axis-label experiment-axis-label-mid">0.5</span>
+                <span class="experiment-axis-label experiment-axis-label-end">1.0</span>
+              </div>
+            </div>
+
+            <p class="walkthrough-result" data-experiment-result aria-live="polite">
+              <strong>Result:</strong> <span data-experiment-result-text>{expResultText}</span>
+            </p>
+          </div>
+
+          <div class="walkthrough-controls">
+            <button type="button" class="film-toggle" data-experiment-toggle data-state="again" aria-label="Replay">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
+              <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
+            </button>
+            <div class="film-track" role="group" aria-label="Jump to a part">
+              {expPhases.map((phase, i) => (
+                <button type="button" class="film-tick is-past" data-experiment-tick data-phase-index={i} aria-label={`Show ${phase.label}`}></button>
+              ))}
+            </div>
+            <span class="film-position" data-experiment-position>{expPhases.length} / {expPhases.length}</span>
+          </div>
+
+          <figcaption><span class="figure-number">Fig. 1</span> {detail.figureCaption}</figcaption>
+        </figure>
+      </div>
+    </div>
+    )}
+
+    {(hybrid || compression || experiment) && (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">What I built</h2>
+      </div>
+      <div>
+        <p class="body-text">{detail.designedIn}</p>
+      </div>
+    </div>
+    )}
+
+    {!hybrid && !compression && !experiment && (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">What I built</h2>
+      </div>
+      <div>
+        <p class="body-text">{detail.designedIn}</p>
+      </div>
+    </div>
+    )}
+
+    {!hybrid && !compression && !experiment && (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{detail.whyHeading}</h2>
+      </div>
+      <div>
+        <p class="body-text" set:html={bold(detail.why)} />
+      </div>
+    </div>
+    )}
+
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">Where it stops</h2>
+      </div>
+      <div>
+        <p class="body-text">{detail.howFarItGoes}</p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+{(detail.film || detail.hybridFilm || detail.compressionFilm || detail.experimentFilm) && <script is:inline src={withBase("/film-engine.js")}></script>}
+{detail.film && <script is:inline src={withBase("/project-film.js")}></script>}
+{detail.hybridFilm && <script is:inline src={withBase("/project-hybrid-film.js")}></script>}
+{detail.compressionFilm && <script is:inline src={withBase("/project-compression-film.js")}></script>}
+{detail.experimentFilm && <script is:inline src={withBase("/project-experiment-film.js")}></script>}
+<script is:inline src={withBase("/project-cover.js")}></script>
+
+<style>
+  @media (max-width: 1023.98px) {
+    .project-page-pad {
+      padding-top: 2.3rem;
+    }
+  }
+
+  .body-text {
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .stack-line {
+    display: block;
+  }
+
+  .project-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.9 / 1;
+    border-radius: 0;
+    margin-top: clamp(1.75rem, 1.47rem + 1.13vw, 2.5rem);
+    margin-bottom: clamp(5rem, 4rem + 5vw, 9rem);
+    background-color: #1b1340;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .project-cover-image {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover-base {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .project-cover-video {
+    object-fit: cover;
+    background-color: #1b1340;
+  }
+
+  .walkthrough-col {
+    margin-top: 1.5rem;
+  }
+
+  /* Section spacing a little tighter than the site-wide default, and each
+     section's left heading stays pinned beside its own content as the reader
+     scrolls, releasing once that section ends and the next one begins. */
+  .split-row:not(.hero-row) + .split-row:not(.hero-row) {
+    margin-top: clamp(3.5rem, 3rem + 3.5vw, 6.5rem);
+  }
+
+  @media (min-width: 1024px) {
+    .split-row:not(.hero-row) > :first-child {
+      position: sticky;
+      top: calc(var(--nav-height, 5.25rem) + 1rem);
+      align-self: start;
+    }
+  }
+
+  .walkthrough-rule {
+    border-top: 1px solid var(--color-text);
+  }
+
+  .walkthrough-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.25rem;
+  }
+
+  .walkthrough-header .split-subheading {
+    margin: 0;
+  }
+
+  .walkthrough-kicker {
+    flex-shrink: 0;
+    color: var(--color-muted);
+  }
+
+  .walkthrough {
+    margin: 0;
+    margin-top: 2rem;
+  }
+
+  .stepper {
+    margin-bottom: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  }
+
+  .stepper-track {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+  }
+
+  .stepper-node {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .stepper-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-text);
+    background: var(--color-bg);
+    transition: background var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .stepper-node.is-past .stepper-dot {
+    background: var(--color-text);
+  }
+
+  .stepper-node.is-active .stepper-dot {
+    background: var(--color-text);
+    box-shadow: 0 0 0 3px var(--color-rule);
+  }
+
+  .stepper-stage {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    transition: color var(--transition-fast);
+    white-space: nowrap;
+  }
+
+  .stepper-node.is-active .stepper-stage {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .timeline-band {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+    border-top: 1px solid var(--color-rule);
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .timeline-span {
+    text-align: center;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    border-top: 1px solid var(--color-rule);
+    margin-top: -0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  @media (max-width: 480px) {
+    .stepper-node .stepper-stage {
+      display: none;
+    }
+
+    .stepper-node.is-active .stepper-stage {
+      display: block;
+    }
+
+    .timeline-span {
+      font-size: 0.7rem;
+    }
+  }
+
+  .film-stage {
+    margin-bottom: 1.25rem;
+    aspect-ratio: 700 / 260;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .film-panel {
+    display: none;
+    width: 100%;
+    height: auto;
+  }
+
+  .film-panel.is-active {
+    display: block;
+  }
+
+  .film-no-transition,
+  .film-no-transition * {
+    transition: none !important;
+  }
+
+  .film-box {
+    fill: var(--color-bg);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .film-label {
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    font-weight: 400;
+    fill: var(--color-text);
+  }
+
+  .film-label-muted {
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    fill: var(--color-muted);
+  }
+
+  .film-label-small {
+    font-size: var(--text-body);
+  }
+
+  .film-label-tiny {
+    font-family: var(--font-ui);
+    font-size: 10px;
+    fill: var(--color-muted);
+  }
+
+  .film-box-flow {
+    transition: stroke 0.25s ease-out, stroke-width 0.25s ease-out, fill 0.25s ease-out, transform 0.25s ease-out;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .film-box-flow.is-current {
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+    fill: #4b2a861f;
+    transform: scale(1.035);
+  }
+
+  .film-arrow {
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .film-arrowhead-fill {
+    fill: var(--color-text);
+  }
+
+  .film-arrow-draw {
+    transition: stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .film-arrow-draw-64 {
+    stroke-dasharray: 64;
+    stroke-dashoffset: 64;
+  }
+
+  .film-arrow-draw-55 {
+    stroke-dasharray: 55;
+    stroke-dashoffset: 55;
+  }
+
+  .film-arrow-draw-83 {
+    stroke-dasharray: 83.2;
+    stroke-dashoffset: 83.2;
+  }
+
+  .film-arrow-draw.is-drawn {
+    stroke-dashoffset: 0;
+  }
+
+  .film-card {
+    opacity: 0;
+    transform: translate(-38px, -26px) scale(0.9);
+    transition: opacity 0.4s ease-out, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .film-card.is-in {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .film-learn-line {
+    stroke: var(--color-muted);
+    stroke-width: 1.5;
+    opacity: 0;
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .film-learn-line.is-in {
+    opacity: 0.6;
+  }
+
+  .film-fill {
+    fill: var(--color-text);
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .film-cutoff-line {
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    transition: x1 0.5s cubic-bezier(0.22, 1, 0.36, 1), x2 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      stroke-width 0.25s ease-out;
+  }
+
+  .film-cutoff-line.is-locked {
+    stroke-width: 2.5;
+  }
+
+  .film-callout {
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .film-callout.is-in {
+    opacity: 1;
+  }
+
+  .film-bar {
+    fill: var(--color-text);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    transition: y 0.5s cubic-bezier(0.22, 1, 0.36, 1), height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .film-baseline {
+    stroke: var(--color-rule);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .film-reference-line {
+    stroke: var(--color-muted);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .film-lane {
+    stroke: var(--color-rule);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .film-dot {
+    fill: var(--color-text);
+    transition: cx 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .film-dot-label {
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+  }
+
+  .film-dot-label.is-in {
+    opacity: 1;
+  }
+
+  .film-bar-red {
+    fill: var(--color-red-tint);
+    stroke: var(--color-red);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    transition: y 0.4s ease-out, height 0.4s ease-out, x 0.5s cubic-bezier(0.22, 1, 0.36, 1), width 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease-out;
+  }
+
+  .film-connector {
+    stroke: var(--color-muted);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .film-connector.is-in {
+    opacity: 1;
+  }
+
+  .film-leader {
+    stroke: var(--color-muted);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .film-lift {
+    opacity: 0;
+  }
+
+  .film-gap-label {
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+  }
+
+  .film-gap-label.is-in {
+    opacity: 1;
+  }
+
+  .film-intro-group {
+    opacity: 1;
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .film-breakdown-group {
+    opacity: 0;
+    transition: opacity 0.2s linear;
+  }
+
+  .film-panel.is-revealed .film-intro-group {
+    opacity: 0;
+  }
+
+  .film-panel.is-revealed .film-breakdown-group {
+    opacity: 1;
+  }
+
+  .film-gap-slice {
+    fill: var(--color-red-tint);
+    stroke: var(--color-red);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transform: translateY(-120px);
+    transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.55, 1), opacity 0.25s ease-out;
+  }
+
+  .film-gap-slice.is-dropped {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .film-row {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .film-row.is-in {
+    opacity: 1;
+  }
+
+  .film-box-tint-approved,
+  .film-box-tint-declined {
+    transition: fill 0.3s ease-out, stroke 0.3s ease-out;
+  }
+
+  [data-film-approved] .film-label,
+  [data-film-declined] .film-label {
+    transition: fill 0.3s ease-out;
+  }
+
+  [data-film-approved].is-hit .film-box-tint-approved {
+    fill: var(--color-green-tint);
+    stroke: var(--color-green);
+  }
+
+  [data-film-declined].is-hit .film-box-tint-declined {
+    fill: var(--color-red-tint);
+    stroke: var(--color-red);
+  }
+
+  [data-film-approved].is-hit .film-label,
+  [data-film-declined].is-hit .film-label {
+    fill: var(--color-text);
+  }
+
+  .walkthrough-caption {
+    margin: 0;
+    min-height: 2.4em;
+    color: var(--color-muted);
+  }
+
+  .walkthrough-caption strong {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .film-narration {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .film-narration .walkthrough-tag {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .walkthrough-takeaway {
+    margin: 1.25rem 0 0;
+    font-weight: 700;
+    color: var(--color-text);
+    opacity: 1;
+    transition: opacity 0.5s ease-out;
+  }
+
+  .walkthrough-takeaway:not(.is-revealed) {
+    opacity: 0;
+  }
+
+  .walkthrough-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .walkthrough-tag {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.2rem 0.6rem;
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-text);
+    border: 1px solid var(--color-text);
+    border-radius: 999px;
+    opacity: 1;
+    transition: opacity 0.35s ease-out;
+  }
+
+  .walkthrough-tag[hidden] {
+    display: none;
+  }
+
+  .walkthrough-tag:not(.is-shown) {
+    opacity: 0;
+  }
+
+  .walkthrough-note {
+    margin: 0.5rem 0 0;
+    min-height: 1.4em;
+    color: var(--color-muted);
+  }
+
+  .film-tick:focus-visible,
+  .film-toggle:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .film-toggle {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .film-toggle:hover {
+    opacity: 0.6;
+  }
+
+  .film-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    display: none;
+  }
+
+  .film-toggle[data-state="play"] .icon-play,
+  .film-toggle[data-state="pause"] .icon-pause,
+  .film-toggle[data-state="again"] .icon-again {
+    display: block;
+  }
+
+  .film-track {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+
+  .film-tick {
+    flex: 1;
+    min-width: 0;
+    height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+
+  .film-tick::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: var(--color-rule);
+    transition: background var(--transition-fast);
+  }
+
+  .film-tick.is-past::before {
+    background: var(--color-text);
+  }
+
+  .film-tick:hover::before {
+    background: var(--color-text);
+  }
+
+  .film-position {
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    font-weight: 400;
+    color: var(--color-muted);
+    min-width: 3em;
+    text-align: right;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film-toggle {
+      display: none;
+    }
+
+    .film-card {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .film-learn-line {
+      opacity: 0.6 !important;
+    }
+
+    .film-arrow-draw {
+      stroke-dashoffset: 0 !important;
+    }
+
+    .film-callout,
+    .film-dot-label,
+    .film-gap-label,
+    .film-connector {
+      opacity: 1 !important;
+    }
+
+    .film-intro-group,
+    .film-lift {
+      opacity: 0 !important;
+    }
+
+    .film-breakdown-group {
+      opacity: 1 !important;
+      transform: scale(1) !important;
+    }
+
+    .walkthrough-tag,
+    .walkthrough-takeaway,
+    .walkthrough-result {
+      opacity: 1 !important;
+    }
+
+    .hybrid-link-draw,
+    .hybrid-arrowhead-fill-answer,
+    .hybrid-ticket-highlight,
+    .hybrid-answer,
+    .hybrid-strip-row[data-strip="hybrid"],
+    .hybrid-cell,
+    .hybrid-tick {
+      transition: none !important;
+    }
+
+    .hybrid-tick {
+      opacity: 1 !important;
+    }
+
+    .hybrid-ticket-highlight.is-blinking {
+      animation: none !important;
+    }
+  }
+
+  .walkthrough-result {
+    margin: 1.5rem 0;
+    color: var(--color-muted);
+    opacity: 1;
+    transition: opacity 0.5s ease-out;
+  }
+
+  .walkthrough-result:not(.is-revealed) {
+    opacity: 0;
+  }
+
+  .walkthrough-result strong {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .walkthrough figcaption {
+    margin-top: 0;
+    font-size: var(--text-body);
+    color: var(--color-muted);
+  }
+
+  .figure-number {
+    color: var(--color-text);
+    margin-right: 0.5em;
+  }
+
+  .hybrid-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .hybrid-canvas {
+    margin-top: 1.25rem;
+  }
+
+  .hybrid-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .hybrid-heading {
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: var(--color-text);
+  }
+
+  .hybrid-link-label {
+    font-family: var(--font-ui);
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    fill: var(--color-muted);
+    text-anchor: middle;
+  }
+
+  .hybrid-link-base {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .hybrid-arrowhead-fill {
+    fill: var(--color-text);
+  }
+
+  .hybrid-arrowhead-fill-answer {
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .hybrid-arrowhead-fill-answer.is-shown {
+    opacity: 1;
+  }
+
+  .hybrid-link-draw {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    transition: stroke-dashoffset 0.5s ease-out;
+  }
+
+  .hybrid-link-draw.is-drawn {
+    stroke-dashoffset: 0;
+  }
+
+  .hybrid-link-draw[data-link="merge-left"] {
+    --len: 199;
+  }
+
+  .hybrid-link-draw[data-link="merge-right"] {
+    --len: 143;
+  }
+
+  .hybrid-link-draw[data-link="answer"] {
+    --len: 12;
+  }
+
+  .hybrid-node-rect {
+    fill: #fff;
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .hybrid-node-text {
+    font-family: var(--font-ui);
+    font-size: 10px;
+    fill: var(--color-muted);
+    text-anchor: middle;
+  }
+
+  .hybrid-node-text-strong {
+    font-weight: 700;
+    fill: var(--color-text);
+  }
+
+  .hybrid-ticket-rect {
+    fill: #fff;
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .hybrid-ticket-highlight {
+    fill: rgba(39, 140, 124, 0.16);
+    stroke: none;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+
+  .hybrid-ticket-highlight.is-shown {
+    opacity: 1;
+  }
+
+  @keyframes hybrid-ticket-blink {
+    0% {
+      opacity: 1;
+    }
+    40% {
+      opacity: 0.25;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .hybrid-ticket-highlight.is-blinking {
+    opacity: 1;
+    animation: hybrid-ticket-blink 0.5s ease-in-out;
+  }
+
+  .hybrid-ticket-text {
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    fill: var(--color-muted);
+  }
+
+  .hybrid-ticket-id {
+    font-weight: 700;
+    fill: var(--color-text);
+  }
+
+  .hybrid-answer {
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+  }
+
+  .hybrid-answer.is-shown {
+    opacity: 1;
+  }
+
+  .hybrid-answer-rect {
+    fill: #fff;
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .hybrid-answer-highlight {
+    fill: rgba(39, 140, 124, 0.18);
+    stroke: none;
+  }
+
+  .hybrid-answer-text {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--color-text);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  .hybrid-evidence {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .hybrid-strip-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hybrid-strip-row[data-strip="hybrid"] {
+    padding: 0.4rem 0.6rem;
+    margin: 0.1rem -0.6rem;
+    border-radius: 0;
+    transition: background-color 0.5s ease-out;
+  }
+
+  .hybrid-strip-row[data-strip="hybrid"].is-emphasized {
+    background: rgba(39, 140, 124, 0.08);
+  }
+
+  .hybrid-strip-label {
+    flex: 0 0 9.5rem;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .hybrid-strip-cells {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .hybrid-cell {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 14px;
+    border-radius: 0;
+    background: #E5E7EB;
+    transition: background-color 0.3s ease-out;
+  }
+
+  .hybrid-cell.is-lit.is-neutral {
+    background: #9299A3;
+  }
+
+  .hybrid-cell.is-lit.is-hybrid {
+    background: #278C7C;
+  }
+
+  .hybrid-strip-count {
+    flex: 0 0 auto;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-weight: 700;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .hybrid-tick {
+    flex: 0 0 auto;
+    font-size: 0.7em;
+    color: #278C7C;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .hybrid-tick.is-shown {
+    opacity: 1;
+  }
+
+  .hybrid-caption {
+    margin-top: 1.25rem;
+  }
+
+  .hybrid-caption.is-conclusion {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .compression-legend-note {
+    font-family: var(--font-ui);
+    font-size: 7px;
+    font-style: italic;
+    fill: var(--color-muted);
+  }
+
+  .compression-legend-text {
+    font-family: var(--font-ui);
+    font-size: 9px;
+    fill: var(--color-muted);
+  }
+
+  .compression-legend-dot.compression-color-approved,
+  .compression-output-dot.is-colored.compression-color-approved {
+    fill: var(--color-green);
+  }
+
+  .compression-legend-dot.compression-color-violation,
+  .compression-output-dot.is-colored.compression-color-violation {
+    fill: var(--color-red);
+  }
+
+  .compression-legend-dot.compression-color-misleading,
+  .compression-output-dot.is-colored.compression-color-misleading {
+    fill: var(--color-amber);
+  }
+
+  .compression-legend-dot.compression-color-lowquality,
+  .compression-output-dot.is-colored.compression-color-lowquality {
+    fill: var(--color-blue);
+  }
+
+  .compression-box-rect {
+    fill: #fff;
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .compression-box-title {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--color-text);
+    text-anchor: middle;
+  }
+
+  .compression-box-arch {
+    font-family: var(--font-ui);
+    font-size: 9px;
+    fill: var(--color-muted);
+    text-anchor: middle;
+  }
+
+  .compression-box-params {
+    font-family: var(--font-ui);
+    font-size: 8px;
+    fill: var(--color-muted);
+    text-anchor: middle;
+  }
+
+  .compression-io-dot {
+    fill: #fff;
+    stroke: var(--color-neutral-dark);
+    stroke-width: 1;
+  }
+
+  .compression-io-label {
+    font-family: var(--font-ui);
+    font-size: 7.5px;
+    fill: var(--color-muted);
+    text-anchor: middle;
+  }
+
+  .compression-hidden-dot {
+    fill: #fff;
+    stroke: var(--color-neutral-dark);
+    stroke-width: 1;
+    opacity: 1;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .compression-hidden-dot.is-pruned {
+    opacity: 0.18;
+  }
+
+  .compression-output-dot {
+    fill: #fff;
+    stroke: var(--color-text);
+    stroke-width: 1;
+    transition: fill 0.3s ease-out;
+  }
+
+  .compression-link {
+    fill: none;
+    stroke: var(--color-neutral-dark);
+    stroke-width: 0.75;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .compression-link.is-shown {
+    opacity: 1;
+  }
+
+  .compression-link.is-pruned {
+    opacity: 0.18;
+  }
+
+  .compression-link-static {
+    opacity: 1;
+  }
+
+  .compression-link-draw {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    transition: stroke-dashoffset 0.5s ease-out;
+  }
+
+  .compression-link-draw.is-drawn {
+    stroke-dashoffset: 0;
+  }
+
+  [data-compression-prune-arrow] {
+    --len: 58;
+    marker-end: none;
+  }
+
+  [data-compression-prune-arrow].has-arrowhead {
+    marker-end: url(#compression-arrowhead);
+  }
+
+  .compression-prune-label {
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-weight: 600;
+    fill: var(--color-muted);
+    text-anchor: middle;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .compression-prune-label.is-shown {
+    opacity: 1;
+  }
+
+  .compression-build {
+    opacity: 0;
+    transition: opacity 0.45s ease-out;
+  }
+
+  .compression-build.is-shown {
+    opacity: 1;
+  }
+
+  .compression-mint-highlight {
+    fill: rgba(39, 140, 124, 0.14);
+  }
+
+  .compression-canvas {
+    margin-top: 1.25rem;
+  }
+
+  .compression-evidence {
+    margin-top: 1.25rem;
+  }
+
+  .compression-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .compression-table {
+    width: 100%;
+    min-width: 300px;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+  }
+
+  .compression-table th,
+  .compression-table td {
+    text-align: right;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-weight: 400;
+    color: var(--color-text);
+  }
+
+  .compression-table thead th {
+    color: var(--color-muted);
+    font-weight: 600;
+    font-size: 0.8em;
+  }
+
+  .compression-table th[scope="row"],
+  .compression-table thead th:first-child {
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .compression-table tr[data-compression-row="baseline"] {
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .compression-table tr[data-compression-row="baseline"].is-revealed {
+    opacity: 1;
+  }
+
+  .compression-table td[data-compression-cell] {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .compression-table td[data-compression-cell].is-revealed {
+    opacity: 1;
+  }
+
+  .compression-table tr[data-compression-row="compressed"] {
+    transition: background-color 0.5s ease-out;
+  }
+
+  .compression-table tr[data-compression-row="compressed"].is-highlighted {
+    background: rgba(39, 140, 124, 0.08);
+  }
+
+  .compression-note {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .compression-note.is-shown {
+    opacity: 1;
+  }
+
+  .compression-caption {
+    margin-top: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease-out, margin-top 0.5s ease-out;
+  }
+
+  .compression-caption.is-conclusion {
+    margin-top: 1.25rem;
+    max-height: 6em;
+  }
+
+  [data-compression-result],
+  [data-experiment-result] {
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease-out, margin 0.5s ease-out, opacity 0.5s ease-out;
+  }
+
+  [data-compression-result].is-revealed,
+  [data-experiment-result].is-revealed {
+    margin: 1.5rem 0;
+    max-height: 4.5em;
+  }
+
+  /* FraudGraph's research film: one continuous canvas, not three
+     disconnected cards. A white canvas, black and graphite typography, and
+     a single deep teal accent reserved for the target transaction, its
+     active neighbourhood, the learned representation and the measured
+     result. Flat, sharp-cornered shapes throughout: no gradients, shadows
+     or glow effects anywhere in this figure. */
+  .experiment-film {
+    --exp-b: var(--text-body);
+    --exp-ink: #171717;
+    --exp-graphite: #4a4f55;
+    --exp-slate: #666666;
+    --exp-grey: #9196a0;
+    --exp-grey-light: #cdd1d5;
+    --exp-line: #171717;
+    --exp-accent: #205b65;
+    --exp-accent-soft: #8fb3af;
+    --exp-accent-halo: rgba(32, 91, 101, 0.1);
+  }
+
+  .experiment-canvas {
+    margin-top: 1.25rem;
+    container-type: inline-size;
+    container-name: experiment-flow;
+  }
+
+  /* Mobile-first: the transaction record, network and representation
+     stack, each taking the full column width so it stays legible on a
+     phone. The container query (keyed to this figure's own rendered
+     width) switches to one continuous horizontal row once there is
+     room, each zone's share fixed at --exp-share (25% / 45% / 30%,
+     computed once in the frontmatter and read here, never duplicated),
+     joined by thin black arrows so it reads as a single mechanism. */
+  .experiment-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .experiment-zone {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Each zone's own shapes (border, icon, feature cells) live in a small
+     SVG with a fixed viewBox, so every element inside has a deliberately
+     defined position and nothing can extend past the zone's border. */
+  .experiment-frame {
+    position: relative;
+    width: 100%;
+    /* Stacked (column) mode can offer a much wider column than this small
+       box needs; cap it so it does not stretch into a mostly empty
+       square, and center it. Row mode below overrides this. */
+    max-width: 420px;
+    margin-inline: auto;
+  }
+
+  .experiment-frame-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .experiment-box-border {
+    fill: #fff;
+    stroke: var(--exp-ink);
+    stroke-width: 3px;
+  }
+
+  .experiment-btc-circle {
+    fill: none;
+    stroke: var(--exp-ink);
+    stroke-width: 2.5px;
+  }
+
+  .experiment-btc-glyph {
+    font-family: var(--font-ui);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--exp-ink);
+  }
+
+  /* Text stays HTML, not SVG, positioned at the same fixed coordinates
+     as the shapes beneath it: SVG scales uniformly with the whole
+     figure, which would make labels unreadable at phone widths, while
+     HTML text keeps the site's own fluid type sizing at every width. */
+  .experiment-overlay-text {
+    position: absolute;
+    margin: 0;
+    font-family: var(--font-ui);
+    color: var(--exp-ink);
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .experiment-tx-title {
+    font-size: var(--exp-b);
+    font-weight: 600;
+  }
+
+  .experiment-tx-title em {
+    font-style: italic;
+  }
+
+  .experiment-tx-caption {
+    font-size: var(--text-small);
+    color: var(--exp-slate);
+  }
+
+  /* Centred on the target node itself, confirming it is the same
+     transaction t shown in the card, regardless of the node's own
+     growth during aggregation. */
+  .experiment-target-label {
+    transform: translate(-50%, -50%);
+    font-size: var(--text-small);
+    font-style: italic;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1;
+    width: auto;
+  }
+
+  /* Two shades for the real 93-local / 72-aggregated split verified
+     against the original Elliptic paper: aggregated cells get a muted
+     teal tint, since those features already carry precomputed one-hop
+     neighbourhood statistics, unlike the purely local ones beside them. */
+  .experiment-tx-feature-cell.is-local {
+    fill: var(--exp-grey-light);
+  }
+
+  .experiment-tx-feature-cell.is-aggregated {
+    fill: #c3d3d1;
+  }
+
+  .experiment-tx-feature-cell {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .experiment-tx-feature-cell.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-arrow {
+    flex: 0 0 auto;
+    align-self: center;
+    width: 1.6rem;
+    height: 0.9rem;
+    transform: rotate(90deg);
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .experiment-arrow.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-arrow svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--exp-ink);
+    stroke-width: 1.6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .experiment-arrow-small {
+    fill: none;
+    stroke: var(--exp-ink);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .experiment-arrow-small.is-shown {
+    opacity: 1;
+  }
+
+  @container experiment-flow (min-width: 620px) {
+    .experiment-main {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .experiment-zone {
+      width: auto;
+      flex: 0 1 calc(var(--exp-share) * 1%);
+    }
+
+    .experiment-frame {
+      max-width: none;
+    }
+
+    .experiment-arrow {
+      transform: none;
+    }
+  }
+
+  .experiment-network-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 640 / 420;
+  }
+
+  .experiment-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .experiment-aggregation-halo {
+    fill: var(--exp-accent-halo);
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+  }
+
+  .experiment-aggregation-halo.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-edge {
+    stroke: var(--exp-line);
+    stroke-width: 2.25px;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .experiment-edge.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-node {
+    opacity: 0;
+    transition: opacity 0.3s ease-out, fill 0.3s ease-out;
+  }
+
+  .experiment-node.is-shown {
+    opacity: 1;
+  }
+
+  /* Three shades mark the three neighbourhood levels: pale grey for the
+     two-hop distant nodes, mid grey warming to soft teal for one-hop
+     neighbours as they gather their own neighbours' information, and
+     full teal only once a neighbour is actively sending to the target. */
+  .experiment-node-neighbor {
+    fill: var(--exp-grey);
+    transition: opacity 0.3s ease-out, fill 0.3s ease-out;
+  }
+
+  .experiment-node-neighbor.is-enriched {
+    fill: var(--exp-accent-soft);
+  }
+
+  .experiment-node-neighbor.is-active {
+    fill: var(--exp-accent);
+  }
+
+  .experiment-node-distant {
+    fill: var(--exp-grey-light);
+    transition: opacity 0.3s ease-out, fill 0.3s ease-out;
+  }
+
+  .experiment-node-distant.is-active {
+    fill: var(--exp-accent-soft);
+  }
+
+  .experiment-node-target {
+    fill: var(--exp-accent);
+    stroke: #fff;
+    stroke-width: 0px;
+    r: 25px;
+    transition: opacity 0.3s ease-out, fill 0.3s ease-out, r 0.4s ease-out, stroke-width 0.3s ease-out;
+  }
+
+  /* The target grows once after each of GraphSAGE's two message-passing
+     layers, not once for merely being "highlighted": the first growth
+     follows its direct neighbours' original features arriving, the
+     second (with a thin ring marking the final, settled representation)
+     follows the selected neighbours' own enriched signals, which is when
+     two-hop information actually reaches the target. */
+  .experiment-node-target.is-updated-1 {
+    r: 29px;
+  }
+
+  .experiment-node-target.is-updated-2 {
+    r: 34px;
+    stroke-width: 2px;
+  }
+
+  .experiment-neighbor-strip-cell {
+    fill: var(--exp-grey-light);
+    opacity: 0;
+    transition: opacity 0.3s ease-out, fill 0.3s ease-out;
+  }
+
+  .experiment-neighbor-strip-cell.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-neighbor-strip-cell.is-enriched {
+    fill: var(--exp-accent-soft);
+  }
+
+  .experiment-signal {
+    fill: var(--exp-accent);
+    offset-anchor: center;
+    offset-distance: 0%;
+    offset-rotate: 0deg;
+    opacity: 0;
+    transition: offset-distance 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease-out;
+  }
+
+  .experiment-signal-distant {
+    fill: var(--exp-grey);
+    width: 13px;
+    height: 8px;
+  }
+
+  .experiment-signal.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-signal.is-arrived {
+    offset-distance: 100%;
+    opacity: 0;
+    transition: offset-distance 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease-out 0.45s;
+  }
+
+  .experiment-repr-cell {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .experiment-repr-cell.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-score-box {
+    fill: #fff;
+    stroke: var(--exp-ink);
+    stroke-width: 3px;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .experiment-score-box.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-score-box-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 0.3rem;
+    overflow-wrap: break-word;
+    font-size: var(--text-small);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .experiment-score-box-text.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-embedding-label {
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--exp-graphite);
+  }
+
+  .experiment-stage-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  /* A touch larger than a caption, since these are the figure's own
+     technical labels and should read clearly without extra paragraphs. */
+  .experiment-stage-label {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--exp-b);
+    font-weight: 600;
+    color: var(--exp-ink);
+  }
+
+  @container experiment-flow (min-width: 620px) {
+    .experiment-stage-labels {
+      flex-direction: row;
+      gap: 0.6rem;
+      align-items: flex-start;
+    }
+
+    .experiment-stage-label {
+      flex: 0 1 calc(var(--exp-share) * 1%);
+      min-width: 0;
+      min-height: calc(var(--exp-b) * 1.3 * 2);
+      text-align: center;
+    }
+  }
+
+  .experiment-benchmark-divider {
+    height: 1px;
+    margin: 1.25rem 0 1.25rem;
+    background: var(--exp-line);
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .experiment-benchmark-divider.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-benchmark {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.4s ease-out, max-height 0.4s ease-out;
+  }
+
+  .experiment-benchmark.is-shown {
+    max-height: 20rem;
+    opacity: 1;
+  }
+
+  .experiment-eval-heading {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-ui);
+    font-size: var(--exp-b);
+    font-weight: 600;
+    color: var(--exp-ink);
+  }
+
+  .experiment-benchmark-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .experiment-benchmark-row {
+    display: grid;
+    /* Fixed label and value-cell widths, never auto or minmax: each row
+       is its own independent grid, so an auto-sized column would size
+       to that row's own content and the two rows' tracks would drift
+       apart the moment one value cell holds more text than the other
+       (exactly what put the ratio beside the GraphSAGE value here). */
+    grid-template-columns: 10rem 1fr 11rem;
+    align-items: baseline;
+    gap: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .experiment-benchmark-row.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-benchmark-name {
+    font-family: var(--font-ui);
+    font-size: var(--exp-b);
+    color: var(--exp-graphite);
+  }
+
+  .experiment-benchmark-row-gnn .experiment-benchmark-name {
+    font-weight: 600;
+    color: var(--exp-accent);
+  }
+
+  .experiment-benchmark-track {
+    height: 1rem;
+    background: var(--exp-grey-light);
+  }
+
+  .experiment-benchmark-bar {
+    height: 100%;
+    width: 0%;
+    transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .experiment-benchmark-bar-baseline {
+    background: var(--exp-grey);
+  }
+
+  .experiment-benchmark-bar-gnn {
+    background: var(--exp-accent);
+  }
+
+  .experiment-benchmark-value-cell {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .experiment-benchmark-value {
+    font-family: var(--font-ui);
+    font-size: calc(var(--exp-b) * 1.6);
+    font-weight: 700;
+    color: var(--exp-ink);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .experiment-benchmark-value.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-benchmark-row-gnn .experiment-benchmark-value {
+    color: var(--exp-accent);
+  }
+
+  /* Sits beside the GraphSAGE row's own value, inside the same grid, so
+     the comparison reads as part of the benchmark rather than a separate
+     statistic repeated on its own line. */
+  .experiment-ratio {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: var(--exp-b);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--exp-accent);
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .experiment-ratio.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-benchmark-axis {
+    display: grid;
+    /* Same columns and gap as .experiment-benchmark-row, so the 0, 0.5
+       and 1.0 labels land exactly under the shared 0-1 AUC-PR scale. */
+    grid-template-columns: 10rem 1fr 11rem;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+
+  .experiment-axis-label {
+    grid-column: 2;
+    grid-row: 1;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--exp-slate);
+    justify-self: start;
+  }
+
+  .experiment-axis-label-mid {
+    justify-self: center;
+  }
+
+  .experiment-axis-label-end {
+    justify-self: end;
+  }
+
+  /* Below this container width the desktop label and value-cell columns
+     (10rem/11rem) leave no room at all for the track itself. Both grids
+     shrink together here, by the same amount, so the axis labels stay
+     aligned with the track under them. */
+  @container experiment-flow (max-width: 399.98px) {
+    .experiment-benchmark-row,
+    .experiment-benchmark-axis {
+      grid-template-columns: 5rem 1fr 5.5rem;
+      gap: 0.5rem;
+    }
+  }
+
+  /* Scoped to this film only: the shared .walkthrough-result/-controls
+     rules apply margin on both sides, which left an oversized gap here. */
+  .experiment-film .walkthrough-result {
+    margin-bottom: 0.75rem;
+  }
+
+  .experiment-film .walkthrough-controls {
+    margin-top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .compression-hidden-dot,
+    .compression-output-dot,
+    .compression-link,
+    .compression-link-draw,
+    .compression-prune-label,
+    .compression-build,
+    .compression-table tr[data-compression-row="baseline"],
+    .compression-table td[data-compression-cell],
+    .compression-note,
+    .experiment-tx-feature-cell,
+    .experiment-arrow,
+    .experiment-arrow-small,
+    .experiment-aggregation-halo,
+    .experiment-edge,
+    .experiment-node,
+    .experiment-node-target,
+    .experiment-signal,
+    .experiment-neighbor-strip-cell,
+    .experiment-repr-cell,
+    .experiment-score-box,
+    .experiment-score-box-text,
+    .experiment-benchmark-divider,
+    .experiment-benchmark,
+    .experiment-benchmark-row,
+    .experiment-benchmark-bar,
+    .experiment-benchmark-value,
+    .experiment-ratio {
+      transition-duration: 0.001ms;
+    }
+  }
+
+</style>

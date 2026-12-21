@@ -1,0 +1,92 @@
+---
+import { formatMonthYear } from "../../lib/format";
+import experienceData from "../../data/experience.json";
+import site from "../../data/site.json";
+import type { Experience } from "../../lib/types";
+
+const experience = (experienceData as Experience[]).sort((a, b) => a.order - b.order);
+
+function dateRange(startDate: string | null, endDate: string | null): string | null {
+  if (!startDate) return null;
+  const start = formatMonthYear(startDate);
+  const end = endDate ? formatMonthYear(endDate) : "Present";
+  return `${start} – ${end}`;
+}
+
+// Resume mode shows only the first 2 bullets per role; Full CV shows all.
+// The rest are rendered but tagged cv-only so the view script can hide them.
+const RESUME_BULLET_COUNT = 2;
+---
+
+{experience.length > 0 && (
+  <section>
+    <h2>{site.cv.experienceHeading}</h2>
+    {experience.map((e) => (
+      <div class="entry">
+        <p class="entry-title">
+          <strong>{e.title}</strong> · {e.org}
+          {e.team && ` (${e.team})`}
+        </p>
+        <p class="entry-meta">
+          {[e.location, dateRange(e.startDate, e.endDate)].filter(Boolean).join(" · ")}
+        </p>
+        {e.bullets.length > 0 && (
+          <ul class="bullets">
+            {e.bullets.map((b, i) => (
+              <li data-mode={i >= RESUME_BULLET_COUNT ? "cv-only" : undefined}>{b}</li>
+            ))}
+          </ul>
+        )}
+        {e.tags.length > 0 && <p class="tags" data-mode="cv-only">{e.tags.join(" · ")}</p>}
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  section {
+    margin-block: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .entry {
+    margin-bottom: 1.75rem;
+  }
+
+  .entry:last-child {
+    margin-bottom: 0;
+  }
+
+  .entry-title {
+    margin: 0;
+  }
+
+  .entry-meta {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .bullets {
+    margin: 0.6rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .bullets li {
+    margin-bottom: 0.3rem;
+  }
+
+  .tags {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-accent);
+  }
+</style>

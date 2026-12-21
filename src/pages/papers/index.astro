@@ -1,0 +1,158 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PaperLine from "../../components/PaperLine.astro";
+import { withBase } from "../../lib/url";
+import { bold, fillTemplate, numberToWords, paperLine } from "../../lib/richtext";
+import papersData from "../../data/papers.json";
+import awardsData from "../../data/awards.json";
+import profile from "../../data/profile.json";
+import site from "../../data/site.json";
+import type { Paper, AwardItem } from "../../lib/types";
+
+const papers = papersData as Paper[];
+const awards = awardsData as AwardItem[];
+const copyrights = awards.filter((a) => a.type === "copyright");
+const designs = awards.filter((a) => a.type === "design");
+
+const filters = site.papers.filters;
+
+function filterTags(paper: Paper): string {
+  const tags: string[] = [];
+  if (paper.selected) tags.push("selected");
+  if (paper.type) tags.push(paper.type);
+  if (paper.status === "under_review") tags.push("under-review");
+  return tags.join(" ");
+}
+
+function awardLine(item: AwardItem): string {
+  return item.context ? `**${item.title}**, ${item.context}.` : `**${item.title}**.`;
+}
+
+const publishedPapers = papers.filter((p) => p.status === "published");
+const publishedCount = publishedPapers.length;
+const firstAuthorCount = publishedPapers.filter((p) => p.authors[0] === p.myName).length;
+
+const years = publishedPapers.map((p) => p.year).filter((y): y is number => y !== null);
+const yearRange = years.length > 0 ? `${Math.min(...years)}–${Math.max(...years)}` : null;
+
+const venueCount = new Set(publishedPapers.map((p) => p.venue).filter(Boolean)).size;
+const awardCount = publishedPapers.filter((p) => p.award).length;
+
+const countWord = numberToWords(publishedCount);
+const capitalizedCount = countWord.charAt(0).toUpperCase() + countWord.slice(1);
+const heading = fillTemplate(site.papers.headingTemplate, {
+  count: `**${capitalizedCount}**`,
+  firstAuthor: numberToWords(firstAuthorCount),
+});
+
+function bySort(a: Paper, b: Paper): number {
+  if ((a.status === "under_review") !== (b.status === "under_review")) {
+    return a.status === "under_review" ? 1 : -1;
+  }
+  return (b.year ?? 0) - (a.year ?? 0);
+}
+
+const sortedPapersOnly = papers.filter((p) => p.type !== "chapter").sort(bySort);
+const sortedChapters = papers.filter((p) => p.type === "chapter").sort(bySort);
+
+const allPapersHeading = fillTemplate(site.papers.allPapersHeadingTemplate, { n: papers.length });
+---
+
+<BaseLayout title={`Papers | ${profile.name}`} description="Published papers, book chapters, and manuscripts under review.">
+  <div class="index-column page-pad">
+    <div class="split-row">
+      <div>
+        <p class="eyebrow">{site.papers.eyebrow}</p>
+        <h1 class="split-heading" set:html={bold(heading)} />
+      </div>
+      <div>
+        <p class="split-lede">{site.papers.intro}</p>
+        <dl class="stat-row">
+          <div>
+            <dt>{site.papers.countStat}</dt>
+            <dd>{publishedCount}</dd>
+          </div>
+          {yearRange && (
+            <div>
+              <dt>{site.papers.yearsStat}</dt>
+              <dd>{yearRange}</dd>
+            </div>
+          )}
+          <div>
+            <dt>{site.papers.venuesStat}</dt>
+            <dd>{venueCount}</dd>
+          </div>
+          {awardCount > 0 && (
+            <div>
+              <dt>{site.papers.awardsStat}</dt>
+              <dd>{awardCount}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+
+    <div class="split-row" data-filter-list>
+      <div>
+        <h2 class="split-subheading" data-filtered-heading data-all-template={site.papers.allPapersHeadingTemplate}>{allPapersHeading}</h2>
+      </div>
+      <div>
+        <div class="filter-chips-plain" role="group" aria-label="Filter papers by type">
+          {filters.map((f) => (
+            <button
+              type="button"
+              class="chip-plain"
+              data-filter-chip={f.key}
+              aria-pressed={f.key === "all" ? "true" : "false"}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="list-section" data-filter-group>
+          <p class="list-section-heading">Papers</p>
+          <ul class="line-list">
+            {sortedPapersOnly.map((paper) => (
+              <li data-filter-tags={filterTags(paper)}><PaperLine paper={paper} showThumb /></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="list-section" data-filter-group>
+          <p class="list-section-heading">Book Chapters</p>
+          <ul class="line-list">
+            {sortedChapters.map((paper) => (
+              <li data-filter-tags={filterTags(paper)}><PaperLine paper={paper} showThumb /></li>
+            ))}
+          </ul>
+        </div>
+
+        {copyrights.length > 0 && (
+          <div class="list-section">
+            <p class="list-section-heading">Copyrights</p>
+            <ul class="line-list">
+              {copyrights.map((item) => (
+                <li><span set:html={paperLine(awardLine(item))} /></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {designs.length > 0 && (
+          <div class="list-section">
+            <p class="list-section-heading">Design Registration &amp; Patents</p>
+            <ul class="line-list">
+              {designs.map((item) => (
+                <li><span set:html={paperLine(awardLine(item))} /></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline src={withBase("/filter-chips.js")}></script>
+
