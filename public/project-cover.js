@@ -101,9 +101,6 @@
   }
 
   function setup(canvas) {
-    var fallback = canvas.dataset.coverFallback;
-    if (fallback) canvas.style.backgroundImage = "url(" + fallback + ")";
-
     var gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
     if (!gl) return;
 

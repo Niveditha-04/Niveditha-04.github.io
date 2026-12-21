@@ -39,7 +39,7 @@
     }
     function setBarWidth(bar, on) {
       if (!bar) return;
-      bar.style.width = on ? bar.dataset.targetPct + "%" : "0%";
+      bar.classList.toggle("is-shown", on);
     }
 
     // ---- Elements ----

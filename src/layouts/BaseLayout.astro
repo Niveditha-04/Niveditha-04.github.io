@@ -8,20 +8,28 @@ import site from "../data/site.json";
 interface Props {
   title: string;
   description?: string;
+  extraStyleHashes?: Iterable<string>;
 }
 
-const { title, description = "" } = Astro.props;
+const { title, description = "", extraStyleHashes = [] } = Astro.props;
 
 // style-src needs 'unsafe-inline' only in local dev: Vite's CSS hot-reload
-// injects <style> tags at runtime. The production build has no inline
-// styles (verified: all CSS is extracted to external files), so the
-// shipped site keeps the stricter policy.
+// injects <style> tags at runtime. The production build has no unhashed
+// inline styles: almost all CSS is extracted to external files, and the
+// handful of per-element build-time values a diagram needs (a position, an
+// aspect ratio) are allow-listed by their exact hash via extraStyleHashes,
+// never by 'unsafe-inline'.
 // frame-ancestors is omitted: browsers ignore it entirely when set via
 // <meta>, which is the only CSP delivery mechanism a static host allows.
+const styleSrc = [
+  "'self'",
+  ...(import.meta.env.DEV ? ["'unsafe-inline'"] : []),
+  ...(Array.from(extraStyleHashes).length ? ["'unsafe-hashes'", ...Array.from(extraStyleHashes).map((h) => `'${h}'`)] : []),
+].join(" ");
 const csp = [
   "default-src 'self'",
   "script-src 'self'",
-  `style-src 'self'${import.meta.env.DEV ? " 'unsafe-inline'" : ""}`,
+  `style-src ${styleSrc}`,
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",

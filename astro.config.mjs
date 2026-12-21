@@ -6,4 +6,11 @@ export default defineConfig({
   site: "https://niveditha-04.github.io",
   base: "/",
   trailingSlash: "ignore",
+  // Astro's default inlines a small page's CSS as a literal <style> tag,
+  // which the strict CSP then blocks with no way to hash it (its content
+  // depends on whatever happens to be small enough on a given build). Every
+  // stylesheet stays external instead, so style-src 'self' always covers it.
+  build: {
+    inlineStylesheets: "never",
+  },
 });

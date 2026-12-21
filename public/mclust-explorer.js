@@ -49,8 +49,7 @@
       btn.setAttribute("aria-pressed", "true");
 
       var swatch = document.createElement("span");
-      swatch.className = "legend-swatch";
-      swatch.style.background = PALETTE[i % PALETTE.length];
+      swatch.className = "legend-swatch palette-" + (i % PALETTE.length);
       swatch.setAttribute("aria-hidden", "true");
 
       btn.appendChild(swatch);
@@ -134,18 +133,40 @@
         draw();
         if (hubAnnouncement) {
           hubAnnouncement.textContent =
-            p.gene + " — Cluster " + p.cluster + " (hub gene " + (hubIndex + 1) + " of " + hubPoints.length + ")";
+            p.gene + ", cluster " + p.cluster + " (hub gene " + (hubIndex + 1) + " of " + hubPoints.length + ")";
         }
       });
     }
 
+    // The tooltip follows the cursor to an arbitrary pixel position, which
+    // a strict CSP with no 'unsafe-inline' blocks as an inline style. A rule
+    // already present in an external, same-origin stylesheet is not itself
+    // an inline style, so its own CSSOM style object can be mutated freely;
+    // this inserts one such rule once and repositions it instead of the
+    // element's style attribute.
+    var tooltipRule = (function () {
+      for (var i = 0; i < document.styleSheets.length; i++) {
+        try {
+          var sheet = document.styleSheets[i];
+          var index = sheet.insertRule(".explorer-tooltip.is-positioned { left: 0; top: 0; }", sheet.cssRules.length);
+          tooltip.classList.add("is-positioned");
+          return sheet.cssRules[index].style;
+        } catch (e) {
+          continue;
+        }
+      }
+      return null;
+    })();
+
     function showTooltip(p, clientX, clientY) {
       if (!tooltip || !canvasWrap) return;
       var wrapRect = canvasWrap.getBoundingClientRect();
-      tooltip.textContent = p.gene + " — Cluster " + p.cluster;
+      tooltip.textContent = p.gene + ", cluster " + p.cluster;
       tooltip.hidden = false;
-      tooltip.style.left = clientX - wrapRect.left + 10 + "px";
-      tooltip.style.top = clientY - wrapRect.top + 10 + "px";
+      if (tooltipRule) {
+        tooltipRule.left = clientX - wrapRect.left + 10 + "px";
+        tooltipRule.top = clientY - wrapRect.top + 10 + "px";
+      }
     }
 
     function hideTooltip() {
