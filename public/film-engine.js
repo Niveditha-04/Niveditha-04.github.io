@@ -176,7 +176,14 @@
       toggle.setAttribute("aria-label", state === "pause" ? "Pause" : state === "play" ? "Play" : "Replay");
     }
 
+    // pauseAfterThisPhase is only ever true while catching up to a step
+    // the user just jumped to directly (goTo below): clicking, and in
+    // most browsers focusing, that step's own tick is what starts this
+    // catch-up, so it must not immediately pause itself as "hovering"
+    // the controls it was just clicked in, or that step would never
+    // finish revealing until the user clicked elsewhere first.
     function shouldRun() {
+      if (pauseAfterThisPhase) return running;
       return running && visible && !hovering;
     }
 
