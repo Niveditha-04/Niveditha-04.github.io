@@ -1,0 +1,114 @@
+---
+import { withBase } from "../lib/url";
+import site from "../data/site.json";
+
+interface TickerItem {
+  text: string;
+  href?: string | null;
+}
+
+interface Props {
+  items: TickerItem[];
+}
+
+const { items } = Astro.props;
+const tickerScript = withBase("/now-ticker.js");
+---
+
+{items.length > 0 && (
+  <section class="now-ticker" aria-label="Current status">
+    <span class="now-ticker-label">{site.ui.now}</span>
+    <div class="now-ticker-viewport" data-ticker-viewport aria-live="off">
+      <ul class="now-ticker-list" data-ticker-list>
+        {items.map((item) => (
+          <li class="now-ticker-item" data-ticker-item>
+            {item.href ? (
+              <a href={withBase(item.href)}>{item.text}</a>
+            ) : (
+              <span>{item.text}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .now-ticker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-muted);
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    color: var(--color-muted);
+  }
+
+  .now-ticker-label {
+    flex-shrink: 0;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .now-ticker-viewport {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .now-ticker-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .now-ticker-item a,
+  .now-ticker-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+    min-width: 0;
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .now-ticker-item a:hover,
+  .now-ticker-item a:focus-visible,
+  .now-ticker-item a:active {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  /* Enhanced (JS) state only: one item at a time, fixed height, crossfade */
+  .now-ticker.is-enhanced .now-ticker-viewport {
+    position: relative;
+    height: 1.6em;
+    overflow: hidden;
+  }
+
+  .now-ticker.is-enhanced .now-ticker-item {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+  }
+
+  .now-ticker.is-enhanced .now-ticker-item.is-active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .now-ticker.is-enhanced .now-ticker-item {
+      transition: none;
+    }
+  }
+</style>
+
+<script is:inline src={tickerScript}></script>

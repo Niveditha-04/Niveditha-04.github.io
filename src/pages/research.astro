@@ -1,0 +1,255 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import MclustExplorer from "../components/MclustExplorer.astro";
+import Arrow from "../components/Arrow.astro";
+import { withBase } from "../lib/url";
+import profile from "../data/profile.json";
+import papersData from "../data/papers.json";
+import projectsData from "../data/projects.json";
+import site from "../data/site.json";
+import type { Paper, Project } from "../lib/types";
+
+// The explorer needs a real PCA export from the Mclust analysis; until that
+// file exists, the section is omitted entirely rather than shown empty.
+const mclustDataExists = fs.existsSync(path.join(process.cwd(), "public", "data", "mclust_pca.json"));
+
+const papers = papersData as Paper[];
+const projects = projectsData as Project[];
+
+const selectedPapers = papers
+  .filter((p) => p.selected)
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+// Projects shown on the public /projects page; any other project here links
+// straight to its repository instead of to a listing row that doesn't exist.
+const featuredProjectSlugs = ["lendsight", "fraudgraph", "ticketgraph", "multimodal-ad-quality-scorer"];
+
+const builtProjectSlugs = ["mclust-gene-expression-clustering", "fraudgraph", "healthcare-claims-fraud-anomaly-detection"];
+const builtProjects = builtProjectSlugs
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter((p): p is Project => Boolean(p));
+
+function projectHref(project: Project): string {
+  return featuredProjectSlugs.includes(project.slug)
+    ? withBase(`/projects#${project.slug}`)
+    : project.codeUrl ?? withBase("/projects");
+}
+
+const mclustProject = projects.find((p) => p.slug === "mclust-gene-expression-clustering");
+const mclustHref = mclustProject ? projectHref(mclustProject) : withBase("/projects");
+const mclustExternal = mclustProject ? !featuredProjectSlugs.includes(mclustProject.slug) : false;
+
+const openQuestionFull = profile.researchStatement.openQuestion;
+const openQuestionShort = openQuestionFull.split("?")[0] + "?";
+
+const [cameFromBefore, cameFromAfter] = site.research.cameFromParagraph.split("{projectLink}");
+---
+
+<BaseLayout title={`Research | ${profile.name}`} description={openQuestionShort}>
+  <div class="reading-column page-pad">
+    <h1>{openQuestionShort}</h1>
+
+    <section class="status-strip">
+      <ul class="status-items">
+        <li><a href="#the-question">{site.research.questionLink} <Arrow /></a></li>
+        {profile.nowSummary && (
+          <li><span class="ui-label">{site.ui.now}</span> {profile.nowSummary}</li>
+        )}
+        {profile.openTo && (
+          <li><span class="ui-label">{site.ui.openTo}</span> {profile.openTo}</li>
+        )}
+      </ul>
+    </section>
+
+    <section id="the-question">
+      <h2>{site.research.theQuestionHeading}</h2>
+      <p>{profile.researchStatement.paragraph}</p>
+      <p class="open-question"><em>{openQuestionFull}</em></p>
+    </section>
+
+    <section>
+      <h2>{site.research.cameFromHeading}</h2>
+      <p>
+        {cameFromBefore}<a href={mclustHref} target={mclustExternal ? "_blank" : undefined} rel={mclustExternal ? "noopener noreferrer" : undefined}>{site.research.cameFromProjectLinkText}</a>{cameFromAfter}
+      </p>
+    </section>
+
+    <section>
+      <h2>{site.research.builtTowardHeading}</h2>
+      <div class="built-toward">
+        <div>
+          <h3>{site.research.papersSubheading}</h3>
+          <ul class="plain-list">
+            {selectedPapers.map((paper) => (
+              <li><a href={withBase(`/papers/${paper.slug}`)}>{paper.title}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3>{site.research.projectsSubheading}</h3>
+          <ul class="plain-list">
+            {builtProjects.map((project) => {
+              const external = !featuredProjectSlugs.includes(project.slug);
+              return (
+                <li><a href={projectHref(project)} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>{project.title}</a></li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <figure class="fig1">
+      <svg viewBox="0 0 920 200" class="fig1-svg" role="img" aria-labelledby="fig1-title" xmlns="http://www.w3.org/2000/svg">
+        <title id="fig1-title">{site.research.figureTitle}</title>
+        <rect x="10" y="60" width="180" height="80" rx="8" class="fig1-box" />
+        <text x="100" y="105" class="fig1-label" text-anchor="middle">{site.research.figureLabels.noisyData}</text>
+
+        <path d="M200 100 H250" class="fig1-arrow" marker-end="url(#fig1-arrowhead)" />
+
+        <rect x="260" y="60" width="190" height="80" rx="8" class="fig1-box" />
+        <text x="355" y="105" class="fig1-label" text-anchor="middle">{site.research.figureLabels.representation}</text>
+
+        <path d="M460 100 H510" class="fig1-arrow" marker-end="url(#fig1-arrowhead)" />
+
+        <rect x="520" y="60" width="210" height="80" rx="8" class="fig1-box" />
+        <text x="625" y="96" class="fig1-label" text-anchor="middle">{site.research.figureLabels.unsupervisedStructureLine1}</text>
+        <text x="625" y="118" class="fig1-label" text-anchor="middle">{site.research.figureLabels.unsupervisedStructureLine2}</text>
+
+        <path d="M740 100 H790" class="fig1-arrow" marker-end="url(#fig1-arrowhead)" />
+
+        <rect x="800" y="60" width="120" height="80" rx="8" class="fig1-box" />
+        <text x="860" y="105" class="fig1-label" text-anchor="middle">{site.research.figureLabels.validation}</text>
+
+        <defs>
+          <marker id="fig1-arrowhead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" class="fig1-arrowhead-fill" />
+          </marker>
+        </defs>
+      </svg>
+      <figcaption set:html={site.research.figureCaption} />
+    </figure>
+
+    {mclustDataExists && <MclustExplorer />}
+
+    <section>
+      <h2>{site.research.doingNowHeading}</h2>
+      <p>{profile.nowSummary}.</p>
+    </section>
+
+    <section>
+      <h2>{site.research.nextHeading}</h2>
+      <p>{profile.openTo}{site.research.nextParagraphSuffix}</p>
+    </section>
+
+    <p class="more-links">
+      <a href={withBase("/papers")}>{site.research.allPapersLink} <Arrow /></a>
+      <a href={withBase("/projects")}>{site.research.allProjectsLink} <Arrow /></a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  h1 {
+    margin-top: 1.5rem;
+  }
+
+  .status-strip {
+    margin-block: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid var(--color-rule);
+  }
+
+  .status-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+  }
+
+  section {
+    margin-block: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .open-question {
+    color: var(--color-muted);
+  }
+
+  .built-toward {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .built-toward h3 {
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .plain-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .plain-list li {
+    padding-block: 0.3rem;
+  }
+
+  .fig1 {
+    margin: 2.5rem 0;
+  }
+
+  .fig1-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .fig1-box {
+    fill: var(--color-bg);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+
+  .fig1-label {
+    font-family: var(--font-ui);
+    font-size: 22px;
+    fill: var(--color-text);
+  }
+
+  .fig1-arrow {
+    stroke: var(--color-muted);
+    stroke-width: 2;
+    fill: none;
+  }
+
+  .fig1-arrowhead-fill {
+    fill: var(--color-muted);
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .more-links {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import { withBase } from "../lib/url";
+import { paperLine } from "../lib/richtext";
+import { figureAlt } from "../lib/figureAlt";
+import type { Paper } from "../lib/types";
+
+interface Props {
+  paper: Paper;
+  showThumb?: boolean;
+}
+
+const { paper, showThumb = false } = Astro.props;
+
+const href = paper.selected
+  ? withBase(`/papers/${paper.slug}`)
+  : paper.doi
+    ? `https://doi.org/${paper.doi}`
+    : paper.paperUrl;
+
+const thumb = showThumb && paper.figure ? paper.figure : null;
+---
+
+{href ? (
+  <a href={href} class={thumb ? "has-thumb" : undefined} target={paper.selected ? undefined : "_blank"} rel={paper.selected ? undefined : "noopener noreferrer"}>
+    {thumb && <img class="paper-thumb" src={withBase(thumb)} alt={figureAlt[paper.slug] ?? `Figure from ${paper.title}`} loading="lazy" />}
+    <span set:html={paperLine(paper.oneLiner)} />
+  </a>
+) : (
+  <span class={thumb ? "has-thumb" : undefined}>
+    {thumb && <img class="paper-thumb" src={withBase(thumb)} alt={figureAlt[paper.slug] ?? `Figure from ${paper.title}`} loading="lazy" />}
+    <span set:html={paperLine(paper.oneLiner)} />
+  </span>
+)}

@@ -1,0 +1,246 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import NowTicker from "../components/NowTicker.astro";
+import { withBase } from "../lib/url";
+import { formatMonthYear } from "../lib/format";
+import { bold, fillTemplate, ink, paperLine, stripMarkup } from "../lib/richtext";
+import PaperLine from "../components/PaperLine.astro";
+import ExperienceLine from "../components/ExperienceLine.astro";
+import Arrow from "../components/Arrow.astro";
+import { figureAlt } from "../lib/figureAlt";
+import { projectLines } from "../lib/projectLines";
+import profile from "../data/profile.json";
+import site from "../data/site.json";
+import papersData from "../data/papers.json";
+import projectsData from "../data/projects.json";
+import projectDetailsData from "../data/projectDetails.json";
+import newsData from "../data/news.json";
+import faqData from "../data/faq.json";
+import experienceData from "../data/experience.json";
+import type { Paper, Project, Experience, ProjectDetail } from "../lib/types";
+
+const projectDetails = projectDetailsData as Record<string, ProjectDetail>;
+
+const papers = papersData as Paper[];
+const allProjects = projectsData as Project[];
+const experience = experienceData as Experience[];
+
+const selectedPapers = papers
+  .filter((p) => p.selected)
+  .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+const publishedCount = papers.filter((p) => p.status === "published").length;
+
+const latestNews = (newsData as { date: string | null; text: string }[]).slice(0, 5);
+
+// The only four projects shown anywhere on the public site, in rank order.
+const featuredProjectSlugs = ["lendsight", "fraudgraph", "ticketgraph", "multimodal-ad-quality-scorer"];
+const featuredProjects = featuredProjectSlugs
+  .map((slug) => allProjects.find((p) => p.slug === slug))
+  .filter((p): p is Project => Boolean(p));
+
+const homeProjectSlugs = ["lendsight", "fraudgraph"];
+const homeProjects = homeProjectSlugs
+  .map((slug) => featuredProjects.find((p) => p.slug === slug))
+  .filter((p): p is Project => Boolean(p));
+
+const timelineExperience = experience
+  .filter((e) => !e.cvOnly)
+  .sort((a, b) => a.order - b.order)
+  .slice(0, 4);
+
+function expDateRange(e: Experience): string | null {
+  if (!e.startDate) return null;
+  const start = formatMonthYear(e.startDate);
+  const end = e.endDate ? formatMonthYear(e.endDate) : "Present";
+  return `${start} to ${end}`;
+}
+---
+
+<BaseLayout title={profile.name} description={stripMarkup(profile.oneLiner)}>
+  <div class="index-column page-pad">
+    <div class="split-row hero">
+      <div>
+        <h1 class="split-heading" set:html={bold(site.home.headline)} />
+      </div>
+      <div>
+        <p class="split-lede" set:html={ink(profile.oneLiner)} />
+        <NowTicker items={profile.now} />
+      </div>
+    </div>
+
+    {selectedPapers.length > 0 && (
+      <div class="split-row">
+        <div>
+          <p class="eyebrow">{site.home.papers.eyebrow}</p>
+          <h2 class="split-heading" set:html={bold(site.home.papers.heading)} />
+        </div>
+        <div>
+          <p class="split-lede" set:html={ink(site.home.papers.intro)} />
+          <ul class="line-list">
+            {selectedPapers.map((paper) => (
+              <li><PaperLine paper={paper} showThumb /></li>
+            ))}
+          </ul>
+          <p class="split-links">
+            <a class="all-link" href={withBase("/papers")}>{fillTemplate(site.home.papers.allPublicationsTemplate, { n: publishedCount })} <Arrow /></a>
+            <a class="all-link" href={withBase("/research")}>{site.home.papers.researchStatementLink} <Arrow /></a>
+          </p>
+        </div>
+      </div>
+    )}
+
+    {timelineExperience.length > 0 && (
+      <div class="split-row">
+        <div>
+          <p class="eyebrow">{site.home.careerEyebrow}</p>
+          <h2 class="split-heading" set:html={bold(site.home.careerHeading)} />
+        </div>
+        <div>
+          <ul class="line-list">
+            {timelineExperience.map((e) => (
+              <li><ExperienceLine exp={e} /></li>
+            ))}
+          </ul>
+          <p class="split-links">
+            <a class="all-link" href={withBase("/career")}>{fillTemplate(site.home.allRolesTemplate, { n: experience.length })} <Arrow /></a>
+          </p>
+        </div>
+      </div>
+    )}
+
+    {homeProjects.length > 0 && (
+      <div class="split-row">
+        <div>
+          <p class="eyebrow">{site.home.projectsEyebrow}</p>
+          <h2 class="split-heading" set:html={bold(site.home.projectsHeading)} />
+        </div>
+        <div>
+          <ul class="compact-list project-preview-list">
+            {homeProjects.map((project) => (
+              <li>
+                <a
+                  href={
+                    projectDetails[project.slug]
+                      ? withBase(`/projects/${project.slug}`)
+                      : withBase(`/projects#${project.slug}`)
+                  }
+                  class="project-preview-row"
+                >
+                  {project.image && (
+                    <img
+                      class="project-preview-thumb"
+                      src={withBase(project.image)}
+                      alt={figureAlt[project.slug] ?? `Figure from ${project.title}`}
+                      width="96"
+                      height="64"
+                      loading="lazy"
+                    />
+                  )}
+                  <span set:html={paperLine(projectLines[project.slug] ?? project.description)} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="split-links">
+            <a class="all-link" href={withBase("/projects")}>{fillTemplate(site.home.allProjectsTemplate, { n: featuredProjects.length })} <Arrow /></a>
+          </p>
+        </div>
+      </div>
+    )}
+
+    {latestNews.length > 0 && (
+      <div class="split-row">
+        <div>
+          <p class="eyebrow">{site.home.newsEyebrow}</p>
+          <h2 class="split-heading" set:html={bold(site.home.newsHeading)} />
+        </div>
+        <div>
+          <ul class="compact-list">
+            {latestNews.map((item) => (
+              <li>
+                <p class="item-line">
+                  {formatMonthYear(item.date) && <span class="news-date">{formatMonthYear(item.date)}</span>}
+                  {item.text}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p class="split-links">
+            <a class="all-link" href={withBase("/news")}>{fillTemplate(site.home.allNewsTemplate, { n: newsData.length })} <Arrow /></a>
+          </p>
+        </div>
+      </div>
+    )}
+
+    {faqData.length > 0 && (
+      <div class="split-row">
+        <div>
+          <p class="eyebrow">{site.home.faqEyebrow}</p>
+          <h2 class="split-heading" set:html={bold(site.home.faqHeading)} />
+        </div>
+        <div>
+          {faqData.map((item: { question: string; answer: string }) => (
+            <details class="faq-item">
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .hero {
+    margin-top: 0;
+  }
+
+  .project-preview-row {
+    display: flex !important;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .project-preview-thumb {
+    flex-shrink: 0;
+    width: 96px;
+    height: 64px;
+    object-fit: contain;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-image);
+  }
+
+  .project-preview-row span {
+    min-width: 0;
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 400px) {
+    .project-preview-thumb {
+      width: 72px;
+      height: 48px;
+    }
+  }
+
+  .faq-item {
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    padding-bottom: 0.75rem;
+  }
+
+  .faq-item summary {
+    font-weight: 600;
+    cursor: pointer;
+    min-height: var(--touch-target);
+    display: flex;
+    align-items: center;
+  }
+
+  .faq-item p {
+    color: var(--color-muted);
+    margin: 0.5rem 0 0;
+  }
+</style>

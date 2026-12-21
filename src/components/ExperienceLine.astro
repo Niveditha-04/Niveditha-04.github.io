@@ -1,0 +1,17 @@
+---
+import { withBase } from "../lib/url";
+import { paperLine } from "../lib/richtext";
+import type { Experience } from "../lib/types";
+
+interface Props {
+  exp: Experience;
+}
+
+const { exp } = Astro.props;
+---
+
+<a href={withBase(`/career/${exp.slug}`)}>
+  <span class="line-topic">{exp.orgShort ?? exp.org}</span>
+  <span class="line-sep">|</span>
+  <span set:html={paperLine(exp.oneLiner)} />
+</a>

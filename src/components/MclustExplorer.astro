@@ -1,0 +1,173 @@
+---
+import { withBase } from "../lib/url";
+import site from "../data/site.json";
+---
+
+<section class="mclust-explorer" aria-labelledby="mclust-explorer-heading">
+  <h2 id="mclust-explorer-heading">{site.mclustExplorer.heading}</h2>
+  <p class="explorer-hint">
+    {site.mclustExplorer.hint}
+  </p>
+  <div class="explorer-layout">
+    <div class="canvas-wrap">
+      <canvas
+        class="explorer-canvas"
+        width="640"
+        height="440"
+        role="img"
+        aria-label={site.mclustExplorer.canvasAlt}
+      ></canvas>
+      <div class="explorer-tooltip" hidden></div>
+    </div>
+    <div class="explorer-side">
+      <div class="legend" role="group" aria-label="Toggle visible clusters"></div>
+      <button type="button" class="hub-cycle-btn" id="hub-cycle-btn" hidden>{site.mclustExplorer.hubGenesButton}</button>
+      <p class="hub-announcement" aria-live="polite"></p>
+      <p class="explorer-status" aria-live="polite"></p>
+    </div>
+  </div>
+  <p class="explorer-source" set:html={site.mclustExplorer.source} />
+</section>
+
+<script is:inline src={withBase("/mclust-explorer.js")} data-src={withBase("/data/mclust_pca.json")}></script>
+
+<style>
+  .mclust-explorer {
+    margin: 2.5rem 0;
+    padding: 1.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-image);
+  }
+
+  .mclust-explorer h2 {
+    font-size: 1.1rem;
+    border: none;
+    padding: 0;
+    margin: 0 0 0.5rem;
+  }
+
+  .explorer-hint {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .explorer-layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1 1 320px;
+    max-width: 100%;
+  }
+
+  .explorer-canvas {
+    width: 100%;
+    aspect-ratio: 640 / 440;
+    height: auto;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    display: block;
+  }
+
+  .explorer-side {
+    flex: 1 1 180px;
+    min-width: 160px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* Several classes below are created or toggled by mclust-explorer.js at
+     runtime, so they must be :global() — Astro's scoping only reaches
+     markup that is present in this component's own template at build time. */
+  :global(.legend-chip) {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text);
+    background: none;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    min-height: var(--touch-target);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+  }
+
+  :global(.legend-chip:hover) {
+    border-color: var(--color-accent);
+  }
+
+  :global(.legend-chip[aria-pressed="false"]) {
+    color: var(--color-muted);
+    opacity: 0.6;
+  }
+
+  :global(.legend-swatch) {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .hub-cycle-btn {
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-text);
+    background: none;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    min-height: var(--touch-target);
+    cursor: pointer;
+    margin-top: 0.75rem;
+  }
+
+  .hub-cycle-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .hub-announcement {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    min-height: 1.2em;
+  }
+
+  .explorer-status {
+    margin: 0.6rem 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .explorer-tooltip {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    background: var(--color-bg);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    padding: 0.3rem 0.5rem;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    white-space: nowrap;
+  }
+
+  .explorer-source {
+    margin: 1rem 0 0;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+</style>

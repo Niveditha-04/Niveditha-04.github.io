@@ -1,0 +1,93 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatMonthYear } from "../lib/format";
+import { bold } from "../lib/richtext";
+import newsData from "../data/news.json";
+import writingData from "../data/writing.json";
+import profile from "../data/profile.json";
+import site from "../data/site.json";
+import type { NewsItem, WritingItem } from "../lib/types";
+
+const news = newsData as NewsItem[];
+const writing = writingData as WritingItem[];
+
+function dateSortKey(date: string | null): number {
+  if (!date) return Infinity;
+  const match = date.match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
+  if (!match) return -Infinity;
+  const year = parseInt(match[1], 10);
+  const month = match[2] ? parseInt(match[2], 10) : 12;
+  const day = match[3] ? parseInt(match[3], 10) : 31;
+  return year * 10000 + month * 100 + day;
+}
+
+const sortedNews = [...news].sort((a, b) => dateSortKey(b.date) - dateSortKey(a.date));
+const sortedWriting = [...writing].sort((a, b) => dateSortKey(b.date) - dateSortKey(a.date));
+---
+
+<BaseLayout title={`News | ${profile.name}`} description="Updates and publications.">
+  <div class="index-column page-pad">
+    <div class="split-row">
+      <div>
+        <p class="eyebrow">{site.news.eyebrow}</p>
+        <h1 class="split-heading" set:html={bold(site.news.heading)} />
+      </div>
+      <div>
+        <p class="split-lede">{site.news.intro}</p>
+        <dl class="stat-row">
+          <div>
+            <dt>{site.news.updatesStat}</dt>
+            <dd>{sortedNews.length}</dd>
+          </div>
+          {sortedWriting.length > 0 && (
+            <div>
+              <dt>{site.news.writingStat}</dt>
+              <dd>{sortedWriting.length}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </div>
+
+    {sortedNews.length > 0 && (
+      <div class="split-row">
+        <div>
+          <h2 class="split-subheading">{site.news.updatesStat}</h2>
+        </div>
+        <div>
+          <ul class="compact-list">
+            {sortedNews.map((item) => (
+              <li>
+                <p class="item-line">
+                  {formatMonthYear(item.date) && <span class="news-date">{formatMonthYear(item.date)}</span>}
+                  {item.text}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )}
+
+    {sortedWriting.length > 0 && (
+      <div class="split-row">
+        <div>
+          <h2 class="split-subheading">{site.news.writingHeading}</h2>
+        </div>
+        <div>
+          <ul class="compact-list">
+            {sortedWriting.map((item) => (
+              <li>
+                <a href={item.url} target="_blank" rel="noopener noreferrer"><strong>{item.title}</strong></a>
+                <p class="item-meta">
+                  {formatMonthYear(item.date) ? `${formatMonthYear(item.date)} · ${item.source}` : item.source}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
