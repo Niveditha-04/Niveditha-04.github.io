@@ -1,3 +1,3 @@
 # Niveditha S
 
-https://niveditha-04.github.io/Niveditha-Portfolio/
+https://niveditha-04.github.io/
