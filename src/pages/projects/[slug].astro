@@ -203,24 +203,37 @@ const experiment = detail.experimentFilm;
 // stack on their own. A single shared coordinate system is also why the
 // feature signals can never drift from the graph edges they travel along:
 // there is only one space for both to be drawn in.
-const EXP_NET_VB = { w: 640, h: 420 };
+// The network used to fill the whole figure on its own, at 640x420; now
+// that it shares one viewBox with the card and the representation, that
+// native size made it dominate the other two far more than the three were
+// ever meant to. EXP_NET_SCALE brings its footprint down to one part of a
+// balanced three-way composition while keeping its organic layout exactly
+// as designed: every node coordinate, radius and cell size below is this
+// same scale applied to the original design, never redrawn by hand, so
+// the branching shape itself is untouched.
+const EXP_NET_SCALE = 0.72;
+function netScale(n) {
+  return Math.round(n * EXP_NET_SCALE);
+}
+const EXP_NET_VB = { w: netScale(640), h: netScale(420) };
 
-const EXP_NODE_R = 13;
-const EXP_DISTANT_R = 8;
-const EXP_TARGET_R = 25;
+const EXP_NODE_R = netScale(13);
+const EXP_DISTANT_R = netScale(8);
+const EXP_TARGET_R = netScale(25);
 
-const EXP_TARGET = { id: 0, x: 330, y: 210 };
+const EXP_TARGET = { id: 0, x: netScale(330), y: netScale(210) };
 // Five direct neighbours, at irregular angles and distances, each then
 // forking into one or two further transactions: a branching, organic
 // neighbourhood, never a symmetrical star or a grid.
-const expNeighbors = [
+const expNeighborsRaw = [
   { id: 1, x: 170, y: 90 },
   { id: 2, x: 110, y: 225 },
   { id: 3, x: 190, y: 355 },
   { id: 4, x: 470, y: 320 },
   { id: 5, x: 480, y: 95 },
 ];
-const expDistantNodes = [
+const expNeighbors = expNeighborsRaw.map((n) => ({ id: n.id, x: netScale(n.x), y: netScale(n.y) }));
+const expDistantNodesRaw = [
   { id: 6, x: 55, y: 45, parent: 1 },
   { id: 7, x: 70, y: 150, parent: 1 },
   { id: 8, x: 25, y: 165, parent: 2 },
@@ -232,6 +245,7 @@ const expDistantNodes = [
   { id: 14, x: 600, y: 50, parent: 5 },
   { id: 15, x: 420, y: 30, parent: 5 },
 ];
+const expDistantNodes = expDistantNodesRaw.map((n) => ({ id: n.id, x: netScale(n.x), y: netScale(n.y), parent: n.parent }));
 const expNodes = [EXP_TARGET, ...expNeighbors, ...expDistantNodes];
 const expNodeById = Object.fromEntries(expNodes.map((n) => [n.id, n]));
 
@@ -264,8 +278,8 @@ const expDistantEdges = expDistantEdgePairs.map(expEdgeFrom);
 // landed off both its source and destination. A translate by the exact
 // same coordinate delta used to draw the edge beneath it has no such
 // ambiguity: it is the same arithmetic the edge's own x1/y1/x2/y2 use.
-const EXP_SIGNAL_HOP_W = 16;
-const EXP_SIGNAL_HOP_H = 10;
+const EXP_SIGNAL_HOP_W = netScale(16);
+const EXP_SIGNAL_HOP_H = netScale(10);
 const expSignalsHop1 = expNeighbors.map((n) => ({
   x: n.x - EXP_SIGNAL_HOP_W / 2,
   y: n.y - EXP_SIGNAL_HOP_H / 2,
@@ -280,8 +294,8 @@ const expSignalsHop2 = expSignalsHop1;
 // The other three neighbours still aggregate the same way; only the
 // animation's spotlight is schematic, as the figure caption discloses.
 const EXP_SELECTED_NEIGHBOR_IDX = [0, 3];
-const EXP_SIGNAL_DISTANT_W = 13;
-const EXP_SIGNAL_DISTANT_H = 8;
+const EXP_SIGNAL_DISTANT_W = netScale(13);
+const EXP_SIGNAL_DISTANT_H = netScale(8);
 const expDistantToNeighborSignals = expDistantNodes.map((n) => {
   const parent = expNodeById[n.parent];
   return {
@@ -294,11 +308,11 @@ const expDistantToNeighborSignals = expDistantNodes.map((n) => {
 });
 
 const EXP_NEIGHBOR_STRIP_CELLS = 4;
-const EXP_NEIGHBOR_STRIP_CELL = { w: 17, h: 13, gap: 3 };
+const EXP_NEIGHBOR_STRIP_CELL = { w: netScale(17), h: netScale(13), gap: netScale(3) };
 function expNeighborStripCells(n) {
   // Positioned above and to the side of the node, clear of its own edges.
   const dir = n.y < EXP_TARGET.y ? -1 : 1;
-  const baseY = n.y + dir * 24 - (dir < 0 ? EXP_NEIGHBOR_STRIP_CELL.h : 0);
+  const baseY = n.y + dir * netScale(24) - (dir < 0 ? EXP_NEIGHBOR_STRIP_CELL.h : 0);
   const totalW = EXP_NEIGHBOR_STRIP_CELLS * (EXP_NEIGHBOR_STRIP_CELL.w + EXP_NEIGHBOR_STRIP_CELL.gap) - EXP_NEIGHBOR_STRIP_CELL.gap;
   const baseX = n.x - totalW / 2;
   return Array.from({ length: EXP_NEIGHBOR_STRIP_CELLS }).map((_, i) => ({
@@ -319,9 +333,14 @@ function expNeighborStripCells(n) {
 // empty middle, so the feature vector reads as the card's main content.
 const EXP_TX_FEATURE_CELLS = 10;
 const EXP_CARD_LOCAL_COUNT = 6;
-const EXP_CARD_VB = { w: 220, h: 155 };
-const EXP_CARD_ICON = { cx: 24, cy: 26, r: 12 };
-const EXP_CARD_STRIP = { x: 12, y: 64, h: 38, cellW: 17, gap: 3, groupGap: 10 };
+// Sized for its own content first, not for a share of the figure: enough
+// internal padding around the border for the card to read as a real card
+// rather than a label glued to a line, and text large enough, in the same
+// units the network and representation use, to read clearly once the
+// whole figure is scaled down to its rendered width.
+const EXP_CARD_VB = { w: 260, h: 175 };
+const EXP_CARD_ICON = { cx: 32, cy: 32, r: 16 };
+const EXP_CARD_STRIP = { x: 20, y: 78, h: 46, cellW: 17, gap: 3, groupGap: 9 };
 function expCardCellX(i) {
   return EXP_CARD_STRIP.x + i * (EXP_CARD_STRIP.cellW + EXP_CARD_STRIP.gap) + (i >= EXP_CARD_LOCAL_COUNT ? EXP_CARD_STRIP.groupGap - EXP_CARD_STRIP.gap : 0);
 }
@@ -332,7 +351,7 @@ function expCardCellX(i) {
 // cell by cell as aggregation reaches the target, and only once it has
 // fully formed does the arrow to the classifier, and the box itself,
 // appear.
-const EXP_REPR_VB = { w: 300, h: 326 };
+const EXP_REPR_VB = { w: 340, h: 300 };
 const expRepresentationCells = [
   "#d5d9dd",
   "#b8bdc2",
@@ -343,32 +362,33 @@ const expRepresentationCells = [
   "#3d7d78",
   "#205b65",
 ];
-const EXP_REPR_STRIP = { x: 20, y: 86, w: 260, h: 50, gap: 3 };
+const EXP_REPR_STRIP = { x: 20, y: 100, w: 300, h: 56, gap: 3 };
 const EXP_REPR_CELL_W =
   (EXP_REPR_STRIP.w - (expRepresentationCells.length - 1) * EXP_REPR_STRIP.gap) / expRepresentationCells.length;
 function expReprCellX(i) {
   return EXP_REPR_STRIP.x + i * (EXP_REPR_CELL_W + EXP_REPR_STRIP.gap);
 }
-const EXP_CLASSIFIER_BOX = { x: 70, y: 190, w: 160, h: 92 };
+const EXP_CLASSIFIER_BOX = { x: 70, y: 196, w: 200, h: 100 };
 
 // The three pieces sit side by side in one coordinate system, each
-// vertically centred against the tallest of the three (the network), and
-// joined by a plain arrow drawn in the gap between them. Nothing here is
-// independently responsive: the whole viewBox scales as a single image.
-const EXP_GAP = 60;
+// vertically centred against the tallest of the three (the network, cut
+// down from its native size by EXP_NET_SCALE so it no longer dwarfs the
+// card and the representation either side of it), and joined by a plain
+// arrow drawn in the gap between them. Nothing here is independently
+// responsive: the whole viewBox scales as a single image.
+const EXP_GAP = 46;
 const EXP_OFF_CARD = { x: 0, y: (EXP_NET_VB.h - EXP_CARD_VB.h) / 2 };
 const EXP_OFF_NET = { x: EXP_CARD_VB.w + EXP_GAP, y: 0 };
 const EXP_OFF_REPR = { x: EXP_OFF_NET.x + EXP_NET_VB.w + EXP_GAP, y: (EXP_NET_VB.h - EXP_REPR_VB.h) / 2 };
 const EXP_VB = { w: EXP_OFF_REPR.x + EXP_REPR_VB.w, h: EXP_NET_VB.h };
-// The stage labels below the film still sit under their own part of the
-// figure (card, network, representation, left to right, network still
-// the widest since it is the figure's visual centre), but not at the
-// diagram's own exact pixel shares: "Transaction" and "representation"
-// are longer than the card and representation zones are wide at a phone's
-// 320px, and a share that narrow forces those words to break mid-word
-// even once wrapped onto their own line. These wider edge columns give
-// every label room for its longest word to stay whole at every width.
-const EXP_SHARE = { card: 30, network: 40, repr: 30 };
+// The stage labels below the film share the same three-way split, sized
+// by the same pixel widths (each gap split between its two neighbours) so
+// they land under their own part of the figure at every width.
+const EXP_SHARE = {
+  card: ((EXP_CARD_VB.w + EXP_GAP / 2) / EXP_VB.w) * 100,
+  network: ((EXP_NET_VB.w + EXP_GAP) / EXP_VB.w) * 100,
+  repr: ((EXP_REPR_VB.w + EXP_GAP / 2) / EXP_VB.w) * 100,
+};
 
 const expRatio = experiment ? experiment.gnn.score / experiment.baseline.score : 0;
 const expResultText = experiment
@@ -990,7 +1010,7 @@ const expPhases = experiment
                 </g>
 
                 <g data-experiment-network transform={`translate(${EXP_OFF_NET.x} ${EXP_OFF_NET.y})`}>
-                    <circle class="experiment-aggregation-halo" data-experiment-halo cx={EXP_TARGET.x} cy={EXP_TARGET.y} r="78" />
+                    <circle class="experiment-aggregation-halo" data-experiment-halo cx={EXP_TARGET.x} cy={EXP_TARGET.y} r={netScale(78)} />
 
                     <g data-experiment-distant-edges>
                       {expDistantEdges.map((e) => (
@@ -1049,8 +1069,8 @@ const expPhases = experiment
                           data-parent-index={s.parentIndex}
                           x={s.x}
                           y={s.y}
-                          width="13"
-                          height="8"
+                          width={EXP_SIGNAL_DISTANT_W}
+                          height={EXP_SIGNAL_DISTANT_H}
                           style={styleAttr(`--signal-dx:${s.dx}px;--signal-dy:${s.dy}px`)}
                         />
                       ))}
@@ -1058,12 +1078,12 @@ const expPhases = experiment
 
                     <g data-experiment-signals-hop1>
                       {expSignalsHop1.map((s, i) => (
-                        <rect class="experiment-signal" data-experiment-signal data-hop="1" data-index={i} x={s.x} y={s.y} width="16" height="10" style={styleAttr(`--signal-dx:${s.dx}px;--signal-dy:${s.dy}px`)} />
+                        <rect class="experiment-signal" data-experiment-signal data-hop="1" data-index={i} x={s.x} y={s.y} width={EXP_SIGNAL_HOP_W} height={EXP_SIGNAL_HOP_H} style={styleAttr(`--signal-dx:${s.dx}px;--signal-dy:${s.dy}px`)} />
                       ))}
                     </g>
                     <g data-experiment-signals-hop2>
                       {expSignalsHop2.map((s, i) => (
-                        <rect class="experiment-signal experiment-signal-hop2" data-experiment-signal data-hop="2" data-index={i} x={s.x} y={s.y} width="16" height="10" style={styleAttr(`--signal-dx:${s.dx}px;--signal-dy:${s.dy}px`)} />
+                        <rect class="experiment-signal experiment-signal-hop2" data-experiment-signal data-hop="2" data-index={i} x={s.x} y={s.y} width={EXP_SIGNAL_HOP_W} height={EXP_SIGNAL_HOP_H} style={styleAttr(`--signal-dx:${s.dx}px;--signal-dy:${s.dy}px`)} />
                       ))}
                     </g>
 
@@ -2508,21 +2528,21 @@ const expPhases = experiment
 
   .experiment-btc-badge-text {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 18px;
     font-weight: 700;
     fill: var(--exp-ink);
   }
 
   .experiment-card-title {
     font-family: var(--font-ui);
-    font-size: 16px;
+    font-size: 24px;
     font-weight: 600;
     fill: var(--exp-ink);
   }
 
   .experiment-card-caption {
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: 14px;
     fill: var(--exp-slate);
   }
 
@@ -2531,7 +2551,7 @@ const expPhases = experiment
      growth during aggregation. */
   .experiment-target-label {
     font-family: var(--font-ui);
-    font-size: 15px;
+    font-size: 22px;
     font-style: italic;
     font-weight: 600;
     fill: #fff;
@@ -2540,7 +2560,7 @@ const expPhases = experiment
   .experiment-embedding-label,
   .experiment-score-box-text {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: 24px;
     font-weight: 600;
     fill: var(--exp-graphite);
   }
@@ -2704,8 +2724,6 @@ const expPhases = experiment
 
   .experiment-signal-distant {
     fill: var(--exp-grey);
-    width: 13px;
-    height: 8px;
   }
 
   .experiment-signal.is-shown {
@@ -2755,19 +2773,20 @@ const expPhases = experiment
      independent blocks free to stack on their own. */
   .experiment-stage-labels {
     display: flex;
-    gap: 0.6rem;
+    gap: 1rem;
     align-items: flex-start;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
   }
 
-  /* A touch larger than a caption, since these are the figure's own
-     technical labels and should read clearly without extra paragraphs. */
+  /* Caption-sized, not body-sized: these three words support the figure
+     underneath them, they do not compete with its own internal text for
+     attention. */
   .experiment-stage-label {
     margin: 0;
     flex: 0 1 calc(var(--exp-share) * 1%);
     min-width: 0;
     font-family: var(--font-ui);
-    font-size: var(--exp-b);
+    font-size: clamp(0.55rem, 0.45rem + 0.5vw, 0.85rem);
     font-weight: 600;
     color: var(--exp-ink);
     text-align: center;
