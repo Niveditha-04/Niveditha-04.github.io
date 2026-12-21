@@ -96,12 +96,12 @@
       });
       if (tag) tag.classList.remove("is-shown");
       scheduler.addStep(30, function () {
-        if (fill) fill.setAttribute("width", "616.9");
+        if (fill) fill.setAttribute("width", "616.34");
       });
       scheduler.addStep(700, function () {
         if (cutoff) {
-          cutoff.setAttribute("x1", "656.9");
-          cutoff.setAttribute("x2", "656.9");
+          cutoff.setAttribute("x1", "656.34");
+          cutoff.setAttribute("x2", "656.34");
         }
       });
       scheduler.addStep(1250, function () {
@@ -307,14 +307,14 @@
         });
       });
       if (lift) instantSet(lift, function () {
-        lift.style.opacity = "0";
+        lift.classList.remove("is-visible");
         lift.setAttribute("x", "200");
         lift.setAttribute("y", "50");
         lift.setAttribute("width", "100");
         lift.setAttribute("height", "19.4");
       });
       scheduler.addStep(350, function () {
-        if (lift) lift.style.opacity = "1";
+        if (lift) lift.classList.add("is-visible");
       });
       scheduler.addStep(480, function () {
         if (lift) {
@@ -330,7 +330,7 @@
       });
       scheduler.addStep(1060, function () {
         panel.classList.add("is-revealed");
-        if (lift) lift.style.opacity = "0";
+        if (lift) lift.classList.remove("is-visible");
       });
       slices.forEach(function (slice, i) {
         scheduler.addStep(1060 + i * 240, function () {

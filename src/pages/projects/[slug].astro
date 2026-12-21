@@ -1,4 +1,5 @@
 ---
+import { createHash } from "node:crypto";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/url";
 import { bold, stripMarkup } from "../../lib/richtext";
@@ -10,6 +11,18 @@ import type { Project, ProjectDetail } from "../../lib/types";
 
 const projectDetails = projectDetailsData as Record<string, ProjectDetail>;
 const allProjects = projectsData as Project[];
+
+// Some film diagrams position elements with per-element, build-time-computed
+// values (a percentage, an aspect ratio, an SVG motion path) that can only
+// be expressed as an inline style. Under the strict CSP, an inline style is
+// blocked unless its exact value is hashed and allow-listed, so every such
+// value is wrapped in styleAttr(), which records its hash as a side effect
+// and returns the value unchanged for the style attribute itself.
+const extraStyleHashes = new Set<string>();
+function styleAttr(value: string): string {
+  extraStyleHashes.add(`sha256-${createHash("sha256").update(value, "utf-8").digest("base64")}`);
+  return value;
+}
 
 export function getStaticPaths() {
   const details = projectDetailsData as Record<string, ProjectDetail>;
@@ -344,7 +357,7 @@ const expPhases = experiment
   : [];
 ---
 
-<BaseLayout title={`${title} | ${profile.name}`} description={stripMarkup(detail.intro)}>
+<BaseLayout title={`${title} | ${profile.name}`} description={stripMarkup(detail.intro)} extraStyleHashes={extraStyleHashes}>
   <div class="index-column page-pad project-page-pad">
     <div class="split-row hero-row">
       <div>
@@ -402,7 +415,6 @@ const expPhases = experiment
         data-cover-base={project?.cover?.base ?? "#1b1340"}
         data-cover-mid={project?.cover?.mid ?? "#6d3fb5"}
         data-cover-highlight={project?.cover?.highlight ?? "#e3a85e"}
-        data-cover-fallback={withBase(`/images/cover/${project?.cover ? slug : "default"}.webp`)}
       ></canvas>
     )}
 
@@ -436,7 +448,7 @@ const expPhases = experiment
           </div>
           <div class="timeline-band">
             {filmSpans.map((span) => (
-              <span class="timeline-span" style={`grid-column: ${span.start + 1} / ${span.end + 2}`}>{span.year}</span>
+              <span class="timeline-span" style={styleAttr(`grid-column: ${span.start + 1} / ${span.end + 2}`)}>{span.year}</span>
             ))}
           </div>
         </div>
@@ -467,11 +479,11 @@ const expPhases = experiment
             </svg>
 
             <svg class={`film-panel${lastStep === 1 ? " is-active" : ""}`} data-film-panel data-step-index="1" viewBox="0 30 700 120" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-              <text x="646" y="56" text-anchor="end" class="film-label">99.5% approved</text>
+              <text x="646" y="56" text-anchor="end" class="film-label">99.41% approved</text>
               <rect x="40" y="80" width="620" height="28" class="film-box" />
-              <rect x="40" y="80" width="616.9" height="28" class="film-fill" data-film-fill />
-              <line x1="656.9" y1="65" x2="656.9" y2="115" class="film-cutoff-line is-locked" data-film-cutoff />
-              <text x="660" y="132" text-anchor="end" class="film-label-muted film-callout" data-film-callout>0.5% declined</text>
+              <rect x="40" y="80" width="616.34" height="28" class="film-fill" data-film-fill />
+              <line x1="656.34" y1="65" x2="656.34" y2="115" class="film-cutoff-line is-locked" data-film-cutoff />
+              <text x="660" y="132" text-anchor="end" class="film-label-muted film-callout" data-film-callout>0.59% declined</text>
             </svg>
 
             <svg class={`film-panel${lastStep === 2 ? " is-active" : ""}`} data-film-panel data-step-index="2" viewBox="0 0 700 260" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -908,8 +920,8 @@ const expPhases = experiment
 
           <div class="experiment-canvas" data-experiment-canvas>
             <div class="experiment-main" data-experiment-main>
-              <div class="experiment-zone experiment-zone-card" style={`--exp-share:${EXP_SHARE.card}`}>
-                <div class="experiment-frame" style={`aspect-ratio:${EXP_CARD_VB.w}/${EXP_CARD_VB.h}`}>
+              <div class="experiment-zone experiment-zone-card" style={styleAttr(`--exp-share:${EXP_SHARE.card}`)}>
+                <div class="experiment-frame" style={styleAttr(`aspect-ratio:${EXP_CARD_VB.w}/${EXP_CARD_VB.h}`)}>
                   <svg class="experiment-frame-svg" viewBox={`0 0 ${EXP_CARD_VB.w} ${EXP_CARD_VB.h}`} preserveAspectRatio="none" aria-hidden="true">
                     <rect class="experiment-box-border" x="2" y="2" width={EXP_CARD_VB.w - 4} height={EXP_CARD_VB.h - 4} />
                     <circle class="experiment-btc-circle" cx={EXP_CARD_ICON.cx} cy={EXP_CARD_ICON.cy} r={EXP_CARD_ICON.r} />
@@ -930,13 +942,13 @@ const expPhases = experiment
                   </svg>
                   <p
                     class="experiment-overlay-text experiment-tx-title"
-                    style={`left:${((EXP_CARD_ICON.cx + EXP_CARD_ICON.r + 8) / EXP_CARD_VB.w) * 100}%;top:${((EXP_CARD_ICON.cy - 9) / EXP_CARD_VB.h) * 100}%;width:${((EXP_CARD_STRIP.x + EXP_CARD_STRIP.w - (EXP_CARD_ICON.cx + EXP_CARD_ICON.r + 8)) / EXP_CARD_VB.w) * 100}%;`}
+                    style={styleAttr(`left:${((EXP_CARD_ICON.cx + EXP_CARD_ICON.r + 8) / EXP_CARD_VB.w) * 100}%;top:${((EXP_CARD_ICON.cy - 9) / EXP_CARD_VB.h) * 100}%;width:${((EXP_CARD_STRIP.x + EXP_CARD_STRIP.w - (EXP_CARD_ICON.cx + EXP_CARD_ICON.r + 8)) / EXP_CARD_VB.w) * 100}%;`)}
                   >
                     Transaction <em>t</em>
                   </p>
                   <p
                     class="experiment-overlay-text experiment-tx-caption"
-                    style={`left:${(EXP_CARD_STRIP.x / EXP_CARD_VB.w) * 100}%;top:${((EXP_CARD_STRIP.y + EXP_CARD_STRIP.h + 10) / EXP_CARD_VB.h) * 100}%;width:${(EXP_CARD_STRIP.w / EXP_CARD_VB.w) * 100}%;`}
+                    style={styleAttr(`left:${(EXP_CARD_STRIP.x / EXP_CARD_VB.w) * 100}%;top:${((EXP_CARD_STRIP.y + EXP_CARD_STRIP.h + 10) / EXP_CARD_VB.h) * 100}%;width:${(EXP_CARD_STRIP.w / EXP_CARD_VB.w) * 100}%;`)}
                   >
                     93 local + 72 aggregated = {experiment.inputFeatures}
                   </p>
@@ -950,7 +962,7 @@ const expPhases = experiment
                 </svg>
               </div>
 
-              <div class="experiment-zone experiment-zone-network" style={`--exp-share:${EXP_SHARE.network}`}>
+              <div class="experiment-zone experiment-zone-network" style={styleAttr(`--exp-share:${EXP_SHARE.network}`)}>
                 <div class="experiment-network-wrap">
                   <svg
                     class="experiment-svg"
@@ -1019,19 +1031,19 @@ const expPhases = experiment
                           data-parent-index={s.parentIndex}
                           width="13"
                           height="8"
-                          style={`offset-path: path('${s.path}')`}
+                          style={styleAttr(`offset-path: path('${s.path}')`)}
                         />
                       ))}
                     </g>
 
                     <g data-experiment-signals-hop1>
                       {expSignalsHop1.map((s, i) => (
-                        <rect class="experiment-signal" data-experiment-signal data-hop="1" data-index={i} width="16" height="10" style={`offset-path: path('${s.path}')`} />
+                        <rect class="experiment-signal" data-experiment-signal data-hop="1" data-index={i} width="16" height="10" style={styleAttr(`offset-path: path('${s.path}')`)} />
                       ))}
                     </g>
                     <g data-experiment-signals-hop2>
                       {expSignalsHop2.map((s, i) => (
-                        <rect class="experiment-signal experiment-signal-hop2" data-experiment-signal data-hop="2" data-index={i} width="16" height="10" style={`offset-path: path('${s.path}')`} />
+                        <rect class="experiment-signal experiment-signal-hop2" data-experiment-signal data-hop="2" data-index={i} width="16" height="10" style={styleAttr(`offset-path: path('${s.path}')`)} />
                       ))}
                     </g>
 
@@ -1039,7 +1051,7 @@ const expPhases = experiment
                   </svg>
                   <p
                     class="experiment-overlay-text experiment-target-label"
-                    style={`left:${(EXP_TARGET.x / EXP_NET_VB.w) * 100}%;top:${(EXP_TARGET.y / EXP_NET_VB.h) * 100}%;`}
+                    style={styleAttr(`left:${(EXP_TARGET.x / EXP_NET_VB.w) * 100}%;top:${(EXP_TARGET.y / EXP_NET_VB.h) * 100}%;`)}
                     aria-hidden="true"
                   >
                     t
@@ -1054,8 +1066,8 @@ const expPhases = experiment
                 </svg>
               </div>
 
-              <div class="experiment-zone experiment-zone-repr" style={`--exp-share:${EXP_SHARE.repr}`}>
-                <div class="experiment-frame" style={`aspect-ratio:${EXP_REPR_VB.w}/${EXP_REPR_VB.h}`}>
+              <div class="experiment-zone experiment-zone-repr" style={styleAttr(`--exp-share:${EXP_SHARE.repr}`)}>
+                <div class="experiment-frame" style={styleAttr(`aspect-ratio:${EXP_REPR_VB.w}/${EXP_REPR_VB.h}`)}>
                   <svg class="experiment-frame-svg" viewBox={`0 0 ${EXP_REPR_VB.w} ${EXP_REPR_VB.h}`} preserveAspectRatio="none" aria-hidden="true">
                     <g data-experiment-repr-cells>
                       {expRepresentationCells.map((shade, i) => (
@@ -1088,14 +1100,14 @@ const expPhases = experiment
                   </svg>
                   <p
                     class="experiment-overlay-text experiment-embedding-label"
-                    style={`left:${(EXP_REPR_STRIP.x / EXP_REPR_VB.w) * 100}%;top:${((EXP_REPR_STRIP.y - 44) / EXP_REPR_VB.h) * 100}%;width:${(EXP_REPR_STRIP.w / EXP_REPR_VB.w) * 100}%;`}
+                    style={styleAttr(`left:${(EXP_REPR_STRIP.x / EXP_REPR_VB.w) * 100}%;top:${((EXP_REPR_STRIP.y - 44) / EXP_REPR_VB.h) * 100}%;width:${(EXP_REPR_STRIP.w / EXP_REPR_VB.w) * 100}%;`)}
                   >
                     Learned embedding
                   </p>
                   <p
                     class="experiment-overlay-text experiment-score-box-text"
                     data-experiment-score-text
-                    style={`left:${(EXP_CLASSIFIER_BOX.x / EXP_REPR_VB.w) * 100}%;top:${(EXP_CLASSIFIER_BOX.y / EXP_REPR_VB.h) * 100}%;width:${(EXP_CLASSIFIER_BOX.w / EXP_REPR_VB.w) * 100}%;height:${(EXP_CLASSIFIER_BOX.h / EXP_REPR_VB.h) * 100}%;`}
+                    style={styleAttr(`left:${(EXP_CLASSIFIER_BOX.x / EXP_REPR_VB.w) * 100}%;top:${(EXP_CLASSIFIER_BOX.y / EXP_REPR_VB.h) * 100}%;width:${(EXP_CLASSIFIER_BOX.w / EXP_REPR_VB.w) * 100}%;height:${(EXP_CLASSIFIER_BOX.h / EXP_REPR_VB.h) * 100}%;`)}
                   >
                     Illicit score
                   </p>
@@ -1104,9 +1116,9 @@ const expPhases = experiment
             </div>
 
             <div class="experiment-stage-labels" data-experiment-stage-labels>
-              <p class="experiment-stage-label" style={`--exp-share:${EXP_SHARE.card}`}>Transaction features</p>
-              <p class="experiment-stage-label" style={`--exp-share:${EXP_SHARE.network}`}>Neighbourhood aggregation</p>
-              <p class="experiment-stage-label" style={`--exp-share:${EXP_SHARE.repr}`}>Learned representation</p>
+              <p class="experiment-stage-label" style={styleAttr(`--exp-share:${EXP_SHARE.card}`)}>Transaction features</p>
+              <p class="experiment-stage-label" style={styleAttr(`--exp-share:${EXP_SHARE.network}`)}>Neighbourhood aggregation</p>
+              <p class="experiment-stage-label" style={styleAttr(`--exp-share:${EXP_SHARE.repr}`)}>Learned representation</p>
             </div>
 
             <div class="experiment-benchmark-divider" data-experiment-benchmark-divider></div>
@@ -1117,7 +1129,7 @@ const expPhases = experiment
                 <div class="experiment-benchmark-row" data-experiment-result-row="baseline">
                   <span class="experiment-benchmark-name">{experiment.baseline.label}</span>
                   <div class="experiment-benchmark-track">
-                    <div class="experiment-benchmark-bar experiment-benchmark-bar-baseline" data-experiment-benchmark-bar="baseline" data-target-pct={expBaselinePct}></div>
+                    <div class="experiment-benchmark-bar experiment-benchmark-bar-baseline" data-experiment-benchmark-bar="baseline" style={styleAttr(`--target-pct:${expBaselinePct}%`)}></div>
                   </div>
                   <div class="experiment-benchmark-value-cell">
                     <span class="experiment-benchmark-value" data-experiment-benchmark-value="baseline">{experiment.baseline.score.toFixed(3)}</span>
@@ -1126,7 +1138,7 @@ const expPhases = experiment
                 <div class="experiment-benchmark-row experiment-benchmark-row-gnn" data-experiment-result-row="gnn">
                   <span class="experiment-benchmark-name">{experiment.gnn.label}</span>
                   <div class="experiment-benchmark-track">
-                    <div class="experiment-benchmark-bar experiment-benchmark-bar-gnn" data-experiment-benchmark-bar="gnn" data-target-pct={expGnnPct}></div>
+                    <div class="experiment-benchmark-bar experiment-benchmark-bar-gnn" data-experiment-benchmark-bar="gnn" style={styleAttr(`--target-pct:${expGnnPct}%`)}></div>
                   </div>
                   <div class="experiment-benchmark-value-cell">
                     <span class="experiment-benchmark-value" data-experiment-benchmark-value="gnn">{experiment.gnn.score.toFixed(3)}</span>
@@ -1606,6 +1618,10 @@ const expPhases = experiment
 
   .film-lift {
     opacity: 0;
+  }
+
+  .film-lift.is-visible {
+    opacity: 1;
   }
 
   .film-gap-label {
@@ -2924,6 +2940,10 @@ const expPhases = experiment
     height: 100%;
     width: 0%;
     transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .experiment-benchmark-bar.is-shown {
+    width: var(--target-pct);
   }
 
   .experiment-benchmark-bar-baseline {

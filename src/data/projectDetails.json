@@ -60,7 +60,7 @@
         {
           "stage": "Choose",
           "yearIndex": 1,
-          "text": "On 2014 loans, approving 99.5% earns the most.",
+          "text": "On 2014 loans, approving 99.41% earns the most.",
           "tag": "Locked",
           "note": "With no cost of money counted, almost every loan was worth funding."
         },
@@ -94,16 +94,16 @@
         }
       ],
       "takeaway": "A cutoff is trusted only after one test on loans it never saw.",
-      "result": "$44.6M short of forecast, $42.2M of it explained."
+      "result": "$44.6M short of forecast. $42.2M of it explained."
     },
     "hybridFilm": null,
     "compressionFilm": null,
     "experimentFilm": null,
     "figureCaption": "A schematic run of LendSight. One cutoff, trained on 2012 and 2013, chosen on 2014, tested once on 2015.",
-    "designedIn": "I kept only what LendingClub knew on the day a loan was issued, cutting 151 columns to 69 (59 original and 10 I built), so no future information could leak in. A classic logistic scorecard is the baseline every model must beat. LightGBM and XGBoost were tuned and calibrated on 2014 only. Each prediction comes with its own SHAP explanation, served through a FastAPI endpoint in Docker. A drift check replays 2016 to 2018 loans as a one-time batch, and CI tests the drift math. The API now serves v2, retrained on 2012 to 2014 and adopted by a rule I wrote down before any v2 code ran.",
+    "designedIn": "I kept only what LendingClub knew on the day a loan was issued, cutting 151 columns to 69 (59 original and 10 I built), so no future information could leak in. A classic logistic scorecard is the baseline every model must beat. LightGBM and XGBoost were tuned and calibrated on 2014 only. Each prediction comes with its own SHAP explanation, served through a FastAPI endpoint in Docker. A drift check replays 2016 to 2018 loans as a one-time batch, and CI tests the drift math. The API now serves v2, retrained on 2012 to 2014 and adopted by a rule written down before any v2 code ran.",
     "howFarItGoes": "These results are frozen, and the test year was read only once. The chosen cutoff approves 99.41% of loans, so in practice it declines very few and catches only 1.79% of defaults. The cutoff counts no cost of money, which is why funding almost everything looked best. At an 8% cost of funds, no approval rate makes money. The drift check replays past years, 2016 to 2018, and has never run on live loans. The model only sees loans LendingClub already approved, so it says nothing about who should be approved, only which approved loans are worth funding.",
     "whyHeading": "Why money, not AUC",
-    "why": "A model can win on AUC and still lose on cash. With the same cutoff for every model, LightGBM and the scorecard earn almost the same return. So I let each model rank loans by its own score and compared the money that actually came in. Funding the top 70%, with no cost of funds, LightGBM earns 0.28 percentage points more, with a 95% confidence interval of 0.22 to 0.34. This is a separate test from the 99.41% cutoff in the film. Adding LendingClub's own grade as a feature raised AUC by 0.006 but lowered the return, because the interest rate already reflects that grade, so I left it out."
+    "why": "A model can win on AUC and still lose on cash. With the same cutoff for every model, LightGBM and the scorecard earn almost the same return. So each model ranks loans by its own score and the money that actually came in is compared. Funding the top 70%, with no cost of funds, LightGBM earns 0.28 percentage points more, with a 95% confidence interval of 0.22 to 0.34. This is a separate test from the 99.41% cutoff in the film. Adding LendingClub's own grade as a feature raised AUC by 0.006 but lowered the return, because the interest rate already reflects that grade, so it was left out."
   },
   "ticketgraph": {
     "heading": "I gave a support agent a **graph** to go with its search.",
