@@ -90,7 +90,7 @@
   },
   "projects": {
     "eyebrow": "Projects",
-    "heading": "Things I have **built**.",
+    "heading": "Things I **built**, mostly to check if a model really works outside a notebook.",
     "intro": "Things I built, mostly to check if a model really works outside a notebook.",
     "countStat": "Count",
     "yearsStat": "Years",
@@ -107,7 +107,7 @@
   },
   "career": {
     "eyebrow": "Career",
-    "heading": "Places I have **worked**.",
+    "heading": "Research at **AI Quantalytics**, then modeling how money moves at **PayPal**.",
     "intro": "Research and engineering roles, the most recent first.",
     "countStat": "Count",
     "sinceStat": "Since",
