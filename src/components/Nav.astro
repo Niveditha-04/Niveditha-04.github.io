@@ -73,14 +73,13 @@ const currentLink = menuLinks.find(
 const defaultPreview = currentLink ? currentLink.preview : menuLinks[0].preview;
 
 const { email, github, linkedin, cvPdf } = profile.links;
-const [brandFirst, ...brandRestWords] = profile.name.split(" ");
-const brandRest = brandRestWords.join(" ");
+const brandFirst = profile.name.split(" ")[0];
 ---
 
 <header class="site-header">
   <nav class="site-nav" aria-label="Primary">
     <a href={withBase("/")} class="brand">
-      {brandFirst}{brandRest && <span class="brand-rest"> {brandRest}</span>}
+      {brandFirst}
     </a>
 
     <div class="nav-actions">
@@ -166,14 +165,6 @@ const brandRest = brandRestWords.join(" ");
     color: var(--color-text);
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  /* Below this width the full name crowds Search and Menu, so only the
-     first name shows. */
-  @media (max-width: 420px) {
-    .brand-rest {
-      display: none;
-    }
   }
 
   .nav-actions {

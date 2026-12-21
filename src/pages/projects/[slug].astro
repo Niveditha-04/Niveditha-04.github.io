@@ -195,10 +195,14 @@ const compressionPhases = compression
 // schematic only.
 const experiment = detail.experimentFilm;
 
-// One shared set of fixed percentage shares and node sizes, used by both
-// the frontmatter below and nothing else: every position in this film is
-// computed from these few numbers, never guessed independently per element.
-const EXP_SHARE = { card: 25, network: 45, repr: 30 };
+// The whole film -- transaction card, network and learned representation
+// -- is one SVG with a single fixed viewBox, exactly like the site's other
+// project films: it scales as one composition at every width, keeping its
+// horizontal layout and the spatial relationship between every part,
+// rather than three independently responsive zones that could reflow or
+// stack on their own. A single shared coordinate system is also why the
+// feature signals can never drift from the graph edges they travel along:
+// there is only one space for both to be drawn in.
 const EXP_NET_VB = { w: 640, h: 420 };
 
 const EXP_NODE_R = 13;
@@ -315,6 +319,12 @@ function expNeighborStripCells(n) {
 // empty middle, so the feature vector reads as the card's main content.
 const EXP_TX_FEATURE_CELLS = 10;
 const EXP_CARD_LOCAL_COUNT = 6;
+const EXP_CARD_VB = { w: 220, h: 155 };
+const EXP_CARD_ICON = { cx: 24, cy: 26, r: 12 };
+const EXP_CARD_STRIP = { x: 12, y: 64, h: 38, cellW: 17, gap: 3, groupGap: 10 };
+function expCardCellX(i) {
+  return EXP_CARD_STRIP.x + i * (EXP_CARD_STRIP.cellW + EXP_CARD_STRIP.gap) + (i >= EXP_CARD_LOCAL_COUNT ? EXP_CARD_STRIP.groupGap - EXP_CARD_STRIP.gap : 0);
+}
 
 // The learned representation and classifier share one small, fixed SVG,
 // stacked vertically so the embedding strip can be wide and prominent
@@ -340,6 +350,25 @@ function expReprCellX(i) {
   return EXP_REPR_STRIP.x + i * (EXP_REPR_CELL_W + EXP_REPR_STRIP.gap);
 }
 const EXP_CLASSIFIER_BOX = { x: 70, y: 190, w: 160, h: 92 };
+
+// The three pieces sit side by side in one coordinate system, each
+// vertically centred against the tallest of the three (the network), and
+// joined by a plain arrow drawn in the gap between them. Nothing here is
+// independently responsive: the whole viewBox scales as a single image.
+const EXP_GAP = 60;
+const EXP_OFF_CARD = { x: 0, y: (EXP_NET_VB.h - EXP_CARD_VB.h) / 2 };
+const EXP_OFF_NET = { x: EXP_CARD_VB.w + EXP_GAP, y: 0 };
+const EXP_OFF_REPR = { x: EXP_OFF_NET.x + EXP_NET_VB.w + EXP_GAP, y: (EXP_NET_VB.h - EXP_REPR_VB.h) / 2 };
+const EXP_VB = { w: EXP_OFF_REPR.x + EXP_REPR_VB.w, h: EXP_NET_VB.h };
+// The stage labels below the film still sit under their own part of the
+// figure (card, network, representation, left to right, network still
+// the widest since it is the figure's visual centre), but not at the
+// diagram's own exact pixel shares: "Transaction" and "representation"
+// are longer than the card and representation zones are wide at a phone's
+// 320px, and a share that narrow forces those words to break mid-word
+// even once wrapped onto their own line. These wider edge columns give
+// every label room for its longest word to stay whole at every width.
+const EXP_SHARE = { card: 30, network: 40, repr: 30 };
 
 const expRatio = experiment ? experiment.gnn.score / experiment.baseline.score : 0;
 const expResultText = experiment
@@ -926,42 +955,41 @@ const expPhases = experiment
 
           <div class="experiment-canvas" data-experiment-canvas>
             <div class="experiment-main" data-experiment-main>
-              <div class="experiment-zone experiment-zone-card" style={styleAttr(`--exp-share:${EXP_SHARE.card}`)}>
-                <div class="experiment-card" data-experiment-card>
-                  <div class="experiment-card-head">
-                    <span class="experiment-btc-badge" aria-hidden="true">&#8383;</span>
-                    <p class="experiment-card-title">Transaction <em>t</em></p>
-                  </div>
-                  <div class="experiment-card-strip" data-experiment-tx-feature-cells>
+              <svg
+                class="experiment-svg"
+                data-experiment-svg
+                viewBox={`0 0 ${EXP_VB.w} ${EXP_VB.h}`}
+                preserveAspectRatio="xMidYMid meet"
+                role="img"
+                aria-label="The target transaction and its branching neighbourhood of connected transactions. The connections are undirected, since GraphSAGE aggregates both incoming and outgoing neighbours. Two selected neighbours carry their own small feature strip, fed in turn by their own further connections, before every direct neighbour sends a signal to the target; a second round of signals, now carrying what the selected neighbours gathered, follows, and the target grows at each round as its representation updates, representing two rounds of neighbourhood aggregation."
+              >
+                <g data-experiment-card transform={`translate(${EXP_OFF_CARD.x} ${EXP_OFF_CARD.y})`}>
+                  <rect class="experiment-card-border" x="1.5" y="1.5" width={EXP_CARD_VB.w - 3} height={EXP_CARD_VB.h - 3} />
+                  <circle class="experiment-btc-badge" cx={EXP_CARD_ICON.cx} cy={EXP_CARD_ICON.cy} r={EXP_CARD_ICON.r} />
+                  <text class="experiment-btc-badge-text" x={EXP_CARD_ICON.cx} y={EXP_CARD_ICON.cy} text-anchor="middle" dominant-baseline="central">&#8383;</text>
+                  <text class="experiment-card-title" x={EXP_CARD_ICON.cx + EXP_CARD_ICON.r + 10} y={EXP_CARD_ICON.cy} dominant-baseline="central">Transaction <tspan font-style="italic">t</tspan></text>
+                  <g data-experiment-tx-feature-cells>
                     {Array.from({ length: EXP_TX_FEATURE_CELLS }).map((_, i) => (
-                      <div
-                        class={`experiment-tx-feature-cell ${i < EXP_CARD_LOCAL_COUNT ? "is-local" : "is-aggregated"} ${i === EXP_CARD_LOCAL_COUNT ? "is-group-start" : ""}`}
+                      <rect
+                        class={`experiment-tx-feature-cell ${i < EXP_CARD_LOCAL_COUNT ? "is-local" : "is-aggregated"}`}
                         data-experiment-tx-feature-cell
                         data-index={i}
-                      ></div>
+                        x={expCardCellX(i)}
+                        y={EXP_CARD_STRIP.y}
+                        width={EXP_CARD_STRIP.cellW}
+                        height={EXP_CARD_STRIP.h}
+                      />
                     ))}
-                  </div>
-                  <p class="experiment-card-caption">93 local + 72 aggregated = {experiment.inputFeatures}</p>
-                </div>
-              </div>
+                  </g>
+                  <text class="experiment-card-caption" x={EXP_CARD_VB.w / 2} y={EXP_CARD_STRIP.y + EXP_CARD_STRIP.h + 24} text-anchor="middle">93 local + 72 aggregated = {experiment.inputFeatures}</text>
+                </g>
 
-              <div class="experiment-arrow" data-experiment-arrow="1" aria-hidden="true">
-                <svg viewBox="0 0 32 16" preserveAspectRatio="none">
-                  <line x1="1" y1="8" x2="23" y2="8" />
-                  <path d="M17 2L25 8L17 14" />
-                </svg>
-              </div>
+                <g class="experiment-arrow-line" data-experiment-arrow="1" aria-hidden="true">
+                  <line x1={EXP_OFF_CARD.x + EXP_CARD_VB.w + 6} y1={EXP_NET_VB.h / 2} x2={EXP_OFF_NET.x - 10} y2={EXP_NET_VB.h / 2} />
+                  <path d={`M${EXP_OFF_NET.x - 18} ${EXP_NET_VB.h / 2 - 7} L${EXP_OFF_NET.x - 8} ${EXP_NET_VB.h / 2} L${EXP_OFF_NET.x - 18} ${EXP_NET_VB.h / 2 + 7}`} />
+                </g>
 
-              <div class="experiment-zone experiment-zone-network" style={styleAttr(`--exp-share:${EXP_SHARE.network}`)}>
-                <div class="experiment-network-wrap">
-                  <svg
-                    class="experiment-svg"
-                    data-experiment-svg
-                    viewBox={`0 0 ${EXP_NET_VB.w} ${EXP_NET_VB.h}`}
-                    preserveAspectRatio="xMidYMid meet"
-                    role="img"
-                    aria-label="The target transaction and its branching neighbourhood of connected transactions. The connections are undirected, since GraphSAGE aggregates both incoming and outgoing neighbours. Two selected neighbours carry their own small feature strip, fed in turn by their own further connections, before every direct neighbour sends a signal to the target; a second round of signals, now carrying what the selected neighbours gathered, follows, and the target grows at each round as its representation updates, representing two rounds of neighbourhood aggregation."
-                  >
+                <g data-experiment-network transform={`translate(${EXP_OFF_NET.x} ${EXP_OFF_NET.y})`}>
                     <circle class="experiment-aggregation-halo" data-experiment-halo cx={EXP_TARGET.x} cy={EXP_TARGET.y} r="78" />
 
                     <g data-experiment-distant-edges>
@@ -1040,27 +1068,16 @@ const expPhases = experiment
                     </g>
 
                     <circle class="experiment-node experiment-node-target" data-experiment-target cx={EXP_TARGET.x} cy={EXP_TARGET.y} r={EXP_TARGET_R} />
-                  </svg>
-                  <p
-                    class="experiment-overlay-text experiment-target-label"
-                    style={styleAttr(`left:${(EXP_TARGET.x / EXP_NET_VB.w) * 100}%;top:${(EXP_TARGET.y / EXP_NET_VB.h) * 100}%;`)}
-                    aria-hidden="true"
-                  >
-                    t
-                  </p>
-                </div>
-              </div>
+                    <text class="experiment-target-label" x={EXP_TARGET.x} y={EXP_TARGET.y} text-anchor="middle" dominant-baseline="central" aria-hidden="true">t</text>
+                </g>
 
-              <div class="experiment-arrow" data-experiment-arrow="2" aria-hidden="true">
-                <svg viewBox="0 0 32 16" preserveAspectRatio="none">
-                  <line x1="1" y1="8" x2="23" y2="8" />
-                  <path d="M17 2L25 8L17 14" />
-                </svg>
-              </div>
+                <g class="experiment-arrow-line" data-experiment-arrow="2" aria-hidden="true">
+                  <line x1={EXP_OFF_NET.x + EXP_NET_VB.w + 6} y1={EXP_NET_VB.h / 2} x2={EXP_OFF_REPR.x - 10} y2={EXP_NET_VB.h / 2} />
+                  <path d={`M${EXP_OFF_REPR.x - 18} ${EXP_NET_VB.h / 2 - 7} L${EXP_OFF_REPR.x - 8} ${EXP_NET_VB.h / 2} L${EXP_OFF_REPR.x - 18} ${EXP_NET_VB.h / 2 + 7}`} />
+                </g>
 
-              <div class="experiment-zone experiment-zone-repr" style={styleAttr(`--exp-share:${EXP_SHARE.repr}`)}>
-                <div class="experiment-frame" style={styleAttr(`aspect-ratio:${EXP_REPR_VB.w}/${EXP_REPR_VB.h}`)}>
-                  <svg class="experiment-frame-svg" viewBox={`0 0 ${EXP_REPR_VB.w} ${EXP_REPR_VB.h}`} preserveAspectRatio="none" aria-hidden="true">
+                <g data-experiment-repr transform={`translate(${EXP_OFF_REPR.x} ${EXP_OFF_REPR.y})`}>
+                    <text class="experiment-embedding-label" x={EXP_REPR_STRIP.x + EXP_REPR_STRIP.w / 2} y={EXP_REPR_STRIP.y - 32} text-anchor="middle">Learned embedding</text>
                     <g data-experiment-repr-cells>
                       {expRepresentationCells.map((shade, i) => (
                         <rect
@@ -1089,22 +1106,9 @@ const expPhases = experiment
                       />
                     </g>
                     <rect class="experiment-score-box" data-experiment-score-box x={EXP_CLASSIFIER_BOX.x} y={EXP_CLASSIFIER_BOX.y} width={EXP_CLASSIFIER_BOX.w} height={EXP_CLASSIFIER_BOX.h} />
-                  </svg>
-                  <p
-                    class="experiment-overlay-text experiment-embedding-label"
-                    style={styleAttr(`left:${(EXP_REPR_STRIP.x / EXP_REPR_VB.w) * 100}%;top:${((EXP_REPR_STRIP.y - 44) / EXP_REPR_VB.h) * 100}%;width:${(EXP_REPR_STRIP.w / EXP_REPR_VB.w) * 100}%;`)}
-                  >
-                    Learned embedding
-                  </p>
-                  <p
-                    class="experiment-overlay-text experiment-score-box-text"
-                    data-experiment-score-text
-                    style={styleAttr(`left:${(EXP_CLASSIFIER_BOX.x / EXP_REPR_VB.w) * 100}%;top:${(EXP_CLASSIFIER_BOX.y / EXP_REPR_VB.h) * 100}%;width:${(EXP_CLASSIFIER_BOX.w / EXP_REPR_VB.w) * 100}%;height:${(EXP_CLASSIFIER_BOX.h / EXP_REPR_VB.h) * 100}%;`)}
-                  >
-                    Illicit score
-                  </p>
-                </div>
-              </div>
+                    <text class="experiment-score-box-text" data-experiment-score-text x={EXP_CLASSIFIER_BOX.x + EXP_CLASSIFIER_BOX.w / 2} y={EXP_CLASSIFIER_BOX.y + EXP_CLASSIFIER_BOX.h / 2} text-anchor="middle" dominant-baseline="central">Illicit score</text>
+                </g>
+              </svg>
             </div>
 
             <div class="experiment-stage-labels" data-experiment-stage-labels>
@@ -2469,146 +2473,76 @@ const expPhases = experiment
 
   .experiment-canvas {
     margin-top: 1.25rem;
-    container-type: inline-size;
-    container-name: experiment-flow;
   }
 
-  /* Mobile-first: the transaction record, network and representation
-     stack, each taking the full column width so it stays legible on a
-     phone. The container query (keyed to this figure's own rendered
-     width) switches to one continuous horizontal row once there is
-     room, each zone's share fixed at --exp-share (25% / 45% / 30%,
-     computed once in the frontmatter and read here, never duplicated),
-     joined by thin black arrows so it reads as a single mechanism. */
   .experiment-main {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    align-items: stretch;
-  }
-
-  .experiment-zone {
     width: 100%;
-    min-width: 0;
   }
 
-  /* Used only by the representation zone now: its shapes (the embedding
-     strip's cells) live in a small SVG with a fixed viewBox, so every
-     element inside has a deliberately defined position and nothing can
-     extend past the zone's border. The transaction card has its own
-     plain HTML box instead (.experiment-card, below), sized by its own
-     content rather than a fixed viewBox. */
-  .experiment-frame {
-    position: relative;
+  /* One SVG, one fixed viewBox, for the whole film: the transaction
+     card, the network and the learned representation are all drawn in
+     the same coordinate system and scale together as a single image,
+     the same technique the site's other project films use. Nothing here
+     is an independently responsive HTML zone, so nothing can reflow,
+     stack or drift out of alignment with anything else at any width,
+     and a moving feature signal can never end up in a different space
+     than the graph edge it travels along. */
+  .experiment-svg {
+    display: block;
     width: 100%;
-    /* Stacked (column) mode can offer a much wider column than this small
-       box needs; cap it so it does not stretch into a mostly empty
-       square, and center it. Row mode below overrides this. */
-    max-width: 420px;
-    margin-inline: auto;
+    height: auto;
+    overflow: visible;
   }
 
-  .experiment-frame-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  /* The transaction card is plain HTML and CSS, not an SVG with a fixed
-     viewBox: its height follows its own content (the icon row, the
-     feature strip, the caption) at every width, instead of a box shape
-     tuned for one particular column width and stretched or shrunk to
-     fit any other. A fixed viewBox here used to need a tall, mostly
-     empty box so a two-line wrapped title (the card's narrowest, desktop
-     row-mode width) had clearance before the strip; at any wider, single
-     column width that title never wraps, so that clearance became dead
-     space. Plain flow layout never has that problem, in either mode. */
-  .experiment-card {
-    position: relative;
-    width: 100%;
-    max-width: 420px;
-    margin-inline: auto;
-    box-sizing: border-box;
-    border: 3px solid var(--exp-ink);
-    background: #fff;
-    padding: 0.85rem 1rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .experiment-card-head {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
+  .experiment-card-border {
+    fill: #fff;
+    stroke: var(--exp-ink);
+    stroke-width: 3px;
   }
 
   .experiment-btc-badge {
-    flex: 0 0 auto;
-    width: 1.7rem;
-    height: 1.7rem;
-    border: 2px solid var(--exp-ink);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
+    fill: #fff;
+    stroke: var(--exp-ink);
+    stroke-width: 2px;
+  }
+
+  .experiment-btc-badge-text {
+    font-family: var(--font-ui);
+    font-size: 13px;
     font-weight: 700;
-    line-height: 1;
-    color: var(--exp-ink);
+    fill: var(--exp-ink);
   }
 
   .experiment-card-title {
-    margin: 0;
     font-family: var(--font-ui);
-    font-size: var(--exp-b);
+    font-size: 16px;
     font-weight: 600;
-    color: var(--exp-ink);
-  }
-
-  .experiment-card-title em {
-    font-style: italic;
-  }
-
-  .experiment-card-strip {
-    display: flex;
-    gap: 3px;
-    aspect-ratio: 240 / 54;
+    fill: var(--exp-ink);
   }
 
   .experiment-card-caption {
-    margin: 0;
     font-family: var(--font-ui);
-    font-size: var(--text-small);
-    color: var(--exp-slate);
-  }
-
-  /* Text stays HTML, positioned at the same fixed coordinates as the
-     shapes beneath it: SVG scales uniformly with the whole figure,
-     which would make labels unreadable at phone widths, while HTML
-     text keeps the site's own fluid type sizing at every width. */
-  .experiment-overlay-text {
-    position: absolute;
-    margin: 0;
-    font-family: var(--font-ui);
-    color: var(--exp-ink);
-    line-height: 1.3;
-    overflow-wrap: break-word;
+    font-size: 11px;
+    fill: var(--exp-slate);
   }
 
   /* Centred on the target node itself, confirming it is the same
      transaction t shown in the card, regardless of the node's own
      growth during aggregation. */
   .experiment-target-label {
-    transform: translate(-50%, -50%);
-    font-size: var(--text-small);
+    font-family: var(--font-ui);
+    font-size: 15px;
     font-style: italic;
     font-weight: 600;
-    color: #fff;
-    line-height: 1;
-    width: auto;
+    fill: #fff;
+  }
+
+  .experiment-embedding-label,
+  .experiment-score-box-text {
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--exp-graphite);
   }
 
   /* Two shades for the real 93-local / 72-aggregated split verified
@@ -2616,53 +2550,34 @@ const expPhases = experiment
      teal tint, since those features already carry precomputed one-hop
      neighbourhood statistics, unlike the purely local ones beside them. */
   .experiment-tx-feature-cell.is-local {
-    background: var(--exp-grey-light);
+    fill: var(--exp-grey-light);
   }
 
   .experiment-tx-feature-cell.is-aggregated {
-    background: #c3d3d1;
+    fill: #c3d3d1;
   }
 
   .experiment-tx-feature-cell {
-    flex: 1 1 0;
-    min-width: 0;
     opacity: 0;
     transition: opacity 0.3s ease-out;
-  }
-
-  /* The real split is 93 local features to 72 aggregated ones, 6 cells
-     to 4 here at the same ~56/44 ratio: a small gap marks where the
-     aggregated group starts, same as the local/aggregated fill tint. */
-  .experiment-tx-feature-cell.is-group-start {
-    margin-left: 4px;
   }
 
   .experiment-tx-feature-cell.is-shown {
     opacity: 1;
   }
 
-  .experiment-arrow {
-    flex: 0 0 auto;
-    align-self: center;
-    width: 1.6rem;
-    height: 0.9rem;
-    transform: rotate(90deg);
+  .experiment-arrow-line {
+    fill: none;
+    stroke: var(--exp-ink);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
     opacity: 0;
     transition: opacity 0.3s ease-out;
   }
 
-  .experiment-arrow.is-shown {
+  .experiment-arrow-line.is-shown {
     opacity: 1;
-  }
-
-  .experiment-arrow svg {
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: var(--exp-ink);
-    stroke-width: 1.6px;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   .experiment-arrow-small {
@@ -2677,42 +2592,6 @@ const expPhases = experiment
 
   .experiment-arrow-small.is-shown {
     opacity: 1;
-  }
-
-  @container experiment-flow (min-width: 620px) {
-    .experiment-main {
-      flex-direction: row;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .experiment-zone {
-      width: auto;
-      flex: 0 1 calc(var(--exp-share) * 1%);
-    }
-
-    .experiment-frame,
-    .experiment-card {
-      max-width: none;
-    }
-
-    .experiment-arrow {
-      transform: none;
-    }
-  }
-
-  .experiment-network-wrap {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 640 / 420;
-  }
-
-  .experiment-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
   }
 
   .experiment-aggregation-halo {
@@ -2861,14 +2740,6 @@ const expPhases = experiment
   }
 
   .experiment-score-box-text {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 0 0.3rem;
-    overflow-wrap: break-word;
-    font-size: var(--text-small);
-    font-weight: 600;
     opacity: 0;
     transition: opacity 0.4s ease-out;
   }
@@ -2877,16 +2748,15 @@ const expPhases = experiment
     opacity: 1;
   }
 
-  .experiment-embedding-label {
-    font-size: var(--text-small);
-    font-weight: 600;
-    color: var(--exp-graphite);
-  }
-
+  /* The three labels share the figure's own three-way split (card /
+     network / representation, the same --exp-share fractions the
+     frontmatter derives from the SVG's own pixel widths), always as one
+     row: this is a caption for a single horizontal film, never three
+     independent blocks free to stack on their own. */
   .experiment-stage-labels {
     display: flex;
-    flex-direction: column;
     gap: 0.6rem;
+    align-items: flex-start;
     margin-top: 1.25rem;
   }
 
@@ -2894,25 +2764,20 @@ const expPhases = experiment
      technical labels and should read clearly without extra paragraphs. */
   .experiment-stage-label {
     margin: 0;
+    flex: 0 1 calc(var(--exp-share) * 1%);
+    min-width: 0;
     font-family: var(--font-ui);
     font-size: var(--exp-b);
     font-weight: 600;
     color: var(--exp-ink);
-  }
-
-  @container experiment-flow (min-width: 620px) {
-    .experiment-stage-labels {
-      flex-direction: row;
-      gap: 0.6rem;
-      align-items: flex-start;
-    }
-
-    .experiment-stage-label {
-      flex: 0 1 calc(var(--exp-share) * 1%);
-      min-width: 0;
-      min-height: calc(var(--exp-b) * 1.3 * 2);
-      text-align: center;
-    }
+    text-align: center;
+    /* A column this narrow (the card and representation labels, at
+       phone widths) can be narrower than its own longest word; breaking
+       within the word keeps it inside its own column instead of bleeding
+       into its neighbour, the one visual overlap risk a fixed three-way
+       split like this has at the narrowest widths. */
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 
   .experiment-benchmark-divider {
@@ -3110,7 +2975,7 @@ const expPhases = experiment
     .compression-table td[data-compression-cell],
     .compression-note,
     .experiment-tx-feature-cell,
-    .experiment-arrow,
+    .experiment-arrow-line,
     .experiment-arrow-small,
     .experiment-aggregation-halo,
     .experiment-edge,
