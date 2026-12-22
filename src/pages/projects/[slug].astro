@@ -392,7 +392,7 @@ const EXP_SHARE = {
 
 const expRatio = experiment ? experiment.gnn.score / experiment.baseline.score : 0;
 const expResultText = experiment
-  ? `GraphSAGE improves held-out AUC-PR from ${experiment.baseline.score.toFixed(3)} to ${experiment.gnn.score.toFixed(3)}.`
+  ? `The graph beat the baseline, ${experiment.gnn.score.toFixed(3)} to ${experiment.baseline.score.toFixed(3)}.`
   : "";
 const expRatioText = experiment ? `${expRatio.toFixed(2)}\u00d7` : "";
 
@@ -1170,7 +1170,7 @@ const expPhases = experiment
             </div>
 
             <p class="walkthrough-result" data-experiment-result aria-live="polite">
-              <strong>Result:</strong> <span data-experiment-result-text>{expResultText}</span>
+              <strong>Result.</strong> <span data-experiment-result-text>{expResultText}</span>
             </p>
           </div>
 
@@ -1232,7 +1232,13 @@ const expPhases = experiment
         <h2 class="split-subheading">Where it stops</h2>
       </div>
       <div>
-        <p class="body-text">{detail.howFarItGoes}</p>
+        {Array.isArray(detail.howFarItGoes) ? (
+          <ul class="body-list">
+            {detail.howFarItGoes.map((point) => <li>{point}</li>)}
+          </ul>
+        ) : (
+          <p class="body-text">{detail.howFarItGoes}</p>
+        )}
       </div>
     </div>
   </div>
@@ -1255,6 +1261,16 @@ const expPhases = experiment
   .body-text {
     color: var(--color-muted);
     margin: 0;
+  }
+
+  .body-list {
+    color: var(--color-muted);
+    margin: 0;
+    padding-left: 1.2em;
+  }
+
+  .body-list li + li {
+    margin-top: 0.6em;
   }
 
   .stack-line {
