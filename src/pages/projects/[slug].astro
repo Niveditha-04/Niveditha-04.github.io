@@ -487,7 +487,7 @@ const expPhases = experiment
           <h2 class="split-subheading">{detail.walkthroughHeading}</h2>
           <span class="walkthrough-kicker">Film</span>
         </div>
-        <figure class="walkthrough" data-film>
+        <figure class="walkthrough" data-film aria-label="Six-step film. The model trains on 2012 and 2013, sets a cutoff on 2014, is tested once on 2015, is compared on AUC, then its forecast is checked against real money.">
         <div class="stepper">
           <div class="stepper-track">
             {detail.film.steps.map((step, i) => (
@@ -570,6 +570,7 @@ const expPhases = experiment
             </svg>
 
             <svg class={`film-panel${lastStep === 3 ? " is-active" : ""}`} data-film-panel data-step-index="3" viewBox="0 5 700 255" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <text x="280" y="32" text-anchor="middle" class="film-label-muted film-label-small">AUC</text>
               <line x1="60" y1="55" x2="60" y2="200" class="film-reference-line" />
               <line x1="40" y1="200" x2="520" y2="200" class="film-baseline" />
               <line x1="60" y1="200" x2="60" y2="206" class="film-lane" />
@@ -1232,13 +1233,7 @@ const expPhases = experiment
         <h2 class="split-subheading">Where it stops</h2>
       </div>
       <div>
-        {Array.isArray(detail.howFarItGoes) ? (
-          <ul class="body-list">
-            {detail.howFarItGoes.map((point) => <li>{point}</li>)}
-          </ul>
-        ) : (
-          <p class="body-text">{detail.howFarItGoes}</p>
-        )}
+        <p class="body-text">{detail.howFarItGoes}</p>
       </div>
     </div>
   </div>
@@ -1261,16 +1256,6 @@ const expPhases = experiment
   .body-text {
     color: var(--color-muted);
     margin: 0;
-  }
-
-  .body-list {
-    color: var(--color-muted);
-    margin: 0;
-    padding-left: 1.2em;
-  }
-
-  .body-list li + li {
-    margin-top: 0.6em;
   }
 
   .stack-line {

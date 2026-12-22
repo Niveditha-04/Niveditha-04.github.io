@@ -173,7 +173,7 @@ export interface ProjectDetail {
   experimentFilm: ExperimentFilm | null; // the model-selection and signal-ablation film, or null for no figure
   figureCaption: string | null;
   designedIn: string;
-  howFarItGoes: string | string[]; // string[] renders as a bulleted list instead of one paragraph
+  howFarItGoes: string;
   whyHeading: string;
   why: string;
 }
