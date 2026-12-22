@@ -26,7 +26,7 @@
       ]
     },
     "figureCaption": "GraphSAGE scores a transaction using its neighbours.",
-    "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus). Then I built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view.",
+    "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus), then built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view.",
     "howFarItGoes": "I only compared against logistic regression, and a random forest did very well on this data in the original Elliptic paper, so I still need to test one. At the default threshold, most of my Elliptic++ flags are false alarms (precision 0.096). My panel never sees the graph itself, and ten cases is too few to judge it.",
     "whyHeading": "What the graph adds",
     "why": "I gave logistic regression each transaction's 165 features, and 72 of them already summarize its direct neighbours. With GraphSAGE, I let the model learn its own summary of a transaction's neighbours, then of their neighbours too. Part of the gain may come from the stronger model, not only the graph."
@@ -115,7 +115,7 @@
     ],
     "status": "Public project",
     "year": "2025",
-    "idea": "TicketGraph answers support questions over [Northwind](https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/northwind-pubs)'s customer and order data plus a set of synthetic support tickets. Some questions need structured facts, like which order a customer placed or what a product is. Others need the wording inside a ticket. An LLM classifier routes each question to a Neo4j knowledge graph, to ticket search, or to both, then a synthesis step merges whatever evidence comes back into one answer.",
+    "idea": "TicketGraph answers support questions over customer and order data from [Northwind](https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/northwind-pubs) plus a set of synthetic support tickets. Some questions need structured facts, like which order a customer placed or what a product is. Others need the wording inside a ticket. An LLM classifier routes each question to a Neo4j knowledge graph, to ticket search, or to both, then a synthesis step merges whatever evidence comes back into one answer.",
     "walkthroughHeading": null,
     "film": null,
     "hybridFilm": {

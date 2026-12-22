@@ -83,6 +83,13 @@ a:hover {
   fill: none;
 }
 
+/* Dataset/source links built from JSON copy (withSourceLink) carry this
+   SVG inline in running text, so it needs its own breathing room before
+   the next word, unlike Arrow.astro's scoped copy used in Nav and Footer. */
+.external-link .arrow-icon {
+  margin-right: 0.3em;
+}
+
 label,
 .ui-label,
 nav,
