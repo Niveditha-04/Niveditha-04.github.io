@@ -58,6 +58,31 @@ a:hover {
   transition: color var(--transition-fast);
 }
 
+/* A link to an external source (GitHub, a dataset), marked by the small
+   arrow glyph instead of an underline, matching Nav and Footer's own links.
+   Not scoped to one component, since some of these links are built from
+   JSON copy at runtime, where Arrow.astro can't be used directly. */
+.external-link {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.external-link-nowrap {
+  white-space: nowrap;
+}
+
+.arrow-icon {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.3em;
+  vertical-align: middle;
+  stroke: currentColor;
+  stroke-width: 1.2px;
+  fill: none;
+}
+
 label,
 .ui-label,
 nav,

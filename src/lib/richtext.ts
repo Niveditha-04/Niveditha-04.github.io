@@ -16,6 +16,17 @@ export function stripMarkup(text: string): string {
   return text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1");
 }
 
+// Lets copy in the JSON data files mark a dataset's name as a link to its
+// real source with [name](url), rendered with the same small arrow glyph
+// Nav and Footer use (Arrow.astro), which can't be used directly on a string.
+// With no such markup, returns the text unchanged (escaped).
+export function withSourceLink(text: string): string {
+  return escapeHtml(text).replace(
+    /\[(.+?)\]\((https:\/\/[^\s)]+)\)/g,
+    '<a class="external-link" href="$2" target="_blank" rel="noopener noreferrer"><span class="external-link-nowrap">$1<svg class="arrow-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M.6 .6H9.4V9.4M.6 9.4L9.4 .6"/></svg></span></a>'
+  );
+}
+
 // Fills {placeholders} in a template string from the JSON data files with
 // values computed at build time, e.g. fillTemplate("All {n} papers", { n: 12 }).
 export function fillTemplate(template: string, values: Record<string, string | number>): string {
