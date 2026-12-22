@@ -1235,17 +1235,13 @@ const expPhases = experiment
       </div>
       <div>
         <p class="body-text">{detail.howFarItGoes}</p>
+        {project.codeUrl && (
+          <p class="body-text code-link">
+            <a class="external-link" href={project.codeUrl} target="_blank" rel="noopener noreferrer">GitHub<Arrow /></a>
+          </p>
+        )}
       </div>
     </div>
-
-    {project.codeUrl && (
-      <div class="split-row">
-        <div></div>
-        <div>
-          <a class="external-link" href={project.codeUrl} target="_blank" rel="noopener noreferrer">GitHub<Arrow /></a>
-        </div>
-      </div>
-    )}
   </div>
 </BaseLayout>
 
@@ -1266,6 +1262,10 @@ const expPhases = experiment
   .body-text {
     color: var(--color-muted);
     margin: 0;
+  }
+
+  .code-link {
+    margin-top: 1.5rem;
   }
 
   .stack-line {
