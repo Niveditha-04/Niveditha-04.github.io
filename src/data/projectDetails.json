@@ -115,7 +115,7 @@
     ],
     "status": "Public project",
     "year": "2025",
-    "idea": "TicketGraph answers support questions over Northwind's customer and order data plus a set of synthetic support tickets. Some questions need structured facts, like which order a customer placed or what a product is. Others need the wording inside a ticket. An LLM classifier routes each question to a Neo4j knowledge graph, to ticket search, or to both, then a synthesis step merges whatever evidence comes back into one answer.",
+    "idea": "TicketGraph answers support questions over [Northwind](https://github.com/microsoft/sql-server-samples/tree/master/samples/databases/northwind-pubs)'s customer and order data plus a set of synthetic support tickets. Some questions need structured facts, like which order a customer placed or what a product is. Others need the wording inside a ticket. An LLM classifier routes each question to a Neo4j knowledge graph, to ticket search, or to both, then a synthesis step merges whatever evidence comes back into one answer.",
     "walkthroughHeading": null,
     "film": null,
     "hybridFilm": {

@@ -479,7 +479,7 @@ const expPhases = experiment
         <h2 class="split-subheading">The idea</h2>
       </div>
       <div>
-        <p class="body-text">{detail.idea}</p>
+        <p class="body-text" set:html={withSourceLink(detail.idea)} />
 
         {detail.film && (
         <div class="walkthrough-col">
