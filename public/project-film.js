@@ -20,6 +20,7 @@
     var steps = Array.prototype.slice.call(film.querySelectorAll("[data-step-caption-label]"));
     var nodes = Array.prototype.slice.call(film.querySelectorAll("[data-step-node]"));
     var panels = Array.prototype.slice.call(film.querySelectorAll("[data-film-panel]"));
+    var narrowPanel = film.querySelector("[data-film-panel-narrow]");
     if (!ticks.length || !captionLabel || !steps.length) return;
 
     var max = steps.length - 1;
@@ -34,6 +35,18 @@
 
     function panelFor(i) {
       return film.querySelector('[data-film-panel][data-step-index="' + i + '"]');
+    }
+
+    // Some steps (LendSight's "Test once") have a second, narrow-viewport
+    // variant of the same panel for a different layout below 600px. Both
+    // must receive identical class/attribute changes so whichever one CSS
+    // shows is already in the right state.
+    function panelsFor(i) {
+      var list = [panelFor(i)].filter(Boolean);
+      if (narrowPanel && narrowPanel.getAttribute("data-step-index") === String(i)) {
+        list.push(narrowPanel);
+      }
+      return list;
     }
 
     // Each animate*(scheduler) function schedules its own choreography into
@@ -119,81 +132,101 @@
     }
 
     function animateTestOnce(scheduler) {
-      var panel = panelFor(2);
-      if (!panel) return;
-      var loan = panel.querySelector('[data-film-box="loan"]');
-      var score = panel.querySelector('[data-film-box="score"]');
-      var cutoff = panel.querySelector('[data-film-box="cutoff"]');
-      var arrowToScore = panel.querySelector('[data-film-arrow="0"]');
-      var arrowToCutoff = panel.querySelector('[data-film-arrow="1"]');
-      var arrowToApproved = panel.querySelector('[data-film-arrow="2"]');
-      var arrowToDeclined = panel.querySelector('[data-film-arrow="3"]');
-      var approved = panel.querySelector("[data-film-approved]");
-      var declined = panel.querySelector("[data-film-declined]");
-      if (!loan || !score || !cutoff || !approved || !declined) return;
-      var boxes = [loan, score, cutoff];
-      var arrows = [arrowToScore, arrowToCutoff, arrowToApproved, arrowToDeclined];
-      boxes.forEach(function (b) {
-        instantSet(b, function () {
-          b.classList.remove("is-current");
+      var groups = panelsFor(2)
+        .map(function (panel) {
+          return {
+            markerId: panel.hasAttribute("data-film-panel-narrow") ? "film-arrowhead-narrow" : "film-arrowhead-2",
+            loan: panel.querySelector('[data-film-box="loan"]'),
+            score: panel.querySelector('[data-film-box="score"]'),
+            cutoff: panel.querySelector('[data-film-box="cutoff"]'),
+            arrowToScore: panel.querySelector('[data-film-arrow="0"]'),
+            arrowToCutoff: panel.querySelector('[data-film-arrow="1"]'),
+            arrowToApproved: panel.querySelector('[data-film-arrow="2"]'),
+            arrowToDeclined: panel.querySelector('[data-film-arrow="3"]'),
+            approved: panel.querySelector("[data-film-approved]"),
+            declined: panel.querySelector("[data-film-declined]"),
+          };
+        })
+        .filter(function (g) {
+          return g.loan && g.score && g.cutoff && g.approved && g.declined;
         });
-      });
-      function setMarker(a) {
-        if (a) a.setAttribute("marker-end", "url(#film-arrowhead-2)");
+      if (!groups.length) return;
+
+      function each(fn) {
+        groups.forEach(fn);
       }
 
-      arrows.forEach(function (a) {
-        if (!a) return;
-        instantSet(a, function () {
-          a.classList.remove("is-drawn");
-          a.removeAttribute("marker-end");
+      each(function (g) {
+        [g.loan, g.score, g.cutoff].forEach(function (b) {
+          instantSet(b, function () {
+            b.classList.remove("is-current");
+          });
         });
+        [g.arrowToScore, g.arrowToCutoff, g.arrowToApproved, g.arrowToDeclined].forEach(function (a) {
+          if (!a) return;
+          instantSet(a, function () {
+            a.classList.remove("is-drawn");
+            a.removeAttribute("marker-end");
+          });
+        });
+        g.approved.classList.remove("is-hit");
+        g.declined.classList.remove("is-hit");
       });
-      approved.classList.remove("is-hit");
-      declined.classList.remove("is-hit");
+
+      function setMarker(g, a) {
+        if (a) a.setAttribute("marker-end", "url(#" + g.markerId + ")");
+      }
 
       // Each arrow's marker-end is added once its stroke-dashoffset draw
       // transition (0.4s) has finished, as its own absolute-delay step, so
       // nothing is scheduled from inside an already-firing step callback.
       scheduler.addStep(60, function () {
-        loan.classList.add("is-current");
+        each(function (g) { g.loan.classList.add("is-current"); });
       });
       scheduler.addStep(500, function () {
-        loan.classList.remove("is-current");
-        if (arrowToScore) arrowToScore.classList.add("is-drawn");
+        each(function (g) {
+          g.loan.classList.remove("is-current");
+          if (g.arrowToScore) g.arrowToScore.classList.add("is-drawn");
+        });
       });
       scheduler.addStep(900, function () {
-        setMarker(arrowToScore);
+        each(function (g) { setMarker(g, g.arrowToScore); });
       });
       scheduler.addStep(560, function () {
-        score.classList.add("is-current");
+        each(function (g) { g.score.classList.add("is-current"); });
       });
       scheduler.addStep(1000, function () {
-        score.classList.remove("is-current");
-        if (arrowToCutoff) arrowToCutoff.classList.add("is-drawn");
+        each(function (g) {
+          g.score.classList.remove("is-current");
+          if (g.arrowToCutoff) g.arrowToCutoff.classList.add("is-drawn");
+        });
       });
       scheduler.addStep(1400, function () {
-        setMarker(arrowToCutoff);
+        each(function (g) { setMarker(g, g.arrowToCutoff); });
       });
       scheduler.addStep(1060, function () {
-        cutoff.classList.add("is-current");
+        each(function (g) { g.cutoff.classList.add("is-current"); });
       });
       scheduler.addStep(1500, function () {
-        cutoff.classList.remove("is-current");
-        if (arrowToApproved) arrowToApproved.classList.add("is-drawn");
+        each(function (g) {
+          g.cutoff.classList.remove("is-current");
+          if (g.arrowToApproved) g.arrowToApproved.classList.add("is-drawn");
+        });
       });
       scheduler.addStep(1900, function () {
-        setMarker(arrowToApproved);
+        each(function (g) { setMarker(g, g.arrowToApproved); });
       });
       scheduler.addStep(1960, function () {
-        approved.classList.add("is-hit");
+        each(function (g) { g.approved.classList.add("is-hit"); });
       });
       scheduler.addStep(2460, function () {
-        if (arrowToDeclined) arrowToDeclined.classList.add("is-drawn");
+        each(function (g) { if (g.arrowToDeclined) g.arrowToDeclined.classList.add("is-drawn"); });
       });
       scheduler.addStep(2860, function () {
-        setMarker(arrowToDeclined);
-        declined.classList.add("is-hit");
+        each(function (g) {
+          setMarker(g, g.arrowToDeclined);
+          g.declined.classList.add("is-hit");
+        });
       });
       var approvedDone = 1960 + 300;
       var declinedDone = 2860 + 300;
@@ -387,6 +420,9 @@
       panels.forEach(function (panel, i) {
         panel.classList.toggle("is-active", i === index);
       });
+      if (narrowPanel) {
+        narrowPanel.classList.toggle("is-active", narrowPanel.getAttribute("data-step-index") === String(index));
+      }
       ticks.forEach(function (t, i) {
         t.classList.toggle("is-past", i <= index);
       });

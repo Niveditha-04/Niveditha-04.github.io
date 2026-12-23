@@ -1,6 +1,15 @@
 (function () {
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  function safePlay(video) {
+    try {
+      var result = video.play();
+      if (result && typeof result.catch === "function") {
+        result.catch(function () {});
+      }
+    } catch (err) {}
+  }
+
   var images = document.querySelectorAll(".project-cover-image");
   if (images.length && !reduceMotion) {
     if ("IntersectionObserver" in window) {
@@ -29,7 +38,7 @@
       var videoIo = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            entry.target.play();
+            safePlay(entry.target);
           } else {
             entry.target.pause();
           }
@@ -40,7 +49,7 @@
       });
     } else {
       videos.forEach(function (video) {
-        video.play();
+        safePlay(video);
       });
     }
   }

@@ -166,6 +166,7 @@
     var userPaused = false;
     var hasAutoPlayed = false;
     var pauseAfterThisPhase = false;
+    var settledAtEnd = false;
     var builtIndex = -1;
 
     var scheduler = createScheduler(film);
@@ -210,6 +211,7 @@
       if (pauseAfterThisPhase) {
         pauseAfterThisPhase = false;
         running = false;
+        settledAtEnd = index < max;
         setButtonState(index >= max ? "again" : "play");
         return;
       }
@@ -228,6 +230,14 @@
       running = true;
       pauseAfterThisPhase = false;
       setButtonState("pause");
+      if (settledAtEnd) {
+        settledAtEnd = false;
+        if (index < max) {
+          index += 1;
+          config.renderCaption(index);
+        }
+        builtIndex = -1;
+      }
       ensureBuilt(index);
       syncScheduler();
     }
@@ -242,6 +252,7 @@
       index = 0;
       userPaused = false;
       pauseAfterThisPhase = false;
+      settledAtEnd = false;
       running = true;
       builtIndex = -1;
       setButtonState("pause");
@@ -254,6 +265,7 @@
       index = Math.max(0, Math.min(max, i));
       userPaused = true;
       pauseAfterThisPhase = true;
+      settledAtEnd = false;
       running = true;
       builtIndex = -1;
       setButtonState("pause");
