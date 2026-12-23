@@ -64,7 +64,7 @@ type StripKey = "flatRag" | "graphAlone" | "hybrid";
 const hybridStrips: { key: StripKey; label: string; count: number; colorClass: string }[] = hybrid
   ? (["flatRag", "graphAlone", "hybrid"] as StripKey[]).map((key) => {
       const labels: Record<StripKey, string> = {
-        flatRag: "Flat RAG",
+        flatRag: "Flat text search",
         graphAlone: "Graph alone",
         hybrid: "Hybrid (graph + tickets)",
       };
@@ -453,6 +453,16 @@ const expPhases = experiment
             </div>
           )}
         </dl>
+        {(project?.codeUrl || project?.liveDemoUrl) && (
+          <p class="body-text proof-links">
+            {project?.codeUrl && (
+              <a class="external-link" href={project.codeUrl} target="_blank" rel="noopener noreferrer">GitHub<Arrow /></a>
+            )}
+            {project?.liveDemoUrl && (
+              <a class="external-link" href={project.liveDemoUrl} target="_blank" rel="noopener noreferrer">{project.liveDemoLabel ?? "Live demo"}<Arrow /></a>
+            )}
+          </p>
+        )}
       </div>
     </div>
 
@@ -1105,7 +1115,6 @@ const expPhases = experiment
                       />
                     ))}
                   </g>
-                  <text class="experiment-card-caption" x={EXP_CARD_VB.w / 2} y={EXP_CARD_STRIP.y + EXP_CARD_STRIP.h + 24} text-anchor="middle">93 local + 72 aggregated = {experiment.inputFeatures}</text>
                 </g>
 
                 <g class="experiment-arrow-line" data-experiment-arrow="1" aria-hidden="true">
@@ -1370,11 +1379,6 @@ const expPhases = experiment
       </div>
       <div>
         <p class="body-text">{detail.howFarItGoes}</p>
-        {project.codeUrl && (
-          <p class="body-text code-link">
-            <a class="external-link" href={project.codeUrl} target="_blank" rel="noopener noreferrer">GitHub<Arrow /></a>
-          </p>
-        )}
       </div>
     </div>
   </div>
@@ -1399,8 +1403,15 @@ const expPhases = experiment
     margin: 0;
   }
 
-  .code-link {
-    margin-top: 1.5rem;
+  .proof-links {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .proof-links .external-link {
+    white-space: nowrap;
   }
 
   .results-table-wrap {
@@ -2777,12 +2788,6 @@ const expPhases = experiment
     fill: var(--exp-ink);
   }
 
-  .experiment-card-caption {
-    font-family: var(--font-ui);
-    font-size: 14px;
-    fill: var(--exp-slate);
-  }
-
   /* Centred on the target node itself, confirming it is the same
      transaction t shown in the card, regardless of the node's own
      growth during aggregation. */
@@ -3054,7 +3059,6 @@ const expPhases = experiment
       color: var(--exp-slate);
     }
 
-    .experiment-card-caption,
     .experiment-embedding-label,
     .experiment-score-box-text {
       display: none;

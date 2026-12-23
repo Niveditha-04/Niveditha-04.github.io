@@ -51,6 +51,8 @@
     ],
     "domain": "agents",
     "codeUrl": "https://github.com/Niveditha-04/Fraudgraph",
+    "liveDemoUrl": "https://niv04-fraudgraph.static.hf.space/",
+    "liveDemoLabel": "Sample cases",
     "order": 1,
     "imageCaption": null,
     "cover": { "base": "#0b1930", "mid": "#1f8a7a", "highlight": "#ff8266" },

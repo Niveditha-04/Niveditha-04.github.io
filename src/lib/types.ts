@@ -75,6 +75,8 @@ export interface Project {
   tags: string[];
   domain: string;
   codeUrl: string | null;
+  liveDemoUrl?: string | null; // a working live demo, shown only when set
+  liveDemoLabel?: string | null; // link text when liveDemoUrl is set, e.g. "Sample cases" for a pre-computed demo; falls back to "Live demo"
   order: number;
   cover?: { base: string; mid: string; highlight: string } | null; // cover band shader colors; omitted or null uses the indigo/violet/amber default
   coverImage?: string | null; // static cover image path; overrides the shader when set
@@ -159,6 +161,12 @@ export interface ExperimentFilm {
   resultSuffix: string; // appended after "GraphSAGE achieved {computed ratio}\u00d7 ", typed character by character
 }
 
+export interface ProjectResultsTable {
+  columns: string[];
+  rows: string[][];
+  caption: string;
+}
+
 export interface ProjectDetail {
   heading: string; // first-person sentence, with **phrase** markup for one bolded phrase
   intro: string;
@@ -175,7 +183,8 @@ export interface ProjectDetail {
   designedIn: string;
   howFarItGoes: string;
   whyHeading: string;
-  why: string;
+  why: string | null;
+  resultsTable?: ProjectResultsTable | null; // the one table a project page may hold, or omitted for none
 }
 
 export interface Experience {
