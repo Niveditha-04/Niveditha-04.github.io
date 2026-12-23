@@ -1,7 +1,7 @@
 {
   "fraudgraph": {
     "heading": "I taught a model to follow the money, then gave it a **second opinion**.",
-    "intro": "FraudGraph spots suspicious Bitcoin activity by looking at who each wallet trades with, and three AI reviewers check every flagged case before anything unclear goes to a person.",
+    "intro": "I built FraudGraph to spot suspicious Bitcoin transactions by following the money between them, with three AI reviewers checking every flagged case before anything unclear goes to a person.",
     "stack": [
       "Python",
       "PyTorch Geometric",
@@ -9,7 +9,7 @@
     ],
     "status": "Public project",
     "year": "2026",
-    "idea": "Bitcoin crime hides in the links between wallets, not in any one wallet. So I made the model learn from each transaction and its neighbours. I trained it on time steps 1 to 34, tuned it on 35 to 39, and tested it on 40 to 49, so it never saw the future.",
+    "idea": "Bitcoin crime often hides in the links between transactions, not only in each transaction alone. So I made the model learn from each transaction and its neighbours. I trained it on time steps 1 to 34, tuned it on 35 to 39, and tested it on 40 to 49, so it never saw the future.",
     "walkthroughHeading": null,
     "film": null,
     "hybridFilm": null,
@@ -41,7 +41,7 @@
     ],
     "status": "Public project",
     "year": "2026",
-    "idea": "The model predicts the chance each loan defaults, and a loan's value is the interest it pays minus what is lost if it defaults. I split the loans by year. 2012 and 2013 trained the models (143,892 loans), 2014 tuned them and set one cutoff (162,570), and 2015 tested them once at the very end (282,787). Default rates rose each year, reaching 14.88% in 2015. Everything was frozen before the test, so the test never shaped any choice.",
+    "idea": "The model predicts the chance each 36-month loan defaults, and a loan's value is the interest it pays minus what is lost if it defaults. I used 589,249 LendingClub loans split by year, 143,892 to train, 162,570 to tune and 282,787 to test, with default rates rising to 14.88% by the test year. Everything was frozen before the test, so it never shaped any choice.",
     "walkthroughHeading": "How the cutoff earned trust",
     "film": {
       "years": [
@@ -100,7 +100,7 @@
     "compressionFilm": null,
     "experimentFilm": null,
     "figureCaption": "A schematic run of LendSight. One cutoff, trained on 2012 and 2013, chosen on 2014, tested once on 2015.",
-    "designedIn": "I kept only what [LendingClub](https://www.kaggle.com/datasets/wordsforthewise/lending-club) knew on the day each loan was issued, cutting 151 columns to 69 so no future data could leak in. A logistic scorecard is the baseline to beat, and I tuned and calibrated LightGBM and XGBoost on 2014 only. On 2015 loans, the model expected 13.74% to default but 14.88% did (calibration error 0.0121), and that gap drives the $21.9M of extra defaults in the film. Every prediction comes with a SHAP explanation from a FastAPI endpoint in Docker, and the API now serves v2, adopted by a rule I wrote before any v2 code ran.",
+    "designedIn": "I kept only what [LendingClub](https://www.kaggle.com/datasets/wordsforthewise/lending-club) knew on the day each loan was issued, cutting 151 columns to 69 so no future data could leak in. A logistic scorecard is the baseline to beat, and I tuned and calibrated LightGBM and XGBoost on 2014 only. XGBoost scored slightly higher on AUC (0.689), but I kept LightGBM because it was chosen on 2014 data and uses 273 trees instead of 2,122. On 2015 loans, the model expected 13.74% to default but 14.88% did (calibration error 0.0121), and that gap is the largest part of the shortfall in the film. Every prediction comes with a SHAP explanation from a FastAPI endpoint in Docker, and the API now serves v2, adopted by a rule I wrote before any v2 code ran. All results on this page come from v1.",
     "howFarItGoes": "My cutoff counts no cost of money, so funding almost everything paid best, and at an 8% cost of funds no approval rate makes money. The model only sees loans LendingClub already approved, and it ignores early payoff, which a survival model would handle better. Default rates also rose inside the same borrower groups in 2015, which points to the risk itself shifting, and my drift check has never run on live loans.",
     "resultsTable": {
       "caption": "Catching more defaults costs money when funds are free.",
@@ -112,10 +112,10 @@
       ]
     },
     "whyHeading": "Why money, not AUC",
-    "why": "A model can win on AUC and still lose on cash. So I let each model rank loans by its own score and compared the money that came in. Funding the top 70% with no cost of funds, LightGBM earned 0.28 percentage points more (95% confidence interval 0.22 to 0.34), a separate test from the film's 99.41% cutoff. Adding LendingClub's own grade raised AUC but lowered the return, because the interest rate already reflects it, so I left it out."
+    "why": "A model can win on AUC and still lose on cash. So I let each model rank loans by its own score and compared the money that came in. Funding the top 70% with no cost of funds, LightGBM earned 0.28 percentage points more than the scorecard (95% confidence interval 0.22 to 0.34), a separate test from the film's 99.41% cutoff. Adding LendingClub's own grade raised AUC but lowered the return, because the interest rate already reflects it, so I left it out."
   },
   "ticketgraph": {
-    "heading": "I taught a support agent where to look before it answers.",
+    "heading": "I built a support agent that knows where to look.",
     "intro": "I built TicketGraph to answer support questions that need both order records and ticket text, by joining a knowledge graph with ticket search.",
     "stack": [
       "Python",
@@ -149,8 +149,8 @@
     "compressionFilm": null,
     "experimentFilm": null,
     "figureCaption": "TicketGraph answers a question from the graph and the tickets together.",
-    "designedIn": "I modelled 91 customers, 830 orders and 77 products, plus the tickets, as a Neo4j graph of 1,198 nodes. One LLM call picks the route, and it chose correctly on 23 of 23 questions. Every database query is checked as read-only before it runs, and the agent refuses when the evidence is missing. A FastAPI endpoint serves it, and an ablation test removes each path in turn to measure what it finds alone.",
-    "howFarItGoes": "I built and scored the 23 questions myself, by matching text rather than meaning, so they are too few for statistical claims. The tickets are synthetic, and the graph only knows the four relationships I modelled. Write protection lives in my code, not in Neo4j, and most of the wait time is LLM round trips, so this is a research prototype.",
+    "designedIn": "I modelled 91 customers, 830 orders and 77 products, plus 200 synthetic tickets, as a Neo4j graph of 1,198 nodes. One LLM call reads each question and picks a route. Graph queries are written by the LLM, then checked as read-only before they reach Neo4j, by rejecting write keywords and enforcing a result limit. The final step sees only the retrieved evidence and must say so when it isn't enough. A FastAPI endpoint serves it. It runs on claude-sonnet-4-5, and an answer takes about 6 to 9 seconds, mostly waiting on the LLM, measured on only 9 runs.",
+    "howFarItGoes": "I built and scored the 23 questions myself, by matching text rather than meaning, so they are too few for statistical claims. The tickets are synthetic, and the graph only knows the four relationships I modelled. Write protection lives in my code, not in Neo4j, and most of the wait time is LLM round trips, so this is a research prototype. On one of the 23 questions, which asked for any one of 14 valid customers, the graph and ticket evidence were both correct but the written answer did not match any of the accepted names, the only synthesis miss in the eval.",
     "whyHeading": "What it answers",
     "why": null,
     "resultsTable": {
@@ -189,18 +189,18 @@
     "experimentFilm": null,
     "figureCaption": "Cutting hidden units from the classifier head.",
     "resultsTable": {
-      "columns": ["Input", "Test accuracy"],
+      "columns": ["Input", "Misleading ads caught"],
       "rows": [
-        ["Image only", "36.5%"],
-        ["Text only", "68.8%"],
-        ["Hand-written rules", "75.0%"],
-        ["Image and text", "89.6%"]
+        ["Image only", "7 of 24"],
+        ["Text only", "15 of 24"],
+        ["Hand-written rules", "0 of 24"],
+        ["Image and text", "19 of 24"]
       ],
-      "caption": "Accuracy on 96 held-out ads. The rules never catch a misleading ad."
+      "caption": "Misleading ads caught by input, out of 24 held-out ads. The rules catch none."
     },
-    "designedIn": "The head is a small 1024 to 128 to 4 network on frozen CLIP embeddings, trained on 480 [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/) photos with generated ad copy, 384 to train and 96 to test, split by photo so none appears twice. For flagged ads, a retrieval step finds the matching policy rule and similar examples, and a language model writes the explanation. It blocked all 8 prompt injection attempts I tried, and a separate agent audits batches of ads through an MCP tool.",
-    "howFarItGoes": "The test set is only 96 ads from one split, the ad copy is generated, and every photo is a cat or a dog, so misleading only ever means the wrong species. The explanation step invented a reason on 8 of 32 flagged ads I checked by hand, far more often when the label was wrong (3 of 4) than when it was right (5 of 28). The MCP auditor mixed up which score belonged to which ad in 2 of 3 runs, and the classifier's confidence is not calibrated.",
-    "whyHeading": "Why structured pruning works",
-    "why": "I removed whole hidden units from the head, which also removes every connection they carried. Cutting 75% of the 128 units cut about 75% of the head's parameters and shrank the file from 529KB to 134KB. I picked that size by its validation accuracy before touching the test set. On the 96 test ads it scored 90 against the original 86, but that gap is within the noise."
+    "designedIn": "The head is a small 1024 to 128 to 4 network on frozen CLIP embeddings, trained on 480 [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/) photos with generated ad copy, 384 to train and 96 to test, split by photo so none appears twice. The validation set used to choose the checkpoint is a 15% split carved out of the 384 training ads, not a separate pool of photos. For flagged ads, a retrieval step finds the matching policy rule and similar examples, and a language model writes the explanation. It blocked all 8 prompt injection attempts I tried, and a separate agent audits batches of ads through an MCP tool.",
+    "howFarItGoes": "The test set is only 96 ads from one split, the ad copy is generated, and every photo is a cat or a dog, so misleading only ever means the wrong species. The explanation step invented a reason on 8 of 32 flagged ads I checked by hand, far more often when the label was wrong (3 of 4) than when it was right (5 of 28). The MCP auditor mixed up which score belonged to which ad in 2 of 3 runs, and the classifier's confidence is not calibrated. The rules miss every misleading ad yet still score 75%, which suggests the generated ad copy may be too easy.",
+    "whyHeading": "How I pruned it",
+    "why": "Removing a whole hidden unit also removes every connection it carried, so the saved file truly shrinks. Zeroing single weights instead keeps the same shape, and the file only shrinks once compressed. I chose the smallest size whose validation accuracy matched the original, before touching the test set."
   }
 }
