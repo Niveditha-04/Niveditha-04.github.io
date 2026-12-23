@@ -37,16 +37,19 @@
         el.classList.toggle(name, on);
       });
     }
-    function setBarWidth(bar, on) {
-      if (!bar) return;
-      bar.classList.toggle("is-shown", on);
-    }
-
     // ---- Elements ----
     var txFeatureCells = qa("[data-experiment-tx-feature-cell]");
-    var arrow1 = q('[data-experiment-arrow="1"]');
-    var arrow2 = q('[data-experiment-arrow="2"]');
-    var arrow3 = q('[data-experiment-arrow="3"]');
+    // Each arrow is a shaft (stroke-dasharray/dashoffset, draws in
+    // progressively) and a separate arrowhead chevron, which only fades in
+    // once the shaft's own draw transition (0.4s) has finished, so the
+    // arrowhead never floats ahead of its line.
+    var arrow1Shaft = q('[data-experiment-arrow-shaft="1"]');
+    var arrow1Head = q('[data-experiment-arrowhead="1"]');
+    var arrow2Shaft = q('[data-experiment-arrow-shaft="2"]');
+    var arrow2Head = q('[data-experiment-arrowhead="2"]');
+    var arrow3Shaft = q('[data-experiment-arrow-shaft="3"]');
+    var arrow3Head = q('[data-experiment-arrowhead="3"]');
+    var ARROW_DRAW_MS = 400;
 
     var halo = q("[data-experiment-halo]");
     var distantEdges = qa('[data-experiment-edge][data-kind="distant"]');
@@ -89,22 +92,14 @@
     var scoreBox = q("[data-experiment-score-box]");
     var scoreText = q("[data-experiment-score-text]");
 
-    var benchmarkDivider = q("[data-experiment-benchmark-divider]");
-    var benchmark = q("[data-experiment-benchmark]");
-    var baselineRow = q('[data-experiment-result-row="baseline"]');
-    var gnnRow = q('[data-experiment-result-row="gnn"]');
-    var baselineBar = q('[data-experiment-benchmark-bar="baseline"]');
-    var gnnBar = q('[data-experiment-benchmark-bar="gnn"]');
-    var baselineValue = q('[data-experiment-benchmark-value="baseline"]');
-    var gnnValue = q('[data-experiment-benchmark-value="gnn"]');
-    var ratioEl = q("[data-experiment-ratio]");
-
     var resultEl = q("[data-experiment-result]");
 
     // ---- Cumulative state setters, one per phase. Nothing is removed or
-    // redrawn by a later phase: the transaction record, the network, the
-    // representation and the benchmark all stay exactly as they were once
-    // revealed, one continuous mechanism left to right. ----
+    // redrawn by a later phase: the transaction record, the network and
+    // the representation all stay exactly as they were once revealed, one
+    // continuous mechanism left to right. The film ends at the learned
+    // representation and illicit score: it shows how GraphSAGE works, not
+    // the measured benchmark, which lives in the results table instead. ----
     var phaseSetters = [
       // Phase 1/4: Transaction features. Its feature vector populates;
       // the card's border, icon and labels are static chrome, always
@@ -140,7 +135,8 @@
       // recolouring, to make the mechanism legible rather than abstract.
       {
         settled: function () {
-          cls(arrow1, "is-shown", true);
+          cls(arrow1Shaft, "is-drawn", true);
+          cls(arrow1Head, "is-shown", true);
           clsAll(distantEdges, "is-shown", true);
           clsAll(targetEdges, "is-shown", true);
           clsAll(distantNodes, "is-shown", true);
@@ -156,7 +152,8 @@
           cls(targetNode, "is-updated-2", true);
         },
         pending: function () {
-          cls(arrow1, "is-shown", false);
+          cls(arrow1Shaft, "is-drawn", false);
+          cls(arrow1Head, "is-shown", false);
           clsAll(distantEdges, "is-shown", false);
           clsAll(targetEdges, "is-shown", false);
           clsAll(distantNodes, "is-shown", false);
@@ -179,7 +176,10 @@
         },
         reveal: function (scheduler) {
           scheduler.addStep(0, function () {
-            cls(arrow1, "is-shown", true);
+            cls(arrow1Shaft, "is-drawn", true);
+          });
+          scheduler.addStep(ARROW_DRAW_MS, function () {
+            cls(arrow1Head, "is-shown", true);
           });
           scheduler.addStep(300, function () {
             cls(targetNode, "is-shown", true);
@@ -276,27 +276,38 @@
         },
       },
 
-      // Phase 3/4: Learned representation. The aggregated signal becomes
+      // Phase 3/3: Learned representation. The aggregated signal becomes
       // a compact, schematic embedding, revealed only after it has
-      // formed, followed by the classification output it feeds.
+      // formed, followed by the classification output it feeds. The film
+      // ends here, at the illicit score: the Result line below states the
+      // measured benchmark in words, which the results table gives in full.
       {
         settled: function () {
-          cls(arrow2, "is-shown", true);
+          cls(arrow2Shaft, "is-drawn", true);
+          cls(arrow2Head, "is-shown", true);
           clsAll(reprCells, "is-shown", true);
-          cls(arrow3, "is-shown", true);
+          cls(arrow3Shaft, "is-drawn", true);
+          cls(arrow3Head, "is-shown", true);
           cls(scoreBox, "is-shown", true);
           cls(scoreText, "is-shown", true);
+          cls(resultEl, "is-revealed", true);
         },
         pending: function () {
-          cls(arrow2, "is-shown", false);
+          cls(arrow2Shaft, "is-drawn", false);
+          cls(arrow2Head, "is-shown", false);
           clsAll(reprCells, "is-shown", false);
-          cls(arrow3, "is-shown", false);
+          cls(arrow3Shaft, "is-drawn", false);
+          cls(arrow3Head, "is-shown", false);
           cls(scoreBox, "is-shown", false);
           cls(scoreText, "is-shown", false);
+          cls(resultEl, "is-revealed", false);
         },
         reveal: function (scheduler) {
           scheduler.addStep(0, function () {
-            cls(arrow2, "is-shown", true);
+            cls(arrow2Shaft, "is-drawn", true);
+          });
+          scheduler.addStep(ARROW_DRAW_MS, function () {
+            cls(arrow2Head, "is-shown", true);
           });
           reprCells.forEach(function (c, i) {
             scheduler.addStep(200 + i * 65, function () {
@@ -305,68 +316,18 @@
           });
           var afterCells = 200 + reprCells.length * 65 + 150;
           scheduler.addStep(afterCells, function () {
-            cls(arrow3, "is-shown", true);
+            cls(arrow3Shaft, "is-drawn", true);
           });
-          scheduler.addStep(afterCells + 200, function () {
+          scheduler.addStep(afterCells + ARROW_DRAW_MS, function () {
+            cls(arrow3Head, "is-shown", true);
             cls(scoreBox, "is-shown", true);
             cls(scoreText, "is-shown", true);
           });
-          scheduler.setTotalDuration(afterCells + 200 + 400);
-        },
-      },
-
-      // Phase 4/4: Experimental result. The complete mechanism stays
-      // visible while the measured benchmark reveals below it: one bar at
-      // a time, each sharing the same linear scale and zero origin.
-      {
-        settled: function () {
-          cls(benchmarkDivider, "is-shown", true);
-          cls(benchmark, "is-shown", true);
-          cls(baselineRow, "is-shown", true);
-          setBarWidth(baselineBar, true);
-          cls(baselineValue, "is-shown", true);
-          cls(gnnRow, "is-shown", true);
-          setBarWidth(gnnBar, true);
-          cls(gnnValue, "is-shown", true);
-          cls(ratioEl, "is-shown", true);
-          cls(resultEl, "is-revealed", true);
-        },
-        pending: function () {
-          cls(benchmarkDivider, "is-shown", false);
-          cls(benchmark, "is-shown", false);
-          cls(baselineRow, "is-shown", false);
-          setBarWidth(baselineBar, false);
-          cls(baselineValue, "is-shown", false);
-          cls(gnnRow, "is-shown", false);
-          setBarWidth(gnnBar, false);
-          cls(gnnValue, "is-shown", false);
-          cls(ratioEl, "is-shown", false);
-          cls(resultEl, "is-revealed", false);
-        },
-        reveal: function (scheduler) {
-          scheduler.addStep(0, function () {
-            cls(benchmarkDivider, "is-shown", true);
-          });
-          scheduler.addStep(150, function () {
-            cls(benchmark, "is-shown", true);
-            cls(baselineRow, "is-shown", true);
-            setBarWidth(baselineBar, true);
-          });
-          scheduler.addStep(850, function () {
-            cls(baselineValue, "is-shown", true);
-          });
-          scheduler.addStep(950, function () {
-            cls(gnnRow, "is-shown", true);
-            setBarWidth(gnnBar, true);
-          });
-          scheduler.addStep(1650, function () {
-            cls(gnnValue, "is-shown", true);
-            cls(ratioEl, "is-shown", true);
-          });
-          scheduler.addStep(1950, function () {
+          var afterScore = afterCells + ARROW_DRAW_MS + 200;
+          scheduler.addStep(afterScore, function () {
             cls(resultEl, "is-revealed", true);
           });
-          scheduler.setTotalDuration(1950 + 500);
+          scheduler.setTotalDuration(afterScore + 500);
         },
       },
     ];
