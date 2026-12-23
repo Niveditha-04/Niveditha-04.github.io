@@ -482,6 +482,123 @@ const expPhases = experiment
       <div>
         <p class="body-text" set:html={withSourceLink(detail.idea)} />
 
+        {hybrid && (
+        <figure class="walkthrough hybrid-film" data-hybrid-film>
+          <div class="walkthrough-rule"></div>
+          <div class="walkthrough-header">
+            <h3 class="hybrid-title">Complementary retrieval in TicketGraph</h3>
+            <span class="walkthrough-kicker">Film</span>
+          </div>
+
+          <div class="hybrid-canvas" data-hybrid-canvas>
+            <svg class="hybrid-svg" data-hybrid-svg viewBox="0 0 480 180" role="img" aria-label={`A diagram. Customer SAVEA filed ticket ${hybrid.savea.ticketId}, which references order ${hybrid.savea.orderId}. ${hybrid.savea.excerpt} Graph and ticket evidence combine to answer, ${hybrid.savea.answer} Flat text retrieval alone finds evidence for ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions, the graph alone finds ${hybrid.counts.graphAlone}, and hybrid retrieval finds all ${hybrid.counts.hybrid}.`}>
+              <defs>
+                <marker id="hybrid-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path class="hybrid-arrowhead-fill" d="M0,0L10,5L0,10Z" />
+                </marker>
+                <marker id="hybrid-arrowhead-answer" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path class="hybrid-arrowhead-fill hybrid-arrowhead-fill-answer is-shown" data-answer-arrowhead d="M0,0L10,5L0,10Z" />
+                </marker>
+              </defs>
+
+              <text class="hybrid-heading" x="0" y="10">Graph (structured)</text>
+              <text class="hybrid-heading" x="326" y="10">Tickets (unstructured)</text>
+
+              <path class="hybrid-link-base" data-link="filed" d="M76,46 L110,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" x="93" y="38">FILED</text>
+
+              <path class="hybrid-link-base" data-link="references" d="M176,46 L246,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" x="211" y="38">REFERENCES</text>
+
+              <g class="hybrid-node" data-node="customer">
+                <rect class="hybrid-node-rect" x="0" y="26" width="76" height="40" rx="0" />
+                <text class="hybrid-node-text" x="38" y="42">Customer</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" x="38" y="56">SAVEA</text>
+              </g>
+              <g class="hybrid-node" data-node="ticket">
+                <rect class="hybrid-node-rect" x="110" y="26" width="66" height="40" rx="0" />
+                <text class="hybrid-node-text" x="143" y="42">Ticket</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" x="143" y="56">{hybrid.savea.ticketId}</text>
+              </g>
+              <g class="hybrid-node" data-node="order">
+                <rect class="hybrid-node-rect" x="246" y="26" width="60" height="40" rx="0" />
+                <text class="hybrid-node-text" x="276" y="42">Order</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" x="276" y="56">{hybrid.savea.orderId}</text>
+              </g>
+
+              <g class="hybrid-ticket-row" data-ticket-row="match">
+                <rect class="hybrid-ticket-rect" x="326" y="26" width="154" height="26" rx="0" />
+                <rect class="hybrid-ticket-highlight is-shown" data-ticket-highlight="match" x="326" y="26" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" x="334" y="42"><tspan class="hybrid-ticket-id">{hybrid.savea.ticketId}</tspan><tspan> · {hybrid.savea.text}</tspan></text>
+              </g>
+              <g class="hybrid-ticket-row" data-ticket-row="other">
+                <rect class="hybrid-ticket-rect" x="326" y="56" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" x="334" y="72"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[0].id}</tspan><tspan> · {hybrid.ticketSamples[0].text}</tspan></text>
+              </g>
+              <g class="hybrid-ticket-row" data-ticket-row="other">
+                <rect class="hybrid-ticket-rect" x="326" y="86" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" x="334" y="102"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[1].id}</tspan><tspan> · {hybrid.ticketSamples[1].text}</tspan></text>
+              </g>
+
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-left" d="M143,66 L143,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-right" d="M403,112 L403,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="answer" d="M278,130 L278,142" marker-end="url(#hybrid-arrowhead-answer)" />
+
+              <g class="hybrid-answer is-shown" data-answer>
+                <rect class="hybrid-answer-rect" x="203" y="142" width="150" height="28" rx="0" />
+                <rect class="hybrid-answer-highlight" x="203" y="142" width="150" height="28" rx="0" />
+                <text class="hybrid-answer-text" x="278" y="160">{hybrid.savea.answer}</text>
+              </g>
+            </svg>
+
+            <div class="hybrid-evidence" data-evidence>
+              {hybridStrips.map((strip) => (
+                <div class={`hybrid-strip-row${strip.key === "hybrid" ? " is-emphasized" : ""}`} data-strip={strip.key}>
+                  <span class="hybrid-strip-label">{strip.label}</span>
+                  <span class="hybrid-strip-cells" aria-hidden="true">
+                    {hybridCells.map((n) => (
+                      <span class={`hybrid-cell${n <= strip.count ? ` is-lit ${strip.colorClass}` : ""}`} data-cell={n}></span>
+                    ))}
+                  </span>
+                  <span class="hybrid-strip-count">{strip.count} / {hybrid.counts.total}</span>
+                  {strip.key === "hybrid" && (
+                    <span class="hybrid-tick is-shown" data-hybrid-benchmark-tick aria-hidden="true">&#x2713;</span>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <p class="walkthrough-caption hybrid-caption is-conclusion" data-hybrid-caption aria-live="polite">
+              <strong data-hybrid-caption-label></strong><span data-hybrid-caption-text>{hybridPhases[4].text}</span>
+            </p>
+
+            <p class="walkthrough-result is-revealed" data-hybrid-result><strong>Result.</strong> Right evidence on 23 of 23, right answer on 22.</p>
+          </div>
+
+          <div class="walkthrough-controls">
+            <button type="button" class="film-toggle" data-hybrid-toggle data-state="again" aria-label="Replay">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
+              <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
+            </button>
+            <div class="film-track" role="group" aria-label="Jump to a part">
+              {hybridPhases.map((phase, i) => (
+                <button type="button" class="film-tick is-past" data-hybrid-tick data-phase-index={i} aria-label={`Show ${phase.label}`}></button>
+              ))}
+            </div>
+            <span class="film-position" data-hybrid-position>{hybridPhases.length} / {hybridPhases.length}</span>
+          </div>
+
+          <figcaption><span class="figure-number">Fig. 1</span> {detail.figureCaption}</figcaption>
+
+          <ul hidden>
+            {hybridPhases.map((phase) => (
+              <li data-phase-caption-label={phase.label} data-phase-caption-text={phase.text}></li>
+            ))}
+          </ul>
+        </figure>
+        )}
+
         {detail.film && (
         <div class="walkthrough-col">
         <div class="walkthrough-rule"></div>
@@ -723,121 +840,34 @@ const expPhases = experiment
         <h2 class="split-subheading">{detail.whyHeading}</h2>
       </div>
       <div>
-        <p class="body-text" set:html={bold(detail.why)} />
-        <figure class="walkthrough hybrid-film" data-hybrid-film>
-          <div class="walkthrough-rule"></div>
-          <div class="walkthrough-header">
-            <h3 class="hybrid-title">Complementary retrieval in TicketGraph</h3>
-            <span class="walkthrough-kicker">Film</span>
-          </div>
-
-          <div class="hybrid-canvas" data-hybrid-canvas>
-            <svg class="hybrid-svg" data-hybrid-svg viewBox="0 0 480 180" role="img" aria-label={`A diagram. Customer SAVEA filed ticket ${hybrid.savea.ticketId}, which references order ${hybrid.savea.orderId}. ${hybrid.savea.excerpt} Graph and ticket evidence combine to answer, ${hybrid.savea.answer} Flat text retrieval alone finds evidence for ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions, the graph alone finds ${hybrid.counts.graphAlone}, and hybrid retrieval finds all ${hybrid.counts.hybrid}.`}>
-              <defs>
-                <marker id="hybrid-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path class="hybrid-arrowhead-fill" d="M0,0L10,5L0,10Z" />
-                </marker>
-                <marker id="hybrid-arrowhead-answer" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path class="hybrid-arrowhead-fill hybrid-arrowhead-fill-answer is-shown" data-answer-arrowhead d="M0,0L10,5L0,10Z" />
-                </marker>
-              </defs>
-
-              <text class="hybrid-heading" x="0" y="10">Graph (structured)</text>
-              <text class="hybrid-heading" x="326" y="10">Tickets (unstructured)</text>
-
-              <path class="hybrid-link-base" data-link="filed" d="M76,46 L110,46" marker-end="url(#hybrid-arrowhead)" />
-              <text class="hybrid-link-label" x="93" y="38">FILED</text>
-
-              <path class="hybrid-link-base" data-link="references" d="M176,46 L246,46" marker-end="url(#hybrid-arrowhead)" />
-              <text class="hybrid-link-label" x="211" y="38">REFERENCES</text>
-
-              <g class="hybrid-node" data-node="customer">
-                <rect class="hybrid-node-rect" x="0" y="26" width="76" height="40" rx="0" />
-                <text class="hybrid-node-text" x="38" y="42">Customer</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" x="38" y="56">SAVEA</text>
-              </g>
-              <g class="hybrid-node" data-node="ticket">
-                <rect class="hybrid-node-rect" x="110" y="26" width="66" height="40" rx="0" />
-                <text class="hybrid-node-text" x="143" y="42">Ticket</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" x="143" y="56">{hybrid.savea.ticketId}</text>
-              </g>
-              <g class="hybrid-node" data-node="order">
-                <rect class="hybrid-node-rect" x="246" y="26" width="60" height="40" rx="0" />
-                <text class="hybrid-node-text" x="276" y="42">Order</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" x="276" y="56">{hybrid.savea.orderId}</text>
-              </g>
-
-              <g class="hybrid-ticket-row" data-ticket-row="match">
-                <rect class="hybrid-ticket-rect" x="326" y="26" width="154" height="26" rx="0" />
-                <rect class="hybrid-ticket-highlight is-shown" data-ticket-highlight="match" x="326" y="26" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" x="334" y="42"><tspan class="hybrid-ticket-id">{hybrid.savea.ticketId}</tspan><tspan> · {hybrid.savea.text}</tspan></text>
-              </g>
-              <g class="hybrid-ticket-row" data-ticket-row="other">
-                <rect class="hybrid-ticket-rect" x="326" y="56" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" x="334" y="72"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[0].id}</tspan><tspan> · {hybrid.ticketSamples[0].text}</tspan></text>
-              </g>
-              <g class="hybrid-ticket-row" data-ticket-row="other">
-                <rect class="hybrid-ticket-rect" x="326" y="86" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" x="334" y="102"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[1].id}</tspan><tspan> · {hybrid.ticketSamples[1].text}</tspan></text>
-              </g>
-
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-left" d="M143,66 L143,130 L278,130" />
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-right" d="M403,112 L403,130 L278,130" />
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="answer" d="M278,130 L278,142" marker-end="url(#hybrid-arrowhead-answer)" />
-
-              <g class="hybrid-answer is-shown" data-answer>
-                <rect class="hybrid-answer-rect" x="203" y="142" width="150" height="28" rx="0" />
-                <rect class="hybrid-answer-highlight" x="203" y="142" width="150" height="28" rx="0" />
-                <text class="hybrid-answer-text" x="278" y="160">{hybrid.savea.answer}</text>
-              </g>
-            </svg>
-
-            <div class="hybrid-evidence" data-evidence>
-              {hybridStrips.map((strip) => (
-                <div class={`hybrid-strip-row${strip.key === "hybrid" ? " is-emphasized" : ""}`} data-strip={strip.key}>
-                  <span class="hybrid-strip-label">{strip.label}</span>
-                  <span class="hybrid-strip-cells" aria-hidden="true">
-                    {hybridCells.map((n) => (
-                      <span class={`hybrid-cell${n <= strip.count ? ` is-lit ${strip.colorClass}` : ""}`} data-cell={n}></span>
+        {detail.why && <p class="body-text" set:html={bold(detail.why)} />}
+        {detail.resultsTable && (
+          <>
+            <div class="results-table-wrap">
+              <table class="results-table" aria-describedby="results-table-caption">
+                <thead>
+                  <tr>
+                    {detail.resultsTable.columns.map((col: string, i: number) => (
+                      <th scope="col" class={i === 0 ? undefined : "num"}>{col}</th>
                     ))}
-                  </span>
-                  <span class="hybrid-strip-count">{strip.count} / {hybrid.counts.total}</span>
-                  {strip.key === "hybrid" && (
-                    <span class="hybrid-tick is-shown" data-hybrid-benchmark-tick aria-hidden="true">&#x2713;</span>
-                  )}
-                </div>
-              ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.resultsTable.rows.map((row: string[]) => (
+                    <tr>
+                      {row.map((cell: string, i: number) => (
+                        i === 0 ? <td>{cell}</td> : <td class="num">{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-
-            <p class="walkthrough-caption hybrid-caption is-conclusion" data-hybrid-caption aria-live="polite">
-              <strong data-hybrid-caption-label></strong><span data-hybrid-caption-text>{hybridPhases[4].text}</span>
+            <p class="body-text table-caption" id="results-table-caption">
+              <span class="figure-number">Table 1.</span> {detail.resultsTable.caption}
             </p>
-
-            <p class="walkthrough-result is-revealed" data-hybrid-result><strong>Result.</strong> Complete evidence coverage, with 95.7% synthesized answer accuracy.</p>
-          </div>
-
-          <div class="walkthrough-controls">
-            <button type="button" class="film-toggle" data-hybrid-toggle data-state="again" aria-label="Replay">
-              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
-              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
-              <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
-            </button>
-            <div class="film-track" role="group" aria-label="Jump to a part">
-              {hybridPhases.map((phase, i) => (
-                <button type="button" class="film-tick is-past" data-hybrid-tick data-phase-index={i} aria-label={`Show ${phase.label}`}></button>
-              ))}
-            </div>
-            <span class="film-position" data-hybrid-position>{hybridPhases.length} / {hybridPhases.length}</span>
-          </div>
-
-          <figcaption><span class="figure-number">Fig. 1</span> {detail.figureCaption}</figcaption>
-
-          <ul hidden>
-            {hybridPhases.map((phase) => (
-              <li data-phase-caption-label={phase.label} data-phase-caption-text={phase.text}></li>
-            ))}
-          </ul>
-        </figure>
+          </>
+        )}
       </div>
     </div>
     )}
@@ -1266,16 +1296,6 @@ const expPhases = experiment
       </div>
       <div>
         <p class="body-text" set:html={bold(detail.why)} />
-      </div>
-    </div>
-    )}
-
-    <div class="split-row">
-      <div>
-        <h2 class="split-subheading">Where it stops</h2>
-      </div>
-      <div>
-        <p class="body-text">{detail.howFarItGoes}</p>
         {detail.resultsTable && (
           <>
             <div class="results-table-wrap">
@@ -1303,6 +1323,16 @@ const expPhases = experiment
             </p>
           </>
         )}
+      </div>
+    </div>
+    )}
+
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">Where it stops</h2>
+      </div>
+      <div>
+        <p class="body-text">{detail.howFarItGoes}</p>
         {project.codeUrl && (
           <p class="body-text code-link">
             <a class="external-link" href={project.codeUrl} target="_blank" rel="noopener noreferrer">GitHub<Arrow /></a>
@@ -1377,6 +1407,20 @@ const expPhases = experiment
 
   .results-table .num {
     text-align: right;
+  }
+
+  /* Only on devices that can actually hover: a touch tap would otherwise
+     leave a row stuck highlighted with no way to clear it. Rows carry no
+     link or click handler, so the highlight is the only feedback a row
+     ever gives. */
+  @media (hover: hover) {
+    .results-table tbody tr {
+      transition: background-color 0.15s ease-out;
+    }
+
+    .results-table tbody tr:hover {
+      background-color: rgba(0, 0, 0, 0.045);
+    }
   }
 
   .table-caption {
