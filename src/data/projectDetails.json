@@ -115,7 +115,7 @@
     "why": "A model can win on AUC and still lose on cash. So I let each model rank loans by its own score and compared the money that came in. Funding the top 70% with no cost of funds, LightGBM earned 0.28 percentage points more (95% confidence interval 0.22 to 0.34), a separate test from the film's 99.41% cutoff. Adding LendingClub's own grade raised AUC but lowered the return, because the interest rate already reflects it, so I left it out."
   },
   "ticketgraph": {
-    "heading": "I gave a support agent a **graph**, not just a search box.",
+    "heading": "I taught a support agent where to look before it answers.",
     "intro": "I built TicketGraph to answer support questions that need both order records and ticket text, by joining a knowledge graph with ticket search.",
     "stack": [
       "Python",
@@ -151,22 +151,22 @@
     "figureCaption": "TicketGraph answers a question from the graph and the tickets together.",
     "designedIn": "I modelled 91 customers, 830 orders and 77 products, plus the tickets, as a Neo4j graph of 1,198 nodes. One LLM call picks the route, and it chose correctly on 23 of 23 questions. Every database query is checked as read-only before it runs, and the agent refuses when the evidence is missing. A FastAPI endpoint serves it, and an ablation test removes each path in turn to measure what it finds alone.",
     "howFarItGoes": "I built and scored the 23 questions myself, by matching text rather than meaning, so they are too few for statistical claims. The tickets are synthetic, and the graph only knows the four relationships I modelled. Write protection lives in my code, not in Neo4j, and most of the wait time is LLM round trips, so this is a research prototype.",
-    "whyHeading": "Why both sources",
+    "whyHeading": "What it answers",
     "why": null,
     "resultsTable": {
-      "columns": ["Method", "Questions with the right evidence"],
+      "columns": ["Question", "Route", "Verified answer"],
       "rows": [
-        ["Graph plus ticket search", "23 of 23"],
-        ["Graph only", "17 of 23"],
-        ["Ticket search only", "7 of 23"],
-        ["Flat text search", "5 of 23"]
+        ["How many orders has customer ALFKI placed?", "Graph", "6 orders"],
+        ["Which tickets mention damaged products?", "Tickets", "38 tickets"],
+        ["Did customer SAVEA file any tickets mentioning carrier delays?", "Both", "Yes, 1 ticket"],
+        ["What is the CEO's email address?", "Graph", "Refuses, no such field"]
       ],
-      "caption": "The graph finds 14 answers ticket search misses, and ticket search finds 4 the graph misses."
+      "caption": "Four questions from the evaluation set, with answers checked against the data."
     }
   },
   "multimodal-ad-quality-scorer": {
-    "heading": "I **shrank a classifier by 75%** without losing test accuracy.",
-    "intro": "Multimodal AdScorer flags pet product ad creatives for policy problems by reading the image and the text together, since either one alone misses most violations. A frozen CLIP encoder feeds a small classifier head, and I later asked how much of that head could be removed without losing what it does.",
+    "heading": "I cut 75% of a classifier head and kept its accuracy.",
+    "intro": "I built Multimodal AdScorer to flag pet-product ads that break policy by reading the image and text together, then tested how much of its classifier I could remove.",
     "stack": [
       "Python",
       "PyTorch",
@@ -175,7 +175,7 @@
     ],
     "status": "Public project",
     "year": "2026",
-    "idea": "The classifier head takes the image and text embeddings from a frozen CLIP model and sorts an ad into one of four classes, approved, policy violation, misleading or low quality. Trained on the image alone it reaches 36.5% accuracy, barely above chance for four classes. On the text alone, 68.8%. On both together, 89.6%. Neither modality alone can catch a photo that contradicts its own ad copy. Once that joint classifier was trained, I asked a separate question. The head itself is a small network. How much of it is doing real work, and how much can be cut away.",
+    "idea": "A frozen CLIP model turns each ad's image and text into embeddings, and a small head sorts the ad into approved, policy violation, misleading or low quality. Only the image and text together can catch a photo that contradicts its own copy, as the table shows. Then I asked how much of that small head was doing real work.",
     "walkthroughHeading": null,
     "film": null,
     "hybridFilm": null,
@@ -187,10 +187,20 @@
       "note": "Evaluated on the same 96 test ads, with overlapping confidence intervals. Checkpoint selection used validation performance, not this test score."
     },
     "experimentFilm": null,
-    "figureCaption": "Structured pruning of the classifier head and its held-out test accuracy at 75% fewer parameters. CLIP remains frozen throughout.",
-    "designedIn": "The classifier head is a two layer network, 1024 to 128 to 4, trained on frozen CLIP image and text embeddings from 480 [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/) photos paired with generated ad copy, 384 ads for training and 96 held out for testing, grouped by source photo so no photo appears in both splits. A rule based baseline, regex, blur and spam checks, scores 75.0% but has no way to compare a photo against its claim, it never once catches a misleading ad. A retrieval step grounds each flagged ad in the actual policy rule and in similar flagged examples from training, stored in a vector database, and a hosted language model writes the explanation from the image, the ad text and what was retrieved. Eight prompt injection attempts were run against the explanation step, all blocked, and the output checker was itself tested against four synthetic successful attacks and caught all four. A separate agent audits a batch of scored ads through an MCP tool and writes its own summary table.",
-    "howFarItGoes": "The test set is 96 ads from one fixed split, so a few ads moving either way changes the percentage more than it should. The ad copy is written to match or mismatch each photo, not collected from real ad campaigns, and every photo is a cat or a dog, so misleading here always means the wrong species, not a wrong breed or a subtler claim. The comparison against the rule based baseline is offline, against a baseline I wrote myself, not a system already in use. The explanation step tends to defend whatever label the classifier already gave it. Across 32 flagged ads reviewed by hand, it hallucinated a reason on 8, and did so on 3 of the 4 ads the classifier got wrong against only 5 of the 28 it got right, so a wrong label is far more likely to come with a confident, invented explanation, including one repeated fabrication, a rule requiring the product to be visible in frame, that does not exist. The prompt injection check covers eight known attempts on one model, not an open ended red team. The MCP auditor's own tool calls were always correct, but across three test runs it twice mixed up which score belonged to which ad in its written summary. The confidence the classifier reports is a raw score, not a calibrated probability.",
+    "figureCaption": "Cutting hidden units from the classifier head.",
+    "resultsTable": {
+      "columns": ["Input", "Test accuracy"],
+      "rows": [
+        ["Image only", "36.5%"],
+        ["Text only", "68.8%"],
+        ["Hand-written rules", "75.0%"],
+        ["Image and text", "89.6%"]
+      ],
+      "caption": "Accuracy on 96 held-out ads. The rules never catch a misleading ad."
+    },
+    "designedIn": "The head is a small 1024 to 128 to 4 network on frozen CLIP embeddings, trained on 480 [Oxford-IIIT Pet](https://www.robots.ox.ac.uk/~vgg/data/pets/) photos with generated ad copy, 384 to train and 96 to test, split by photo so none appears twice. For flagged ads, a retrieval step finds the matching policy rule and similar examples, and a language model writes the explanation. It blocked all 8 prompt injection attempts I tried, and a separate agent audits batches of ads through an MCP tool.",
+    "howFarItGoes": "The test set is only 96 ads from one split, the ad copy is generated, and every photo is a cat or a dog, so misleading only ever means the wrong species. The explanation step invented a reason on 8 of 32 flagged ads I checked by hand, far more often when the label was wrong (3 of 4) than when it was right (5 of 28). The MCP auditor mixed up which score belonged to which ad in 2 of 3 runs, and the classifier's confidence is not calibrated.",
     "whyHeading": "Why structured pruning works",
-    "why": "Removing a hidden unit from the classifier head also removes every connection that unit carried, which is why cutting 75% of the 128 hidden units removes roughly 75% of the head's parameters too, not just 75% of one layer. Zeroing out the same fraction of individual weights instead, without removing whole units, leaves the checkpoint's shape unchanged, the file only shrinks once compressed, from 529KB down to about 92KB. Removing whole units shrinks the file itself, to 134KB, with nothing to decompress. The compressed checkpoint was not picked by its test score. It was picked because it was the smallest checkpoint whose validation accuracy, the ordinary hold out set used during training, matched or beat the baseline's, before the test set was touched at all. On the held out test ads, the compressed head happens to score a little higher than the baseline, 90 of 96 against 86 of 96, but with only 96 ads that gap sits inside the noise, and every interval here overlaps the baseline's."
+    "why": "I removed whole hidden units from the head, which also removes every connection they carried. Cutting 75% of the 128 units cut about 75% of the head's parameters and shrank the file from 529KB to 134KB. I picked that size by its validation accuracy before touching the test set. On the 96 test ads it scored 90 against the original 86, but that gap is within the noise."
   }
 }

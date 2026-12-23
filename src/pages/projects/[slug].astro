@@ -25,6 +25,15 @@ function styleAttr(value: string): string {
   return value;
 }
 
+// The first column is always the row label, left-aligned. A later column
+// right-aligns only when every one of its cells is itself a number (a
+// leading digit, $ or %), so a table mixing a numeric column with a
+// categorical or free-text one (like TicketGraph's route/answer columns)
+// does not force the wrong alignment onto non-numeric cells.
+function isNumericColumn(rows: string[][], colIndex: number): boolean {
+  return colIndex > 0 && rows.every((row) => /^[\d$%]/.test(row[colIndex].trim()));
+}
+
 export function getStaticPaths() {
   const details = projectDetailsData as Record<string, ProjectDetail>;
   return Object.keys(details).map((slug) => ({ params: { slug } }));
@@ -482,6 +491,34 @@ const expPhases = experiment
       <div>
         <p class="body-text" set:html={withSourceLink(detail.idea)} />
 
+        {compression && detail.resultsTable && (
+          <>
+            <div class="results-table-wrap">
+              <table class="results-table" aria-describedby="results-table-caption">
+                <thead>
+                  <tr>
+                    {detail.resultsTable.columns.map((col: string, i: number) => (
+                      <th scope="col" class={isNumericColumn(detail.resultsTable!.rows, i) ? "num" : undefined}>{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.resultsTable.rows.map((row: string[]) => (
+                    <tr>
+                      {row.map((cell: string, i: number) => (
+                        isNumericColumn(detail.resultsTable!.rows, i) ? <td class="num">{cell}</td> : <td>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="body-text table-caption" id="results-table-caption">
+              <span class="figure-number">Table 1.</span> {detail.resultsTable.caption}
+            </p>
+          </>
+        )}
+
         {hybrid && (
         <figure class="walkthrough hybrid-film" data-hybrid-film>
           <div class="walkthrough-rule"></div>
@@ -848,7 +885,7 @@ const expPhases = experiment
                 <thead>
                   <tr>
                     {detail.resultsTable.columns.map((col: string, i: number) => (
-                      <th scope="col" class={i === 0 ? undefined : "num"}>{col}</th>
+                      <th scope="col" class={isNumericColumn(detail.resultsTable!.rows, i) ? "num" : undefined}>{col}</th>
                     ))}
                   </tr>
                 </thead>
@@ -856,7 +893,7 @@ const expPhases = experiment
                   {detail.resultsTable.rows.map((row: string[]) => (
                     <tr>
                       {row.map((cell: string, i: number) => (
-                        i === 0 ? <td>{cell}</td> : <td class="num">{cell}</td>
+                        isNumericColumn(detail.resultsTable!.rows, i) ? <td class="num">{cell}</td> : <td>{cell}</td>
                       ))}
                     </tr>
                   ))}
@@ -997,7 +1034,7 @@ const expPhases = experiment
               <strong data-compression-caption-label>{compConclusionText}</strong><span data-compression-caption-text></span>
             </p>
 
-            <p class="walkthrough-result is-revealed" data-compression-result><strong data-compression-result-label>Result.</strong><span data-compression-result-text>{` ${compression.reductionPct}% fewer classifier parameters, with comparable test accuracy.`}</span></p>
+            <p class="walkthrough-result is-revealed" data-compression-result><strong data-compression-result-label>Result.</strong><span data-compression-result-text>{` A ${compression.reductionPct}% smaller head, with no accuracy lost.`}</span></p>
           </div>
 
           <div class="walkthrough-controls">
@@ -1303,7 +1340,7 @@ const expPhases = experiment
                 <thead>
                   <tr>
                     {detail.resultsTable.columns.map((col: string, i: number) => (
-                      <th scope="col" class={i === 0 ? undefined : "num"}>{col}</th>
+                      <th scope="col" class={isNumericColumn(detail.resultsTable!.rows, i) ? "num" : undefined}>{col}</th>
                     ))}
                   </tr>
                 </thead>
@@ -1311,7 +1348,7 @@ const expPhases = experiment
                   {detail.resultsTable.rows.map((row: string[]) => (
                     <tr>
                       {row.map((cell: string, i: number) => (
-                        i === 0 ? <td>{cell}</td> : <td class="num">{cell}</td>
+                        isNumericColumn(detail.resultsTable!.rows, i) ? <td class="num">{cell}</td> : <td>{cell}</td>
                       ))}
                     </tr>
                   ))}
