@@ -41,7 +41,7 @@
     ],
     "status": "Public project",
     "year": "2026",
-    "idea": "The model predicts the chance each loan defaults. A loan's value is the interest it pays minus what is lost if it defaults. I split the loans by the year they were issued. 2012 and 2013 trained the models, 2014 tuned them and set one approval cutoff, and 2015 was opened only once, at the very end. Every model and the cutoff were frozen before that, so the test result never shaped any choice. That is 143,892 loans to train, 162,570 to tune and 282,787 to test, with default rates rising from 12.70% to 13.73% to 14.88%.",
+    "idea": "The model predicts the chance each loan defaults, and a loan's value is the interest it pays minus what is lost if it defaults. I split the loans by year. 2012 and 2013 trained the models (143,892 loans), 2014 tuned them and set one cutoff (162,570), and 2015 tested them once at the very end (282,787). Default rates rose each year, reaching 14.88% in 2015. Everything was frozen before the test, so the test never shaped any choice.",
     "walkthroughHeading": "How the cutoff earned trust",
     "film": {
       "years": [
@@ -100,10 +100,19 @@
     "compressionFilm": null,
     "experimentFilm": null,
     "figureCaption": "A schematic run of LendSight. One cutoff, trained on 2012 and 2013, chosen on 2014, tested once on 2015.",
-    "designedIn": "I kept only what [LendingClub](https://www.kaggle.com/datasets/wordsforthewise/lending-club) knew on the day a loan was issued, cutting 151 columns to 69 (59 original and 10 I built), so no future information could leak in. A classic logistic scorecard is the baseline every model must beat. On the 2015 test, the model predicted an average default rate of 13.74%, but the real rate was 14.88%, with a calibration error (ECE) of 0.0121. That gap in predicted defaults drives the $21.9M of extra defaults in the film. LightGBM and XGBoost were tuned and calibrated on 2014 only. Each prediction comes with its own SHAP explanation, served through a FastAPI endpoint in Docker. A drift check replays 2016 to 2018 loans as a one-time batch, and CI tests the drift math. The API now serves v2, retrained on 2012 to 2014 and adopted by a rule written down before any v2 code ran.",
-    "howFarItGoes": "These results are frozen, and the test year was read only once. The chosen cutoff approves 99.41% of loans, so in practice it declines very few and catches only 1.79% of defaults. The cutoff counts no cost of money, which is why funding almost everything looked best. At an 8% cost of funds, no approval rate makes money. The drift check replays past years, 2016 to 2018, and has never run on live loans. The model only sees loans LendingClub already approved, so it says nothing about who should be approved, only which approved loans are worth funding. The model only predicts default or no default, so it does not model early payoff. A survival model that treats default and early payoff as competing risks would fit better, and I have not built one. Within 2015, default rates rose inside the same borrower groups rather than through a change in who borrowed (0.77 points against 0.08), which points to the risk itself shifting, not just the mix.",
+    "designedIn": "I kept only what [LendingClub](https://www.kaggle.com/datasets/wordsforthewise/lending-club) knew on the day each loan was issued, cutting 151 columns to 69 so no future data could leak in. A logistic scorecard is the baseline to beat, and I tuned and calibrated LightGBM and XGBoost on 2014 only. On 2015 loans, the model expected 13.74% to default but 14.88% did (calibration error 0.0121), and that gap drives the $21.9M of extra defaults in the film. Every prediction comes with a SHAP explanation from a FastAPI endpoint in Docker, and the API now serves v2, adopted by a rule I wrote before any v2 code ran.",
+    "howFarItGoes": "My cutoff counts no cost of money, so funding almost everything paid best, and at an 8% cost of funds no approval rate makes money. The model only sees loans LendingClub already approved, and it ignores early payoff, which a survival model would handle better. Default rates also rose inside the same borrower groups in 2015, which points to the risk itself shifting, and my drift check has never run on live loans.",
+    "resultsTable": {
+      "caption": "Catching more defaults costs money when funds are free.",
+      "columns": ["Approve", "Defaults caught", "Good loans declined per default avoided", "Cash that came in"],
+      "rows": [
+        ["70%", "51.1%", "2.94", "$196.9M"],
+        ["90%", "21.4%", "2.13", "$228.9M"],
+        ["99.41% (chosen)", "1.79%", "1.23", "$231.6M"]
+      ]
+    },
     "whyHeading": "Why money, not AUC",
-    "why": "A model can win on AUC and still lose on cash. With the same cutoff for every model, LightGBM and the scorecard earn almost the same return. So each model ranks loans by its own score and the money that actually came in is compared. Funding the top 70%, with no cost of funds, LightGBM earns 0.28 percentage points more, with a 95% confidence interval of 0.22 to 0.34. This is a separate test from the 99.41% cutoff in the film. Adding LendingClub's own grade as a feature raised AUC by 0.006 but lowered the return, because the interest rate already reflects that grade, so it was left out."
+    "why": "A model can win on AUC and still lose on cash. So I let each model rank loans by its own score and compared the money that came in. Funding the top 70% with no cost of funds, LightGBM earned 0.28 percentage points more (95% confidence interval 0.22 to 0.34), a separate test from the film's 99.41% cutoff. Adding LendingClub's own grade raised AUC but lowered the return, because the interest rate already reflects it, so I left it out."
   },
   "ticketgraph": {
     "heading": "I gave a support agent a **graph** to go with its search.",

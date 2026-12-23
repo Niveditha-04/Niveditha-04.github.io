@@ -1,14 +1,11 @@
 ---
 import { withBase } from "../lib/url";
-import { fillTemplate, stripMarkup } from "../lib/richtext";
+import { stripMarkup } from "../lib/richtext";
 import Arrow from "./Arrow.astro";
 import profile from "../data/profile.json";
 import site from "../data/site.json";
 
 const { email, github, linkedin } = profile.links;
-const now = new Date();
-const year = now.getFullYear();
-const lastUpdated = now.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
 const links = [
   { label: site.ui.links.email, href: email ? `mailto:${email}` : null, external: false },
@@ -33,10 +30,6 @@ const links = [
       ))}
     </p>
   </div>
-  <div class="footer-meta">
-    <p>{fillTemplate(site.footer.copyrightTemplate, { year })}</p>
-    <p>{fillTemplate(site.footer.lastUpdatedTemplate, { date: lastUpdated })}</p>
-  </div>
 </footer>
 
 <style>
@@ -49,7 +42,7 @@ const links = [
 
   .footer-inner {
     border-top: 1px solid var(--color-rule);
-    padding: 2rem 0 1rem;
+    padding: 2rem 0;
     display: grid;
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -86,20 +79,5 @@ const links = [
 
   .footer-links a:hover {
     color: var(--color-accent);
-  }
-
-  .footer-meta {
-    padding: 1rem 0 1.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: space-between;
-    font-family: var(--font-ui);
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-
-  .footer-meta p {
-    margin: 0;
   }
 </style>

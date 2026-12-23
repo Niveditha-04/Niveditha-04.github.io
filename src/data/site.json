@@ -40,10 +40,6 @@
     "searchPlaceholder": "Search papers, projects, pages…",
     "noResults": "No results."
   },
-  "footer": {
-    "copyrightTemplate": "© {year} Niveditha S",
-    "lastUpdatedTemplate": "Last updated {date}"
-  },
   "notFound": {
     "title": "Page not found",
     "body": "The page you're looking for doesn't exist.",
