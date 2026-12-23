@@ -15,9 +15,6 @@
     "hybridFilm": null,
     "compressionFilm": null,
     "experimentFilm": {
-      "baseline": { "label": "Logistic regression", "score": 0.220 },
-      "gat": { "label": "GAT", "score": 0.372 },
-      "gnn": { "label": "GraphSAGE", "score": 0.542 },
       "inputFeatures": 165,
       "splits": [
         { "label": "Training", "stepRange": "Time steps 1\u201334", "steps": 34 },
@@ -27,9 +24,20 @@
     },
     "figureCaption": "GraphSAGE scores a transaction using its neighbours.",
     "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus), then built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view.",
-    "howFarItGoes": "I only compared against logistic regression, and a random forest did very well on this data in the original Elliptic paper, so I still need to test one. At the default threshold, most of my Elliptic++ flags are false alarms (precision 0.096). My panel never sees the graph itself, and ten cases is too few to judge it.",
+    "howFarItGoes": "Random Forest and XGBoost on the same features beat my graph models, 0.671 against 0.591, as the original Elliptic paper also found, so the graph has not yet beaten a strong tabular model. My panel never sees the graph itself, and ten cases is too few to judge it.",
     "whyHeading": "What the graph adds",
-    "why": "I gave logistic regression each transaction's 165 features, and 72 of them already summarize its direct neighbours. With GraphSAGE, I let the model learn its own summary of a transaction's neighbours, then of their neighbours too. Part of the gain may come from the stronger model, not only the graph."
+    "why": null,
+    "resultsTable": {
+      "caption": "Elliptic test set, time steps 40 to 49, mean of 5 seeds. Precision and recall at the default 0.5 threshold.",
+      "columns": ["Model", "Precision", "Recall", "AUC-PR"],
+      "rows": [
+        ["Logistic regression", "0.150\u00a0\u00b1 0.000", "**0.835\u00a0\u00b1 0.000**", "0.220\u00a0\u00b1 0.000"],
+        ["Random Forest", "**0.866\u00a0\u00b1 0.008**", "0.590\u00a0\u00b1 0.001", "**0.671\u00a0\u00b1 0.002**"],
+        ["XGBoost", "0.782\u00a0\u00b1 0.000", "0.602\u00a0\u00b1 0.000", "**0.671\u00a0\u00b1 0.000**"],
+        ["GraphSAGE", "0.767\u00a0\u00b1 0.107", "0.507\u00a0\u00b1 0.035", "0.591\u00a0\u00b1 0.026"],
+        ["GAT", "0.182\u00a0\u00b1 0.072", "0.692\u00a0\u00b1 0.098", "0.447\u00a0\u00b1 0.030"]
+      ]
+    }
   },
   "lendsight": {
     "heading": "I gave a loan model a **sealed test** and a **money check**.",

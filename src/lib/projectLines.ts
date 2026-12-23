@@ -6,7 +6,7 @@ export const projectLines: Record<string, string> = {
   lendsight:
     "**LendSight** predicts which loans will not be paid back, tested on __1.5 million real loans__, and runs as a tested API with drift monitoring.",
   fraudgraph:
-    "**FraudGraph** finds fraud in Bitcoin transactions using a graph neural network, and scores __0.542 AUC-PR__ compared to 0.220 for logistic regression.",
+    "**FraudGraph** finds fraud in Bitcoin transactions using a graph neural network, more than doubling logistic regression's AUC-PR (__0.591 against 0.220__), though tree models score higher at 0.671.",
   ticketgraph:
     "**TicketGraph** answers company questions using a knowledge graph and past support tickets, and finds the right evidence for __23 of 23__ questions compared to 5 for normal RAG.",
   "multimodal-ad-quality-scorer":
