@@ -34,12 +34,12 @@ const publishedCount = papers.filter((p) => p.status === "published").length;
 const latestNews = (newsData as { date: string | null; text: string }[]).slice(0, 5);
 
 // The only four projects shown anywhere on the public site, in rank order.
-const featuredProjectSlugs = ["lendsight", "multimodal-ad-quality-scorer", "fraudgraph", "ticketgraph"];
+const featuredProjectSlugs = ["lendsight", "fraudgraph", "multimodal-ad-quality-scorer", "ticketgraph"];
 const featuredProjects = featuredProjectSlugs
   .map((slug) => allProjects.find((p) => p.slug === slug))
   .filter((p): p is Project => Boolean(p));
 
-const homeProjectSlugs = ["lendsight", "multimodal-ad-quality-scorer"];
+const homeProjectSlugs = ["lendsight", "fraudgraph"];
 const homeProjects = homeProjectSlugs
   .map((slug) => featuredProjects.find((p) => p.slug === slug))
   .filter((p): p is Project => Boolean(p));

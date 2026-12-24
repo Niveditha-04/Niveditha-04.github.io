@@ -11,7 +11,7 @@ import site from "../data/site.json";
 import type { Project, ProjectDetail } from "../lib/types";
 
 const projectDetails = projectDetailsData as Record<string, ProjectDetail>;
-const featuredProjectSlugs = ["lendsight", "multimodal-ad-quality-scorer", "fraudgraph", "ticketgraph"];
+const featuredProjectSlugs = ["lendsight", "fraudgraph", "multimodal-ad-quality-scorer", "ticketgraph"];
 const allProjects = projectsData as Project[];
 const projects = featuredProjectSlugs
   .map((slug) => allProjects.find((p) => p.slug === slug))
