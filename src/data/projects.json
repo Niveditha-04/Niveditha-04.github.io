@@ -37,7 +37,7 @@
     "metrics": [
       "0.671 AUC-PR tied between Random Forest and XGBoost on transactions, 5-seed mean",
       "822K+ wallet nodes at scale (Elliptic++)",
-      "6/10 flagged cases routed to human review"
+      "5/10 flagged cases routed to human review, all for an uncertain verdict"
     ],
     "tags": [
       "Python",
