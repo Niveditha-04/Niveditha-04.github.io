@@ -4,11 +4,11 @@
 // same convention as the paper lines (see paperLine in richtext.ts).
 export const projectLines: Record<string, string> = {
   lendsight:
-    "**LendSight** predicts which loans will not be paid back, tested once on __282,787 real loans__ it never saw, and runs as a tested API with drift monitoring.",
+    "**LendSight** expected to earn $276.2M from its loans, actually earned __$231.6M__, and breaks down why the two numbers don't match.",
   fraudgraph:
-    "**FraudGraph** finds fraud in Bitcoin data using a graph neural network, which beats tree models on wallets but not on transactions.",
+    "**FraudGraph** compares graph neural networks with tree models on Bitcoin fraud, and finds that the winner depends on the data.",
   ticketgraph:
-    "**TicketGraph** answers company questions using a knowledge graph and past support tickets, and finds the right evidence for __23 of 23__ questions compared to 5 for flat text search.",
+    "**TicketGraph** combines a knowledge graph with ticket search to pull the right evidence for __all 23 test questions__.",
   "multimodal-ad-quality-scorer":
-    "**Multimodal AdScorer** checks if an ad breaks policy by reading its image and text together, and reaches __89.6% accuracy__ compared to 75% for hand-written rules.",
+    "**Multimodal AdScorer** looks at an ad's image and text together to catch contradictions that simple rules miss completely.",
 };

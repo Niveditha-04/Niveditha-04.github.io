@@ -87,7 +87,7 @@
   "projects": {
     "eyebrow": "Projects",
     "heading": "Machine learning for places where mistakes cost **money**.",
-    "intro": "I've worked on 21 GitHub projects across lending, fraud, healthcare, advertising, language, and computer vision. The four projects below best reflect how I approach my work, using public datasets, clear baselines, held-out results, and an honest assessment of each project's limitations.",
+    "intro": "I've built 21 projects on GitHub across lending, fraud, healthcare, advertising, language, and computer vision. The four featured here give you a closer look at how I approach problems, test my work, measure results, and understand where each project has its limits.",
     "countStat": "Count",
     "yearsStat": "Years",
     "yearsRange": "2022–2026",
