@@ -91,7 +91,6 @@
     var reprCells = qa("[data-experiment-repr-cell]");
     var scoreBox = q("[data-experiment-score-box]");
     var scoreText = q("[data-experiment-score-text]");
-    var scoreTextMobile = q("[data-experiment-score-text-mobile]");
 
     var benchmarkDivider = q("[data-experiment-benchmark-divider]");
     var benchmark = q("[data-experiment-benchmark]");
@@ -299,7 +298,6 @@
           cls(arrow3Head, "is-shown", true);
           cls(scoreBox, "is-shown", true);
           cls(scoreText, "is-shown", true);
-          cls(scoreTextMobile, "is-shown", true);
         },
         pending: function () {
           cls(arrow2Shaft, "is-drawn", false);
@@ -309,7 +307,6 @@
           cls(arrow3Head, "is-shown", false);
           cls(scoreBox, "is-shown", false);
           cls(scoreText, "is-shown", false);
-          cls(scoreTextMobile, "is-shown", false);
         },
         reveal: function (scheduler) {
           scheduler.addStep(0, function () {
@@ -331,7 +328,6 @@
             cls(arrow3Head, "is-shown", true);
             cls(scoreBox, "is-shown", true);
             cls(scoreText, "is-shown", true);
-            cls(scoreTextMobile, "is-shown", true);
           });
           scheduler.setTotalDuration(afterCells + ARROW_DRAW_MS + 400);
         },
