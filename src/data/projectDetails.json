@@ -186,7 +186,7 @@
     ],
     "status": "Public project",
     "year": "2026",
-    "idea": "A frozen CLIP model turns each ad's image and text into embeddings, and a small head sorts the ad into approved, policy violation, misleading or low quality. Only the image and text together can catch a photo that contradicts its own copy, as the table shows. Then I asked how much of that small head was doing real work.",
+    "idea": "A frozen CLIP model turns each ad's image and text into embeddings, and a small head sorts the ad into approved, policy violation, misleading or low quality. I built the ads myself by pairing each photo with copy for its own species or the wrong one, so a contradiction can be tested cleanly without noisy real-world labels. Only the image and text together can catch a photo that contradicts its own copy, as the table shows. Then I asked how much of that small head was doing real work.",
     "walkthroughHeading": null,
     "film": null,
     "hybridFilm": null,
