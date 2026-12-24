@@ -126,7 +126,7 @@
     "why": "A model can win on AUC and still lose on cash. So I let each model rank loans by its own score and compared the money that came in. Funding the top 70% with no cost of funds, LightGBM earned 0.28 percentage points more than the scorecard (95% confidence interval 0.22 to 0.34), a separate test from the film's 99.41% cutoff. Adding LendingClub's own grade raised AUC but lowered the return, because the interest rate already reflects it, so I left it out."
   },
   "ticketgraph": {
-    "heading": "I built a support agent that knows where to look.",
+    "heading": "I built a **support agent** that knows where to look.",
     "intro": "I built TicketGraph to answer support questions that need both order records and ticket text, by joining a knowledge graph with ticket search.",
     "stack": [
       "Python",
@@ -176,7 +176,7 @@
     }
   },
   "multimodal-ad-quality-scorer": {
-    "heading": "I cut 75% of a classifier head and kept its accuracy.",
+    "heading": "I cut 75% of a classifier head and kept its **accuracy**.",
     "intro": "I built Multimodal AdScorer as a controlled benchmark testing whether reading an ad's image and text together catches policy violations that image alone, text alone or hand-written rules miss, then tested how much of its classifier I could remove.",
     "stack": [
       "Python",
