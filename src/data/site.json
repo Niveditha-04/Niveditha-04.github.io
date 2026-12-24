@@ -86,8 +86,8 @@
   },
   "projects": {
     "eyebrow": "Projects",
-    "heading": "**Four** projects across lending, fraud, ads and support.",
-    "intro": "Since 2022 I have built 23 projects on GitHub, across healthcare, finance, language, vision and graph learning. These four are the ones I tested most carefully, each with its limits written out.",
+    "heading": "Machine learning for places where mistakes cost **money**.",
+    "intro": "I've worked on 21 GitHub projects across lending, fraud, healthcare, advertising, language, and computer vision. The four projects below best reflect how I approach my work, using public datasets, clear baselines, held-out results, and an honest assessment of each project's limitations.",
     "countStat": "Count",
     "yearsStat": "Years",
     "yearsRange": "2022–2026",
