@@ -410,11 +410,19 @@ const EXP_ARROW3_LEN = (EXP_CLASSIFIER_BOX.y - 8) - (EXP_REPR_STRIP.y + EXP_REPR
 
 const expResultText = experiment ? "The graph more than doubled the linear baseline, but tree models won." : "";
 
+// AUC-PR is bounded in [0, 1] by definition, so the benchmark uses that
+// fixed, shared scale rather than one derived from the three scores: every
+// bar plots directly against it, with ticks at 0, 0.5 and 1.0.
+const expBaselinePct = experiment ? experiment.baseline.score * 100 : 0;
+const expGnnPct = experiment ? experiment.gnn.score * 100 : 0;
+const expBestPct = experiment ? experiment.best.score * 100 : 0;
+
 const expPhases = experiment
   ? [
       { label: "Transaction features" },
       { label: "Neighbourhood aggregation" },
       { label: "Learned representation" },
+      { label: "Experimental result" },
     ]
   : [];
 ---
@@ -1262,6 +1270,46 @@ const expPhases = experiment
                 Learned representation
                 <span class="experiment-stage-label-detail">Learned embedding, then Illicit score</span>
               </p>
+            </div>
+
+            <div class="experiment-benchmark-divider" data-experiment-benchmark-divider></div>
+
+            <div class="experiment-benchmark" data-experiment-benchmark>
+              <p class="experiment-eval-heading">Detection performance &middot; Elliptic transactions (AUC-PR)</p>
+              <div class="experiment-benchmark-rows">
+                <div class="experiment-benchmark-row" data-experiment-result-row="baseline">
+                  <span class="experiment-benchmark-name">{experiment.baseline.label}</span>
+                  <div class="experiment-benchmark-track">
+                    <div class="experiment-benchmark-bar experiment-benchmark-bar-baseline" data-experiment-benchmark-bar="baseline" style={styleAttr(`--target-pct:${expBaselinePct}%`)}></div>
+                  </div>
+                  <div class="experiment-benchmark-value-cell">
+                    <span class="experiment-benchmark-value" data-experiment-benchmark-value="baseline">{experiment.baseline.score.toFixed(3)}</span>
+                  </div>
+                </div>
+                <div class="experiment-benchmark-row experiment-benchmark-row-gnn" data-experiment-result-row="gnn">
+                  <span class="experiment-benchmark-name">{experiment.gnn.label}</span>
+                  <div class="experiment-benchmark-track">
+                    <div class="experiment-benchmark-bar experiment-benchmark-bar-gnn" data-experiment-benchmark-bar="gnn" style={styleAttr(`--target-pct:${expGnnPct}%`)}></div>
+                  </div>
+                  <div class="experiment-benchmark-value-cell">
+                    <span class="experiment-benchmark-value" data-experiment-benchmark-value="gnn">{experiment.gnn.score.toFixed(3)}</span>
+                  </div>
+                </div>
+                <div class="experiment-benchmark-row experiment-benchmark-row-best" data-experiment-result-row="best">
+                  <span class="experiment-benchmark-name">{experiment.best.label}</span>
+                  <div class="experiment-benchmark-track">
+                    <div class="experiment-benchmark-bar experiment-benchmark-bar-best" data-experiment-benchmark-bar="best" style={styleAttr(`--target-pct:${expBestPct}%`)}></div>
+                  </div>
+                  <div class="experiment-benchmark-value-cell">
+                    <span class="experiment-benchmark-value" data-experiment-benchmark-value="best">{experiment.best.score.toFixed(3)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="experiment-benchmark-axis" data-experiment-benchmark-axis>
+                <span class="experiment-axis-label">0</span>
+                <span class="experiment-axis-label experiment-axis-label-mid">0.5</span>
+                <span class="experiment-axis-label experiment-axis-label-end">1.0</span>
+              </div>
             </div>
 
             <p class="walkthrough-result" data-experiment-result aria-live="polite">
@@ -3047,6 +3095,195 @@ const expPhases = experiment
     }
   }
 
+  .experiment-benchmark-divider {
+    height: 1px;
+    margin: 1.25rem 0;
+    background: var(--exp-line);
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .experiment-benchmark-divider.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-benchmark {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.4s ease-out, max-height 0.4s ease-out;
+  }
+
+  .experiment-benchmark.is-shown {
+    max-height: 24rem;
+    opacity: 1;
+  }
+
+  .experiment-eval-heading {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-ui);
+    font-size: var(--exp-b);
+    font-weight: 600;
+    color: var(--exp-ink);
+  }
+
+  .experiment-benchmark-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .experiment-benchmark-row {
+    display: grid;
+    /* Fixed label and value-cell widths, never auto or minmax: each row
+       is its own independent grid, so an auto-sized column would size
+       to that row's own content and the three rows' tracks would drift
+       apart the moment one label is longer than the others. */
+    grid-template-columns: 10rem 1fr 5rem;
+    align-items: baseline;
+    gap: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+  }
+
+  .experiment-benchmark-row.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-benchmark-name {
+    font-family: var(--font-ui);
+    font-size: var(--exp-b);
+    color: var(--exp-graphite);
+  }
+
+  .experiment-benchmark-row-gnn .experiment-benchmark-name {
+    font-weight: 600;
+    color: var(--exp-accent);
+  }
+
+  .experiment-benchmark-row-best .experiment-benchmark-name {
+    font-weight: 600;
+    color: var(--exp-ink);
+  }
+
+  .experiment-benchmark-track {
+    height: 1rem;
+    background: var(--exp-grey-light);
+  }
+
+  .experiment-benchmark-bar {
+    height: 100%;
+    width: 0%;
+    transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .experiment-benchmark-bar.is-shown {
+    width: var(--target-pct);
+  }
+
+  .experiment-benchmark-bar-baseline {
+    background: var(--exp-grey);
+  }
+
+  .experiment-benchmark-bar-gnn {
+    background: var(--exp-accent);
+  }
+
+  .experiment-benchmark-bar-best {
+    background: var(--exp-ink);
+  }
+
+  .experiment-benchmark-value-cell {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+  }
+
+  .experiment-benchmark-value {
+    font-family: var(--font-ui);
+    font-size: calc(var(--exp-b) * 1.3);
+    font-weight: 700;
+    color: var(--exp-ink);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .experiment-benchmark-value.is-shown {
+    opacity: 1;
+  }
+
+  .experiment-benchmark-row-gnn .experiment-benchmark-value {
+    color: var(--exp-accent);
+  }
+
+  .experiment-benchmark-axis {
+    display: grid;
+    /* Same columns and gap as .experiment-benchmark-row, so the 0, 0.5
+       and 1.0 labels land exactly under the shared 0-1 AUC-PR scale. */
+    grid-template-columns: 10rem 1fr 5rem;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+  }
+
+  .experiment-axis-label {
+    grid-column: 2;
+    grid-row: 1;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    color: var(--exp-slate);
+    justify-self: start;
+  }
+
+  .experiment-axis-label-mid {
+    justify-self: center;
+  }
+
+  .experiment-axis-label-end {
+    justify-self: end;
+  }
+
+  /* Below 600px the desktop 10rem/5rem label and value-cell columns leave
+     no room at all for the track, so the bars collapse to near zero width
+     and the axis labels crowd together. Each model gets its own two-row
+     block instead: name and value on one line, then a full-width bar
+     underneath, with only the 0 and 1.0 ends on the shared scale. */
+  @media (max-width: 599.98px) {
+    .experiment-benchmark-row {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "name value" "track track";
+      row-gap: 0.4rem;
+      column-gap: 0.75rem;
+    }
+
+    .experiment-benchmark-name {
+      grid-area: name;
+    }
+
+    .experiment-benchmark-track {
+      grid-area: track;
+    }
+
+    .experiment-benchmark-value-cell {
+      grid-area: value;
+    }
+
+    .experiment-benchmark-axis {
+      display: flex;
+      justify-content: space-between;
+      grid-template-columns: none;
+    }
+
+    .experiment-axis-label {
+      grid-column: auto;
+      grid-row: auto;
+      justify-self: auto;
+    }
+
+    .experiment-axis-label-mid {
+      display: none;
+    }
+  }
 
   /* Scoped to this film only: the shared .walkthrough-result/-controls
      rules apply margin on both sides, which left an oversized gap here. */
@@ -3079,7 +3316,12 @@ const expPhases = experiment
     .experiment-neighbor-strip-cell,
     .experiment-repr-cell,
     .experiment-score-box,
-    .experiment-score-box-text {
+    .experiment-score-box-text,
+    .experiment-benchmark-divider,
+    .experiment-benchmark,
+    .experiment-benchmark-row,
+    .experiment-benchmark-bar,
+    .experiment-benchmark-value {
       transition-duration: 0.001ms;
     }
   }

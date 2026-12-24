@@ -92,14 +92,24 @@
     var scoreBox = q("[data-experiment-score-box]");
     var scoreText = q("[data-experiment-score-text]");
 
+    var benchmarkDivider = q("[data-experiment-benchmark-divider]");
+    var benchmark = q("[data-experiment-benchmark]");
+    var baselineRow = q('[data-experiment-result-row="baseline"]');
+    var gnnRow = q('[data-experiment-result-row="gnn"]');
+    var bestRow = q('[data-experiment-result-row="best"]');
+    var baselineBar = q('[data-experiment-benchmark-bar="baseline"]');
+    var gnnBar = q('[data-experiment-benchmark-bar="gnn"]');
+    var bestBar = q('[data-experiment-benchmark-bar="best"]');
+    var baselineValue = q('[data-experiment-benchmark-value="baseline"]');
+    var gnnValue = q('[data-experiment-benchmark-value="gnn"]');
+    var bestValue = q('[data-experiment-benchmark-value="best"]');
+
     var resultEl = q("[data-experiment-result]");
 
     // ---- Cumulative state setters, one per phase. Nothing is removed or
-    // redrawn by a later phase: the transaction record, the network and
-    // the representation all stay exactly as they were once revealed, one
-    // continuous mechanism left to right. The film ends at the learned
-    // representation and illicit score: it shows how GraphSAGE works, not
-    // the measured benchmark, which lives in the results table instead. ----
+    // redrawn by a later phase: the transaction record, the network, the
+    // representation and the benchmark all stay exactly as they were once
+    // revealed, one continuous mechanism left to right. ----
     var phaseSetters = [
       // Phase 1/4: Transaction features. Its feature vector populates;
       // the card's border, icon and labels are static chrome, always
@@ -276,11 +286,9 @@
         },
       },
 
-      // Phase 3/3: Learned representation. The aggregated signal becomes
+      // Phase 3/4: Learned representation. The aggregated signal becomes
       // a compact, schematic embedding, revealed only after it has
-      // formed, followed by the classification output it feeds. The film
-      // ends here, at the illicit score: the Result line below states the
-      // measured benchmark in words, which the results table gives in full.
+      // formed, followed by the classification output it feeds.
       {
         settled: function () {
           cls(arrow2Shaft, "is-drawn", true);
@@ -290,7 +298,6 @@
           cls(arrow3Head, "is-shown", true);
           cls(scoreBox, "is-shown", true);
           cls(scoreText, "is-shown", true);
-          cls(resultEl, "is-revealed", true);
         },
         pending: function () {
           cls(arrow2Shaft, "is-drawn", false);
@@ -300,7 +307,6 @@
           cls(arrow3Head, "is-shown", false);
           cls(scoreBox, "is-shown", false);
           cls(scoreText, "is-shown", false);
-          cls(resultEl, "is-revealed", false);
         },
         reveal: function (scheduler) {
           scheduler.addStep(0, function () {
@@ -323,11 +329,72 @@
             cls(scoreBox, "is-shown", true);
             cls(scoreText, "is-shown", true);
           });
-          var afterScore = afterCells + ARROW_DRAW_MS + 200;
-          scheduler.addStep(afterScore, function () {
+          scheduler.setTotalDuration(afterCells + ARROW_DRAW_MS + 400);
+        },
+      },
+
+      // Phase 4/4: Experimental result. The complete mechanism stays
+      // visible while the measured benchmark reveals below it: one row at
+      // a time, each bar sharing the same 0-1 AUC-PR scale and zero origin.
+      {
+        settled: function () {
+          cls(benchmarkDivider, "is-shown", true);
+          cls(benchmark, "is-shown", true);
+          cls(baselineRow, "is-shown", true);
+          cls(baselineBar, "is-shown", true);
+          cls(baselineValue, "is-shown", true);
+          cls(gnnRow, "is-shown", true);
+          cls(gnnBar, "is-shown", true);
+          cls(gnnValue, "is-shown", true);
+          cls(bestRow, "is-shown", true);
+          cls(bestBar, "is-shown", true);
+          cls(bestValue, "is-shown", true);
+          cls(resultEl, "is-revealed", true);
+        },
+        pending: function () {
+          cls(benchmarkDivider, "is-shown", false);
+          cls(benchmark, "is-shown", false);
+          cls(baselineRow, "is-shown", false);
+          cls(baselineBar, "is-shown", false);
+          cls(baselineValue, "is-shown", false);
+          cls(gnnRow, "is-shown", false);
+          cls(gnnBar, "is-shown", false);
+          cls(gnnValue, "is-shown", false);
+          cls(bestRow, "is-shown", false);
+          cls(bestBar, "is-shown", false);
+          cls(bestValue, "is-shown", false);
+          cls(resultEl, "is-revealed", false);
+        },
+        reveal: function (scheduler) {
+          scheduler.addStep(0, function () {
+            cls(benchmarkDivider, "is-shown", true);
+          });
+          scheduler.addStep(150, function () {
+            cls(benchmark, "is-shown", true);
+            cls(baselineRow, "is-shown", true);
+            cls(baselineBar, "is-shown", true);
+          });
+          scheduler.addStep(850, function () {
+            cls(baselineValue, "is-shown", true);
+          });
+          scheduler.addStep(950, function () {
+            cls(gnnRow, "is-shown", true);
+            cls(gnnBar, "is-shown", true);
+          });
+          scheduler.addStep(1650, function () {
+            cls(gnnValue, "is-shown", true);
+          });
+          scheduler.addStep(1750, function () {
+            cls(bestRow, "is-shown", true);
+            cls(bestBar, "is-shown", true);
+          });
+          scheduler.addStep(2450, function () {
+            cls(bestValue, "is-shown", true);
+          });
+          scheduler.addStep(2750, function () {
             cls(resultEl, "is-revealed", true);
           });
-          scheduler.setTotalDuration(afterScore + 500);
+          scheduler.setTotalDuration(2750 + 500);
         },
       },
     ];

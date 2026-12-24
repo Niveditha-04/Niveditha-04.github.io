@@ -16,6 +16,9 @@
     "compressionFilm": null,
     "experimentFilm": {
       "inputFeatures": 165,
+      "baseline": { "label": "Logistic regression", "score": 0.220 },
+      "gnn": { "label": "GraphSAGE", "score": 0.591 },
+      "best": { "label": "Random Forest", "score": 0.671 },
       "splits": [
         { "label": "Training", "stepRange": "Time steps 1\u201334", "steps": 34 },
         { "label": "Validation", "stepRange": "Time steps 35\u201339", "steps": 5 },
