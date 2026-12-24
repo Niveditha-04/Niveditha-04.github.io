@@ -86,8 +86,8 @@
   },
   "projects": {
     "eyebrow": "Projects",
-    "heading": "Things I **built**, mostly to check if a model really works outside a notebook.",
-    "intro": "Things I built, mostly to check if a model really works outside a notebook.",
+    "heading": "**Four** projects across lending, fraud, ads and support.",
+    "intro": "Since 2022 I have built 23 projects on GitHub, across healthcare, finance, language, vision and graph learning. These four are the ones I tested most carefully, each with its limits written out.",
     "countStat": "Count",
     "yearsStat": "Years",
     "yearsRange": "2022–2026",
