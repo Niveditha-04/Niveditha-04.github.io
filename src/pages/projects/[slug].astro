@@ -1248,6 +1248,14 @@ const expPhases = experiment
                     <text class="experiment-score-box-text" data-experiment-score-text x={EXP_CLASSIFIER_BOX.x + EXP_CLASSIFIER_BOX.w / 2} y={EXP_CLASSIFIER_BOX.y + EXP_CLASSIFIER_BOX.h / 2} text-anchor="middle" dominant-baseline="central">Illicit score</text>
                 </g>
               </svg>
+              <span
+                class="experiment-score-box-text-mobile"
+                data-experiment-score-text-mobile
+                aria-hidden="true"
+                style={styleAttr(
+                  `left:${((EXP_OFF_REPR.x + EXP_CLASSIFIER_BOX.x) / EXP_VB.w) * 100}%;top:${((EXP_OFF_REPR.y + EXP_CLASSIFIER_BOX.y) / EXP_VB.h) * 100}%;width:${(EXP_CLASSIFIER_BOX.w / EXP_VB.w) * 100}%;height:${(EXP_CLASSIFIER_BOX.h / EXP_VB.h) * 100}%`
+                )}
+              >Illicit score</span>
             </div>
 
             <div class="experiment-stage-labels" data-experiment-stage-labels>
@@ -2757,6 +2765,36 @@ const expPhases = experiment
 
   .experiment-main {
     width: 100%;
+    position: relative;
+  }
+
+  /* Mirrors the SVG's own "Illicit score" label, positioned over the same
+     box by percentage of the viewBox, so a phone running the whole figure
+     at well under half scale still shows this word at a fixed, readable
+     size instead of shrinking it past legibility with the drawing.
+     Hidden on desktop, where the SVG text itself is already legible. */
+  .experiment-score-box-text-mobile {
+    display: none;
+  }
+
+  @media (max-width: 599.98px) {
+    .experiment-score-box-text-mobile {
+      display: flex;
+      position: absolute;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: var(--text-small);
+      font-weight: 600;
+      color: var(--exp-graphite);
+      opacity: 0;
+      transition: opacity 0.4s ease-out;
+    }
+
+    .experiment-score-box-text-mobile.is-shown {
+      opacity: 1;
+    }
   }
 
   /* One SVG, one fixed viewBox, for the whole film: the transaction
@@ -3279,10 +3317,6 @@ const expPhases = experiment
       grid-row: auto;
       justify-self: auto;
     }
-
-    .experiment-axis-label-mid {
-      display: none;
-    }
   }
 
   /* Scoped to this film only: the shared .walkthrough-result/-controls
@@ -3317,6 +3351,7 @@ const expPhases = experiment
     .experiment-repr-cell,
     .experiment-score-box,
     .experiment-score-box-text,
+    .experiment-score-box-text-mobile,
     .experiment-benchmark-divider,
     .experiment-benchmark,
     .experiment-benchmark-row,
