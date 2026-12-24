@@ -6,7 +6,7 @@ export const figureAlt: Record<string, string> = {
   "ticketgraph":
     "Horizontal bar chart of evaluation accuracy across five retrieval methods, with the hybrid graph and text approach reaching 23 of 23 correct against a flat RAG baseline's 5 of 23.",
   "fraudgraph":
-    "Bar chart comparing precision, recall, and AUC-PR for logistic regression, GraphSAGE, and GAT on the Elliptic fraud detection benchmark.",
+    "Bar chart comparing precision, recall, and AUC-PR across five models, logistic regression, Random Forest, XGBoost, GraphSAGE, and GAT, on the Elliptic fraud detection benchmark, with error bars over 5 seeds.",
   "multimodal-ad-quality-scorer":
     "Six example pet ads with their ad copy, true label, predicted label and confidence score from the joint CLIP classifier, with an explanation for each flagged ad.",
   "mclust-gene-expression-clustering":

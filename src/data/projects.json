@@ -32,10 +32,10 @@
   {
     "slug": "fraudgraph",
     "title": "FraudGraph",
-    "description": "Flags Bitcoin wallet fraud with a graph neural network, reaching 0.542 AUC-PR against logistic regression's 0.220.",
-    "image": null,
+    "description": "Scores Bitcoin wallets and transactions for fraud with a graph neural network, beating tree models on wallets (0.276 vs 0.193 AUC-PR) but not on transactions (0.591 vs 0.671).",
+    "image": "/images/projects/fraudgraph.webp",
     "metrics": [
-      "0.542 AUC-PR (GraphSAGE, temporal split)",
+      "0.671 AUC-PR tied between Random Forest and XGBoost on transactions, 5-seed mean",
       "822K+ wallet nodes at scale (Elliptic++)",
       "6/10 flagged cases routed to human review"
     ],
