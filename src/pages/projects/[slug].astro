@@ -408,7 +408,7 @@ const EXP_ARROW1_LEN = (EXP_OFF_NET.x - 10) - (EXP_OFF_CARD.x + EXP_CARD_VB.w + 
 const EXP_ARROW2_LEN = (EXP_OFF_REPR.x - 10) - (EXP_OFF_NET.x + EXP_NET_VB.w + 6);
 const EXP_ARROW3_LEN = (EXP_CLASSIFIER_BOX.y - 8) - (EXP_REPR_STRIP.y + EXP_REPR_STRIP.h + 6);
 
-const expResultText = experiment ? "The graph more than doubled the linear baseline, but tree models won." : "";
+const expResultText = experiment ? "Trees won on transactions, the graph won on wallets." : "";
 
 // AUC-PR is bounded in [0, 1] by definition, so the benchmark uses that
 // fixed, shared scale rather than one derived from the three scores: every

@@ -26,19 +26,19 @@
       ]
     },
     "figureCaption": "GraphSAGE scores a transaction using its neighbours.",
-    "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus), then built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view.",
-    "howFarItGoes": "Random Forest and XGBoost beat my graph models on these features. One likely reason is that 72 of the 165 features already summarize each transaction's neighbours, which gives tree models graph context without message passing. I have not tested this yet. My panel never sees the graph itself, and ten cases is too few to judge it.",
+    "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus), then built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view. I also found and fixed a time leak in Elliptic++, where edges let test-period wallets inform training. Fixing it dropped GraphSAGE from 0.428 to 0.276.",
+    "howFarItGoes": "Even with the 72 neighbour-summary features removed, Random Forest still scored 0.661 on transactions, above GraphSAGE, so those features are not why the trees won. On wallets, the graph models are unstable across seeds, with GraphSAGE varying by 0.043. My panel never sees the graph itself, and ten cases is too few to judge it.",
     "whyHeading": "What the graph adds",
     "why": null,
     "resultsTable": {
-      "caption": "Elliptic test set, mean of 5 seeds. Precision and recall at the default 0.5 threshold.",
-      "columns": ["Model", "Precision", "Recall", "AUC-PR"],
+      "caption": "Test AUC-PR, mean of 5 seeds. Trees win on transactions, the graph wins on wallets.",
+      "columns": ["Model", "Elliptic AUC-PR", "Elliptic++ AUC-PR"],
       "rows": [
-        ["Logistic regression", "0.150\u00a0\u00b1 0.000", "**0.835\u00a0\u00b1 0.000**", "0.220\u00a0\u00b1 0.000"],
-        ["Random Forest", "**0.866\u00a0\u00b1 0.008**", "0.590\u00a0\u00b1 0.001", "**0.671\u00a0\u00b1 0.002**"],
-        ["XGBoost", "0.782\u00a0\u00b1 0.000", "0.602\u00a0\u00b1 0.000", "**0.671\u00a0\u00b1 0.000**"],
-        ["GraphSAGE", "0.767\u00a0\u00b1 0.107", "0.507\u00a0\u00b1 0.035", "0.591\u00a0\u00b1 0.026"],
-        ["GAT", "0.182\u00a0\u00b1 0.072", "0.692\u00a0\u00b1 0.098", "0.447\u00a0\u00b1 0.030"]
+        ["Logistic regression", "0.220\u00a0\u00b1 0.000", "0.126\u00a0\u00b1 0.000"],
+        ["Random Forest", "**0.671\u00a0\u00b1 0.002**", "0.193\u00a0\u00b1 0.004"],
+        ["XGBoost", "**0.671\u00a0\u00b1 0.000**", "0.177\u00a0\u00b1 0.000"],
+        ["GraphSAGE", "0.591\u00a0\u00b1 0.026", "**0.276\u00a0\u00b1 0.043**"],
+        ["GAT", "0.447\u00a0\u00b1 0.030", "0.160\u00a0\u00b1 0.082"]
       ]
     }
   },
