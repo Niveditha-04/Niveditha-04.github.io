@@ -25,7 +25,7 @@ const sortedNews = [...news].sort((a, b) => dateSortKey(b.date) - dateSortKey(a.
 const sortedWriting = [...writing].sort((a, b) => dateSortKey(b.date) - dateSortKey(a.date));
 ---
 
-<BaseLayout title={`News | ${profile.name}`} description="Updates and publications.">
+<BaseLayout pageName="News" description="Updates and publications.">
   <div class="index-column page-pad">
     <div class="split-row">
       <div>

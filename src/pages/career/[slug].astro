@@ -31,7 +31,7 @@ const when = exp.startDate
   : null;
 ---
 
-<BaseLayout title={`${exp.title} | ${exp.org} | ${profile.name}`} description={stripMarkup(exp.oneLiner)}>
+<BaseLayout pageName={exp.orgShort ?? exp.org} description={stripMarkup(exp.oneLiner)}>
   <div class="index-column page-pad">
     <div class="split-row">
       <div>

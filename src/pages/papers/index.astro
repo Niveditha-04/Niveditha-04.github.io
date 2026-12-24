@@ -58,7 +58,7 @@ const sortedChapters = papers.filter((p) => p.type === "chapter").sort(bySort);
 const allPapersHeading = fillTemplate(site.papers.allPapersHeadingTemplate, { n: papers.length });
 ---
 
-<BaseLayout title={`Papers | ${profile.name}`} description="Published papers, book chapters, and manuscripts under review.">
+<BaseLayout pageName="Papers" description="Published papers, book chapters, and manuscripts under review.">
   <div class="index-column page-pad">
     <div class="split-row">
       <div>

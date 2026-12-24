@@ -4,14 +4,19 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { withBase } from "../lib/url";
 import site from "../data/site.json";
+import profile from "../data/profile.json";
 
 interface Props {
-  title: string;
+  // The page's own short name, e.g. "Projects" or "FraudGraph". The
+  // document title is always "Niveditha Srikanth - {pageName}"; the home
+  // page passes no pageName and gets just "Niveditha Srikanth".
+  pageName?: string;
   description?: string;
   extraStyleHashes?: Iterable<string>;
 }
 
-const { title, description = "", extraStyleHashes = [] } = Astro.props;
+const { pageName, description = "", extraStyleHashes = [] } = Astro.props;
+const title = pageName ? `${profile.name} - ${pageName}` : profile.name;
 
 // style-src needs 'unsafe-inline' only in local dev: Vite's CSS hot-reload
 // injects <style> tags at runtime. The production build has no unhashed
@@ -45,7 +50,15 @@ const csp = [
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content={csp} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href={withBase("/favicon.png")} />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link rel="icon" type="image/png" sizes="16x16" href={withBase("/icon-16.png")} />
+    <link rel="icon" type="image/png" sizes="32x32" href={withBase("/icon-32.png")} />
+    <link rel="icon" type="image/png" sizes="48x48" href={withBase("/icon-48.png")} />
+    <link rel="icon" type="image/png" sizes="192x192" href={withBase("/icon-192.png")} />
+    <link rel="icon" type="image/png" sizes="512x512" href={withBase("/icon-512.png")} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase("/apple-touch-icon.png")} />
+    <link rel="manifest" href={withBase("/manifest.webmanifest")} />
+    <meta name="theme-color" content="white" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
   </head>

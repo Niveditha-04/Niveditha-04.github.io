@@ -4,7 +4,7 @@ import { withBase } from "../lib/url";
 import site from "../data/site.json";
 ---
 
-<BaseLayout title={site.notFound.title}>
+<BaseLayout pageName={site.notFound.title}>
   <div class="reading-column page-pad page-center">
     <h1>{site.notFound.title}</h1>
     <p>{site.notFound.body}</p>

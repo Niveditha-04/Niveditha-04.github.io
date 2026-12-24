@@ -46,7 +46,7 @@ function pdfHref(role: string, mode: "resume" | "cv"): string | null {
 }
 ---
 
-<BaseLayout title={`Resume | ${profile.name}`} description={`Resume and curriculum vitae for ${profile.name}.`}>
+<BaseLayout pageName="Resume" description={`Resume and curriculum vitae for ${profile.name}.`}>
   <div class="reading-column page-pad">
     <p class="eyebrow">{site.resume.eyebrow}</p>
     <h1>{site.resume.heading}</h1>

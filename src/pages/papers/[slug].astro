@@ -35,7 +35,7 @@ function hasReproducibility(r: Reproducibility | null): r is Reproducibility {
 const repro = hasReproducibility(paper.reproducibility) ? paper.reproducibility : null;
 ---
 
-<BaseLayout title={`${paper.title} | ${profile.name}`} description={paper.abstract ?? paper.title}>
+<BaseLayout pageName={paper.title} description={paper.abstract ?? paper.title}>
   <div class="reading-column page-pad">
     <p><a href={withBase("/papers")} set:html={site.paperDetail.backToPapers} /></p>
 
