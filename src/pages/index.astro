@@ -127,7 +127,7 @@ function expDateRange(e: Experience): string | null {
                   }
                   class="project-preview-row"
                 >
-                  {project.image && (
+                  {project.image ? (
                     <img
                       class="project-preview-thumb"
                       src={withBase(project.image)}
@@ -136,6 +136,8 @@ function expDateRange(e: Experience): string | null {
                       height="64"
                       loading="lazy"
                     />
+                  ) : (
+                    <div class={`project-preview-thumb thumb-gradient-${project.slug}`} aria-hidden="true" />
                   )}
                   <span set:html={paperLine(projectLines[project.slug] ?? project.description)} />
                 </a>
@@ -211,6 +213,10 @@ function expDateRange(e: Experience): string | null {
     background: var(--color-bg);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-image);
+  }
+
+  .thumb-gradient-fraudgraph {
+    background: linear-gradient(135deg, #0b1930, #1f8a7a 55%, #ff8266);
   }
 
   .project-preview-row span {

@@ -50,7 +50,7 @@ const allProjectsHeading = fillTemplate(site.projects.allProjectsHeadingTemplate
         <ul class="project-list">
           {projects.map((project) => {
             const hasDetail = Boolean(projectDetails[project.slug]);
-            const thumb = project.image && (
+            const thumb = project.image ? (
               <img
                 class="thumb"
                 src={withBase(project.image)}
@@ -59,6 +59,8 @@ const allProjectsHeading = fillTemplate(site.projects.allProjectsHeadingTemplate
                 height="107"
                 loading="lazy"
               />
+            ) : (
+              <div class={`thumb thumb-gradient thumb-gradient-${project.slug}`} aria-hidden="true" />
             );
             const titleEl = <p class="project-title" set:html={paperLine(projectLines[project.slug] ?? project.description)} />;
             return (
@@ -118,6 +120,10 @@ const allProjectsHeading = fillTemplate(site.projects.allProjectsHeadingTemplate
     background: var(--color-bg);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-image);
+  }
+
+  .thumb-gradient-fraudgraph {
+    background: linear-gradient(135deg, #0b1930, #1f8a7a 55%, #ff8266);
   }
 
   .project-title {

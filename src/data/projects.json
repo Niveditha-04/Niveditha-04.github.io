@@ -34,7 +34,7 @@
     "slug": "fraudgraph",
     "title": "FraudGraph",
     "description": "Flags Bitcoin wallet fraud with a graph neural network, reaching 0.542 AUC-PR against logistic regression's 0.220.",
-    "image": "/images/projects/fraudgraph.webp",
+    "image": null,
     "metrics": [
       "0.542 AUC-PR (GraphSAGE, temporal split)",
       "822K+ wallet nodes at scale (Elliptic++)",
@@ -55,12 +55,7 @@
     "liveDemoLabel": "Sample cases",
     "order": 1,
     "imageCaption": null,
-    "cover": { "base": "#0b1930", "mid": "#1f8a7a", "highlight": "#ff8266" },
-    "coverVideo": {
-      "mp4": "/videos/cover/fraudgraph.mp4",
-      "webm": "/videos/cover/fraudgraph.webm",
-      "poster": "/images/cover/fraudgraph-poster.webp"
-    }
+    "cover": { "base": "#0b1930", "mid": "#1f8a7a", "highlight": "#ff8266" }
   },
   {
     "slug": "ticketgraph",
