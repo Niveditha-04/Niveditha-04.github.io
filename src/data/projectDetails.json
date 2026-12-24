@@ -26,7 +26,7 @@
       ]
     },
     "figureCaption": "GraphSAGE scores a transaction using its neighbours.",
-    "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus), then built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view. I also found and fixed a time leak in Elliptic++, where edges let test-period wallets inform training. Fixing it dropped GraphSAGE from 0.428 to 0.276.",
+    "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus), then built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view, and found and fixed a time leak in Elliptic++, where edges let test-period wallets inform training. Fixing it dropped GraphSAGE from 0.428 to 0.276.",
     "howFarItGoes": "Even with the 72 neighbour-summary features removed, Random Forest still scored 0.661 on transactions, above GraphSAGE, so those features are not why the trees won. On wallets, the graph models are unstable across seeds, with GraphSAGE varying by 0.043. My panel never sees the graph itself, and ten cases is too few to judge it. One case it cleared automatically was actually illicit, because the score it was given was near zero, so the panel can only be as good as the score it starts from.",
     "whyHeading": "What the graph adds",
     "why": null,
@@ -110,7 +110,7 @@
     "hybridFilm": null,
     "compressionFilm": null,
     "experimentFilm": null,
-    "figureCaption": "A schematic run of LendSight. One cutoff, trained on 2012 and 2013, chosen on 2014, tested once on 2015.",
+    "figureCaption": "A schematic run of LendSight. One cutoff, trained on 2012 and 2013, chosen on 2014, and tested once on 2015.",
     "designedIn": "I kept only what [LendingClub](https://www.kaggle.com/datasets/wordsforthewise/lending-club) knew on the day each loan was issued, cutting 151 columns to 69 so no future data could leak in. A logistic scorecard is the baseline to beat, and I tuned LightGBM and XGBoost on 2014, calibrated with Platt scaling. XGBoost scored slightly higher on AUC (0.689), but I kept LightGBM, which was chosen on 2014 data and uses 273 trees instead of 2,122. In 2015 it expected 13.74% of loans to default but 14.88% did (calibration error 0.0121), the largest part of the film's shortfall. Predictions come with SHAP explanations from a FastAPI endpoint in Docker. The results here are from v1, and the API now serves v2, adopted by a rule I set before writing any v2 code.",
     "howFarItGoes": "My cutoff counts no cost of money, so funding almost everything paid best, and at an 8% cost of funds no approval rate makes money. The model only sees loans LendingClub already approved, and it ignores early payoff, which a survival model would handle better. Default rates also rose inside the same borrower groups in 2015, which points to the risk itself shifting, and my drift check has never run on live loans.",
     "resultsTable": {
@@ -177,7 +177,7 @@
   },
   "multimodal-ad-quality-scorer": {
     "heading": "I cut 75% of a classifier head and kept its **accuracy**.",
-    "intro": "I built Multimodal AdScorer as a controlled benchmark testing whether reading an ad's image and text together catches policy violations that image alone, text alone or hand-written rules miss, then tested how much of its classifier I could remove.",
+    "intro": "I built Multimodal AdScorer as a controlled benchmark to test whether reading an ad's image and text together catches what either one alone misses, then tested how much of its classifier I could remove.",
     "stack": [
       "Python",
       "PyTorch",
