@@ -710,21 +710,19 @@ const expPhases = experiment
               <text x="220" y="135" text-anchor="middle" class="film-label">Score</text>
               <path d="M275 130 H320" class="film-arrow film-arrow-draw film-arrow-draw-45 is-drawn" data-film-arrow="1" marker-end="url(#film-arrowhead-testonce)" />
               <rect x="320" y="95" width="140" height="70" class="film-box film-box-flow" data-film-box="cutoff" />
-              <text x="390" text-anchor="middle" class="film-label">
-                <tspan x="390" y="125">Locked</tspan>
-                <tspan x="390" y="141">cutoff</tspan>
-              </text>
+              <text x="390" y="125" text-anchor="middle" class="film-label" data-film-cutoff-line="1">Locked</text>
+              <text x="390" y="141" text-anchor="middle" class="film-label" data-film-cutoff-line="2">cutoff</text>
               <path d="M460 120 L515 80" class="film-arrow film-arrow-draw film-arrow-draw-68 is-drawn" data-film-arrow="2" marker-end="url(#film-arrowhead-testonce)" />
               <text x="580" y="25" text-anchor="middle" class="film-label-muted film-label-small">score at or below cutoff</text>
               <g class="film-branch is-hit" data-film-approved>
-                <rect x="515" y="45" width="130" height="70" class="film-box film-box-tint-approved" />
-                <text x="580" y="85" text-anchor="middle" class="film-label">Approved</text>
+                <rect x="515" y="45" width="130" height="70" class="film-box film-box-tint-approved" data-film-branch-box="approved" />
+                <text x="580" y="85" text-anchor="middle" class="film-label" data-film-branch-text="approved">Approved</text>
               </g>
               <path d="M460 140 L515 180" class="film-arrow film-arrow-draw film-arrow-draw-68 is-drawn" data-film-arrow="3" marker-end="url(#film-arrowhead-testonce)" />
               <text x="580" y="240" text-anchor="middle" class="film-label-muted film-label-small">score above cutoff</text>
               <g class="film-branch is-hit" data-film-declined>
-                <rect x="515" y="145" width="130" height="70" class="film-box film-box-tint-declined" />
-                <text x="580" y="185" text-anchor="middle" class="film-label">Declined</text>
+                <rect x="515" y="145" width="130" height="70" class="film-box film-box-tint-declined" data-film-branch-box="declined" />
+                <text x="580" y="185" text-anchor="middle" class="film-label" data-film-branch-text="declined">Declined</text>
               </g>
               <defs>
                 <marker id="film-arrowhead-testonce" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto">
@@ -942,8 +940,8 @@ const expPhases = experiment
               ))}
 
               <path class="compression-link-draw hybrid-link-base hybrid-link-draw is-drawn has-arrowhead" data-compression-prune-arrow d="M280,147 L338,147" marker-end="url(#compression-arrowhead)" />
-              <text class="compression-prune-label is-shown" data-compression-prune-label x="309" y="127">Structured</text>
-              <text class="compression-prune-label is-shown" data-compression-prune-label x="309" y="139">pruning ({compression.reductionPct}%)</text>
+              <text class="compression-prune-label is-shown" data-compression-prune-label data-compression-prune-line="1" x="309" y="127">Structured</text>
+              <text class="compression-prune-label is-shown" data-compression-prune-label data-compression-prune-line="2" x="309" y="139">pruning ({compression.reductionPct}%)</text>
 
               <g class="compression-build is-shown" data-compression-build>
                 <rect class="compression-mint-highlight" data-compression-mint x="356" y="58" width="250" height="18" />
@@ -1253,7 +1251,7 @@ const expPhases = experiment
                 data-experiment-score-text-mobile
                 aria-hidden="true"
                 style={styleAttr(
-                  `left:${((EXP_OFF_REPR.x + EXP_CLASSIFIER_BOX.x) / EXP_VB.w) * 100}%;top:${((EXP_OFF_REPR.y + EXP_CLASSIFIER_BOX.y) / EXP_VB.h) * 100}%;width:${(EXP_CLASSIFIER_BOX.w / EXP_VB.w) * 100}%;height:${(EXP_CLASSIFIER_BOX.h / EXP_VB.h) * 100}%`
+                  `left:${((EXP_OFF_REPR.x + EXP_CLASSIFIER_BOX.x + EXP_CLASSIFIER_BOX.w / 2) / EXP_VB.w) * 100}%;top:${((EXP_OFF_REPR.y + EXP_CLASSIFIER_BOX.y + EXP_CLASSIFIER_BOX.h / 2) / EXP_VB.h) * 100}%`
                 )}
               >Illicit score</span>
             </div>
@@ -1547,6 +1545,14 @@ const expPhases = experiment
     object-fit: cover;
   }
 
+  .project-cover-video::-webkit-media-controls,
+  .project-cover-video::-webkit-media-controls-start-playback-button,
+  .project-cover-video::-webkit-media-controls-panel,
+  .project-cover-video::-webkit-media-controls-play-button {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+
   .walkthrough-col {
     margin-top: 1.5rem;
   }
@@ -1670,6 +1676,56 @@ const expPhases = experiment
 
     .timeline-span {
       font-size: 0.7rem;
+    }
+  }
+
+  @media (max-width: 599.98px) {
+    /* Test once (step 3): this SVG's text scales down with the whole
+       figure on phones, same as any SVG text, so sizes below are chosen
+       per label to clear caption size inside its own box without
+       overflowing it, not just reused from the desktop value. Approved
+       and Declined get a wider box (arrows still meet their left edge,
+       which does not move) so their label reaches full caption size;
+       Loan has headroom already; Score and Locked/cutoff are bumped as
+       far as their existing box allows without touching the arrows or,
+       for the two-line cutoff label, the box's height. */
+    [data-step-index="2"] [data-film-box="loan"] + .film-label {
+      font-size: 45px;
+    }
+
+    [data-step-index="2"] [data-film-box="score"] + .film-label {
+      font-size: 38px;
+    }
+
+    [data-step-index="2"] [data-film-cutoff-line] {
+      font-size: 26px;
+    }
+
+    [data-step-index="2"] [data-film-cutoff-line="1"] {
+      transform: translateY(-3px);
+    }
+
+    [data-step-index="2"] [data-film-cutoff-line="2"] {
+      transform: translateY(15px);
+    }
+
+    [data-step-index="2"] [data-film-branch-box="approved"],
+    [data-step-index="2"] [data-film-branch-box="declined"] {
+      width: 182px;
+    }
+
+    [data-step-index="2"] [data-film-branch-text="approved"],
+    [data-step-index="2"] [data-film-branch-text="declined"] {
+      font-size: 39px;
+      transform: translateX(26px);
+    }
+
+    [data-step-index="2"] text.film-label-small {
+      font-size: 21px;
+    }
+
+    [data-step-index="2"] text.film-label-small[y="240"] {
+      font-size: 27px;
     }
   }
 
@@ -2235,6 +2291,36 @@ const expPhases = experiment
     margin-top: 1.25rem;
   }
 
+  @media (max-width: 599.98px) {
+    /* Same shrink-with-the-figure issue as the other films' SVG text.
+       The node labels are bumped as far as their box width allows
+       (Ticket's box is the narrowest, so it sets the limit for all
+       three); the rest have more room and reach full caption size. */
+    .hybrid-heading {
+      font-size: 14px;
+    }
+
+    .hybrid-link-label {
+      font-size: 10px;
+    }
+
+    .hybrid-node-text {
+      font-size: 12px;
+    }
+
+    .hybrid-node-text-strong {
+      transform: translateY(3px);
+    }
+
+    .hybrid-ticket-text {
+      font-size: 13px;
+    }
+
+    .hybrid-answer-text {
+      font-size: 16px;
+    }
+  }
+
   .hybrid-svg {
     display: block;
     width: 100%;
@@ -2638,6 +2724,35 @@ const expPhases = experiment
     margin-top: 1.25rem;
   }
 
+  @media (max-width: 599.98px) {
+    /* This diagram's text scales down with the whole figure on phones,
+       same as any SVG text. Sizes below are the most each line can take
+       without colliding with its neighbours above the fixed dot network
+       inside the same box, so they land short of caption size here, unlike
+       the other films' box text: there is no room left to give them. */
+    .compression-box-title {
+      font-size: 18px;
+    }
+
+    .compression-box-arch {
+      font-size: 13px;
+      transform: translateY(3px);
+    }
+
+    .compression-box-params {
+      font-size: 11px;
+      transform: translateY(4px);
+    }
+
+    .compression-prune-label {
+      font-size: 14px;
+    }
+
+    [data-compression-prune-line="2"] {
+      transform: translateY(3px);
+    }
+  }
+
   .compression-evidence {
     margin-top: 1.25rem;
   }
@@ -2778,12 +2893,25 @@ const expPhases = experiment
   }
 
   @media (max-width: 599.98px) {
+    /* The underlying SVG box is sized for desktop and stays too narrow for
+       this label at a readable size once the figure scales down, so mobile
+       draws its own box here instead, sized to the text rather than the
+       other way round. */
+    .experiment-score-box {
+      display: none;
+    }
+
     .experiment-score-box-text-mobile {
       display: flex;
       position: absolute;
+      transform: translate(-50%, -50%);
       align-items: center;
       justify-content: center;
       text-align: center;
+      white-space: nowrap;
+      padding: 0.3rem 0.6rem;
+      background: #fff;
+      border: 1.5px solid var(--exp-ink);
       font-family: var(--font-ui);
       font-size: var(--text-small);
       font-weight: 600;

@@ -28,30 +28,28 @@
     }
   }
 
+  // Covers always autoplay and loop, scrolled into view or not, reduced
+  // motion or not: unlike the explanatory films, a cover is decorative
+  // and never needs to pause, so nothing here watches scroll position.
   var videos = document.querySelectorAll(".project-cover-video");
   if (videos.length) {
-    if (reduceMotion) {
+    var retryPlay = function () {
       videos.forEach(function (video) {
-        video.removeAttribute("loop");
-      });
-    } else if ("IntersectionObserver" in window) {
-      var videoIo = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            safePlay(entry.target);
-          } else {
-            entry.target.pause();
-          }
-        });
-      }, { rootMargin: "100px" });
-      videos.forEach(function (video) {
-        videoIo.observe(video);
-      });
-    } else {
-      videos.forEach(function (video) {
+        video.muted = true;
         safePlay(video);
       });
-    }
+    };
+    retryPlay();
+    var retried = false;
+    var retryOnce = function () {
+      if (retried) return;
+      retried = true;
+      retryPlay();
+      window.removeEventListener("touchstart", retryOnce);
+      window.removeEventListener("scroll", retryOnce);
+    };
+    window.addEventListener("touchstart", retryOnce, { passive: true, once: true });
+    window.addEventListener("scroll", retryOnce, { passive: true, once: true });
   }
 
   var canvases = document.querySelectorAll("canvas.project-cover");
