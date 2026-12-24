@@ -23,7 +23,6 @@
     "order": 11,
     "imageCaption": null,
     "cover": { "base": "#1b1340", "mid": "#6d3fb5", "highlight": "#e3a85e" },
-    "coverImage": "/images/cover/lendsight.webp",
     "coverVideo": {
       "mp4": "/videos/cover/lendsight.mp4",
       "webm": "/videos/cover/lendsight.webm",
