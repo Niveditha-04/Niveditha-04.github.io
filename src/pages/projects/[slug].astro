@@ -461,36 +461,33 @@ const expPhases = experiment
       </div>
     </div>
 
-    <div class="project-cover-wrap">
-      {project?.coverVideo ? (
-        <video
-          class="project-cover project-cover-video"
-          aria-hidden="true"
-          muted
-          playsinline
-          autoplay
-          loop
-          preload="metadata"
-          poster={withBase(project.coverVideo.poster)}
-        >
-          <source src={withBase(project.coverVideo.mp4)} type="video/mp4" />
-          <source src={withBase(project.coverVideo.webm)} type="video/webm" />
-        </video>
-      ) : project?.coverImage ? (
-        <div class="project-cover project-cover-image" aria-hidden="true">
-          <img class="cover-base" src={withBase(project.coverImage)} alt="" />
-        </div>
-      ) : (
-        <canvas
-          class="project-cover"
-          aria-hidden="true"
-          data-cover-base={project?.cover?.base ?? "#1b1340"}
-          data-cover-mid={project?.cover?.mid ?? "#6d3fb5"}
-          data-cover-highlight={project?.cover?.highlight ?? "#e3a85e"}
-        ></canvas>
-      )}
-      {project?.coverCollage && <span class="cover-collage-label">Collage, made for this page</span>}
-    </div>
+    {project?.coverVideo ? (
+      <video
+        class="project-cover project-cover-video"
+        aria-hidden="true"
+        muted
+        playsinline
+        autoplay
+        loop
+        preload="metadata"
+        poster={withBase(project.coverVideo.poster)}
+      >
+        <source src={withBase(project.coverVideo.mp4)} type="video/mp4" />
+        <source src={withBase(project.coverVideo.webm)} type="video/webm" />
+      </video>
+    ) : project?.coverImage ? (
+      <div class="project-cover project-cover-image" aria-hidden="true">
+        <img class="cover-base" src={withBase(project.coverImage)} alt="" />
+      </div>
+    ) : (
+      <canvas
+        class="project-cover"
+        aria-hidden="true"
+        data-cover-base={project?.cover?.base ?? "#1b1340"}
+        data-cover-mid={project?.cover?.mid ?? "#6d3fb5"}
+        data-cover-highlight={project?.cover?.highlight ?? "#e3a85e"}
+      ></canvas>
+    )}
 
     <div class="split-row">
       <div>
@@ -1509,10 +1506,6 @@ const expPhases = experiment
     display: block;
   }
 
-  .project-cover-wrap {
-    position: relative;
-  }
-
   .project-cover {
     display: block;
     width: 100%;
@@ -1528,17 +1521,6 @@ const expPhases = experiment
     background-color: var(--color-bg);
     background-size: cover;
     background-position: center;
-  }
-
-  .cover-collage-label {
-    position: absolute;
-    left: 0.6rem;
-    bottom: calc(clamp(5rem, 4rem + 5vw, 9rem) + 0.6rem);
-    font-size: 0.7rem;
-    color: #f4f4f4;
-    background: rgba(0, 0, 0, 0.55);
-    padding: 0.2rem 0.55rem;
-    border-radius: 0.2rem;
   }
 
   .project-cover-image {

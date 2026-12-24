@@ -59,8 +59,7 @@
       "mp4": "/videos/cover/fraudgraph.mp4",
       "webm": "/videos/cover/fraudgraph.webm",
       "poster": "/images/cover/fraudgraph-poster.webp"
-    },
-    "coverCollage": true
+    }
   },
   {
     "slug": "ticketgraph",
