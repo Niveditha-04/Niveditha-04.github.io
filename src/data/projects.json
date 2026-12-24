@@ -54,7 +54,13 @@
     "liveDemoLabel": "Sample cases",
     "order": 1,
     "imageCaption": null,
-    "cover": { "base": "#0b1930", "mid": "#1f8a7a", "highlight": "#ff8266" }
+    "cover": { "base": "#0b1930", "mid": "#1f8a7a", "highlight": "#ff8266" },
+    "coverVideo": {
+      "mp4": "/videos/cover/fraudgraph.mp4",
+      "webm": "/videos/cover/fraudgraph.webm",
+      "poster": "/images/cover/fraudgraph-poster.webp"
+    },
+    "coverCollage": true
   },
   {
     "slug": "ticketgraph",

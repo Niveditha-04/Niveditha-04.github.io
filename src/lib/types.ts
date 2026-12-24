@@ -81,6 +81,7 @@ export interface Project {
   cover?: { base: string; mid: string; highlight: string } | null; // cover band shader colors; omitted or null uses the indigo/violet/amber default
   coverImage?: string | null; // static cover image path; overrides the shader when set
   coverVideo?: { mp4: string; webm: string; poster: string } | null; // cover video; overrides coverImage and the shader when set
+  coverCollage?: boolean; // true when the cover is a generated collage, shows the "Collage, made for this page" corner label
 }
 
 export interface ProjectFilmStep {
