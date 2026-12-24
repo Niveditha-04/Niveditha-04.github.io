@@ -458,16 +458,6 @@ const expPhases = experiment
             </div>
           )}
         </dl>
-        {(project?.codeUrl || project?.liveDemoUrl) && (
-          <p class="body-text proof-links">
-            {project?.codeUrl && (
-              <a class="external-link" href={project.codeUrl} target="_blank" rel="noopener noreferrer">GitHub<Arrow /></a>
-            )}
-            {project?.liveDemoUrl && (
-              <a class="external-link" href={project.liveDemoUrl} target="_blank" rel="noopener noreferrer">{project.liveDemoLabel ?? "Live demo"}<Arrow /></a>
-            )}
-          </p>
-        )}
       </div>
     </div>
 
@@ -1403,6 +1393,16 @@ const expPhases = experiment
       </div>
       <div>
         <p class="body-text">{detail.howFarItGoes}</p>
+        {(project?.codeUrl || project?.liveDemoUrl) && (
+          <p class="body-text proof-links">
+            {project?.codeUrl && (
+              <a class="external-link" href={project.codeUrl} target="_blank" rel="noopener noreferrer">GitHub<Arrow /></a>
+            )}
+            {project?.liveDemoUrl && (
+              <a class="external-link" href={project.liveDemoUrl} target="_blank" rel="noopener noreferrer">{project.liveDemoLabel ?? "Live demo"}<Arrow /></a>
+            )}
+          </p>
+        )}
       </div>
     </div>
   </div>
