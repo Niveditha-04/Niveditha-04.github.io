@@ -7,6 +7,7 @@
   const DURATIONS = [6.5, 12, 9.5];
   const STARTS = [0, 6.5, 18.5];
   const TOTAL = 28;
+  const WHOLE = STARTS[2] + 5.4; // the camera starts back to the whole model
   const YAW = Math.PI / 4;
   const TILT = 0.6;
   const LIFT = 0.34; // the bench stands a little higher than the ground
@@ -396,6 +397,10 @@
       slab(L.review, REVIEW, 0).concat([[dx - 3.35, dy - 1, 1.75], [dx + 2, dy, 2.2], [dx + 3.6, dy + 1.4, 2.2]]),
     ];
     L.corners = L.areas.flat();
+    L.middles = L.areas.map((points) => [0, 1, 2].map((i) => {
+      const along = points.map((p) => p[i]);
+      return (Math.min(...along) + Math.max(...along)) / 2;
+    }));
     // How far the middle of a close view can go, well inside each area.
     L.reach = [[L.city, CITY, 0], [L.bench, BENCH, LIFT], [L.review, REVIEW, 0]].map(([[x, y], [w, d], z]) =>
       [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([i, j]) => [x + i * w * 0.4, y + j * d * 0.4, z]));
@@ -679,13 +684,16 @@
     const parts = { matrix: matrixPanel(), score: scorePanel(), anomaly: anomalyPlate() };
 
     let width = 1;
-    let height = 1;
+    let height = 1; // as tall as the scene in view needs
+    let full = 1; // as tall as the whole model needs
+    let top = 0; // where the drawing area starts within that
     let density = 1;
     let near = {}; // label sizes in the close views
     let whole = {}; // and in the last one
     let views = []; // the camera on each area, then on the whole model
     let L = null; // the arrangement being drawn
-    let blocks = []; // the corner buttons and the hint, which labels avoid
+    let corners = []; // the corner buttons and the hint, from the bottom edge
+    let blocks = []; // the same on the stage now, which labels avoid
     let time = 0;
     let playing = false;
     let live = false; // the cube has been pressed and the drawing can be turned
@@ -696,7 +704,9 @@
     let shownStep = -1;
     const home = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
     let view = { ...home };
-    let wide = 0; // how far the camera has left the film for the whole model
+    let opened = 0; // how far the lines of interactive mode have come in
+    let chapter = 0; // the part of the film the camera last followed
+    let following = false; // the film moved on, so the view comes along
     let glide = null; // an eased camera move
     let settling = false;
     let told = false; // how to move across has been shown while close
@@ -722,11 +732,13 @@
     }
     function layout() {
       width = stage.clientWidth;
-      height = stage.clientHeight;
+      stage.style.height = "";
+      full = stage.clientHeight;
       density = Math.min(window.devicePixelRatio || 1, 3);
       canvas.width = Math.round(width * density);
-      canvas.height = Math.round(height * density);
-      L = arrange(width, height);
+      canvas.height = Math.round(full * density);
+      canvas.style.height = full + "px";
+      L = arrange(width, full);
       stage.classList.toggle("is-tall", !L.row);
       stage.classList.remove("is-brief", "is-whole");
       near = labelSizes();
@@ -736,14 +748,38 @@
       measureLabels();
       const closest = L.row ? 70 : 46;
       views = GROUPED.map((names, i) => fitted(L.areas[i], names, false, closest)).concat(fitted(L.corners, GROUPED.flat(), true, closest));
+      // Room below for the corner buttons and the hint.
+      const strip = area(hint)[1];
+      const below = Math.max(48, 4 - strip);
+      L.frames = views.map(({ low, high, floor, under }, i) => {
+        const top = i < 3 && high - low + 12 + below < full ? low - 12 : 0;
+        // Room for a label opens as the label comes in.
+        const depth = () => Math.max(...under.map(([from, end]) => lerp(floor, Math.max(floor, end), seg(time, from - 0.6, from + 0.2))));
+        return { top: () => top, height: () => (i < 3 ? Math.min(full, depth() + below - top) : full) };
+      });
       L.scale = views[3].k;
       L.at = [views[3].x, views[3].y];
       views = views.map((v) => ({ k: v.k / L.scale, x: v.x - (L.at[0] * v.k) / L.scale, y: v.y - (L.at[1] * v.k) / L.scale }));
-      const area = stage.getBoundingClientRect();
-      blocks = [corner, hint].map((e) => {
-        const r = e.getBoundingClientRect();
-        return [r.left - area.left, r.top - area.top, r.right - area.left, r.bottom - area.top];
-      });
+      corners = [corner, hint].map(area);
+      height = 0;
+      frameStage();
+    }
+    // A box of the page, across from the left and down from the bottom edge.
+    function area(e) {
+      const r = e.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      return [r.left - s.left, r.top - s.bottom, r.right - s.left, r.bottom - s.bottom];
+    }
+    // The drawing area is as tall as the scene in view, and grows and shrinks
+    // together with the film's camera.
+    function frameStage() {
+      const at = (key) => [arrival(1), arrival(2), pullBack()].reduce((value, p, i) => lerp(value, L.frames[i + 1][key](), p), L.frames[0][key]());
+      top = at("top");
+      const tall = Math.round(at("height"));
+      if (tall === height) return;
+      height = tall;
+      stage.style.height = height + "px";
+      blocks = corners.map(([x0, y0, x1, y1]) => [x0, y0 + height, x1, y1 + height]);
     }
 
     // The largest view that holds these points and labels, with equal space
@@ -755,13 +791,17 @@
         const boxes = Object.values(settle(k, names, all)).concat(spots.map(([x, y]) => [x * k, y * k, x * k, y * k]));
         return [0, 1].map((i) => [Math.min(...boxes.map((b) => b[i])), Math.max(...boxes.map((b) => b[i + 2]))]);
       };
-      const room = [width - 6, height - (L.row ? 32 : 16)];
+      const room = [width - 6, full - (L.row ? 32 : 16)];
       const fits = (k) => span(k).every(([a, b], i) => b - a <= room[i]);
       let k = closest;
       while (k > 8 && !fits(k)) k *= 0.99;
-      const [x, y] = span(k).map(([a, b], i) => ([width, height][i] - a - b) / 2);
+      const [across, down] = span(k);
+      const x = (width - across[0] - across[1]) / 2;
       // On a short, wide stage the last label stays above the corner buttons.
-      return { k, x, y: L.row && height < 460 ? y - 20 : y };
+      const y = (full - down[0] - down[1]) / 2 - (L.row && full < 460 ? 20 : 0);
+      return { k, x, y, low: down[0] + y, high: down[1] + y,
+        // The lowest point of the objects, then when each label comes in and how low it reaches.
+        floor: Math.max(...spots.map((p) => p[1])) * k + y, under: Object.entries(settle(k, names, all)).map(([name, b]) => [LABELS.find((l) => l[0] === name)[1], b[3] + y]) };
     }
 
     // Where the labels rest at one scale, facing front. Each clears the edges
@@ -806,45 +846,56 @@
       return [x * Math.cos(yaw) - y * Math.sin(yaw), b * Math.sin(tilt) - (p[2] - L.pivot[2]) * Math.cos(tilt)];
     };
 
-    const pullBack = () => seg(time, STARTS[2] + 5.4, STARTS[2] + 7.8);
-    // The film's own framing, closer on each area and wide again at the end.
+    const arrival = (step) => seg(time, STARTS[step], STARTS[step] + 2.6);
+    const pullBack = () => seg(time, WHOLE, WHOLE + 2.4);
+    // Two views share one fixed point, so a move between them is a straight zoom.
+    function blend(a, b, p) {
+      const k = a.k * Math.pow(b.k / a.k, p);
+      const q = Math.abs(b.k - a.k) < 1e-6 ? p : (k - a.k) / (b.k - a.k);
+      return { k, x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q) };
+    }
+    // The film's own camera, close on each area in turn, and the middle of that
+    // area, which a turn goes around.
     function framing() {
-      const blend = (a, b, p) => {
-        // The two views share one fixed point, so the move is a straight zoom.
-        const k = a.k * Math.pow(b.k / a.k, p);
-        const q = Math.abs(b.k - a.k) < 1e-6 ? p : (k - a.k) / (b.k - a.k);
-        return { k, x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q) };
-      };
-      let c = blend(views[0], views[1], seg(time, STARTS[1], STARTS[1] + 2.6));
-      c = blend(c, views[2], seg(time, STARTS[2], STARTS[2] + 2.6));
-      return blend(c, views[3], Math.max(pullBack(), ease(wide)));
+      const c = blend(blend(views[0], views[1], arrival(1)), views[2], arrival(2));
+      const focus = [0, 1, 2].map((i) => lerp(lerp(L.middles[0][i], L.middles[1][i], arrival(1)), L.middles[2][i], arrival(2)));
+      return { ...c, focus };
     }
 
-    // How one view puts the model on the stage.
+    // How one view puts the model on the stage. The film's camera sets the place
+    // and the size, and the view turns, zooms and moves on top of it.
     function lens(view) {
       const yaw = YAW + view.yaw;
       const tilt = TILT + view.tilt;
       const turned = Math.min(1, Math.abs(Math.sin(view.yaw / 2)) * 2.4 + Math.abs(view.tilt) * 1.6);
-      const cam = framing();
 
-      // Where the model sits. Turned, it is sized and centred to stay in view.
+      // Close on one area, the middle of that area stays where it is.
+      const film = framing();
       const origin = spin([0, 0, 0], YAW, TILT);
       const rest = [L.at[0] - origin[0] * L.scale, L.at[1] - origin[1] * L.scale];
+      const near = L.scale * film.k;
+      const facing = spin(film.focus, YAW, TILT);
+      const now = spin(film.focus, yaw, tilt);
+      const [x, y] = [film.x, film.y].map((v, i) => rest[i] * film.k + v + (facing[i] - now[i]) * near);
+
+      // The whole model, when turned, is sized and centred to stay in view.
       const reach = L.corners.map((p) => spin(p, yaw, tilt));
       const low = [0, 1].map((i) => Math.min(...reach.map((p) => p[i])));
       const high = [0, 1].map((i) => Math.max(...reach.map((p) => p[i])));
       const margin = (L.row ? 40 : 16) * turned + 3;
-      const fit = Math.min((width - margin * 2) / (high[0] - low[0]), (height - margin * 2) / (high[1] - low[1]));
+      const fit = Math.min((width - margin * 2) / (high[0] - low[0]), (full - margin * 2) / (high[1] - low[1]));
       const size = Math.min(lerp(L.scale, L.scale * 1.05, ease(turned)), fit);
-      const middle = [width / 2 - ((low[0] + high[0]) / 2) * size, height / 2 - ((low[1] + high[1]) / 2) * size];
-      const k = cam.k * view.zoom;
+      const middle = [width / 2 - ((low[0] + high[0]) / 2) * size, full / 2 - ((low[1] + high[1]) / 2) * size];
       const base = [0, 1].map((i) => {
         const at = lerp(rest[i], middle[i], ease(turned));
-        return turned ? clamp(at, margin - low[i] * size, [width, height][i] - margin - high[i] * size) : at;
+        return turned ? clamp(at, margin - low[i] * size, [width, full][i] - margin - high[i] * size) : at;
       });
-      const scale = size * k;
+
+      const cam = blend({ k: near, x, y }, { k: size, x: base[0], y: base[1] }, pullBack());
+      const k = (cam.k / size) * view.zoom;
+      const scale = cam.k * view.zoom;
       const zoomAt = [width / 2, height / 2];
-      const shift = [cam.x, cam.y].map((v, i) => (base[i] * cam.k + v - zoomAt[i]) * view.zoom + zoomAt[i] + [view.panX, view.panY][i]);
+      const shift = [cam.x, cam.y - top].map((v, i) => (v - zoomAt[i]) * view.zoom + zoomAt[i] + [view.panX, view.panY][i]);
       const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
       const project = (p) => {
         const x = p[0] - L.pivot[0];
@@ -861,6 +912,7 @@
     }
 
     function render() {
+      frameStage();
       const { turned, k, scale, cy, sy, ct, st, project } = lens(view);
       const pen = clamp(scale / 52, 0.45, 1.8);
       const towards = [sy * ct, cy * ct, st];
@@ -1066,7 +1118,7 @@
         measureLabels();
       }
       // The last view names everything, in smaller type and slimmer columns.
-      const pulled = Math.max(pullBack(), ease(wide));
+      const pulled = pullBack();
       const all = pulled > 0.4;
       if (all !== stage.classList.contains("is-whole")) {
         stage.classList.toggle("is-whole", all);
@@ -1159,7 +1211,7 @@
       || cuts(a, b, [x0, y0], [x1, y1]) || cuts(a, b, [x0, y1], [x1, y0]);
     const span = (path) => path.slice(1).reduce((sum, q, n) => sum + Math.hypot(q[0] - path[n][0], q[1] - path[n][1]), 0);
     function connect(project, solids, inFront) {
-      const strength = seg(Math.max(pullBack(), ease(wide)), 0.6, 1);
+      const strength = seg(Math.max(pullBack(), opened), 0.6, 1);
       const named = Object.keys(labels).filter((name) => labels[name].seen).map((name) => {
         const l = labels[name];
         const [x, y] = [l.x0, l.y0];
@@ -1282,8 +1334,8 @@
           setPlaying(false);
         }
       }
-      // The film's camera hands over to the whole model, whatever else moves.
-      if (wide !== Number(live)) wide = reduceMotion ? Number(live) : clamp(wide + (live ? delta : -delta) / 0.7, 0, 1);
+      if (opened !== Number(live)) opened = reduceMotion ? Number(live) : clamp(opened + (live ? delta : -delta) / 0.7, 0, 1);
+      follow(delta);
       if (glide) {
         glide.progress = Math.min(1, glide.progress + delta / glide.seconds);
         Object.keys(home).forEach((k) => {
@@ -1295,7 +1347,26 @@
         }
       }
       render();
-      if (visible && (running() || glide || settling || wide !== Number(live)) && frame === null) frame = requestAnimationFrame(tick);
+      if (visible && (running() || glide || settling || following || opened !== Number(live)) && frame === null) frame = requestAnimationFrame(tick);
+    }
+
+    // When the film moves on to its next part, the view comes along. The turn is
+    // kept, and any closer look or move eases back to the film's own framing,
+    // unless the visitor is moving or zooming at that moment.
+    function follow(delta) {
+      const part = stepAt(time) + (time >= WHOLE ? 1 : 0);
+      if (part !== chapter) {
+        chapter = part;
+        following = live && !glide;
+      }
+      if (!following || held().length) return;
+      const pull = 1 - Math.exp(-delta * 3);
+      ["zoom", "panX", "panY"].forEach((key) => { view[key] = lerp(view[key], home[key], pull); });
+      if (Math.abs(view.zoom - 1) < 0.002 && Math.hypot(view.panX, view.panY) < 0.3) {
+        Object.assign(view, { zoom: 1, panX: 0, panY: 0 });
+        following = false;
+      }
+      stage.classList.toggle("is-near", view.zoom > 1.15);
     }
 
     function setPlaying(on) {
@@ -1351,13 +1422,15 @@
       // The middle stays on the way from one area to the next, never in the empty
       // space beside it. Zoomed out, the resting view is allowed as well.
       const { project } = lens(to);
-      const [first, second, third] = L.reach.map((area) => area.map(project));
-      const lanes = [outline(first.concat(second)), outline(second.concat(third))];
+      // Only the areas the film has reached count.
+      const areas = L.reach.slice(0, stepAt(time) + 1).map((points) => points.map(project));
+      const lanes = areas.length < 2 ? areas.map(outline) : areas.slice(1).map((points, i) => outline(areas[i].concat(points)));
+      const focus = pullBack() ? areas[1] : areas[areas.length - 1];
       const onto = (shapes, p) => shapes.map((shape) => nearest(shape, p)).reduce((a, b) => (Math.hypot(b[0] - p[0], b[1] - p[1]) < Math.hypot(a[0] - p[0], a[1] - p[1]) ? b : a));
       const home = [middle[0] + to.panX, middle[1] + to.panY];
       const beside = onto(lanes, home);
       const rest = home.map((v, i) => lerp(v, beside[i], clamp((to.zoom - 1) * 2, 0, 1)));
-      const at = onto(lanes.concat([outline(second.concat([rest]))]), middle);
+      const at = onto(lanes.concat([outline(focus.concat([rest]))]), middle);
       to.panX += middle[0] - at[0];
       to.panY += middle[1] - at[1];
     }
@@ -1366,6 +1439,7 @@
       const to = Object.assign({}, glide ? glide.to : view, change);
       to.tilt = clamp(to.tilt, -0.35, 0.75);
       if (live) hold(to, change);
+      if (change.zoom !== undefined || change.panX !== undefined) following = false;
       if (reduceMotion || !seconds) {
         glide = null;
         view = to;
@@ -1405,7 +1479,8 @@
       if (on) {
         autoplayed = true;
         // One slow turn shows what the cube does. Any gesture takes over.
-        if (!reduceMotion) look({ yaw: view.yaw + Math.PI * 2 }, 14);
+        // Before the film ends, the view stays exactly as it is.
+        if (!reduceMotion && pullBack() === 1) look({ yaw: view.yaw + Math.PI * 2 }, 14);
         wake();
       } else {
         // Unwind whole turns first, so the way back is never over half a turn.
@@ -1506,7 +1581,9 @@
     if (reduceMotion) time = TOTAL - 0.001;
     setPlaying(false);
     render();
-    new ResizeObserver(() => { layout(); wake(); }).observe(stage);
+    // The height follows the film, so only a new width or window counts.
+    new ResizeObserver(() => { if (stage.clientWidth !== width) { layout(); wake(); } }).observe(stage);
+    window.addEventListener("resize", () => { layout(); wake(); });
     if (document.fonts) {
       Promise.all([500, 700].map((w) => document.fonts.load(w + " 16px " + family))).then(() => { layout(); wake(); });
     }

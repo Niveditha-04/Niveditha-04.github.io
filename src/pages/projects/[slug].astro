@@ -535,7 +535,7 @@ const expPhases = experiment
           </div>
 
           <div class="hybrid-canvas" data-hybrid-canvas>
-            <svg class="hybrid-svg" data-hybrid-svg data-narrow="viewBox=0 0 344 232" viewBox="0 0 480 180" role="img" aria-label={`A diagram. Customer SAVEA filed ticket ${hybrid.savea.ticketId}, which references order ${hybrid.savea.orderId}. ${hybrid.savea.excerpt} Graph and ticket evidence combine to answer, ${hybrid.savea.answer} Flat text retrieval alone finds evidence for ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions, the graph alone finds ${hybrid.counts.graphAlone}, and hybrid retrieval finds all ${hybrid.counts.hybrid}.`}>
+            <svg class="hybrid-svg" data-hybrid-svg data-narrow="viewBox=0 0 344 260" viewBox="0 0 480 180" role="img" aria-label={`A diagram. Customer SAVEA filed ticket ${hybrid.savea.ticketId}, which references order ${hybrid.savea.orderId}. ${hybrid.savea.excerpt} Graph and ticket evidence combine to answer, ${hybrid.savea.answer} Flat text retrieval alone finds evidence for ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions, the graph alone finds ${hybrid.counts.graphAlone}, and hybrid retrieval finds all ${hybrid.counts.hybrid}.`}>
               <defs>
                 <marker id="hybrid-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path class="hybrid-arrowhead-fill" d="M0,0L10,5L0,10Z" />
@@ -546,52 +546,52 @@ const expPhases = experiment
               </defs>
 
               <text class="hybrid-heading" data-narrow="y=12" x="0" y="10">Graph (structured)</text>
-              <text class="hybrid-heading" data-narrow="x=344|y=12|text-anchor=end" x="326" y="10">Tickets (unstructured)</text>
+              <text class="hybrid-heading" data-narrow="x=164|y=104" x="326" y="10">Tickets (unstructured)</text>
 
-              <path class="hybrid-link-base" data-link="filed" data-narrow="d=M61,62 L82,62" d="M76,46 L110,46" marker-end="url(#hybrid-arrowhead)" />
-              <text class="hybrid-link-label" data-narrow="x=71|y=33" x="93" y="38">FILED</text>
+              <path class="hybrid-link-base" data-link="filed" data-narrow="d=M62,46 L110,46" d="M76,46 L110,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" data-narrow="x=84|y=38" x="93" y="38">FILED</text>
 
-              <path class="hybrid-link-base" data-link="references" data-narrow="d=M145,62 L167,62" d="M176,46 L246,46" marker-end="url(#hybrid-arrowhead)" />
-              <text class="hybrid-link-label" data-narrow="x=156|y=33" x="211" y="38">REFERENCES</text>
+              <path class="hybrid-link-base" data-link="references" data-narrow="d=M178,46 L298,46" d="M176,46 L246,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" data-narrow="x=236|y=38" x="211" y="38">REFERENCES</text>
 
               <g class="hybrid-node" data-node="customer">
-                <rect class="hybrid-node-rect" data-narrow="x=0|y=40|width=61|height=44" x="0" y="26" width="76" height="40" rx="0" />
-                <text class="hybrid-node-text" data-narrow="x=30.5|y=58" x="38" y="42">Customer</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=30.5|y=75" x="38" y="56">SAVEA</text>
+                <rect class="hybrid-node-rect" data-narrow="width=62" x="0" y="26" width="76" height="40" rx="0" />
+                <text class="hybrid-node-text" data-narrow="x=31" x="38" y="42">Customer</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=31|y=58" x="38" y="56">SAVEA</text>
               </g>
               <g class="hybrid-node" data-node="ticket">
-                <rect class="hybrid-node-rect" data-narrow="x=82|y=40|width=63|height=44" x="110" y="26" width="66" height="40" rx="0" />
-                <text class="hybrid-node-text" data-narrow="x=113.5|y=58" x="143" y="42">Ticket</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=113.5|y=75" x="143" y="56">{hybrid.savea.ticketId}</text>
+                <rect class="hybrid-node-rect" data-narrow="x=110|width=68" x="110" y="26" width="66" height="40" rx="0" />
+                <text class="hybrid-node-text" data-narrow="x=144" x="143" y="42">Ticket</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=144|y=58" x="143" y="56">{hybrid.savea.ticketId}</text>
               </g>
               <g class="hybrid-node" data-node="order">
-                <rect class="hybrid-node-rect" data-narrow="x=167|y=40|width=44|height=44" x="246" y="26" width="60" height="40" rx="0" />
-                <text class="hybrid-node-text" data-narrow="x=189|y=58" x="276" y="42">Order</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=189|y=75" x="276" y="56">{hybrid.savea.orderId}</text>
+                <rect class="hybrid-node-rect" data-narrow="x=298|width=46" x="246" y="26" width="60" height="40" rx="0" />
+                <text class="hybrid-node-text" data-narrow="x=321" x="276" y="42">Order</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=321|y=58" x="276" y="56">{hybrid.savea.orderId}</text>
               </g>
 
               <g class="hybrid-ticket-row" data-ticket-row="match">
-                <rect class="hybrid-ticket-rect" data-narrow="x=232|y=40|width=112|height=38" x="326" y="26" width="154" height="26" rx="0" />
-                <rect class="hybrid-ticket-highlight is-shown" data-ticket-highlight="match" data-narrow="x=232|y=40|width=112|height=38" x="326" y="26" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" data-narrow="x=239|y=56" x="334" y="42"><tspan class="hybrid-ticket-id">{hybrid.savea.ticketId}</tspan><tspan class="hybrid-dot"> · </tspan><tspan data-narrow="x=239|dy=15">{hybrid.savea.text}</tspan></text>
+                <rect class="hybrid-ticket-rect" data-narrow="x=164|y=112|width=180" x="326" y="26" width="154" height="26" rx="0" />
+                <rect class="hybrid-ticket-highlight is-shown" data-ticket-highlight="match" data-narrow="x=164|y=112|width=180" x="326" y="26" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" data-narrow="x=172|y=129" x="334" y="42"><tspan class="hybrid-ticket-id">{hybrid.savea.ticketId}</tspan><tspan class="hybrid-dot"> · </tspan><tspan>{hybrid.savea.text}</tspan></text>
               </g>
               <g class="hybrid-ticket-row" data-ticket-row="other">
-                <rect class="hybrid-ticket-rect" data-narrow="x=232|y=84|width=112|height=38" x="326" y="56" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" data-narrow="x=239|y=100" x="334" y="72"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[0].id}</tspan><tspan class="hybrid-dot"> · </tspan><tspan data-narrow="x=239|dy=15">{hybrid.ticketSamples[0].text}</tspan></text>
+                <rect class="hybrid-ticket-rect" data-narrow="x=164|y=142|width=180" x="326" y="56" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" data-narrow="x=172|y=159" x="334" y="72"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[0].id}</tspan><tspan class="hybrid-dot"> · </tspan><tspan>{hybrid.ticketSamples[0].text}</tspan></text>
               </g>
               <g class="hybrid-ticket-row" data-ticket-row="other">
-                <rect class="hybrid-ticket-rect" data-narrow="x=232|y=128|width=112|height=38" x="326" y="86" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" data-narrow="x=239|y=144" x="334" y="102"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[1].id}</tspan><tspan class="hybrid-dot"> · </tspan><tspan data-narrow="x=239|dy=15">{hybrid.ticketSamples[1].text}</tspan></text>
+                <rect class="hybrid-ticket-rect" data-narrow="x=164|y=172|width=180" x="326" y="86" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" data-narrow="x=172|y=189" x="334" y="102"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[1].id}</tspan><tspan class="hybrid-dot"> · </tspan><tspan>{hybrid.ticketSamples[1].text}</tspan></text>
               </g>
 
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-left" data-narrow="d=M113.5,84 V186 H172|pathLength=199" d="M143,66 L143,130 L278,130" />
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-right" data-narrow="d=M290,166 V186 H172|pathLength=143" d="M403,112 L403,130 L278,130" />
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="answer" data-narrow="d=M172,186 V199|pathLength=12" d="M278,130 L278,142" marker-end="url(#hybrid-arrowhead-answer)" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-left" data-narrow="d=M144,66 V214 H199|pathLength=199" d="M143,66 L143,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-right" data-narrow="d=M254,198 V214 H199|pathLength=143" d="M403,112 L403,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="answer" data-narrow="d=M199,214 V227|pathLength=12" d="M278,130 L278,142" marker-end="url(#hybrid-arrowhead-answer)" />
 
               <g class="hybrid-answer is-shown" data-answer>
-                <rect class="hybrid-answer-rect" data-narrow="x=97|y=200|height=31" x="203" y="142" width="150" height="28" rx="0" />
-                <rect class="hybrid-answer-highlight" data-narrow="x=97|y=200|height=31" x="203" y="142" width="150" height="28" rx="0" />
-                <text class="hybrid-answer-text" data-narrow="x=172|y=217" x="278" y="160">{hybrid.savea.answer}</text>
+                <rect class="hybrid-answer-rect" data-narrow="x=124|y=228|height=31" x="203" y="142" width="150" height="28" rx="0" />
+                <rect class="hybrid-answer-highlight" data-narrow="x=124|y=228|height=31" x="203" y="142" width="150" height="28" rx="0" />
+                <text class="hybrid-answer-text" data-narrow="x=199|y=245" x="278" y="160">{hybrid.savea.answer}</text>
               </g>
             </svg>
 
@@ -3244,10 +3244,6 @@ const expPhases = experiment
 
   .is-narrow .hybrid-link-label {
     font-size: 10px;
-  }
-
-  .is-narrow .hybrid-dot {
-    display: none;
   }
 
   .is-narrow .compression-prune-label {

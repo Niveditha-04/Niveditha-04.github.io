@@ -6,6 +6,10 @@ export default defineConfig({
   site: "https://niveditha-04.github.io",
   base: "/",
   trailingSlash: "ignore",
+  // Keeps links to the earlier address of the Cigna page working.
+  redirects: {
+    "/career/cigna-payment-integrity": "/career/cigna-healthcare/",
+  },
   // Astro's default inlines a small page's CSS as a literal <style> tag,
   // which the strict CSP then blocks with no way to hash it (its content
   // depends on whatever happens to be small enough on a given build). Every
