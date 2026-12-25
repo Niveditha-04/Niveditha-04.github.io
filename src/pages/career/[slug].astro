@@ -3,10 +3,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/url";
 import { formatMonthYear } from "../../lib/format";
 import { paperLine, stripMarkup } from "../../lib/richtext";
+import CareerCaseStudy from "../../components/CareerCaseStudy.astro";
 import experienceData from "../../data/experience.json";
+import careerDetailsData from "../../data/careerDetails.json";
 import profile from "../../data/profile.json";
 import site from "../../data/site.json";
-import type { Experience } from "../../lib/types";
+import type { CareerDetail, Experience } from "../../lib/types";
 
 export function getStaticPaths() {
   const experience = experienceData as Experience[];
@@ -21,6 +23,7 @@ interface Props {
 }
 
 const { exp } = Astro.props;
+const detail = (careerDetailsData as Record<string, CareerDetail>)[exp.slug];
 
 const when = exp.startDate
   ? exp.current
@@ -31,7 +34,10 @@ const when = exp.startDate
   : null;
 ---
 
-<BaseLayout pageName={exp.orgShort ?? exp.org} description={stripMarkup(exp.oneLiner)}>
+<BaseLayout pageName={exp.orgShort ?? exp.org} description={stripMarkup(detail?.intro ?? exp.oneLiner)}>
+  {detail ? (
+    <CareerCaseStudy exp={exp} detail={detail} when={when} />
+  ) : (
   <div class="index-column page-pad">
     <div class="split-row">
       <div>
@@ -40,8 +46,7 @@ const when = exp.startDate
           {exp.logo && (
             <img class="org-logo-large" src={withBase(exp.logo)} alt={`${exp.orgShort ?? exp.org} logo`} />
           )}
-          <span class="line-topic">{exp.orgShort ?? exp.org}</span>
-          <span class="line-sep">|</span>
+          <span class="line-topic line-org">{exp.orgShort ?? exp.org}</span>
           <span set:html={paperLine(exp.oneLiner)} />
         </h1>
       </div>
@@ -83,6 +88,7 @@ const when = exp.startDate
       </div>
     )}
   </div>
+  )}
 </BaseLayout>
 
 <style>

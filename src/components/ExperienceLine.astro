@@ -5,13 +5,14 @@ import type { Experience } from "../lib/types";
 
 interface Props {
   exp: Experience;
+  home?: boolean;
 }
 
-const { exp } = Astro.props;
+const { exp, home = false } = Astro.props;
+const line = (home && exp.homeLine) || exp.oneLiner;
 ---
 
 <a href={withBase(`/career/${exp.slug}`)}>
-  <span class="line-topic">{exp.orgShort ?? exp.org}</span>
-  <span class="line-sep">|</span>
-  <span set:html={paperLine(exp.oneLiner)} />
+  {!line.startsWith("**") && <span class="line-topic line-org">{exp.orgShort ?? exp.org}</span>}
+  <span set:html={paperLine(line)} />
 </a>

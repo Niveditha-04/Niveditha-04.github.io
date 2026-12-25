@@ -1,0 +1,151 @@
+{
+  "cigna-payment-integrity": {
+    "heading": "I turned healthcare claims into prioritized **fraud investigation leads**.",
+    "intro": "At Cigna Healthcare, I worked on payment integrity, developing statistical risk scoring and anomaly detection across healthcare claims and provider data. My work focused on identifying unusual behaviour and translating model outputs into actionable investigation leads.",
+    "role": "Data Science Associate Analyst",
+    "coverId": "02",
+    "sections": [
+      {
+        "heading": "Detecting unusual provider behaviour",
+        "paragraphs": [
+          "I engineered more than 40 features across 10M+ claim records to characterize provider behaviour, which improved model precision by 13%. Using BIRCH clustering and Local Outlier Factor, I identified providers whose activity differed from comparable groups, improving anomaly detection lift by 11%."
+        ],
+        "figureCaption": "From healthcare claims to prioritized investigation leads."
+      },
+      {
+        "heading": "Building comparable risk scores",
+        "paragraphs": [
+          "I developed a composite risk scoring framework using log-scaled transformations and percentile-based normalization. This powered more than 12 anomaly detection triggers.",
+          "The scoring pipelines were deployed using AWS S3, Athena and SageMaker."
+        ]
+      },
+      {
+        "heading": "From risk scores to investigations",
+        "paragraphs": [
+          "I worked with fraud investigators and business stakeholders to validate flagged claims and translate model outputs into prioritized investigation leads, contributing to an estimated $400K–$700K in potential savings."
+        ]
+      },
+      {
+        "heading": "Confidentiality",
+        "paragraphs": [
+          "This visualization is a conceptual representation of my professional contributions. It does not disclose proprietary source code, confidential healthcare data or internal system architecture."
+        ]
+      }
+    ],
+    "film": {
+      "title": "The claim that deserves a second look",
+      "legend": "One made-up clinic, followed from its claims to a person's desk. All data is synthetic.",
+      "description": "A 3D model in five connected levels. A small healthcare district sends out insurance claims. One clinic's claim opens into its full claim history. The clinic is compared with similar providers and stands apart. Its signals are put on one scale and become a risk score. The claim then reaches an investigator, who decides what happens next.",
+      "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and zero resets the view.",
+      "stages": [
+        {
+          "name": "Providers",
+          "caption": "Hospitals and clinics send in insurance claims.",
+          "detail": "Claims come in",
+          "notes": [
+            {
+              "text": "Hospital",
+              "place": "top-left"
+            },
+            {
+              "text": "Insurance claims",
+              "place": "top-right"
+            },
+            {
+              "text": "The clinic we follow",
+              "place": "bottom-right"
+            }
+          ]
+        },
+        {
+          "name": "History",
+          "caption": "One claim says little. The full history says more.",
+          "detail": "40+ features",
+          "notes": [
+            {
+              "text": "One claim on its own",
+              "place": "bottom-left"
+            },
+            {
+              "text": "The same clinic's past claims",
+              "place": "top-right"
+            },
+            {
+              "text": "40+ features built from 10M+ claim records",
+              "place": "top-left"
+            }
+          ]
+        },
+        {
+          "name": "Peers",
+          "caption": "Similar providers form groups. One does not fit.",
+          "detail": "11% better lift",
+          "notes": [
+            {
+              "text": "BIRCH groups similar providers",
+              "place": "top-left"
+            },
+            {
+              "text": "Local Outlier Factor finds the one far from its neighbours",
+              "place": "bottom-right"
+            },
+            {
+              "text": "Together they improved detection lift by 11%",
+              "place": "top-right"
+            }
+          ]
+        },
+        {
+          "name": "Signals",
+          "caption": "Different signals become one comparable score.",
+          "detail": "12+ triggers",
+          "notes": [
+            {
+              "text": "Signals on different scales",
+              "place": "top-left"
+            },
+            {
+              "text": "Log scaling and percentiles make them comparable",
+              "place": "top-right"
+            },
+            {
+              "text": "Composite risk score",
+              "place": "bottom-left"
+            },
+            {
+              "text": "12+ anomaly detection triggers",
+              "place": "bottom-right"
+            }
+          ]
+        },
+        {
+          "name": "Review",
+          "caption": "A person decides. Unusual does not mean fraud.",
+          "detail": "A person decides",
+          "notes": [
+            {
+              "text": "Fraud investigator",
+              "place": "top-left"
+            },
+            {
+              "text": "Business stakeholder",
+              "place": "top-right"
+            },
+            {
+              "text": "Prioritized claims, contributing to an estimated $400K–$700K in potential savings",
+              "place": "bottom-right"
+            },
+            {
+              "text": "The claim gets a second look",
+              "place": "bottom-left"
+            }
+          ]
+        },
+        {
+          "name": "Full picture",
+          "caption": "From many claims to one worth a second look."
+        }
+      ]
+    }
+  }
+}

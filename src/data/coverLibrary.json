@@ -1,0 +1,16 @@
+[
+  {"id": "01", "name": "Indigo Blue", "originalFilename": "image(20261225-052342).webp", "src": "/images/cover/library/01-indigo-blue.png"},
+  {"id": "02", "name": "Ocean Teal", "originalFilename": "image(20261225-052351).webp", "src": "/images/cover/library/02-ocean-teal.png"},
+  {"id": "03", "name": "Forest Sage", "originalFilename": "image(20261225-052415).webp", "src": "/images/cover/library/03-forest-sage.png"},
+  {"id": "04", "name": "Crimson Orange", "originalFilename": "image(20261225-052427).webp", "src": "/images/cover/library/04-crimson-orange.png"},
+  {"id": "05", "name": "Emerald Lime", "originalFilename": "image(20261225-052438).webp", "src": "/images/cover/library/05-emerald-lime.png"},
+  {"id": "06", "name": "Midnight Azure", "originalFilename": "image(20261225-052503).webp", "src": "/images/cover/library/06-midnight-azure.png"},
+  {"id": "07", "name": "Deep Cyan", "originalFilename": "image(20261225-052520).webp", "src": "/images/cover/library/07-deep-cyan.png"},
+  {"id": "08", "name": "Magenta Orchid", "originalFilename": "image(20261225-052543).webp", "src": "/images/cover/library/08-magenta-orchid.png"},
+  {"id": "09", "name": "Royal Lavender", "originalFilename": "image(20261225-052557).webp", "src": "/images/cover/library/09-royal-lavender.png"},
+  {"id": "10", "name": "Emerald Turquoise", "originalFilename": "image(20261225-052619).webp", "src": "/images/cover/library/10-emerald-turquoise.png"},
+  {"id": "11", "name": "Burgundy Coral", "originalFilename": "image(20261225-052632).webp", "src": "/images/cover/library/11-burgundy-coral.png"},
+  {"id": "12", "name": "Plum Blush", "originalFilename": "image(20261225-052646).webp", "src": "/images/cover/library/12-plum-blush.png"},
+  {"id": "13", "name": "Steel Ocean Blue", "originalFilename": "image(20261225-052706).webp", "src": "/images/cover/library/13-steel-ocean-blue.png"},
+  {"id": "14", "name": "Petrol Blue", "originalFilename": "image(20261225-052754).webp", "src": "/images/cover/library/14-petrol-blue.png"}
+]

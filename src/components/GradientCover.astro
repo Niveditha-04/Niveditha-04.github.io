@@ -1,0 +1,28 @@
+---
+import covers from "../data/coverLibrary.json";
+import { withBase } from "../lib/url";
+
+interface Props {
+  id: string; // a coverLibrary.json id, e.g. "08"
+}
+
+const { id } = Astro.props;
+const cover = covers.find((c) => c.id === id);
+if (!cover) throw new Error(`Unknown cover id "${id}"`);
+---
+
+<img class="gradient-cover" src={withBase(cover.src)} width="1200" height="630" alt="" aria-hidden="true" />
+
+<style>
+  .gradient-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+    border-radius: 0;
+    /* The project covers' spacing, so every cover on the site sits alike. */
+    margin-top: clamp(1.75rem, 1.47rem + 1.13vw, 2.5rem);
+    margin-bottom: clamp(5rem, 4rem + 5vw, 9rem);
+  }
+</style>

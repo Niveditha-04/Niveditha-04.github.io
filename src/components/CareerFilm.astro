@@ -1,0 +1,378 @@
+---
+import { withBase } from "../lib/url";
+import type { CareerFilm } from "../lib/types";
+
+interface Props {
+  film: CareerFilm;
+  caption: string;
+}
+
+const { film, caption } = Astro.props;
+const last = film.stages[film.stages.length - 1];
+---
+
+<figure class="case-figure" data-career-film>
+  <div class="case-header">
+    <h3 class="case-title">{film.title}</h3>
+    <span class="case-kicker">Film</span>
+  </div>
+  <p class="case-legend"><span class="case-swatch" aria-hidden="true"></span>{film.legend}</p>
+
+  <div class="case-stage" data-career-stage tabindex="0" role="group" aria-label={film.controlsHelp}>
+    <canvas class="case-canvas" data-career-canvas role="img" aria-label={film.description}></canvas>
+    <div aria-hidden="true">
+      {film.stages.map((stage, i) => stage.notes?.map((note) => (
+        <p class:list={["case-note", `is-${note.place}`]} data-career-note={i}>{note.text.replace("–", "–\u2060")}</p>
+      )))}
+      {film.stages.filter((stage) => stage.detail).map((stage) => (
+        <p class="case-level" data-career-level><strong>{stage.name}</strong><span>{stage.detail}</span></p>
+      ))}
+    </div>
+  </div>
+
+  <div class="case-row">
+    <p class="case-caption" aria-live="polite">
+      <strong data-career-name>{last.name}.</strong> <span data-career-text>{last.caption}</span>
+    </p>
+    <div class="case-views" role="group" aria-label="Camera">
+      <button type="button" data-career-view="out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19" /></svg></button>
+      <button type="button" data-career-view="in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M12 5V19" /></svg></button>
+      <button type="button" data-career-view="move" aria-label="Drag to move" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M3 12H21M9 6L12 3L15 6M9 18L12 21L15 18M6 9L3 12L6 15M18 9L21 12L18 15" /></svg></button>
+      <button type="button" data-career-view="turn" aria-label="Turn all the way round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12A8 8 0 1 1 17 5.8M17 2V6H13" /></svg></button>
+      <button type="button" data-career-view="reset" aria-label="Reset the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15M10 10H14V14H10Z" /></svg></button>
+    </div>
+  </div>
+
+  <div class="case-controls">
+    <button type="button" class="case-toggle" data-career-toggle data-state="play" aria-label="Play">
+      <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
+      <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
+    </button>
+    <div class="case-track">
+      {film.stages.map((stage) => (
+        <span class="case-segment" data-career-segment data-name={stage.name} data-caption={stage.caption}><span></span></span>
+      ))}
+      <input type="range" min="0" max="1" step="0.05" value="0" data-career-range aria-label="Film position" />
+    </div>
+    <span class="case-position" data-career-position>1 / {film.stages.length}</span>
+  </div>
+
+  <figcaption><span class="figure-number">Figure 1.</span> {caption}</figcaption>
+</figure>
+
+<script is:inline src={withBase("/career-film.js")}></script>
+
+<style>
+  .case-figure {
+    container-type: inline-size;
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .case-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .case-title {
+    margin: 0;
+    font-size: var(--text-body);
+    color: var(--color-text);
+  }
+
+  .case-kicker,
+  .case-legend,
+  .case-position,
+  .case-caption,
+  figcaption {
+    color: var(--color-muted);
+  }
+
+  .case-legend {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    font-size: var(--text-small);
+  }
+
+  .case-swatch {
+    flex-shrink: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: #128288;
+  }
+
+  /* The ratio is fixed so nothing below the stage moves. Sideways drags turn
+     the drawing while an up or down swipe still scrolls the page. */
+  .case-stage {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-height: max(16rem, 100svh - 5.5rem);
+    margin-top: 0.75rem;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .case-stage.is-moving {
+    cursor: move;
+    touch-action: none;
+  }
+
+  .case-stage.is-held {
+    cursor: grabbing;
+  }
+
+  .case-stage:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .case-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Callouts keep to the corners. On a short, wide stage they move to the
+     sides, which leaves the drawing its full height. */
+  .case-note,
+  .case-level {
+    position: absolute;
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.35;
+    color: var(--color-text);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .case-note {
+    width: max-content;
+    max-width: min(46%, 15rem);
+    text-wrap: balance;
+  }
+
+  .is-top-left,
+  .is-top-right {
+    top: 0.25rem;
+  }
+
+  .is-bottom-left,
+  .is-bottom-right {
+    bottom: 0.25rem;
+  }
+
+  .is-top-left,
+  .is-bottom-left {
+    left: 0;
+  }
+
+  .is-top-right,
+  .is-bottom-right {
+    right: 0;
+    text-align: right;
+  }
+
+  .case-stage.is-wide .case-note {
+    max-width: 9.5rem;
+  }
+
+  .case-stage.is-wide .is-top-left,
+  .case-stage.is-wide .is-top-right {
+    top: 14%;
+  }
+
+  .case-stage.is-wide .is-bottom-left,
+  .case-stage.is-wide .is-bottom-right {
+    bottom: 14%;
+  }
+
+  .case-level {
+    top: 0;
+    left: 0;
+  }
+
+  .case-level strong,
+  .case-level span {
+    display: block;
+    width: max-content;
+  }
+
+  .case-level span {
+    color: var(--color-muted);
+  }
+
+  .case-stage.is-wide .case-level {
+    max-width: 19%;
+  }
+
+  .case-stage.is-wide .case-level span {
+    width: auto;
+  }
+
+  .case-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Room for two lines, so the controls stay put between stages. */
+  .case-caption {
+    display: flow-root;
+    min-height: calc(3.1em + 0.7rem);
+    margin: 0;
+    padding-top: 0.6rem;
+  }
+
+  .case-caption strong {
+    color: var(--color-text);
+  }
+
+  .case-views {
+    display: flex;
+    flex-shrink: 0;
+    margin-right: -0.75rem;
+  }
+
+  .case-views button,
+  .case-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .case-views svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  .case-views button[aria-pressed="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .case-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .case-toggle {
+    flex-shrink: 0;
+    justify-content: flex-start;
+    width: 2rem;
+  }
+
+  .case-toggle svg {
+    display: none;
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .case-toggle[data-state="play"] .icon-play,
+  .case-toggle[data-state="pause"] .icon-pause,
+  .case-toggle[data-state="again"] .icon-again {
+    display: block;
+  }
+
+  .case-track {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: var(--touch-target);
+  }
+
+  .case-segment {
+    flex: 1 1 0;
+    height: 3px;
+    background: var(--color-rule);
+  }
+
+  .case-segment span {
+    display: block;
+    height: 100%;
+    background: var(--color-text);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* The real control. The segments under it only show where the film is. */
+  .case-track input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .case-track:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .case-position {
+    min-width: 2.6em;
+    text-align: right;
+  }
+
+  figcaption {
+    margin-top: 0.5rem;
+  }
+
+  .figure-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+
+  @media (max-width: 767.98px) {
+    .case-stage {
+      aspect-ratio: 7 / 10;
+    }
+  }
+
+  @container (max-width: 600px) {
+    .case-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .case-views {
+      margin-left: -0.75rem;
+    }
+  }
+
+  @container (max-width: 300px) {
+    .case-caption {
+      min-height: calc(4.65em + 0.7rem);
+    }
+  }
+</style>

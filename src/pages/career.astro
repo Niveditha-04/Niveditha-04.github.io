@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { formatMonthYear } from "../lib/format";
 import { bold, fillTemplate } from "../lib/richtext";
 import ExperienceLine from "../components/ExperienceLine.astro";
 import experienceData from "../data/experience.json";
@@ -15,16 +14,6 @@ const years = experience
   .filter((d): d is string => Boolean(d))
   .map((d) => parseInt(d.slice(0, 4), 10));
 const earliestYear = years.length > 0 ? Math.min(...years) : null;
-
-function metaLine(e: Experience): string {
-  const parts = [e.location, formatMonthYear(e.startDate) && e.current ? `${formatMonthYear(e.startDate)} to Present` : null]
-    .filter(Boolean);
-  if (!e.current && e.startDate) {
-    const end = e.endDate ? formatMonthYear(e.endDate) : null;
-    parts.push(end ? `${formatMonthYear(e.startDate)} to ${end}` : formatMonthYear(e.startDate)!);
-  }
-  return parts.filter(Boolean).join(" · ");
-}
 ---
 
 <BaseLayout pageName="Career" description="Research and engineering roles, the most recent first.">
@@ -58,22 +47,10 @@ function metaLine(e: Experience): string {
       <div>
         <ul class="line-list">
           {experience.map((e) => (
-            <li>
-              <ExperienceLine exp={e} />
-              <p class="role-meta">{metaLine(e)}</p>
-            </li>
+            <li><ExperienceLine exp={e} /></li>
           ))}
         </ul>
       </div>
     </div>
   </div>
 </BaseLayout>
-
-<style>
-  .role-meta {
-    margin: 0.3rem 0 0;
-    font-family: var(--font-ui);
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-</style>

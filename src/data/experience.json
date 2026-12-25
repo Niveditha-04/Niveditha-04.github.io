@@ -54,7 +54,8 @@
       "Translated model outputs into prioritized investigation leads by working closely with fraud investigators and business stakeholders to validate flagged claims"
     ],
     "tags": ["Python", "AWS SageMaker", "BIRCH", "LOF", "SQL / Athena", "Pandas", "FWA Detection", "Power BI"],
-    "oneLiner": "Built a risk scoring framework that contributed to up to __$700K__ in potential savings.",
+    "oneLiner": "**Cigna Healthcare** put me on its payment integrity team, where I built claim-level fraud triggers and anomaly detection across __10M+ claims__ in four lines of business.",
+    "homeLine": "**Cigna Healthcare** put me on its payment integrity team, where I built fraud triggers and anomaly detection for __10M+ insurance claims__.",
     "cvOnly": false,
     "order": 2
   },

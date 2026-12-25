@@ -475,9 +475,9 @@ img {
   color: var(--color-text);
 }
 
-.line-sep {
-  margin: 0 0.5em;
-  color: var(--color-rule);
+/* The organization name in front of a career line. */
+.line-org {
+  margin-right: 0.4em;
 }
 
 /* Bubble filter chips: a pill with its own border, big enough to read and

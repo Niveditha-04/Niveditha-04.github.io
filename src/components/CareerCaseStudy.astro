@@ -1,0 +1,90 @@
+---
+import CareerFilm from "./CareerFilm.astro";
+import GradientCover from "./GradientCover.astro";
+import { withBase } from "../lib/url";
+import { bold } from "../lib/richtext";
+import site from "../data/site.json";
+import type { CareerDetail, Experience } from "../lib/types";
+
+interface Props {
+  exp: Experience;
+  detail: CareerDetail;
+  when: string | null;
+}
+
+const { exp, detail, when } = Astro.props;
+---
+
+<div class="index-column page-pad case-study">
+  <div class="split-row hero-row">
+    <div>
+      <p class="eyebrow"><a href={withBase("/career")}>{site.careerDetail.backToCareer}</a></p>
+      <h1 class="split-heading" set:html={bold(detail.heading)} />
+    </div>
+    <div>
+      <p class="split-lede">{detail.intro}</p>
+      <dl class="stat-row">
+        <div>
+          <dt>{site.careerDetail.roleLabel}</dt>
+          <dd>{detail.role}</dd>
+        </div>
+        {exp.location && (
+          <div>
+            <dt>{site.careerDetail.whereLabel}</dt>
+            <dd>{exp.location}</dd>
+          </div>
+        )}
+        {when && (
+          <div>
+            <dt>{site.careerDetail.whenLabel}</dt>
+            <dd>{when}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  </div>
+
+  <GradientCover id={detail.coverId} />
+
+  {detail.sections.map((section) => (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{section.heading}</h2>
+      </div>
+      <div>
+        {section.paragraphs.map((text) => <p class="body-text">{text}</p>)}
+        {section.figureCaption && detail.film && <CareerFilm film={detail.film} caption={section.figureCaption} />}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .body-text {
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .body-text + .body-text {
+    margin-top: 1.25rem;
+  }
+
+  /* Same section rhythm and pinned headings as the project pages. */
+  .split-row:not(.hero-row) + .split-row:not(.hero-row) {
+    margin-top: clamp(3.5rem, 3rem + 3.5vw, 6.5rem);
+  }
+
+  @media (max-width: 1023.98px) {
+    .case-study {
+      padding-top: 2.3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .split-row:not(.hero-row) > :first-child {
+      position: sticky;
+      top: calc(var(--nav-height, 5.25rem) + 1rem);
+      align-self: start;
+    }
+  }
+</style>

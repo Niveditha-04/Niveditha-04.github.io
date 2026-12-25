@@ -201,9 +201,40 @@ export interface Experience {
   current: boolean;
   bullets: string[];
   tags: string[];
-  oneLiner: string; // one sentence for the career line lists, with __result__ markup for bold-grey metrics
+  oneLiner: string; // one sentence for the career line lists, with __result__ markup for bold-grey metrics; a line that opens with the **organization** is shown without a separate name in front
+  homeLine?: string | null; // replaces oneLiner on the home page when set
   cvOnly: boolean;
   order: number;
+}
+
+export interface CareerSection {
+  heading: string;
+  paragraphs: string[];
+  figureCaption?: string | null; // shows the role's film as Figure 1 under this section
+}
+
+export interface CareerFilmStage {
+  name: string;
+  caption: string;
+  detail?: string; // shown under the level's name in the closing picture
+  notes?: { text: string; place: string }[]; // callouts, in the order of CALLOUTS in career-film.js
+}
+
+export interface CareerFilm {
+  title: string;
+  legend: string;
+  description: string; // read out by screen readers in place of the drawing
+  controlsHelp: string; // read out when the drawing takes keyboard focus
+  stages: CareerFilmStage[]; // six, in the order career-film.js draws them
+}
+
+export interface CareerDetail {
+  heading: string; // page title, with **bold** markup
+  intro: string;
+  role: string;
+  coverId: string; // a coverLibrary.json id, e.g. "02"
+  sections: CareerSection[];
+  film?: CareerFilm | null;
 }
 
 export interface CourseworkItem {
