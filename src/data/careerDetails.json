@@ -10,7 +10,7 @@
         "paragraphs": [
           "I engineered more than 40 features across 10M+ claim records to characterize provider behaviour, which improved model precision by 13%. Using BIRCH clustering and Local Outlier Factor, I identified providers whose activity differed from comparable groups, improving anomaly detection lift by 11%."
         ],
-        "figureCaption": "From healthcare claims to prioritized investigation leads."
+        "figureCaption": "A provider can look normal from one view and stand out among its peers in the full data. Comparing within peer groups improved detection lift by 11%. Synthetic data."
       },
       {
         "heading": "Building comparable risk scores",
@@ -33,117 +33,27 @@
       }
     ],
     "film": {
-      "title": "The claim that deserves a second look",
-      "legend": "One made-up clinic, followed from its claims to a person's desk. All data is synthetic.",
-      "description": "A 3D model in five connected levels. A small healthcare district sends out insurance claims. One clinic's claim opens into its full claim history. The clinic is compared with similar providers and stands apart. Its signals are put on one scale and become a risk score. The claim then reaches an investigator, who decides what happens next.",
+      "title": "When normal depends on your neighbours",
+      "description": "A 3D scene of 120 made-up healthcare providers. From the front they look like one cloud, with the followed provider near the middle. With depth restored they form three groups. As the view turns, the followed provider is seen well apart from its own group, with long lines to its five nearest neighbours, while typical providers have short ones.",
       "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and zero resets the view.",
+      "labels": {
+        "provider": "One provider",
+        "group": "Its peer group",
+        "typical": "Typical providers",
+        "finding": "LOF finds the one far from its neighbours."
+      },
       "stages": [
         {
-          "name": "Providers",
-          "caption": "Hospitals and clinics send in insurance claims.",
-          "detail": "Claims come in",
-          "notes": [
-            {
-              "text": "Hospital",
-              "place": "top-left"
-            },
-            {
-              "text": "Insurance claims",
-              "place": "top-right"
-            },
-            {
-              "text": "The clinic we follow",
-              "place": "bottom-right"
-            }
-          ]
+          "name": "Front view",
+          "caption": "From this angle, it looks normal."
         },
         {
-          "name": "History",
-          "caption": "One claim says little. The full history says more.",
-          "detail": "40+ features",
-          "notes": [
-            {
-              "text": "One claim on its own",
-              "place": "bottom-left"
-            },
-            {
-              "text": "The same clinic's past claims",
-              "place": "top-right"
-            },
-            {
-              "text": "40+ features built from 10M+ claim records",
-              "place": "top-left"
-            }
-          ]
+          "name": "Peer groups",
+          "caption": "BIRCH groups similar providers."
         },
         {
-          "name": "Peers",
-          "caption": "Similar providers form groups. One does not fit.",
-          "detail": "11% better lift",
-          "notes": [
-            {
-              "text": "BIRCH groups similar providers",
-              "place": "top-left"
-            },
-            {
-              "text": "Local Outlier Factor finds the one far from its neighbours",
-              "place": "bottom-right"
-            },
-            {
-              "text": "Together they improved detection lift by 11%",
-              "place": "top-right"
-            }
-          ]
-        },
-        {
-          "name": "Signals",
-          "caption": "Different signals become one comparable score.",
-          "detail": "12+ triggers",
-          "notes": [
-            {
-              "text": "Signals on different scales",
-              "place": "top-left"
-            },
-            {
-              "text": "Log scaling and percentiles make them comparable",
-              "place": "top-right"
-            },
-            {
-              "text": "Composite risk score",
-              "place": "bottom-left"
-            },
-            {
-              "text": "12+ anomaly detection triggers",
-              "place": "bottom-right"
-            }
-          ]
-        },
-        {
-          "name": "Review",
-          "caption": "A person decides. Unusual does not mean fraud.",
-          "detail": "A person decides",
-          "notes": [
-            {
-              "text": "Fraud investigator",
-              "place": "top-left"
-            },
-            {
-              "text": "Business stakeholder",
-              "place": "top-right"
-            },
-            {
-              "text": "Prioritized claims, contributing to an estimated $400K–$700K in potential savings",
-              "place": "bottom-right"
-            },
-            {
-              "text": "The claim gets a second look",
-              "place": "bottom-left"
-            }
-          ]
-        },
-        {
-          "name": "Full picture",
-          "caption": "From many claims to one worth a second look."
+          "name": "Turned view",
+          "caption": "Turn the data, and it stands out."
         }
       ]
     }
