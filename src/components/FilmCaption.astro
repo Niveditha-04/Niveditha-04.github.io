@@ -1,0 +1,24 @@
+---
+// The text of a film's current step, placed right above the play bar. The slot
+// is the live text, and the unseen copies keep room for the longest step.
+interface Props {
+  steps: { label?: string | null; text: string; tag?: string | null; note?: string | null }[];
+}
+
+const { steps } = Astro.props;
+---
+
+<div class="film-caption">
+  {steps.map((step) => (
+    <div class="film-caption-size" aria-hidden="true">
+      <div class="film-narration">
+        <p class="walkthrough-caption">{step.label && <strong>{step.label}</strong>} {step.text}</p>
+        {step.tag && <p class="walkthrough-tag">{step.tag}</p>}
+      </div>
+      {step.note && <p class="walkthrough-note">{step.note}</p>}
+    </div>
+  ))}
+  <div>
+    <slot />
+  </div>
+</div>

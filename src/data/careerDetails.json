@@ -3,6 +3,7 @@
     "heading": "I turned healthcare claims into prioritized **fraud investigation leads**.",
     "intro": "At Cigna Healthcare, I worked on payment integrity, developing statistical risk scoring and anomaly detection across healthcare claims and provider data. My work focused on identifying unusual behaviour and translating model outputs into actionable investigation leads.",
     "role": "Data Science Associate Analyst",
+    "where": "Bengaluru",
     "coverId": "02",
     "sections": [
       {
@@ -24,14 +25,9 @@
         "paragraphs": [
           "I worked with fraud investigators and business stakeholders to validate flagged claims and translate model outputs into prioritized investigation leads, contributing to an estimated $400K–$700K in potential savings."
         ]
-      },
-      {
-        "heading": "Confidentiality",
-        "paragraphs": [
-          "This visualization is a conceptual representation of my professional contributions. It does not disclose proprietary source code, confidential healthcare data or internal system architecture."
-        ]
       }
     ],
+    "note": "This visualization is a conceptual representation of my professional contributions. It does not disclose proprietary source code, confidential healthcare data or internal system architecture.",
     "film": {
       "title": "From healthcare claims to actionable risk intelligence",
       "description": "A 3D model in three connected parts. A hospital and two clinics send in more than 10 million claim records from four lines of business. On an analytics bench the claims become a table of more than 40 engineered features, an anomaly plot where one made-up provider sits apart from three groups, and a composite risk score behind more than 12 anomaly triggers. Four ranked claim files then reach an investigator, who reads the strongest lead first.",

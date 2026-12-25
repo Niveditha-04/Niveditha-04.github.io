@@ -31,6 +31,27 @@
   const seg = (t, from, to) => ease(clamp((t - from) / (to - from), 0, 1));
   const times = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
   const mix = (a, b, p) => a.map((v, i) => lerp(v, b[i], p));
+  // The outline around flat points, and the point inside it nearest to another.
+  const side = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+  function outline(points) {
+    const sorted = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const half = (list) => list.reduce((out, p) => {
+      while (out.length > 1 && side(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop();
+      return out.concat([p]);
+    }, []).slice(0, -1);
+    return half(sorted).concat(half(sorted.slice().reverse()));
+  }
+  function nearest(shape, p) {
+    const edges = shape.map((a, i) => [a, shape[(i + 1) % shape.length]]);
+    if (edges.every(([a, b]) => side(a, b, p) >= 0)) return p;
+    const spots = edges.map(([a, b]) => {
+      const [x, y] = [b[0] - a[0], b[1] - a[1]];
+      const f = clamp(((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y), 0, 1);
+      return [a[0] + x * f, a[1] + y * f];
+    });
+    const far = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return spots.reduce((a, b) => (far(b) < far(a) ? b : a));
+  }
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const average = (list) => list.reduce((s, v) => s + v, 0) / list.length;
   function random(seed) {
@@ -331,123 +352,106 @@
   ];
   const BALLS = [[-0.2, -1.12, 1.58, 0.2], [-0.48, -0.09, 1.08, 0.065], [0.08, -0.09, 1.08, 0.065]];
 
-  // ---- Arrangements. A wide stage steps the three areas across and down. A
-  // narrow one stacks them, with room for words between. ----
-  const SPLIT = 600;
+  // ---- Arrangements. A wide stage sets the three areas side by side. A narrow
+  // one steps them down the stage, left, right and left again, so each stays large
+  // and its words fit beside it. ----
   const CITY = [7.6, 5.3];
   const BENCH = [7.6, 5.6];
   const REVIEW = [8, 4.5];
   const LEAD_AT = [-3.35, -1.05];
   const DESK_AT = [2.2, 1];
-  const ROW = -REVIEW[1] / 2 + 0.5;
   const flow = (p) => stroke(p, ACCENT, 1.7);
-  const spot = (a, b) => [(a + b) * Math.SQRT1_2, (b - a) * Math.SQRT1_2];
 
-  // Turned, the narrow stage draws its areas together so they stay large.
-  function arrange(width, height, together = 0) {
-    const narrow = width < SPLIT;
-    // L.frames is what the camera shows in each step, before the last one ends wide.
-    const L = { narrow };
-    if (narrow) {
-      const f = 1 + 0.31 * Math.max(0, 294 / width - 1); // on the smallest phones the areas move apart, as words do not shrink
-      const u = Math.min(width / 327, height / (744 + 461 * (f - 1)));
-      const left = (width - 327 * u) / 2;
-      const edge = Math.max(0, left - 50);
-      L.scale = 31.8 * u;
-      L.at = [left + 169 * u, 141 * u];
-      L.city = spot(0, 0);
-      L.bench = mix(spot(0, 15.7 * f), [8, 4.4], together);
-      L.review = mix(spot(0, 25.7 * f), [12.4, 9.4], together);
-      L.spine = -0.1;
-      L.matrix = -1.8;
-      L.tray = [-3.05, -0.88];
-      L.inlet = -0.95 - 11.2 * (f - 1);
-      L.stack = -0.75;
-      // From the left edge, or from the right when the third value is set.
-      L.place = {
-        providers: [0, 8, 1], claims: [0, 192], bench: [0, 234], features: [0, 219, 1], score: [0, 269, 1],
-        triggers: [0, 471, 1], anomaly: [0, 513, 1], leads: [0, 522], review: [0, 668],
-      };
-      Object.keys(L.place).forEach((k) => {
-        const p = L.place[k];
-        L.place[k] = [p[2] ? width - edge : edge, p[1] * u, p[2]];
-      });
-      const down = (names, by) => names.forEach((k) => { L.place[k][1] += by * (f - 1) * u; });
-      down(["score"], 160);
-      down(["triggers", "anomaly"], 282);
-      down(["leads", "review"], 461);
-      // Words keep their size when the model is small, so stacked labels part.
-      const tight = f > 1 ? 0 : Math.max(0, 1 - u) * 50;
-      L.place.features[1] -= tight;
-      L.place.score[1] -= tight * 0.4;
-      L.place.anomaly[1] += tight * 0.3;
-      L.place.review[1] -= tight * 0.5;
-      const see = (x0, y0, x1, y1, by) => [left + x0 * u, (y0 + by * (f - 1)) * u, left + x1 * u, (y1 + by * (f - 1)) * u];
-      L.frames = [see(28, -14, 284, 226, 0), see(14, 212, 313, 566, 282), see(6, 196, 321, 752, 461)];
-    } else {
-      const u = width / 648;
-      L.scale = 44 * u;
-      L.at = [322 * u, 200 * u];
-      L.city = spot(-2.45, 0);
-      L.bench = spot(2.5, 6.45);
-      L.review = spot(-2.4, 12.5);
-      L.spine = -1.7;
-      L.matrix = -1.95;
-      L.tray = [-2.95, 0.35];
-      L.inlet = L.city[1] + 1.08 - L.bench[1];
-      L.stack = -0.55;
-      L.place = {
-        providers: [226, 26], claims: [6, 258], bench: [212, 308, 1], features: [424, 82], score: [646, 160, 1],
-        triggers: [646, 420, 1], anomaly: [512, 476], leads: [106, 378, 1], review: [388, 570], close: [232, 452],
-      };
-      Object.keys(L.place).forEach((k) => { L.place[k] = [L.place[k][0] * u, L.place[k][1] * u, L.place[k][2]]; });
-      L.frames = [[0, 8, 372, 312], [200, 72, 648, 536], [20, 196, 600, 660]].map((f) => f.map((v) => v * u));
+  function arrange(width, height) {
+    const L = { row: width > height * 1.1, city: [0, 0], stack: -0.55, tray: [-2.95, 0.35], inlet: 0.35, spine: -1.7, matrix: -2.02, score: 1.68 };
+    if (L.row) Object.assign(L, { bench: [6.2, -7.25], review: [12.4, -14.1], leadRow: -0.3, leadTick: -0.78 });
+    else {
+      // Words keep their size, so on the smallest phones the areas move apart.
+      const out = clamp((345 - width) / 28, 0, 4);
+      Object.assign(L, { bench: [10.4 + out * 0.45, 3.3], review: [13.9 + out * 0.45, 14.3 + out], tray: [-3.05, -0.88], inlet: -0.88, leadRow: -1.75, leadTick: -1.3 });
     }
 
-    // Paths. Claims leave the stacks, cross to the bench and end at the desk.
+    // Paths. Claims leave the stacks and cross to the bench. Leads go on to the desk.
     const [cx, cy] = L.city;
     const [bx, by] = L.bench;
     const [dx, dy] = L.review;
-    const outlet = bx + L.spine;
-    const top = -REVIEW[1] / 2;
-    const ex = 3.5;
-    L.claimPath = narrow
-      ? [[cx + L.stack, cy + 1.08], [cx + ex, cy + 1.08], [cx + ex, by + L.inlet], [bx + L.tray[0], by + L.inlet]]
-      : [[cx + L.stack, cy + 1.08], [bx + L.tray[0], by + L.inlet]];
-    L.leadPath = narrow
-      ? [[outlet, by - 2.15], [outlet, dy + ROW], [dx + LEAD_AT[0] + 2.94, dy + ROW]]
-      : [[outlet, by - 2.15], [outlet, dy + ROW], [dx + LEAD_AT[0], dy + ROW]];
-    // Each bridge knows its ends, so it can grow from one area to the next.
-    const bridge = (x0, y0, x1, y1, step, from, to) => {
-      const w = Math.abs(x1 - x0) < 0.01 ? (narrow ? 0.6 : 0.8) : x1 - x0;
-      const d = Math.abs(y1 - y0) < 0.01 ? (narrow ? 0.6 : 0.8) : y1 - y0;
-      return { x0, y0, x1, y1, w, d, step, from, to };
-    };
-    const half = 0.3;
-    if (narrow) {
-      const y = by + L.inlet;
-      const turn = dy + ROW;
-      L.bridges = [
-        bridge(cx + ex, cy + 2.65, cx + ex, y + half, 1, 0, 0.5), bridge(cx + ex + half, y, bx - 3.8, y, 1, 0.5, 0.9),
-        bridge(outlet, by + 2.8, outlet, turn + half, 2, 0, 0.4), bridge(outlet + half, turn, dx - 4, turn, 2, 0.4, 0.8),
-      ];
-    } else {
-      L.bridges = [bridge(cx + 3.8, by + L.inlet, bx - 3.8, by + L.inlet, 1, 0, 0.6), bridge(outlet, by + 2.8, outlet, dy + top, 2, 0, 0.7)];
-    }
+    const [tx, ty] = [bx + L.tray[0], by + L.tray[1]];
+    const start = [cx + L.stack, cy + 1.08];
+    const turn = dy + L.leadRow;
+    const outlet = bx + 3.5;
+    L.claimPath = L.row ? [start, [tx, cy + 1.08], [tx, ty + 0.9]] : [start, [cx + 3.4, cy + 1.08], [cx + 3.4, ty], [tx, ty]];
+    L.leadPath = [[bx + 3.2, by - 1.4], [outlet, by - 1.4], [outlet, turn], [dx - 0.41, turn], [dx + LEAD_AT[0], turn]];
+    // Each bridge runs from the edge of one area to the edge of the next, as
+    // two ends.
+    L.bridges = L.row
+      ? [[tx, cy - 2.65, tx, by + 2.8], [outlet, by - 2.8, outlet, dy + 2.25]]
+      : [[cx + 3.8, ty, bx - 3.8, ty], [outlet, by + 2.8, outlet, dy - 2.25]];
     L.pivot = [(cx + dx) / 2, (cy + dy) / 2, 0.8];
-    L.corners = [[L.city, CITY, 0], [L.bench, BENCH, LIFT], [L.review, REVIEW, 0]].flatMap(([o, [w, d], z]) =>
-      [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [o[0] + (i * w) / 2, o[1] + (j * d) / 2, z - 0.2]))
-      .concat([[-2.95, -1.75], [-1.65, -1.75], [-1.65, -0.15], [-2.95, -0.15]].map(([x, y]) => [cx + x, cy + y, 3.2]), [[bx - 3.6, by - 2.35, 2.7], [bx + 3.6, by - 2.35, 2.7], [dx - 3.35, dy - 1, 1.7], [dx + 2, dy, 1.8]]);
-    if (narrow) L.corners.push(...[L.claimPath[2], L.leadPath[1]].flatMap(([x, y]) => [[x + 0.3, y + 0.3, -0.18], [x - 0.3, y + 0.3, -0.18], [x + 0.3, y - 0.3, -0.18]]));
+    const top = LIFT + 2.35;
+    // The outline of each area, which the camera fits to the stage.
+    const slab = ([x, y], [w, d], z) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => [z, z - 0.35].map((h) => [x + (i * w) / 2, y + (j * d) / 2, h]));
+    L.areas = [
+      slab(L.city, CITY, 0).concat([[-2.95, -1.75], [-1.65, -1.75], [-1.65, -0.15], [-2.95, -0.15]].map(([x, y]) => [cx + x, cy + y, 3.2])),
+      slab(L.bench, BENCH, LIFT).concat([L.matrix - 1.85, L.score + 1.85].map((x) => [bx + x, by - 2.42, top + 0.05])),
+      slab(L.review, REVIEW, 0).concat([[dx - 3.35, dy - 1, 1.75], [dx + 2, dy, 2.2], [dx + 3.6, dy + 1.4, 2.2]]),
+    ];
+    L.corners = L.areas.flat();
+    // How far the middle of a close view can go, well inside each area.
+    L.reach = [[L.city, CITY, 0], [L.bench, BENCH, LIFT], [L.review, REVIEW, 0]].flatMap(([[x, y], [w, d], z]) =>
+      [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([i, j]) => [x + i * w * 0.3, y + j * d * 0.3, z]));
+    // The edges labels keep clear of. Below, the front of each area. Above, the
+    // tops of the two panels and of the files.
+    const front = ([x, y], [w, d], z) => [[-1, 1], [1, 1], [1, -1]].map(([i, j]) => [x + (i * w) / 2, y + (j * d) / 2, z - 0.35]);
+    const panel = (x) => [[bx + x - 1.75, by - 2.35, top], [bx + x + 1.75, by - 2.35, top]];
+    L.edges = {
+      city: front(L.city, CITY, 0), bench: front(L.bench, BENCH, LIFT), review: front(L.review, REVIEW, 0),
+      roofs: [[-2.95, -0.15, 3.2], [-1.65, -1.75, 3.2], [0.9, -1.6, 2.1], [2.9, -1.5, 1.5], [3.8, -2.65, 0]].map(([x, y, z]) => [cx + x, cy + y, z]),
+      lane: [[outlet + 0.3, dy - 2.25, -0.2], [outlet + 0.3, by + 2.8, -0.2]],
+      panels: panel(L.matrix).concat(panel(L.score)), files: [[dx - 3.35, dy - 1.05, 1.75], [dx + 0.1, dy - 1.05, 1.05]],
+    };
+    // Each label hangs from a point on its own object. The next two values say
+    // which part of the label touches that point, then two add a gap. Last come
+    // the side it moves to, up or down, and the edges it has to clear.
+    const near = {
+      providers: [cx - 1.65, cy - 1.6, 2.7, 0, 0.5, 14, 0, -1],
+      score: L.row ? [bx + L.score - 1.4, by - 2.35, top, 0, 1, 0, -8, -1, "panels"] : [bx + 3.8, by - 2.8, top, 1, 1, 0, -8, -1, "panels"],
+      leads: [dx - 2.2, dy - 1.05, 1.75, 0, 1, 0, -8, -1, "files"],
+      features: [bx + L.matrix - 1.6, by - 2.35, top, 0, 1, 0, -8, -1, "panels"],
+      claims: [cx - 3.8, cy + 2.65, -0.35, 0, 0, 0, 8, 1, "city"],
+      bench: [bx - 3.8, by + 2.8, 0, 0, 0, 0, 8, 1, "bench"],
+      triggers: [bx + 3.8, by - 2.8, 0, L.row ? 0.8 : 1, 0, 0, 8, 1, "bench"],
+      review: [dx + 4, dy + 2, -0.35, 0.5, 0, 0, 8, 1, "review"],
+      anomaly: [bx + 3.8, by + 2.2, 0, L.row ? 0 : 0.75, 0, 0, 8, 1, "bench"],
+    };
+    L.near = near;
+    L.whole = L.row
+      ? {
+        ...near,
+        bench: [bx - 3.6, by + 2.8, 0, 0.42, 0, 0, 8, 1, "city", "bench"],
+        triggers: [bx + 3.8, by - 2.5, 0, 0.5, 0, 0, 8, 1, "bench", "review"],
+      }
+      : {
+        // Right of the city and above the bench, from the bottom up.
+        score: [bx + 3.8, by - 2.8, top, 1, 1, 0, -6, -1, "panels", "roofs"],
+        features: [bx + 3.8, by - 2.8, top, 1, 1, 0, -6, -1, "panels", "roofs"],
+        providers: [cx - 2.3, cy - 0.95, 3.2, 0.75, 1, 0, -6, -1, "roofs"],
+        // Left of the bench, under the city.
+        claims: [cx - 3.8, cy + 2.65, -0.35, 0, 0, 0, 8, 1, "city"],
+        bench: [cx - 3.8, cy + 2.65, -0.35, 0, 0, 0, 8, 1, "city"],
+        leads: [cx - 3.8, cy + 2.65, -0.35, 0, 0, 0, 8, 1, "city"],
+        // Right of the review desk, then under it.
+        triggers: [bx + 3.8, by - 2.8, 0, 1, 0, 0, 8, 1, "bench", "lane"],
+        anomaly: [bx + 3.8, by - 2.8, 0, 1, 0, 0, 8, 1, "bench", "lane"],
+        review: [cx - 3.8, cy + 2.65, -0.35, 0, 0, 0, 8, 1, "review"],
+      };
     // What each label names, as a point on the model and a size around it.
     L.names = {
       providers: [cx - 2.3, cy - 0.95, 2.2, 1.1], claims: [cx + 1, cy + 1.9, 0.3, 1.4], bench: [bx - 3.6, by + 1.6, LIFT, 0.4],
-      features: [bx + L.matrix, by - 2.35, 1.9, 1.7], score: [bx + 1.9, by - 2.35, 1.9, 1.7], triggers: [bx + 1.9, by - 1.4, 0.5, 1.2],
+      features: [bx + L.matrix, by - 2.35, 1.9, 1.7], score: [bx + L.score, by - 2.35, 1.9, 1.7], triggers: [bx + 1.9, by - 1.4, 0.5, 1.2],
       anomaly: [bx + 1.95, by + 1.05, 0.4, 1.4], leads: [dx - 2.2, dy - 1.05, 0.9, 1.4], review: [dx + 2.2, dy + 0.8, 0.9, 1.5],
     };
     return L;
   }
-
   // Everything that stands on the model at one moment.
   function scene(L, t, parts) {
     const nodes = [];
@@ -512,16 +516,16 @@
       });
     });
 
-    L.bridges.forEach((b) => {
+    L.bridges.forEach(([x0, y0, x1, y1], i) => {
       origin = [0, 0, 0];
-      const grown = seg(t - STARTS[b.step], b.from, b.to);
+      const grown = seg(t - STARTS[i + 1], 0, 0.9);
       if (!grown) return;
-      const across = b.x0 !== b.x1;
-      const w = across ? b.w * grown : b.w;
-      const d = across ? b.d : b.d * grown;
-      const x = across ? b.x0 + w / 2 : b.x0;
-      const y = across ? b.y0 : b.y0 + d / 2;
-      const marks = crossing(b.step === 2 ? leadLine : claimLine, x, y, w, d);
+      const across = Math.abs(x1 - x0) > 0.01;
+      const w = across ? (x1 - x0) * grown : 0.6;
+      const d = across ? 0.6 : Math.abs(y1 - y0) * grown;
+      const x = across ? x0 + w / 2 : x0;
+      const y = across ? y0 : y0 + (Math.sign(y1 - y0) * d) / 2;
+      const marks = crossing(i ? leadLine : claimLine, x, y, w, d);
       add({ m: box(w, d, 0.1, [250, 251, 251], { top: onPlate(marks, w, d, x, y) }), x, y, z: -0.18, plate: true });
     });
 
@@ -538,7 +542,7 @@
     join([[L.spine, L.inlet], [L.spine, 1.05], [0.45, 1.05]], 4.4);
     join([[1.95, -0.45], [1.95, -1.18]], 7.2);
     lines.push(...crossing(leadLine, bx, by, w, d));
-    const opened = seg(two, 0.2, 0.8);
+    const opened = seg(two, 0.3, 1.1);
     if (opened) plate(L.bench, BENCH, LIFT, PAPER, lines, opened);
     origin = [bx, by, LIFT];
     // Past claims are filed upright in one tray.
@@ -553,7 +557,7 @@
       [-0.51, 0.51].forEach((x) => add({ m: RECORDS[1], x: tx + x, y: ty, tall: file }));
       add({ m: RECORDS[2], x: tx, y: ty + 0.97, tall: file });
     }
-    [[L.matrix, 1.8], [1.9, 6.6]].forEach(([x, from], k) => {
+    [[L.matrix, 1.8], [L.score, 6.6]].forEach(([x, from], k) => {
       const up = seg(two, from, from + 0.9);
       if (!up) return;
       const p = k ? clamp((two - 7.3) / 3.2, 0, 1) : clamp((two - 2.6) / 2, 0, 1);
@@ -595,9 +599,9 @@
     const [dx, dy] = L.review;
     const marks = crossing(leadLine, dx, dy, ...REVIEW);
     LEADS.forEach((_, i) => {
-      if (three > 1.5 + i * 0.1) marks.push(flow([[dx + LEAD_AT[0] + i * 0.98, dy + ROW], [dx + LEAD_AT[0] + i * 0.98, dy - 1.3]]));
+      if (three > 1.5 + i * 0.1) marks.push(flow([[dx + LEAD_AT[0] + i * 0.98, dy + L.leadRow], [dx + LEAD_AT[0] + i * 0.98, dy + L.leadTick]]));
     });
-    const arrive = seg(three, 0.2, 0.9);
+    const arrive = seg(three, 0.3, 1.1);
     if (arrive) plate(L.review, REVIEW, 0.18, STONE, marks, arrive);
     origin = [dx, dy, 0];
     LEADS.forEach((m, i) => {
@@ -622,6 +626,8 @@
     return nodes;
   }
 
+  // The labels that belong to each area.
+  const GROUPED = [["providers", "claims"], ["bench", "features", "score", "triggers", "anomaly"], ["leads", "review"]];
   // When each label appears, most important first.
   const LABELS = [
     ["features", STARTS[1] + 3.2], ["score", STARTS[1] + 8], ["anomaly", STARTS[1] + 6], ["review", STARTS[2] + 4.4], ["leads", STARTS[2] + 2.2],
@@ -650,8 +656,9 @@
     let width = 1;
     let height = 1;
     let density = 1;
-    let base = null; // the narrow arrangement at its natural size, which close views keep to
-    let front = null; // the arrangement facing front
+    let near = {}; // label sizes in the close views
+    let whole = {}; // and in the last one
+    let views = []; // the camera on each area, then on the whole model
     let L = null; // the arrangement being drawn
     let blocks = []; // the corner buttons and the hint, which labels avoid
     let time = 0;
@@ -666,11 +673,13 @@
     let view = { ...home };
     let glide = null; // an eased camera move
     let settling = false;
+    let told = false; // how to move across has been shown while close
     let lastFrame = 0;
 
     const labels = {};
     film.querySelectorAll("[data-career-label]").forEach((e) => { labels[e.getAttribute("data-career-label")] = { e, w: 0, h: 0, x: 0, y: 0, side: -1, seen: false }; });
 
+    const labelSizes = () => Object.fromEntries(Object.entries(labels).map(([name, { e }]) => [name, { w: e.offsetWidth, h: e.offsetHeight }]));
     function measureLabels() {
       Object.values(labels).forEach((l) => {
         l.w = l.e.offsetWidth;
@@ -684,14 +693,76 @@
       density = Math.min(window.devicePixelRatio || 1, 3);
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
-      front = L = arrange(width, height);
-      base = L.narrow && arrange(327, 744);
+      L = arrange(width, height);
+      stage.classList.toggle("is-tall", !L.row);
+      stage.classList.remove("is-brief", "is-whole");
+      near = labelSizes();
+      stage.classList.add("is-whole");
+      whole = labelSizes();
+      stage.classList.remove("is-whole");
       measureLabels();
+      const closest = L.row ? 70 : 46;
+      views = GROUPED.map((names, i) => fitted(L.areas[i], names, false, closest)).concat(fitted(L.corners, GROUPED.flat(), true, closest));
+      L.scale = views[3].k;
+      L.at = [views[3].x, views[3].y];
+      views = views.map((v) => ({ k: v.k / L.scale, x: v.x - (L.at[0] * v.k) / L.scale, y: v.y - (L.at[1] * v.k) / L.scale }));
       const area = stage.getBoundingClientRect();
       blocks = [corner, hint].map((e) => {
         const r = e.getBoundingClientRect();
         return [r.left - area.left, r.top - area.top, r.right - area.left, r.bottom - area.top];
       });
+    }
+
+    // The largest view that holds these points and labels, with equal space
+    // above and below them.
+    const flat = ([x, y, z]) => [(x - y) * Math.SQRT1_2, (x + y) * Math.SQRT1_2 * Math.sin(TILT) - z * Math.cos(TILT)];
+    function fitted(points, names, all, closest) {
+      const spots = points.map(flat);
+      const span = (k) => {
+        const boxes = Object.values(settle(k, names, all)).concat(spots.map(([x, y]) => [x * k, y * k, x * k, y * k]));
+        return [0, 1].map((i) => [Math.min(...boxes.map((b) => b[i])), Math.max(...boxes.map((b) => b[i + 2]))]);
+      };
+      const room = [width - 6, height - (L.row ? 32 : 16)];
+      const fits = (k) => span(k).every(([a, b], i) => b - a <= room[i]);
+      let k = closest;
+      while (k > 8 && !fits(k)) k *= 0.99;
+      const [x, y] = span(k).map(([a, b], i) => ([width, height][i] - a - b) / 2);
+      // On a short, wide stage the last label stays above the corner buttons.
+      return { k, x, y: L.row && height < 460 ? y - 20 : y };
+    }
+
+    // Where the labels rest at one scale, facing front. Each clears the edges
+    // it was given, then the labels before it.
+    function settle(k, names, all) {
+      const boxes = {};
+      const ends = L.corners.map((p) => flat(p)[0] * k);
+      const [least, most] = [Math.min(...ends), Math.max(...ends)];
+      Object.entries(all ? L.whole : L.near).forEach(([name, [x, y, z, ax, ay, gx, gy, way, ...edges]]) => {
+        if (!names.includes(name)) return;
+        const { w, h } = (all ? whole : near)[name];
+        const at = flat([x, y, z]);
+        let left = at[0] * k + gx - ax * w;
+        // On a narrow stage no label reaches past the model.
+        if (all && !L.row) left = clamp(left, least, most - w);
+        let up = at[1] * k + gy - ay * h;
+        edges.forEach((edge) => {
+          const line = L.edges[edge].map((p) => flat(p).map((v) => v * k));
+          line.slice(1).forEach((b, i) => {
+            const a = line[i];
+            const [from, to] = [Math.max(left, a[0]), Math.min(left + w, b[0])];
+            if (from > to) return;
+            [from, to].forEach((q) => {
+              const v = lerp(a[1], b[1], (q - a[0]) / (b[0] - a[0] || 1)) + gy;
+              up = way > 0 ? Math.max(up, v) : Math.min(up, v - h);
+            });
+          });
+        });
+        Object.values(boxes).forEach((o) => {
+          if (left < o[2] + 6 && left + w + 6 > o[0] && up < o[3] + 5 && up + h + 5 > o[1]) up = way > 0 ? o[3] + 5 : o[1] - 5 - h;
+        });
+        boxes[name] = [left, up, left + w, up + h];
+      });
+      return boxes;
     }
 
     const stepAt = (t) => (t < STARTS[1] ? 0 : t < STARTS[2] ? 1 : 2);
@@ -705,29 +776,23 @@
     const pullBack = () => seg(time, STARTS[2] + 5.4, STARTS[2] + 7.8);
     // The film's own framing, closer on each area and wide again at the end.
     function framing() {
-      const whole = { k: 1, x: 0, y: 0 };
-      const views = L.frames.map(([x0, y0, x1, y1]) => {
-        const k = Math.min(width / (x1 - x0), height / (y1 - y0), L.narrow ? 2.4 : 1.6);
-        return { k, x: width / 2 - (k * (x0 + x1)) / 2, y: height / 2 - (k * (y0 + y1)) / 2 };
-      });
       const blend = (a, b, p) => {
         // The two views share one fixed point, so the move is a straight zoom.
         const k = a.k * Math.pow(b.k / a.k, p);
         const q = Math.abs(b.k - a.k) < 1e-6 ? p : (k - a.k) / (b.k - a.k);
         return { k, x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q) };
       };
-      let c = blend(views[0], views[1], seg(time, STARTS[1], STARTS[1] + 2));
-      c = blend(c, views[2], seg(time, STARTS[2], STARTS[2] + 1.8));
-      c = blend(c, whole, pullBack());
-      return blend(c, whole, view.whole);
+      let c = blend(views[0], views[1], seg(time, STARTS[1], STARTS[1] + 2.6));
+      c = blend(c, views[2], seg(time, STARTS[2], STARTS[2] + 2.6));
+      return blend(c, views[3], Math.max(pullBack(), view.whole));
     }
 
-    function render() {
+    // How one view puts the model on the stage.
+    function lens(view) {
       const yaw = YAW + view.yaw;
       const tilt = TILT + view.tilt;
       const turned = Math.min(1, Math.abs(Math.sin(view.yaw / 2)) * 2.4 + Math.abs(view.tilt) * 1.6);
       const cam = framing();
-      L = front.narrow && turned ? arrange(width, height, ease(turned)) : front;
 
       // Where the model sits. Turned, it is sized and centred to stay in view.
       const origin = spin([0, 0, 0], YAW, TILT);
@@ -735,7 +800,7 @@
       const reach = L.corners.map((p) => spin(p, yaw, tilt));
       const low = [0, 1].map((i) => Math.min(...reach.map((p) => p[i])));
       const high = [0, 1].map((i) => Math.max(...reach.map((p) => p[i])));
-      const margin = (L.narrow ? 8 : 40) * turned + 1;
+      const margin = (L.row ? 40 : 16) * turned + 3;
       const fit = Math.min((width - margin * 2) / (high[0] - low[0]), (height - margin * 2) / (high[1] - low[1]));
       const size = Math.min(lerp(L.scale, L.scale * 1.05, ease(turned)), fit);
       const middle = [width / 2 - ((low[0] + high[0]) / 2) * size, height / 2 - ((low[1] + high[1]) / 2) * size];
@@ -753,6 +818,17 @@
         const y = p[1] - L.pivot[1];
         return [shift[0] + (x * cy - y * sy) * scale, shift[1] + ((x * sy + y * cy) * st - (p[2] - L.pivot[2]) * ct) * scale];
       };
+      // The point on the ground that is drawn at one place on the stage.
+      const ground = (at) => {
+        const a = (at[0] - shift[0]) / scale;
+        const b = ((at[1] - shift[1]) / scale - L.pivot[2] * ct) / st;
+        return [L.pivot[0] + a * cy + b * sy, L.pivot[1] - a * sy + b * cy, 0];
+      };
+      return { turned, k, scale, cy, sy, ct, st, project, ground };
+    }
+
+    function render() {
+      const { turned, k, scale, cy, sy, ct, st, project } = lens(view);
       const pen = clamp(scale / 52, 0.45, 1.8);
       const towards = [sy * ct, cy * ct, st];
 
@@ -947,15 +1023,25 @@
         };
       }
       // Small and turned, there is room for names only.
-      const brief = front.narrow && turned > 0.35 && view.zoom < 1.5;
+      const brief = !L.row && turned > 0.35 && view.zoom < 1.5;
       if (brief !== stage.classList.contains("is-brief")) {
         stage.classList.toggle("is-brief", brief);
         measureLabels();
       }
+      // The last view names everything, in smaller type and slimmer columns.
+      const pulled = Math.max(pullBack(), view.whole);
+      const all = pulled > 0.4;
+      if (all !== stage.classList.contains("is-whole")) {
+        stage.classList.toggle("is-whole", all);
+        measureLabels();
+      }
+      const inView = all ? GROUPED.flat() : GROUPED[stepAt(time)];
+      const rests = settle(scale, GROUPED.flat().filter((n) => all || inView.includes(n) || (GROUPED[stepAt(time) - 1] || []).includes(n)), all);
+      const zero = project([0, 0, 0]);
       const hinting = hint.classList.contains("is-shown");
       const blocksUsed = hinting ? 2 : 1;
       const placed = blocks.slice(0, blocksUsed);
-      const underHint = (box) => hinting && box[0] < blocks[1][2] && box[1] < blocks[1][3] && box[3] > blocks[1][1];
+      const underButtons = (box) => blocks.slice(0, blocksUsed).some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
       const meets = (box) => placed.some((b) => box[0] < b[2] + 3 && b[0] < box[2] + 3 && box[1] < b[3] + 1 && b[1] < box[3] + 1);
       const inside = (box) => box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height;
       const spots = Object.entries(L.names).map(([name, [x, y, z]]) => [name, project([x, y, z])]);
@@ -963,38 +1049,20 @@
         const l = labels[name];
         const [x, y, z, reach] = L.names[name];
         const q = project([x, y, z]);
-        let opacity = seg(time, from, from + 0.6);
-        // The set place, as an offset from the object that grows with the zoom.
-        // The bench is named below itself in step 2, where its side is cut off.
-        let set = front.place[name];
-        if (name === "bench" && front.place.close) {
-          const p = seg(time, STARTS[2], STARTS[2] + 1.8);
-          if (p < 0.5) set = front.place.close;
-          opacity *= Math.abs(2 * p - 1);
-        }
-        const offset = (A, at) => {
-          const [hx, hy, hz] = A.names[name];
-          const zoom = (k * front.scale) / A.scale;
-          return [
-            (at[0] + (at[2] ? -l.w : l.w) / 2 - (hx - hy) * Math.SQRT1_2 * A.scale - A.at[0]) * zoom,
-            (at[1] + l.h / 2 - ((hx + hy) * Math.SQRT1_2 * Math.sin(TILT) - hz * Math.cos(TILT)) * A.scale - A.at[1]) * zoom,
-          ];
-        };
-        let [dx, dy] = offset(front, set);
-        if (base) [dx, dy] = mix(offset(base, base.place[name]), [dx, dy], Math.max(pullBack(), view.whole));
+        // Up close, only the area in view is named. The last view names it all.
+        const group = GROUPED.findIndex((g) => g.includes(name));
+        const passed = group < 2 ? seg(time, STARTS[group + 1], STARTS[group + 1] + 0.6) : 0;
+        const shown = Math.max((1 - passed) * (1 - seg(pulled, 0, 0.35)), seg(pulled, 0.6, 1));
+        const opacity = seg(time, from, from + 0.6) * shown;
+        const rest = rests[name];
+        const dx = rest ? zero[0] + (rest[0] + rest[2]) / 2 - q[0] : 0;
+        const dy = rest ? zero[1] + (rest[1] + rest[3]) / 2 - q[1] : 0;
         const boxAt = (ox, oy) => [q[0] + ox - l.w / 2, q[1] + oy - l.h / 2, q[0] + ox + l.w / 2, q[1] + oy + l.h / 2];
         let best = null;
         if (!filled) {
-          // While the camera moves, a label at the edge waits there.
           const b = boxAt(dx, dy);
           const nudge = b[0] < 0 ? -b[0] : Math.min(0, width - 0.5 - b[2]);
-          let lift = b[3] - height < 20 ? Math.min(0, height - b[3]) : 0;
-          // Labels already placed keep their spot, and a neighbour moves clear.
-          placed.slice(blocksUsed).forEach((o) => {
-            if (b[0] + nudge > o[2] || b[2] + nudge < o[0] || b[1] + lift >= o[3] || b[3] + lift <= o[1]) return;
-            lift += b[1] + b[3] < o[1] + o[3] ? o[1] - b[3] - lift : o[3] - b[1] - lift;
-          });
-          if (b[1] + lift >= 0 && b[3] + lift <= height && Math.abs(nudge) < (base ? 90 : 14) && !underHint(b)) best = [dx + nudge, dy + lift, -1];
+          if (rest && b[1] >= 0 && b[3] <= height && Math.abs(nudge) < 24 && !underButtons(b)) best = [dx + nudge, dy, -1];
         } else if (q[0] > 0 && q[0] < width && q[1] > 0 && q[1] < height) {
           let least = Infinity;
           times(81, (n) => {
@@ -1133,10 +1201,28 @@
     controls.addEventListener("mouseleave", () => { hovering = false; wake(); });
 
     // ---- Interactive mode, entered with the cube ----
+    // Close up, a turn goes around whatever is in the middle of the stage, not
+    // around the whole model. Any part of the model can be brought to the
+    // middle, and the model never leaves the stage.
+    function hold(to, change) {
+      const middle = [width / 2, height / 2];
+      const now = target();
+      const loose = clamp((now.zoom - 1) * 2.5 + Math.hypot(now.panX, now.panY) / 80, 0, 1);
+      if (loose && (change.yaw !== undefined || change.tilt !== undefined)) {
+        const at = lens(to).project(lens(now).ground(middle));
+        to.panX += (middle[0] - at[0]) * loose;
+        to.panY += (middle[1] - at[1]) * loose;
+      }
+      const { project } = lens(to);
+      const at = nearest(outline(L.reach.map(project).concat([[middle[0] + to.panX, middle[1] + to.panY]])), middle);
+      to.panX += middle[0] - at[0];
+      to.panY += middle[1] - at[1];
+    }
     function look(change, seconds) {
       const from = Object.assign({}, view);
       const to = Object.assign({}, glide ? glide.to : view, change);
       to.tilt = clamp(to.tilt, -0.35, 0.75);
+      if (live) hold(to, change);
       if (reduceMotion || !seconds) {
         glide = null;
         view = to;
@@ -1151,6 +1237,13 @@
       const base = target();
       const zoom = clamp(base.zoom * factor, 0.6, 5);
       const f = zoom / base.zoom;
+      // Said once more when it becomes useful.
+      stage.classList.toggle("is-near", zoom > 1.15);
+      if (zoom > 1.4 && !told) {
+        told = true;
+        hint.classList.add("is-shown");
+        setTimeout(gesture, 4500);
+      }
       look({ zoom: zoom, panX: (x - width / 2) * (1 - f) + base.panX * f, panY: (y - height / 2) * (1 - f) + base.panY * f }, seconds);
     }
     function setLive(on) {
@@ -1163,7 +1256,8 @@
       resetButton.hidden = !on;
       hint.classList.toggle("is-shown", on);
       pointers = {};
-      stage.classList.remove("is-held");
+      told = false;
+      stage.classList.remove("is-held", "is-near");
       layout();
       if (on) {
         autoplayed = true;
@@ -1203,6 +1297,7 @@
       e.preventDefault();
     });
 
+    stage.addEventListener("mousedown", (e) => { if (live) e.preventDefault(); });
     stage.addEventListener("pointerdown", (e) => {
       if (!live) return;
       halt();
@@ -1242,14 +1337,16 @@
     stage.addEventListener("touchmove", (e) => {
       if (live && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
-    // The wheel zooms, and at either limit it scrolls the page again.
+    // The wheel zooms, and at either limit it scrolls the page again. With Shift
+    // it moves sideways.
     stage.addEventListener("wheel", (e) => {
       if (!live) return;
       const zoom = target().zoom;
-      if (!e.ctrlKey && ((e.deltaY > 0 && zoom <= 0.6) || (e.deltaY < 0 && zoom >= 5))) return;
+      if (!e.ctrlKey && !e.shiftKey && ((e.deltaY > 0 && zoom <= 0.6) || (e.deltaY < 0 && zoom >= 5))) return;
       e.preventDefault();
       halt();
-      gesture();
+      if (e.shiftKey) return look({ panX: view.panX - (e.deltaX || e.deltaY), panY: view.panY }, 0);
+      if (!told) gesture();
       const area = stage.getBoundingClientRect();
       zoomBy(Math.exp(-clamp(e.deltaY, -60, 60) * (e.ctrlKey ? 0.008 : 0.003)), e.clientX - area.left, e.clientY - area.top, 0);
     }, { passive: false });

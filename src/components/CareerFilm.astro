@@ -1,4 +1,5 @@
 ---
+import FilmCaption from "./FilmCaption.astro";
 import { withBase } from "../lib/url";
 import type { CareerFilm } from "../lib/types";
 
@@ -31,8 +32,8 @@ const last = film.stages[film.stages.length - 1];
       </div>
     </div>
     <p class="case-hint" data-career-hint aria-hidden="true">
-      <span class="for-mouse">Drag to turn. Scroll to zoom.</span>
-      <span class="for-touch">Drag to turn. Pinch to zoom.</span>
+      <span class="for-mouse">Drag to turn. Scroll to zoom. Shift and drag to move.</span>
+      <span class="for-touch">Drag to turn. Pinch to zoom. Two fingers to move.</span>
     </p>
     <div class="case-corner" data-career-corner role="group" aria-label="Camera">
       <button type="button" data-career-reset aria-label="Put the drawing back" title="Put the drawing back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
@@ -40,9 +41,11 @@ const last = film.stages[film.stages.length - 1];
     </div>
   </div>
 
-  <p class="case-caption" aria-live="polite">
-    <strong data-career-name>{last.name}.</strong> <span data-career-text>{last.caption}</span>
-  </p>
+  <FilmCaption steps={film.stages.map((stage) => ({ label: `${stage.name}.`, text: stage.caption }))}>
+    <p class="walkthrough-caption" aria-live="polite">
+      <strong data-career-name>{last.name}.</strong> <span data-career-text>{last.caption}</span>
+    </p>
+  </FilmCaption>
 
   <div class="case-controls" data-career-controls>
     <button type="button" class="case-toggle" data-career-toggle data-state="play" aria-label="Play">
@@ -86,7 +89,6 @@ const last = film.stages[film.stages.length - 1];
 
   .case-kicker,
   .case-position,
-  .case-caption,
   figcaption {
     color: var(--color-muted);
   }
@@ -102,7 +104,7 @@ const last = film.stages[film.stages.length - 1];
      scrolls the page. */
   .case-stage {
     position: relative;
-    aspect-ratio: 648 / 660;
+    height: clamp(490px, 56cqi, 550px);
     width: 100%;
     overflow: hidden;
   }
@@ -112,6 +114,11 @@ const last = film.stages[film.stages.length - 1];
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
+  }
+
+  /* Close up, one finger turns the drawing in every direction. */
+  .case-stage.is-near {
+    touch-action: none;
   }
 
   .case-stage.is-held {
@@ -155,26 +162,24 @@ const last = film.stages[film.stages.length - 1];
   }
 
   .at-leads {
-    max-width: 6.8em;
-  }
-
-  .at-triggers {
-    max-width: 6.8em;
+    max-width: 10.5em;
   }
 
   .at-review strong {
     max-width: 13em;
   }
 
-  .narrow {
-    display: none;
+  /* A little air sets the result apart from the technique above it. */
+  .case-label strong:not(:first-child) {
+    margin-top: 0.25em;
   }
 
-  .at-bench,
-  .at-score,
-  .at-triggers,
-  .at-leads {
-    text-align: right;
+  .case-stage.is-whole .case-label {
+    font-size: clamp(0.75rem, 1.55cqi, 0.85rem);
+  }
+
+  .narrow {
+    display: none;
   }
 
   .case-hint {
@@ -186,6 +191,7 @@ const last = film.stages[film.stages.length - 1];
     font-size: var(--text-small);
     line-height: 1.35;
     color: var(--color-muted);
+    text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
     opacity: 0;
     transition: opacity 0.3s;
     pointer-events: none;
@@ -245,21 +251,11 @@ const last = film.stages[film.stages.length - 1];
     fill: currentColor;
   }
 
-  /* Room for the longest step, so the controls stay put. */
-  .case-caption {
-    min-height: 3.1em;
-    margin: 1.25rem 0 0;
-  }
-
-  .case-caption strong {
-    color: var(--color-text);
-  }
-
   .case-controls {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin-top: 1.5rem;
+    margin-top: var(--player-gap);
   }
 
   .case-toggle {
@@ -325,7 +321,7 @@ const last = film.stages[film.stages.length - 1];
   }
 
   figcaption {
-    margin-top: 0.5rem;
+    margin-top: var(--player-gap);
   }
 
   .figure-number {
@@ -333,67 +329,45 @@ const last = film.stages[film.stages.length - 1];
     color: var(--color-text);
   }
 
-  @container (max-width: 420px) {
-    .case-caption {
-      min-height: 4.65em;
-    }
-  }
-
-  @container (max-width: 300px) {
-    .case-caption {
-      min-height: 6.2em;
-    }
-  }
-
-  /* A narrow stage stacks the three areas, so it is tall and its labels wrap.
-     career-film.js changes its arrangement at the same width. */
-  @container (max-width: 599.98px) {
+  /* A narrow stage is tall, and career-film.js then steps the three areas down
+     it. A phone on its side keeps the row. */
+  @container (max-width: 679.98px) {
     .case-stage {
-      aspect-ratio: auto;
-      height: max(590px, 135cqi);
-    }
-
-    .case-label {
-      font-size: clamp(0.75rem, 3.82cqi, 0.85rem);
-      line-height: 1.28;
-    }
-
-    .at-providers,
-    .at-features {
-      text-align: right;
-    }
-
-    .at-bench {
-      max-width: 9em;
-    }
-
-    .at-bench .wide,
-    .is-brief .case-label:has(b) :not(b) {
-      display: none;
-    }
-
-    .case-stage:not(.is-brief) .narrow {
-      display: inline;
-    }
-
-    /* The shorter line goes last, clear of the panel below. */
-    .at-score span:first-of-type {
-      order: 1;
-    }
-
-    .at-review b {
-      max-width: 8em;
-    }
-
-    .at-bench,
-    .at-leads {
-      text-align: left;
+      height: clamp(540px, 145cqi, 660px);
     }
   }
 
-  @container (max-width: 279.98px) {
-    .case-label {
-      line-height: 1.2;
+  @media (max-height: 500px) {
+    @container (min-width: 620px) {
+      .case-stage {
+        height: clamp(350px, 54cqi, 450px);
+      }
     }
+  }
+
+  .is-tall .case-label {
+    font-size: clamp(0.75rem, 3.82cqi, 0.85rem);
+    line-height: 1.28;
+  }
+
+  .is-tall .at-bench .wide,
+  .is-brief .case-label:has(b) :not(b) {
+    display: none;
+  }
+
+  .is-tall:not(.is-brief) .narrow {
+    display: inline;
+  }
+
+  .is-tall.is-whole .at-providers {
+    max-width: 6em;
+  }
+
+  .is-tall.is-whole .at-bench {
+    max-width: 9em;
+  }
+
+  .is-tall.is-whole .at-review strong {
+    max-width: 14em;
   }
 </style>

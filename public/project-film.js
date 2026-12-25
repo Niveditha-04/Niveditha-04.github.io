@@ -308,7 +308,7 @@
       });
       if (lift) instantSet(lift, function () {
         lift.classList.remove("is-visible");
-        lift.setAttribute("x", "200");
+        lift.setAttribute("x", film.classList.contains("is-narrow") ? "252" : "200");
         lift.setAttribute("y", "50");
         lift.setAttribute("width", "100");
         lift.setAttribute("height", "19.4");

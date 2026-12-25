@@ -1,0 +1,125 @@
+/* Film player, shared by every film on the site. The text sits right above the
+   play bar and the closing lines open below it, so no step leaves a gap. */
+
+/* One cell holds the text of the current step and an unseen copy of every
+   step. The longest one sets the height, so the play bar never moves, and
+   shorter ones rest on the bottom edge, next to the bar. */
+.film-caption {
+  display: grid;
+  align-items: end;
+  margin-top: 1rem;
+}
+
+.film-caption > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.film-caption-size {
+  visibility: hidden;
+}
+
+.film-narration {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.walkthrough-caption {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.walkthrough-caption strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.walkthrough-tag {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
+  border: 1px solid var(--color-text);
+  border-radius: 999px;
+  transition: opacity 0.35s ease-out;
+}
+
+.walkthrough-tag:not(.is-shown) {
+  opacity: 0;
+}
+
+.walkthrough-note {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+}
+
+.walkthrough-tag[hidden],
+.walkthrough-note[hidden] {
+  display: none;
+}
+
+.walkthrough-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: var(--player-gap);
+}
+
+/* Closing lines, shown once the last step reaches them. */
+.film-outcome {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.5s ease-out;
+}
+
+.film-outcome:not(:has(.is-revealed:not([hidden]))) {
+  grid-template-rows: 0fr;
+}
+
+.film-outcome > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.walkthrough-takeaway,
+.walkthrough-result {
+  margin: 0.4rem 0 0;
+  color: var(--color-muted);
+  transition: opacity 0.5s ease-out;
+}
+
+.walkthrough-takeaway,
+.walkthrough-result strong {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.walkthrough-takeaway:not(.is-revealed),
+.walkthrough-result:not(.is-revealed) {
+  opacity: 0;
+}
+
+/* Text that opens after other text starts with a little air. */
+.film-outcome .walkthrough-caption {
+  padding-top: 0.6rem;
+}
+
+.film-untyped {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walkthrough-tag,
+  .walkthrough-takeaway,
+  .walkthrough-result {
+    opacity: 1 !important;
+  }
+
+  .film-outcome {
+    grid-template-rows: 1fr !important;
+  }
+}

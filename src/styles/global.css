@@ -2,6 +2,7 @@
 @import "@fontsource/geist-sans/500.css";
 @import "@fontsource/geist-sans/700.css";
 @import "./tokens.css";
+@import "./film-player.css";
 
 * {
   box-sizing: border-box;
@@ -23,6 +24,7 @@ body {
   line-height: var(--leading-body);
   background: var(--color-bg);
   color: var(--color-text);
+  overflow-wrap: break-word;
   transition: background-color var(--transition-fast), color var(--transition-fast);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -41,6 +43,10 @@ h4 {
   letter-spacing: -0.01em;
   line-height: 1.2;
   color: var(--color-text);
+}
+
+h1 {
+  font-size: clamp(1.625rem, 1.35rem + 1.2vw, 2rem);
 }
 
 /* Default: underlined, so a link in running text has a non-color cue.
@@ -187,6 +193,35 @@ img {
   .split-row.hero-row {
     gap: 0.6rem;
   }
+
+  /* Stacked, the row gap alone separates a heading from what follows it. */
+  .split-row > *:last-child:not(:first-child) {
+    padding-top: 0;
+  }
+
+  .split-row > *:last-child > :is(.line-list, .filter-chips-plain):first-child {
+    margin-top: 0;
+  }
+}
+
+/* Role, Where and When on a work page. Role and Where share a row at every
+   width, a long role wraps inside its own column, and When sits below. */
+.job-facts {
+  grid-template-columns: fit-content(62%) minmax(min-content, 1fr);
+  gap: 0.9rem clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.job-facts dt,
+.job-facts dd {
+  line-height: 1.4;
+}
+
+.job-facts dd {
+  text-wrap: balance;
+}
+
+.job-facts > :nth-child(3) {
+  grid-column: 1 / -1;
 }
 
 .compact-list {
@@ -486,7 +521,7 @@ img {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 0.75rem;
-  margin: 1.75rem 0 0;
+  margin: 1.75rem 0;
 }
 
 .chip-plain {

@@ -358,5 +358,39 @@
     }
   }
 
+  // Below 480px a drawing takes its second set of positions, written on each
+  // part as data-narrow="attribute=value|attribute=value".
+  function refit(film) {
+    var parts = Array.prototype.map.call(film.querySelectorAll("[data-narrow]"), function (el) {
+      return {
+        el: el,
+        values: el.getAttribute("data-narrow").split("|").map(function (pair) {
+          var at = pair.indexOf("=");
+          var name = pair.slice(0, at);
+          return { name: name, narrow: pair.slice(at + 1), wide: el.getAttribute(name) };
+        }),
+      };
+    });
+    var narrow = false;
+    function check() {
+      if (narrow === film.clientWidth < 480) return;
+      narrow = !narrow;
+      film.classList.add("film-no-transition");
+      film.classList.toggle("is-narrow", narrow);
+      parts.forEach(function (part) {
+        part.values.forEach(function (v) {
+          var value = narrow ? v.narrow : v.wide;
+          if (value === null) part.el.removeAttribute(v.name);
+          else part.el.setAttribute(v.name, value);
+        });
+      });
+      void film.getBoundingClientRect();
+      film.classList.remove("film-no-transition");
+    }
+    check();
+    new ResizeObserver(check).observe(film);
+  }
+  document.querySelectorAll("[data-film], [data-hybrid-film], [data-compression-film]").forEach(refit);
+
   window.FilmEngine = { create: create };
 })();

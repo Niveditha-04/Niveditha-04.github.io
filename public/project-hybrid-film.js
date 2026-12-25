@@ -10,7 +10,6 @@
     var ticks = Array.prototype.slice.call(film.querySelectorAll("[data-hybrid-tick]"));
     var toggle = film.querySelector("[data-hybrid-toggle]");
     var controls = film.querySelector(".walkthrough-controls");
-    var captionEl = film.querySelector("[data-hybrid-caption]");
     var captionLabel = film.querySelector("[data-hybrid-caption-label]");
     var captionText = film.querySelector("[data-hybrid-caption-text]");
     var position = film.querySelector("[data-hybrid-position]");
@@ -181,16 +180,13 @@
       // Part 5: Research conclusion, with the result statement revealed alongside it
       {
         settled: function () {
-          cls(captionEl, "is-conclusion", true);
           cls(resultEl, "is-revealed", true);
         },
         pending: function () {
-          cls(captionEl, "is-conclusion", false);
           cls(resultEl, "is-revealed", false);
         },
         reveal: function (scheduler) {
           scheduler.addStep(100, function () {
-            cls(captionEl, "is-conclusion", true);
             cls(resultEl, "is-revealed", true);
           });
           scheduler.setTotalDuration(100 + 500 + READING_PAUSE);

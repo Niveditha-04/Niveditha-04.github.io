@@ -15,7 +15,6 @@
     var ticks = Array.prototype.slice.call(film.querySelectorAll("[data-compression-tick]"));
     var toggle = film.querySelector("[data-compression-toggle]");
     var controls = film.querySelector(".walkthrough-controls");
-    var captionEl = film.querySelector("[data-compression-caption]");
     var captionLabel = film.querySelector("[data-compression-caption-label]");
     var captionText = film.querySelector("[data-compression-caption-text]");
     var position = film.querySelector("[data-compression-position]");
@@ -78,6 +77,14 @@
     var RESULT_REST_TEXT = resultText ? resultText.textContent : "";
     var CONCLUSION_TEXT = captionLabel.textContent || "";
 
+    // The rest of the sentence keeps its place unseen, so typing never reflows.
+    function type(el, text, len) {
+      var rest = document.createElement("span");
+      rest.className = "film-untyped";
+      rest.textContent = text.slice(len);
+      el.replaceChildren(text.slice(0, len), rest);
+    }
+
     // Adds one scheduler step per character so a pause mid-sentence freezes
     // on the exact character typed, and resume continues from there (never
     // restarting or skipping). Returns the delay offset of the last step.
@@ -92,7 +99,7 @@
       for (var i = 1; i <= text.length; i++) {
         (function (len) {
           scheduler.addStep(startDelay + (len - 1) * charMs, function () {
-            el.textContent = text.slice(0, len);
+            type(el, text, len);
           });
         })(i);
       }
@@ -204,12 +211,12 @@
         settled: function () {
           clsAll(compressedCells, "is-revealed", true);
           cls(compressedRow, "is-highlighted", true);
-          cls(noteEl, "is-shown", true);
+          cls(noteEl, "is-revealed", true);
         },
         pending: function () {
           clsAll(compressedCells, "is-revealed", false);
           cls(compressedRow, "is-highlighted", false);
-          cls(noteEl, "is-shown", false);
+          cls(noteEl, "is-revealed", false);
         },
         reveal: function (scheduler) {
           scheduler.addStep(50, function () {
@@ -223,7 +230,7 @@
           });
           scheduler.addStep(1000, function () {
             cls(compressedRow, "is-highlighted", true);
-            cls(noteEl, "is-shown", true);
+            cls(noteEl, "is-revealed", true);
           });
           var cellsDone = 650 + 300;
           var highlightDone = 1000 + 500;
@@ -235,7 +242,6 @@
       // then both sentences type in character by character.
       {
         settled: function () {
-          cls(captionEl, "is-conclusion", true);
           captionLabel.textContent = CONCLUSION_TEXT;
           captionText.textContent = "";
           cls(resultEl, "is-revealed", true);
@@ -243,7 +249,6 @@
           if (resultText) resultText.textContent = RESULT_REST_TEXT;
         },
         pending: function () {
-          cls(captionEl, "is-conclusion", false);
           captionLabel.textContent = "";
           captionText.textContent = "";
           cls(resultEl, "is-revealed", false);
@@ -253,7 +258,9 @@
         reveal: function (scheduler) {
           var PAUSE_BETWEEN = 250;
           scheduler.addStep(0, function () {
-            cls(captionEl, "is-conclusion", true);
+            type(captionLabel, CONCLUSION_TEXT, 0);
+            if (resultLabel) type(resultLabel, RESULT_LABEL_TEXT, 0);
+            if (resultText) type(resultText, RESULT_REST_TEXT, 0);
             cls(resultEl, "is-revealed", true);
           });
           var afterConclusion = addTypingSteps(scheduler, 150, captionLabel, CONCLUSION_TEXT, CHAR_MS);

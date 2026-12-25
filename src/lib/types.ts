@@ -225,8 +225,10 @@ export interface CareerDetail {
   heading: string; // page title, with **bold** markup
   intro: string;
   role: string;
+  where?: string; // replaces the longer location from experience.json
   coverId: string; // a coverLibrary.json id, e.g. "02"
   sections: CareerSection[];
+  note?: string; // small print above the footer
   film?: CareerFilm | null;
 }
 

@@ -1,4 +1,5 @@
 ---
+import FilmCaption from "../../components/FilmCaption.astro";
 import { createHash } from "node:crypto";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Arrow from "../../components/Arrow.astro";
@@ -117,6 +118,7 @@ const compCompressedHiddenY = compKeptIdx.map((i) => compBaselineHiddenY[i]);
 const compOutputY = [96, 128, 160, 192].map((y) => y + compYShift);
 const compBaselineX = { input: 35, hidden: 139, output: 243 };
 const compCompressedX = { input: 377, hidden: 481, output: 585 };
+const compNarrowX = { input: 15, hidden: 73, output: 131, shift: 198 }; // on a phone
 
 type CompLine = { x1: number; y1: number; y2: number; hiddenIdx: number };
 const compBaselineInputLines: CompLine[] = compBaselineHiddenY.flatMap((hy, hIdx) =>
@@ -533,7 +535,7 @@ const expPhases = experiment
           </div>
 
           <div class="hybrid-canvas" data-hybrid-canvas>
-            <svg class="hybrid-svg" data-hybrid-svg viewBox="0 0 480 180" role="img" aria-label={`A diagram. Customer SAVEA filed ticket ${hybrid.savea.ticketId}, which references order ${hybrid.savea.orderId}. ${hybrid.savea.excerpt} Graph and ticket evidence combine to answer, ${hybrid.savea.answer} Flat text retrieval alone finds evidence for ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions, the graph alone finds ${hybrid.counts.graphAlone}, and hybrid retrieval finds all ${hybrid.counts.hybrid}.`}>
+            <svg class="hybrid-svg" data-hybrid-svg data-narrow="viewBox=0 0 344 232" viewBox="0 0 480 180" role="img" aria-label={`A diagram. Customer SAVEA filed ticket ${hybrid.savea.ticketId}, which references order ${hybrid.savea.orderId}. ${hybrid.savea.excerpt} Graph and ticket evidence combine to answer, ${hybrid.savea.answer} Flat text retrieval alone finds evidence for ${hybrid.counts.flatRag} of ${hybrid.counts.total} questions, the graph alone finds ${hybrid.counts.graphAlone}, and hybrid retrieval finds all ${hybrid.counts.hybrid}.`}>
               <defs>
                 <marker id="hybrid-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path class="hybrid-arrowhead-fill" d="M0,0L10,5L0,10Z" />
@@ -543,53 +545,53 @@ const expPhases = experiment
                 </marker>
               </defs>
 
-              <text class="hybrid-heading" x="0" y="10">Graph (structured)</text>
-              <text class="hybrid-heading" x="326" y="10">Tickets (unstructured)</text>
+              <text class="hybrid-heading" data-narrow="y=12" x="0" y="10">Graph (structured)</text>
+              <text class="hybrid-heading" data-narrow="x=344|y=12|text-anchor=end" x="326" y="10">Tickets (unstructured)</text>
 
-              <path class="hybrid-link-base" data-link="filed" d="M76,46 L110,46" marker-end="url(#hybrid-arrowhead)" />
-              <text class="hybrid-link-label" x="93" y="38">FILED</text>
+              <path class="hybrid-link-base" data-link="filed" data-narrow="d=M61,62 L82,62" d="M76,46 L110,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" data-narrow="x=71|y=33" x="93" y="38">FILED</text>
 
-              <path class="hybrid-link-base" data-link="references" d="M176,46 L246,46" marker-end="url(#hybrid-arrowhead)" />
-              <text class="hybrid-link-label" x="211" y="38">REFERENCES</text>
+              <path class="hybrid-link-base" data-link="references" data-narrow="d=M145,62 L167,62" d="M176,46 L246,46" marker-end="url(#hybrid-arrowhead)" />
+              <text class="hybrid-link-label" data-narrow="x=156|y=33" x="211" y="38">REFERENCES</text>
 
               <g class="hybrid-node" data-node="customer">
-                <rect class="hybrid-node-rect" x="0" y="26" width="76" height="40" rx="0" />
-                <text class="hybrid-node-text" x="38" y="42">Customer</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" x="38" y="56">SAVEA</text>
+                <rect class="hybrid-node-rect" data-narrow="x=0|y=40|width=61|height=44" x="0" y="26" width="76" height="40" rx="0" />
+                <text class="hybrid-node-text" data-narrow="x=30.5|y=58" x="38" y="42">Customer</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=30.5|y=75" x="38" y="56">SAVEA</text>
               </g>
               <g class="hybrid-node" data-node="ticket">
-                <rect class="hybrid-node-rect" x="110" y="26" width="66" height="40" rx="0" />
-                <text class="hybrid-node-text" x="143" y="42">Ticket</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" x="143" y="56">{hybrid.savea.ticketId}</text>
+                <rect class="hybrid-node-rect" data-narrow="x=82|y=40|width=63|height=44" x="110" y="26" width="66" height="40" rx="0" />
+                <text class="hybrid-node-text" data-narrow="x=113.5|y=58" x="143" y="42">Ticket</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=113.5|y=75" x="143" y="56">{hybrid.savea.ticketId}</text>
               </g>
               <g class="hybrid-node" data-node="order">
-                <rect class="hybrid-node-rect" x="246" y="26" width="60" height="40" rx="0" />
-                <text class="hybrid-node-text" x="276" y="42">Order</text>
-                <text class="hybrid-node-text hybrid-node-text-strong" x="276" y="56">{hybrid.savea.orderId}</text>
+                <rect class="hybrid-node-rect" data-narrow="x=167|y=40|width=44|height=44" x="246" y="26" width="60" height="40" rx="0" />
+                <text class="hybrid-node-text" data-narrow="x=189|y=58" x="276" y="42">Order</text>
+                <text class="hybrid-node-text hybrid-node-text-strong" data-narrow="x=189|y=75" x="276" y="56">{hybrid.savea.orderId}</text>
               </g>
 
               <g class="hybrid-ticket-row" data-ticket-row="match">
-                <rect class="hybrid-ticket-rect" x="326" y="26" width="154" height="26" rx="0" />
-                <rect class="hybrid-ticket-highlight is-shown" data-ticket-highlight="match" x="326" y="26" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" x="334" y="42"><tspan class="hybrid-ticket-id">{hybrid.savea.ticketId}</tspan><tspan> · {hybrid.savea.text}</tspan></text>
+                <rect class="hybrid-ticket-rect" data-narrow="x=232|y=40|width=112|height=38" x="326" y="26" width="154" height="26" rx="0" />
+                <rect class="hybrid-ticket-highlight is-shown" data-ticket-highlight="match" data-narrow="x=232|y=40|width=112|height=38" x="326" y="26" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" data-narrow="x=239|y=56" x="334" y="42"><tspan class="hybrid-ticket-id">{hybrid.savea.ticketId}</tspan><tspan class="hybrid-dot"> · </tspan><tspan data-narrow="x=239|dy=15">{hybrid.savea.text}</tspan></text>
               </g>
               <g class="hybrid-ticket-row" data-ticket-row="other">
-                <rect class="hybrid-ticket-rect" x="326" y="56" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" x="334" y="72"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[0].id}</tspan><tspan> · {hybrid.ticketSamples[0].text}</tspan></text>
+                <rect class="hybrid-ticket-rect" data-narrow="x=232|y=84|width=112|height=38" x="326" y="56" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" data-narrow="x=239|y=100" x="334" y="72"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[0].id}</tspan><tspan class="hybrid-dot"> · </tspan><tspan data-narrow="x=239|dy=15">{hybrid.ticketSamples[0].text}</tspan></text>
               </g>
               <g class="hybrid-ticket-row" data-ticket-row="other">
-                <rect class="hybrid-ticket-rect" x="326" y="86" width="154" height="26" rx="0" />
-                <text class="hybrid-ticket-text" x="334" y="102"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[1].id}</tspan><tspan> · {hybrid.ticketSamples[1].text}</tspan></text>
+                <rect class="hybrid-ticket-rect" data-narrow="x=232|y=128|width=112|height=38" x="326" y="86" width="154" height="26" rx="0" />
+                <text class="hybrid-ticket-text" data-narrow="x=239|y=144" x="334" y="102"><tspan class="hybrid-ticket-id">{hybrid.ticketSamples[1].id}</tspan><tspan class="hybrid-dot"> · </tspan><tspan data-narrow="x=239|dy=15">{hybrid.ticketSamples[1].text}</tspan></text>
               </g>
 
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-left" d="M143,66 L143,130 L278,130" />
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-right" d="M403,112 L403,130 L278,130" />
-              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="answer" d="M278,130 L278,142" marker-end="url(#hybrid-arrowhead-answer)" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-left" data-narrow="d=M113.5,84 V186 H172|pathLength=199" d="M143,66 L143,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="merge-right" data-narrow="d=M290,166 V186 H172|pathLength=143" d="M403,112 L403,130 L278,130" />
+              <path class="hybrid-link-base hybrid-link-draw is-drawn" data-link="answer" data-narrow="d=M172,186 V199|pathLength=12" d="M278,130 L278,142" marker-end="url(#hybrid-arrowhead-answer)" />
 
               <g class="hybrid-answer is-shown" data-answer>
-                <rect class="hybrid-answer-rect" x="203" y="142" width="150" height="28" rx="0" />
-                <rect class="hybrid-answer-highlight" x="203" y="142" width="150" height="28" rx="0" />
-                <text class="hybrid-answer-text" x="278" y="160">{hybrid.savea.answer}</text>
+                <rect class="hybrid-answer-rect" data-narrow="x=97|y=200|height=31" x="203" y="142" width="150" height="28" rx="0" />
+                <rect class="hybrid-answer-highlight" data-narrow="x=97|y=200|height=31" x="203" y="142" width="150" height="28" rx="0" />
+                <text class="hybrid-answer-text" data-narrow="x=172|y=217" x="278" y="160">{hybrid.savea.answer}</text>
               </g>
             </svg>
 
@@ -609,12 +611,18 @@ const expPhases = experiment
                 </div>
               ))}
             </div>
+          </div>
 
-            <p class="walkthrough-caption hybrid-caption is-conclusion" data-hybrid-caption aria-live="polite">
+          <FilmCaption steps={hybridPhases.map((phase, i) => ({ label: i < hybridPhases.length - 1 ? `${phase.label}.` : null, text: phase.text }))}>
+            <p class="walkthrough-caption" data-hybrid-caption aria-live="polite">
               <strong data-hybrid-caption-label></strong><span data-hybrid-caption-text>{hybridPhases[4].text}</span>
             </p>
+          </FilmCaption>
 
-            <p class="walkthrough-result is-revealed" data-hybrid-result><strong>Result.</strong> Right evidence on 23 of 23, right answer on 22.</p>
+          <div class="film-outcome">
+            <div>
+              <p class="walkthrough-result is-revealed" data-hybrid-result><strong>Result.</strong> Right evidence on 23 of 23, right answer on 22.</p>
+            </div>
           </div>
 
           <div class="walkthrough-controls">
@@ -670,7 +678,7 @@ const expPhases = experiment
         </div>
 
         <div class="film-stage">
-            <svg class={`film-panel${lastStep === 0 ? " is-active" : ""}`} data-film-panel data-step-index="0" viewBox="0 36 700 140" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <svg class={`film-panel${lastStep === 0 ? " is-active" : ""}`} data-film-panel data-step-index="0" viewBox="0 36 700 140" data-narrow="viewBox=56 30 344 146" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
               <rect x="78" y="88" width="110" height="50" rx="6" class="film-card film-box" data-film-card data-card-index="0" />
               <rect x="72" y="82" width="110" height="50" rx="6" class="film-card film-box" data-film-card data-card-index="1" />
               <rect x="66" y="76" width="110" height="50" rx="6" class="film-card film-box" data-film-card data-card-index="2" />
@@ -682,11 +690,11 @@ const expPhases = experiment
               </g>
               <text x="124" y="166" text-anchor="middle" class="film-label-muted">2012&#8211;2013 loans</text>
               <path d="M198 104 H260" class="film-arrow film-arrow-draw film-arrow-draw-64" data-film-arrow marker-end="url(#film-arrowhead-0)" />
-              <rect x="260" y="50" width="360" height="110" class="film-box" />
-              <text x="440" y="72" text-anchor="middle" class="film-label">Model</text>
-              <line x1="420" y1="96" x2="470" y2="96" class="film-learn-line" data-film-learn-line />
-              <line x1="420" y1="120" x2="580" y2="120" class="film-learn-line" data-film-learn-line />
-              <line x1="420" y1="144" x2="520" y2="144" class="film-learn-line" data-film-learn-line />
+              <rect x="260" y="50" width="360" height="110" class="film-box" data-narrow="width=134" />
+              <text x="440" data-narrow="x=327" y="72" text-anchor="middle" class="film-label">Model</text>
+              <line data-narrow="x1=288|x2=320" x1="420" y1="96" x2="470" y2="96" class="film-learn-line" data-film-learn-line />
+              <line data-narrow="x1=288|x2=372" x1="420" y1="120" x2="580" y2="120" class="film-learn-line" data-film-learn-line />
+              <line data-narrow="x1=288|x2=346" x1="420" y1="144" x2="520" y2="144" class="film-learn-line" data-film-learn-line />
               <defs>
                 <marker id="film-arrowhead-0" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
                   <path d="M0,0 L9,4.5 L0,9 Z" class="film-arrowhead-fill" />
@@ -694,37 +702,39 @@ const expPhases = experiment
               </defs>
             </svg>
 
-            <svg class={`film-panel${lastStep === 1 ? " is-active" : ""}`} data-film-panel data-step-index="1" viewBox="0 30 700 120" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-              <text x="646" y="56" text-anchor="end" class="film-label">99.41% approved</text>
-              <rect x="40" y="80" width="620" height="28" class="film-box" />
-              <rect x="40" y="80" width="616.34" height="28" class="film-fill" data-film-fill />
-              <line x1="656.34" y1="65" x2="656.34" y2="115" class="film-cutoff-line is-locked" data-film-cutoff />
-              <text x="660" y="132" text-anchor="end" class="film-label-muted film-callout" data-film-callout>0.59% declined</text>
+            <svg class={`film-panel${lastStep === 1 ? " is-active" : ""}`} data-film-panel data-step-index="1" viewBox="0 30 700 120" data-narrow="viewBox=0 30 344 120" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <text x="646" data-narrow="x=332" y="56" text-anchor="end" class="film-label">99.41% approved</text>
+              <g data-narrow="transform=translate(-13 0) scale(0.526 1)">
+                <rect x="40" y="80" width="620" height="28" class="film-box" />
+                <rect x="40" y="80" width="616.34" height="28" class="film-fill" data-film-fill />
+                <line x1="656.34" y1="65" x2="656.34" y2="115" class="film-cutoff-line is-locked" data-film-cutoff />
+              </g>
+              <text x="660" data-narrow="x=334" y="132" text-anchor="end" class="film-label-muted film-callout" data-film-callout>0.59% declined</text>
             </svg>
 
-            <svg class={`film-panel${lastStep === 2 ? " is-active" : ""}`} data-film-panel data-step-index="2" viewBox="0 0 700 260" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-              <rect x="10" y="95" width="110" height="70" class="film-box film-box-flow" data-film-box="loan" />
-              <text x="65" y="135" text-anchor="middle" class="film-label">Loan</text>
-              <path d="M120 130 H165" class="film-arrow film-arrow-draw film-arrow-draw-45 is-drawn" data-film-arrow="0" marker-end="url(#film-arrowhead-testonce)" />
-              <rect x="165" y="95" width="110" height="70" class="film-box film-box-flow" data-film-box="score" />
-              <text x="220" y="135" text-anchor="middle" class="film-label">Score</text>
-              <path d="M275 130 H320" class="film-arrow film-arrow-draw film-arrow-draw-45 is-drawn" data-film-arrow="1" marker-end="url(#film-arrowhead-testonce)" />
-              <rect x="320" y="95" width="140" height="70" class="film-box film-box-flow" data-film-box="cutoff" />
+            <svg class={`film-panel${lastStep === 2 ? " is-active" : ""}`} data-film-panel data-step-index="2" viewBox="0 0 700 260" data-narrow="viewBox=0 14 344 200" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <rect data-narrow="x=1|y=86|width=52|height=58" x="10" y="95" width="110" height="70" class="film-box film-box-flow" data-film-box="loan" />
+              <text data-narrow="x=27|y=120" x="65" y="135" text-anchor="middle" class="film-label">Loan</text>
+              <path data-narrow="d=M53 115 H78|pathLength=45" d="M120 130 H165" class="film-arrow film-arrow-draw film-arrow-draw-45 is-drawn" data-film-arrow="0" marker-end="url(#film-arrowhead-testonce)" />
+              <rect data-narrow="x=79|y=86|width=56|height=58" x="165" y="95" width="110" height="70" class="film-box film-box-flow" data-film-box="score" />
+              <text data-narrow="x=107|y=120" x="220" y="135" text-anchor="middle" class="film-label">Score</text>
+              <path data-narrow="d=M135 115 H160|pathLength=45" d="M275 130 H320" class="film-arrow film-arrow-draw film-arrow-draw-45 is-drawn" data-film-arrow="1" marker-end="url(#film-arrowhead-testonce)" />
+              <rect data-narrow="x=161|y=86|width=66|height=58" x="320" y="95" width="140" height="70" class="film-box film-box-flow" data-film-box="cutoff" />
               <text x="390" text-anchor="middle" class="film-label">
-                <tspan x="390" y="125">Locked</tspan>
-                <tspan x="390" y="141">cutoff</tspan>
+                <tspan data-narrow="x=194|y=111" x="390" y="125">Locked</tspan>
+                <tspan data-narrow="x=194|y=130" x="390" y="141">cutoff</tspan>
               </text>
-              <path d="M460 120 L515 80" class="film-arrow film-arrow-draw film-arrow-draw-68 is-drawn" data-film-arrow="2" marker-end="url(#film-arrowhead-testonce)" />
-              <text x="580" y="25" text-anchor="middle" class="film-label-muted film-label-small">score at or below cutoff</text>
+              <path data-narrow="d=M227 104 L250 76|pathLength=68" d="M460 120 L515 80" class="film-arrow film-arrow-draw film-arrow-draw-68 is-drawn" data-film-arrow="2" marker-end="url(#film-arrowhead-testonce)" />
+              <text data-narrow="x=343|y=32|text-anchor=end" x="580" y="25" text-anchor="middle" class="film-label-muted film-label-small">score at or below cutoff</text>
               <g class="film-branch is-hit" data-film-approved>
-                <rect x="515" y="45" width="130" height="70" class="film-box film-box-tint-approved" />
-                <text x="580" y="85" text-anchor="middle" class="film-label">Approved</text>
+                <rect data-narrow="x=251|y=44|width=92|height=58" x="515" y="45" width="130" height="70" class="film-box film-box-tint-approved" />
+                <text data-narrow="x=297|y=78" x="580" y="85" text-anchor="middle" class="film-label">Approved</text>
               </g>
-              <path d="M460 140 L515 180" class="film-arrow film-arrow-draw film-arrow-draw-68 is-drawn" data-film-arrow="3" marker-end="url(#film-arrowhead-testonce)" />
-              <text x="580" y="240" text-anchor="middle" class="film-label-muted film-label-small">score above cutoff</text>
+              <path data-narrow="d=M227 126 L250 154|pathLength=68" d="M460 140 L515 180" class="film-arrow film-arrow-draw film-arrow-draw-68 is-drawn" data-film-arrow="3" marker-end="url(#film-arrowhead-testonce)" />
+              <text data-narrow="x=343|y=206|text-anchor=end" x="580" y="240" text-anchor="middle" class="film-label-muted film-label-small">score above cutoff</text>
               <g class="film-branch is-hit" data-film-declined>
-                <rect x="515" y="145" width="130" height="70" class="film-box film-box-tint-declined" />
-                <text x="580" y="185" text-anchor="middle" class="film-label">Declined</text>
+                <rect data-narrow="x=251|y=128|width=92|height=58" x="515" y="145" width="130" height="70" class="film-box film-box-tint-declined" />
+                <text data-narrow="x=297|y=162" x="580" y="185" text-anchor="middle" class="film-label">Declined</text>
               </g>
               <defs>
                 <marker id="film-arrowhead-testonce" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto">
@@ -733,7 +743,7 @@ const expPhases = experiment
               </defs>
             </svg>
 
-            <svg class={`film-panel${lastStep === 3 ? " is-active" : ""}`} data-film-panel data-step-index="3" viewBox="0 5 700 255" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <svg class={`film-panel${lastStep === 3 ? " is-active" : ""}`} data-film-panel data-step-index="3" viewBox="0 5 700 255" data-narrow="viewBox=18 6 512 264" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
               <text x="280" y="32" text-anchor="middle" class="film-label-muted film-label-small">AUC</text>
               <line x1="60" y1="55" x2="60" y2="200" class="film-reference-line" />
               <line x1="40" y1="200" x2="520" y2="200" class="film-baseline" />
@@ -743,17 +753,17 @@ const expPhases = experiment
               <line x1="60" y1="130" x2="500" y2="130" class="film-lane" />
               <line x1="60" y1="180" x2="500" y2="180" class="film-lane" />
               <circle cx="436.2" cy="80" r="6" class="film-dot" data-film-dot="0" />
-              <text x="448.2" y="74" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="0">Scorecard 0.671</text>
+              <text data-narrow="x=426|y=68|text-anchor=end" x="448.2" y="74" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="0">Scorecard 0.671</text>
               <circle cx="453.8" cy="130" r="6" class="film-dot" data-film-dot="1" />
-              <text x="465.8" y="124" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="1">LendingClub grade 0.679</text>
+              <text data-narrow="x=444|y=118|text-anchor=end" x="465.8" y="124" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="1">LendingClub grade 0.679</text>
               <circle cx="471.4" cy="180" r="6" class="film-dot" data-film-dot="2" />
-              <text x="483.4" y="174" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="2">LightGBM 0.687</text>
-              <text x="60" y="226" text-anchor="middle" class="film-label-muted film-label-small">0.50</text>
-              <text x="60" y="250" text-anchor="middle" class="film-label-muted film-label-small">chance</text>
-              <text x="500" y="226" text-anchor="middle" class="film-label-muted film-label-small">0.70</text>
+              <text data-narrow="x=461|y=168|text-anchor=end" x="483.4" y="174" text-anchor="start" class="film-label film-dot-label" data-film-dot-label="2">LightGBM 0.687</text>
+              <text data-narrow="y=230" x="60" y="226" text-anchor="middle" class="film-label-muted film-label-small">0.50</text>
+              <text data-narrow="y=256" x="60" y="250" text-anchor="middle" class="film-label-muted film-label-small">chance</text>
+              <text data-narrow="y=230" x="500" y="226" text-anchor="middle" class="film-label-muted film-label-small">0.70</text>
             </svg>
 
-            <svg class={`film-panel${lastStep === 4 ? " is-active" : ""}`} data-film-panel data-step-index="4" viewBox="0 15 700 190" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <svg class={`film-panel${lastStep === 4 ? " is-active" : ""}`} data-film-panel data-step-index="4" viewBox="0 15 700 190" data-narrow="viewBox=182 15 366 190" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
               <line x1="30" y1="170" x2="670" y2="170" class="film-baseline" />
               <rect x="200" y="69.4" width="100" height="100.6" class="film-bar" data-film-bar="expected-base" />
               <rect x="200" y="50" width="100" height="19.4" class="film-bar-red" data-film-bar="expected-top" />
@@ -766,8 +776,8 @@ const expPhases = experiment
               <text x="365" y="40" text-anchor="middle" class="film-label film-gap-label is-in" data-film-gap-label>$44.6M gap</text>
             </svg>
 
-            <svg class={`film-panel${lastStep === 5 ? " is-active" : ""}`} data-film-panel data-step-index="5" viewBox="0 0 700 240" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-              <g class="film-intro-group">
+            <svg class={`film-panel${lastStep === 5 ? " is-active" : ""}`} data-film-panel data-step-index="5" viewBox="0 0 700 240" data-narrow="viewBox=246 0 418 240" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <g class="film-intro-group" data-narrow="transform=translate(52 0)">
                 <line x1="30" y1="170" x2="670" y2="170" class="film-baseline" />
                 <rect x="200" y="69.4" width="100" height="100.6" class="film-bar" />
                 <rect x="200" y="50" width="100" height="19.4" class="film-bar-red" data-film-lift-source />
@@ -806,17 +816,22 @@ const expPhases = experiment
             </svg>
           </div>
 
-          <div class="film-narration">
-            <p class="walkthrough-caption" data-film-caption aria-live="polite">
-              <strong data-film-caption-label>{detail.film.steps[lastStep].stage}.</strong> <span data-film-caption-text>{detail.film.steps[lastStep].text}</span>
-            </p>
-            <p class="walkthrough-tag" data-film-tag hidden={!detail.film.steps[lastStep].tag}>{detail.film.steps[lastStep].tag}</p>
+          <FilmCaption steps={detail.film.steps.map((step) => ({ ...step, label: `${step.stage}.` }))}>
+            <div class="film-narration">
+              <p class="walkthrough-caption" data-film-caption aria-live="polite">
+                <strong data-film-caption-label>{detail.film.steps[lastStep].stage}.</strong> <span data-film-caption-text>{detail.film.steps[lastStep].text}</span>
+              </p>
+              <p class="walkthrough-tag is-shown" data-film-tag hidden={!detail.film.steps[lastStep].tag}>{detail.film.steps[lastStep].tag}</p>
+            </div>
+            <p class="walkthrough-note" data-film-note hidden={!detail.film.steps[lastStep].note}>{detail.film.steps[lastStep].note}</p>
+          </FilmCaption>
+
+          <div class="film-outcome">
+            <div>
+              <p class="walkthrough-takeaway is-revealed" data-film-takeaway hidden={lastStep !== detail.film.steps.length - 1}>{detail.film.takeaway}</p>
+              <p class="walkthrough-result is-revealed" data-film-result hidden={lastStep !== detail.film.steps.length - 1}><strong>Result.</strong> {detail.film.result}</p>
+            </div>
           </div>
-          <p class="walkthrough-note" data-film-note hidden={!detail.film.steps[lastStep].note}>{detail.film.steps[lastStep].note}</p>
-
-          <p class="walkthrough-takeaway" data-film-takeaway hidden={lastStep !== detail.film.steps.length - 1}>{detail.film.takeaway}</p>
-
-          <p class="walkthrough-result" data-film-result hidden={lastStep !== detail.film.steps.length - 1}><strong>Result.</strong> {detail.film.result}</p>
 
           <div class="walkthrough-controls">
             <button type="button" class="film-toggle" data-film-toggle data-state="again" aria-label="Replay">
@@ -898,78 +913,80 @@ const expPhases = experiment
           </div>
 
           <div class="compression-canvas" data-compression-canvas>
-            <svg class="hybrid-svg compression-svg" data-compression-svg viewBox="0 0 620 248" role="img" aria-label={`A schematic diagram. The baseline classifier head, ${compression.baseline.hiddenDim} hidden units, ${fmtInt(compression.baseline.params)} parameters, is structurally pruned by ${compression.reductionPct} percent to a compressed head of ${compression.compressed.hiddenDim} hidden units, ${fmtInt(compression.compressed.params)} parameters. Both keep the same four classification outputs, approved, policy violation, misleading and low quality. Test accuracy is ${fmtAcc(compression.baseline.correct, compression.baseline.total)} for the baseline and ${fmtAcc(compression.compressed.correct, compression.compressed.total)} for the compressed head, within noise of each other on the same test ads.`}>
+            <svg class="hybrid-svg compression-svg" data-compression-svg data-narrow="viewBox=0 0 344 302" viewBox="0 0 620 248" role="img" aria-label={`A schematic diagram. The baseline classifier head, ${compression.baseline.hiddenDim} hidden units, ${fmtInt(compression.baseline.params)} parameters, is structurally pruned by ${compression.reductionPct} percent to a compressed head of ${compression.compressed.hiddenDim} hidden units, ${fmtInt(compression.compressed.params)} parameters. Both keep the same four classification outputs, approved, policy violation, misleading and low quality. Test accuracy is ${fmtAcc(compression.baseline.correct, compression.baseline.total)} for the baseline and ${fmtAcc(compression.compressed.correct, compression.compressed.total)} for the compressed head, within noise of each other on the same test ads.`}>
               <defs>
                 <marker id="compression-arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path class="hybrid-arrowhead-fill" d="M0,0L10,5L0,10Z" />
                 </marker>
               </defs>
 
-              <text class="compression-legend-note" x="0" y="10">Schematic representation. Input and hidden units are illustrative, not drawn to scale.</text>
+              <text class="compression-legend-note" x="0" y="10"><tspan>Schematic representation. Input and hidden units are</tspan> <tspan data-narrow="x=0|dy=16">illustrative, not drawn to scale.</tspan></text>
 
               <g class="compression-legend" data-compression-legend>
                 {compClasses.map((c, i) => (
-                  <g transform={`translate(${i * 155}, 0)`}>
+                  <g transform={`translate(${i * 155}, 0)`} data-narrow={`transform=translate(${(i % 2) * 172}, ${24 + Math.floor(i / 2) * 20})`}>
                     <circle class={`compression-legend-dot compression-color-${c.cls}`} cx="4" cy="23" r="4" />
                     <text class="compression-legend-text" x="12" y="26">{c.label}</text>
                   </g>
                 ))}
               </g>
 
-              <text class="compression-io-label" x="310" y="40">Frozen CLIP image and text embeddings, {compression.inputDim} dimensions</text>
+              <text class="compression-io-label" data-narrow="x=172|y=98" x="310" y="43">Frozen CLIP image and text embeddings, {compression.inputDim} dimensions</text>
 
-              <rect class="compression-box-rect" x="4" y="50" width="270" height="190" />
-              <text class="compression-box-title" x="139" y="68">Classifier head (baseline)</text>
-              <text class="compression-box-arch" x="139" y="82">{compression.inputDim} &#8594; {compression.baseline.hiddenDim} &#8594; 4</text>
-              <text class="compression-box-params" x="139" y="94">({fmtInt(compression.baseline.params)} parameters)</text>
-
-              {compInputY.map((iy) => (
-                <circle class="compression-io-dot" cx={compBaselineX.input} cy={iy} r="2.5" />
-              ))}
-
-              {compBaselineInputLines.map((l) => (
-                <line class="compression-link is-shown" data-compression-leg="in" data-hidden-idx={l.hiddenIdx} x1={l.x1} y1={l.y1} x2={compBaselineX.hidden} y2={l.y2} />
-              ))}
-              {compBaselineOutputLines.map((l) => (
-                <line class="compression-link is-shown" data-compression-leg="out" data-hidden-idx={l.hiddenIdx} x1={l.x1} y1={l.y1} x2={compBaselineX.hidden} y2={l.y2} />
-              ))}
-              {compBaselineHiddenY.map((hy, i) => (
-                <circle class="compression-hidden-dot" data-hidden-idx={i} cx={compBaselineX.hidden} cy={hy} r="5" />
-              ))}
-
-              {compOutputY.map((oy, i) => (
-                <circle class={`compression-output-dot is-colored compression-color-${compClasses[i].cls}`} data-compression-output cx={compBaselineX.output} cy={oy} r="5.5" />
-              ))}
-
-              <path class="compression-link-draw hybrid-link-base hybrid-link-draw is-drawn has-arrowhead" data-compression-prune-arrow d="M280,147 L338,147" marker-end="url(#compression-arrowhead)" />
-              <text class="compression-prune-label is-shown" data-compression-prune-label x="309" y="127">Structured</text>
-              <text class="compression-prune-label is-shown" data-compression-prune-label x="309" y="139">pruning ({compression.reductionPct}%)</text>
-
-              <g class="compression-build is-shown" data-compression-build>
-                <rect class="compression-mint-highlight" data-compression-mint x="356" y="58" width="250" height="18" />
-                <rect class="compression-box-rect" x="346" y="50" width="270" height="190" />
-                <text class="compression-box-title" x="481" y="68">Compressed head</text>
-                <text class="compression-box-arch" x="481" y="82">{compression.inputDim} &#8594; {compression.compressed.hiddenDim} &#8594; 4</text>
-                <text class="compression-box-params" x="481" y="94">({fmtInt(compression.compressed.params)} parameters)</text>
+              <g data-narrow="transform=translate(0 58)">
+                <rect class="compression-box-rect" data-narrow="x=0.5|width=145" x="4" y="50" width="270" height="190" />
+                <text class="compression-box-title" data-narrow="x=73" x="139" y="68">Classifier head (baseline)</text>
+                <text class="compression-box-arch" data-narrow="x=73" x="139" y="82">{compression.inputDim} &#8594; {compression.baseline.hiddenDim} &#8594; 4</text>
+                <text class="compression-box-params" data-narrow="x=73" x="139" y="94">({fmtInt(compression.baseline.params)} parameters)</text>
 
                 {compInputY.map((iy) => (
-                  <circle class="compression-io-dot" cx={compCompressedX.input} cy={iy} r="2.5" />
+                  <circle class="compression-io-dot" data-narrow={`cx=${compNarrowX.input}`} cx={compBaselineX.input} cy={iy} r="2.5" />
+                ))}
+
+                {compBaselineInputLines.map((l) => (
+                  <line class="compression-link is-shown" data-compression-leg="in" data-hidden-idx={l.hiddenIdx} data-narrow={`x1=${compNarrowX.input}|x2=${compNarrowX.hidden}`} x1={l.x1} y1={l.y1} x2={compBaselineX.hidden} y2={l.y2} />
+                ))}
+                {compBaselineOutputLines.map((l) => (
+                  <line class="compression-link is-shown" data-compression-leg="out" data-hidden-idx={l.hiddenIdx} data-narrow={`x1=${compNarrowX.output}|x2=${compNarrowX.hidden}`} x1={l.x1} y1={l.y1} x2={compBaselineX.hidden} y2={l.y2} />
+                ))}
+                {compBaselineHiddenY.map((hy, i) => (
+                  <circle class="compression-hidden-dot" data-hidden-idx={i} data-narrow={`cx=${compNarrowX.hidden}`} cx={compBaselineX.hidden} cy={hy} r="5" />
+                ))}
+
+                {compOutputY.map((oy, i) => (
+                  <circle class={`compression-output-dot is-colored compression-color-${compClasses[i].cls}`} data-compression-output data-narrow={`cx=${compNarrowX.output}`} cx={compBaselineX.output} cy={oy} r="5.5" />
+                ))}
+              </g>
+
+              <path class="compression-link-draw hybrid-link-base hybrid-link-draw is-drawn has-arrowhead" data-compression-prune-arrow data-narrow="d=M150,205 L193,205|pathLength=58" d="M280,147 L338,147" marker-end="url(#compression-arrowhead)" />
+              <text class="compression-prune-label is-shown" data-compression-prune-label data-narrow="x=172|y=168" x="309" y="127">Structured</text>
+              <text class="compression-prune-label is-shown" data-compression-prune-label data-narrow="x=172|y=181" x="309" y="139"><tspan>pruning</tspan> <tspan data-narrow="x=172|dy=13">({compression.reductionPct}%)</tspan></text>
+
+              <g class="compression-build is-shown" data-compression-build data-narrow="transform=translate(0 58)">
+                <rect class="compression-mint-highlight" data-compression-mint data-narrow="x=204|width=134" x="356" y="58" width="250" height="18" />
+                <rect class="compression-box-rect" data-narrow="x=198.5|width=145" x="346" y="50" width="270" height="190" />
+                <text class="compression-box-title" data-narrow="x=271" x="481" y="68">Compressed head</text>
+                <text class="compression-box-arch" data-narrow="x=271" x="481" y="82">{compression.inputDim} &#8594; {compression.compressed.hiddenDim} &#8594; 4</text>
+                <text class="compression-box-params" data-narrow="x=271" x="481" y="94">({fmtInt(compression.compressed.params)} parameters)</text>
+
+                {compInputY.map((iy) => (
+                  <circle class="compression-io-dot" data-narrow={`cx=${compNarrowX.input + compNarrowX.shift}`} cx={compCompressedX.input} cy={iy} r="2.5" />
                 ))}
 
                 {compCompressedHiddenY.map((hy) => (
                   <>
                     {compCompressedInputLines.filter((l) => l.y2 === hy).map((l) => (
-                      <line class="compression-link compression-link-static" x1={l.x1} y1={l.y1} x2={compCompressedX.hidden} y2={l.y2} />
+                      <line class="compression-link compression-link-static" data-narrow={`x1=${compNarrowX.input + compNarrowX.shift}|x2=${compNarrowX.hidden + compNarrowX.shift}`} x1={l.x1} y1={l.y1} x2={compCompressedX.hidden} y2={l.y2} />
                     ))}
                     {compCompressedOutputLines.filter((l) => l.y2 === hy).map((l) => (
-                      <line class="compression-link compression-link-static" x1={l.x1} y1={l.y1} x2={compCompressedX.hidden} y2={l.y2} />
+                      <line class="compression-link compression-link-static" data-narrow={`x1=${compNarrowX.output + compNarrowX.shift}|x2=${compNarrowX.hidden + compNarrowX.shift}`} x1={l.x1} y1={l.y1} x2={compCompressedX.hidden} y2={l.y2} />
                     ))}
-                    <circle class="compression-hidden-dot" cx={compCompressedX.hidden} cy={hy} r="5" />
+                    <circle class="compression-hidden-dot" data-narrow={`cx=${compNarrowX.hidden + compNarrowX.shift}`} cx={compCompressedX.hidden} cy={hy} r="5" />
                   </>
                 ))}
 
                 {compOutputY.map((oy, i) => (
-                  <circle class={`compression-output-dot is-colored compression-color-${compClasses[i].cls}`} cx={compCompressedX.output} cy={oy} r="5.5" />
+                  <circle class={`compression-output-dot is-colored compression-color-${compClasses[i].cls}`} data-narrow={`cx=${compNarrowX.output + compNarrowX.shift}`} cx={compCompressedX.output} cy={oy} r="5.5" />
                 ))}
               </g>
             </svg>
@@ -989,26 +1006,33 @@ const expPhases = experiment
                   <tr class="is-revealed" data-compression-row="baseline">
                     <th scope="row">Baseline</th>
                     <td>{fmtInt(compression.baseline.params)}</td>
-                    <td>{fmtInt(compression.baseline.fileBytes)} B</td>
+                    <td>{fmtInt(compression.baseline.fileBytes)}&nbsp;B</td>
                     <td>{fmtAcc(compression.baseline.correct, compression.baseline.total)}</td>
                   </tr>
                   <tr class="is-highlighted" data-compression-row="compressed">
                     <th scope="row">Compressed ({compression.reductionPct}%)</th>
                     <td class="is-revealed" data-compression-cell="params">{fmtInt(compression.compressed.params)}</td>
-                    <td class="is-revealed" data-compression-cell="file">{fmtInt(compression.compressed.fileBytes)} B</td>
+                    <td class="is-revealed" data-compression-cell="file">{fmtInt(compression.compressed.fileBytes)}&nbsp;B</td>
                     <td class="is-revealed" data-compression-cell="accuracy">{fmtAcc(compression.compressed.correct, compression.compressed.total)}</td>
                   </tr>
                 </tbody>
               </table>
               </div>
-              <p class="walkthrough-note compression-note is-shown" data-compression-note>{compression.note}</p>
+              <div class="film-outcome">
+                <div>
+                    <p class="walkthrough-note compression-note is-revealed" data-compression-note>{compression.note}</p>
+                </div>
+              </div>
             </div>
+          </div>
 
-            <p class="walkthrough-caption hybrid-caption compression-caption is-conclusion" data-compression-caption aria-live="polite">
-              <strong data-compression-caption-label>{compConclusionText}</strong><span data-compression-caption-text></span>
-            </p>
-
-            <p class="walkthrough-result is-revealed" data-compression-result><strong data-compression-result-label>Result.</strong><span data-compression-result-text>{" The smaller head matched the original, with no significant difference (p = 0.29)."}</span></p>
+          <div class="film-outcome">
+            <div>
+              <p class="walkthrough-caption" data-compression-caption aria-live="polite">
+                <strong data-compression-caption-label>{compConclusionText}</strong><span data-compression-caption-text></span>
+              </p>
+              <p class="walkthrough-result is-revealed" data-compression-result><strong data-compression-result-label>Result.</strong><span data-compression-result-text>{" The smaller head matched the original, with no significant difference (p = 0.29)."}</span></p>
+            </div>
           </div>
 
           <div class="walkthrough-controls">
@@ -1301,10 +1325,14 @@ const expPhases = experiment
                 <span class="experiment-axis-label experiment-axis-label-end">1.0</span>
               </div>
             </div>
+          </div>
 
-            <p class="walkthrough-result" data-experiment-result aria-live="polite">
-              <strong>Result.</strong> <span data-experiment-result-text>{expResultText}</span>
-            </p>
+          <div class="film-outcome">
+            <div>
+              <p class="walkthrough-result is-revealed" data-experiment-result aria-live="polite">
+                <strong>Result.</strong> <span data-experiment-result-text>{expResultText}</span>
+              </p>
+            </div>
           </div>
 
           <div class="walkthrough-controls">
@@ -1668,13 +1696,17 @@ const expPhases = experiment
       display: block;
     }
 
+    .timeline-band {
+      column-gap: 2px;
+    }
+
     .timeline-span {
       font-size: 0.7rem;
+      white-space: nowrap;
     }
   }
 
   .film-stage {
-    margin-bottom: 1.25rem;
     aspect-ratio: 700 / 260;
     display: flex;
     align-items: center;
@@ -1973,74 +2005,6 @@ const expPhases = experiment
     fill: var(--color-text);
   }
 
-  .walkthrough-caption {
-    margin: 0;
-    min-height: 2.4em;
-    color: var(--color-muted);
-  }
-
-  .walkthrough-caption strong {
-    color: var(--color-text);
-    font-weight: 700;
-  }
-
-  .film-narration {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .film-narration .walkthrough-tag {
-    margin-top: 0;
-    flex-shrink: 0;
-  }
-
-  .walkthrough-takeaway {
-    margin: 1.25rem 0 0;
-    font-weight: 700;
-    color: var(--color-text);
-    opacity: 1;
-    transition: opacity 0.5s ease-out;
-  }
-
-  .walkthrough-takeaway:not(.is-revealed) {
-    opacity: 0;
-  }
-
-  .walkthrough-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  .walkthrough-tag {
-    display: inline-block;
-    margin: 0.5rem 0 0;
-    padding: 0.2rem 0.6rem;
-    font-size: var(--text-small);
-    font-weight: 600;
-    color: var(--color-text);
-    border: 1px solid var(--color-text);
-    border-radius: 999px;
-    opacity: 1;
-    transition: opacity 0.35s ease-out;
-  }
-
-  .walkthrough-tag[hidden] {
-    display: none;
-  }
-
-  .walkthrough-tag:not(.is-shown) {
-    opacity: 0;
-  }
-
-  .walkthrough-note {
-    margin: 0.5rem 0 0;
-    color: var(--color-muted);
-  }
-
   .film-tick:focus-visible,
   .film-toggle:focus-visible {
     outline: 2px solid var(--color-text);
@@ -2157,12 +2121,6 @@ const expPhases = experiment
       transform: scale(1) !important;
     }
 
-    .walkthrough-tag,
-    .walkthrough-takeaway,
-    .walkthrough-result {
-      opacity: 1 !important;
-    }
-
     .hybrid-link-draw,
     .hybrid-arrowhead-fill-answer,
     .hybrid-ticket-highlight,
@@ -2180,37 +2138,6 @@ const expPhases = experiment
     .hybrid-ticket-highlight.is-blinking {
       animation: none !important;
     }
-  }
-
-  .walkthrough-result {
-    margin: 1.5rem 0;
-    color: var(--color-muted);
-    opacity: 1;
-    transition: opacity 0.5s ease-out;
-  }
-
-  .walkthrough-result:not(.is-revealed) {
-    opacity: 0;
-  }
-
-  /* LendSight's film has its own bold takeaway line ahead of the shared
-     Result line, which the other films don't: tightened so the two don't
-     read as a big empty gap before the stage's controls. */
-  [data-film] .walkthrough-takeaway {
-    margin-top: 0.75rem;
-  }
-
-  [data-film] .walkthrough-result {
-    margin-bottom: 0.75rem;
-  }
-
-  [data-film] .walkthrough-controls {
-    margin-top: 0;
-  }
-
-  .walkthrough-result strong {
-    color: var(--color-text);
-    font-weight: 700;
   }
 
   .walkthrough figcaption {
@@ -2251,7 +2178,7 @@ const expPhases = experiment
 
   .hybrid-link-label {
     font-family: var(--font-ui);
-    font-size: 7.5px;
+    font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.06em;
     fill: var(--color-muted);
@@ -2477,14 +2404,14 @@ const expPhases = experiment
 
   .compression-legend-note {
     font-family: var(--font-ui);
-    font-size: 7px;
+    font-size: 10px;
     font-style: italic;
     fill: var(--color-muted);
   }
 
   .compression-legend-text {
     font-family: var(--font-ui);
-    font-size: 9px;
+    font-size: 11px;
     fill: var(--color-muted);
   }
 
@@ -2516,7 +2443,7 @@ const expPhases = experiment
 
   .compression-box-title {
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     fill: var(--color-text);
     text-anchor: middle;
@@ -2524,14 +2451,14 @@ const expPhases = experiment
 
   .compression-box-arch {
     font-family: var(--font-ui);
-    font-size: 9px;
+    font-size: 11px;
     fill: var(--color-muted);
     text-anchor: middle;
   }
 
   .compression-box-params {
     font-family: var(--font-ui);
-    font-size: 8px;
+    font-size: 10.5px;
     fill: var(--color-muted);
     text-anchor: middle;
   }
@@ -2544,7 +2471,7 @@ const expPhases = experiment
 
   .compression-io-label {
     font-family: var(--font-ui);
-    font-size: 7.5px;
+    font-size: 11px;
     fill: var(--color-muted);
     text-anchor: middle;
   }
@@ -2609,7 +2536,7 @@ const expPhases = experiment
 
   .compression-prune-label {
     font-family: var(--font-ui);
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 600;
     fill: var(--color-muted);
     text-anchor: middle;
@@ -2650,7 +2577,6 @@ const expPhases = experiment
 
   .compression-table {
     width: 100%;
-    min-width: 300px;
     border-collapse: collapse;
     font-size: var(--text-small);
   }
@@ -2662,6 +2588,13 @@ const expPhases = experiment
     border-bottom: 1px solid var(--color-rule);
     font-weight: 400;
     color: var(--color-text);
+  }
+
+  @media (max-width: 480px) {
+    .compression-table th,
+    .compression-table td {
+      padding-inline: 0.2rem;
+    }
   }
 
   .compression-table thead th {
@@ -2705,39 +2638,12 @@ const expPhases = experiment
   .compression-note {
     font-size: var(--text-small);
     color: var(--color-muted);
-    min-height: 1.4em;
     opacity: 0;
     transition: opacity 0.4s ease-out;
   }
 
-  .compression-note.is-shown {
+  .compression-note.is-revealed {
     opacity: 1;
-  }
-
-  .compression-caption {
-    margin-top: 0;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.5s ease-out, margin-top 0.5s ease-out;
-  }
-
-  .compression-caption.is-conclusion {
-    margin-top: 1.25rem;
-    max-height: 6em;
-  }
-
-  [data-compression-result],
-  [data-experiment-result] {
-    margin: 0;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.5s ease-out, margin 0.5s ease-out, opacity 0.5s ease-out;
-  }
-
-  [data-compression-result].is-revealed,
-  [data-experiment-result].is-revealed {
-    margin: 1.5rem 0;
-    max-height: 4.5em;
   }
 
   /* FraudGraph's research film: one continuous canvas, not three
@@ -3105,13 +3011,13 @@ const expPhases = experiment
 
   .experiment-benchmark-divider {
     height: 1px;
-    margin: 1.25rem 0;
     background: var(--exp-line);
     opacity: 0;
-    transition: opacity 0.4s ease-out;
+    transition: opacity 0.4s ease-out, margin 0.4s ease-out;
   }
 
   .experiment-benchmark-divider.is-shown {
+    margin: 1.25rem 0;
     opacity: 1;
   }
 
@@ -3289,16 +3195,6 @@ const expPhases = experiment
     }
   }
 
-  /* Scoped to this film only: the shared .walkthrough-result/-controls
-     rules apply margin on both sides, which left an oversized gap here. */
-  .experiment-film .walkthrough-result {
-    margin-bottom: 0.75rem;
-  }
-
-  .experiment-film .walkthrough-controls {
-    margin-top: 0;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .compression-hidden-dot,
     .compression-output-dot,
@@ -3330,4 +3226,35 @@ const expPhases = experiment
     }
   }
 
+  /* Below 480px the project drawings take a second set of positions (the
+     data-narrow attributes), so their words stay readable. */
+  .is-narrow .film-stage {
+    aspect-ratio: 344 / 200;
+  }
+
+  .is-narrow [data-step-index="3"] text {
+    font-size: 23px;
+  }
+
+  .is-narrow .film-label-tiny,
+  .is-narrow :is(.hybrid-heading, .hybrid-node-text, .hybrid-ticket-text),
+  .is-narrow :is(.compression-legend-note, .compression-legend-text, .compression-io-label) {
+    font-size: 12px;
+  }
+
+  .is-narrow .hybrid-link-label {
+    font-size: 10px;
+  }
+
+  .is-narrow .hybrid-dot {
+    display: none;
+  }
+
+  .is-narrow .compression-prune-label {
+    font-size: 9.5px;
+  }
+
+  .is-narrow .compression-box-title {
+    font-size: 11px;
+  }
 </style>

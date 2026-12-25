@@ -28,10 +28,10 @@ const { exp, detail, when } = Astro.props;
           <dt>{site.careerDetail.roleLabel}</dt>
           <dd>{detail.role}</dd>
         </div>
-        {exp.location && (
+        {(detail.where ?? exp.location) && (
           <div>
             <dt>{site.careerDetail.whereLabel}</dt>
-            <dd>{exp.location}</dd>
+            <dd>{detail.where ?? exp.location}</dd>
           </div>
         )}
         {when && (
@@ -53,10 +53,16 @@ const { exp, detail, when } = Astro.props;
       </div>
       <div>
         {section.paragraphs.map((text) => <p class="body-text">{text}</p>)}
-        {section.figureCaption && detail.film && <CareerFilm film={detail.film} caption={section.figureCaption} />}
       </div>
+      {section.figureCaption && detail.film && (
+        <div class="film-row">
+          <CareerFilm film={detail.film} caption={section.figureCaption} />
+        </div>
+      )}
     </div>
   ))}
+
+  {detail.note && <p class="small-note">* {detail.note}</p>}
 </div>
 
 <style>
@@ -69,34 +75,24 @@ const { exp, detail, when } = Astro.props;
     margin-top: 1.25rem;
   }
 
-  /* Columns follow their contents, so a long job title stays on one line. */
-  .job-facts {
-    grid-template-columns: repeat(2, auto);
-    justify-content: start;
-    gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
-  }
-
-  .job-facts dt {
-    font-size: var(--text-small);
-    line-height: 1.4;
-  }
-
-  .job-facts dd {
-    margin-top: 0.2rem;
-    font-weight: 500;
-    line-height: 1.4;
-    text-wrap: balance;
-  }
-
-  .job-facts div:last-child {
+  /* The film uses the full content width, like the cover. */
+  .split-row > .film-row {
     grid-column: 1 / -1;
+    margin-top: -1.5rem;
+    padding-top: 0;
   }
 
-  @media (max-width: 479.98px) {
-    .job-facts {
-      grid-template-columns: 1fr;
-      row-gap: 1rem;
-    }
+  /* Sits just above the footer's rule. */
+  .case-study {
+    padding-bottom: 0;
+  }
+
+  .small-note {
+    margin: clamp(3.5rem, 3rem + 3vw, 5.5rem) 0 -2.25rem;
+    font-size: 0.8rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--color-muted);
   }
 
   /* Same section rhythm and pinned headings as the project pages. */
