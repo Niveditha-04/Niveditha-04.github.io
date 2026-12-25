@@ -10,7 +10,7 @@
         "paragraphs": [
           "I engineered more than 40 features across 10M+ claim records to characterize provider behaviour, which improved model precision by 13%. Using BIRCH clustering and Local Outlier Factor, I identified providers whose activity differed from comparable groups, improving anomaly detection lift by 11%."
         ],
-        "figureCaption": "A provider can look normal from one view and stand out among its peers in the full data. Comparing within peer groups improved detection lift by 11%. Synthetic data."
+        "figureCaption": "A conceptual view of my contribution to payment integrity at Cigna. All data shown is synthetic."
       },
       {
         "heading": "Building comparable risk scores",
@@ -33,27 +33,80 @@
       }
     ],
     "film": {
-      "title": "When normal depends on your neighbours",
-      "description": "A 3D scene of 120 made-up healthcare providers. From the front they look like one cloud, with the followed provider near the middle. With depth restored they form three groups. As the view turns, the followed provider is seen well apart from its own group, with long lines to its five nearest neighbours, while typical providers have short ones.",
-      "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and zero resets the view.",
+      "title": "From healthcare claims to actionable risk intelligence",
+      "description": "A 3D model in three connected parts. A hospital and two clinics send in more than 10 million claim records from four lines of business. On an analytics bench the claims become a table of more than 40 engineered features, an anomaly plot where one made-up provider sits apart from three groups, and a composite risk score behind more than 12 anomaly triggers. Four ranked claim files then reach an investigator, who reads the strongest lead first.",
+      "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
       "labels": {
-        "provider": "One provider",
-        "group": "Its peer group",
-        "typical": "Typical providers",
-        "finding": "LOF finds the one far from its neighbours."
+        "providers": {
+          "name": "Hospitals and clinics",
+          "notes": [],
+          "impact": null
+        },
+        "claims": {
+          "name": "10M+ claim records",
+          "notes": [
+            "Four lines of business"
+          ],
+          "impact": null
+        },
+        "bench": {
+          "name": "Payment integrity analytics",
+          "notes": [
+            "My area of responsibility"
+          ],
+          "impact": null,
+          "shortNote": "My area"
+        },
+        "features": {
+          "name": "Feature engineering",
+          "notes": [
+            "40+ engineered features"
+          ],
+          "impact": "13% precision improvement"
+        },
+        "score": {
+          "name": "Composite risk score",
+          "notes": [
+            "Log scaling",
+            "Percentile normalization"
+          ],
+          "impact": null
+        },
+        "triggers": {
+          "name": null,
+          "notes": [],
+          "impact": "12+ anomaly triggers"
+        },
+        "anomaly": {
+          "name": "Anomaly detection",
+          "notes": [
+            "BIRCH + LOF"
+          ],
+          "impact": "11% detection lift"
+        },
+        "leads": {
+          "name": "Prioritized investigation leads",
+          "notes": [],
+          "impact": null
+        },
+        "review": {
+          "name": "Reviewed by an investigator",
+          "notes": [],
+          "impact": "$400K–$700K estimated potential savings"
+        }
       },
       "stages": [
         {
-          "name": "Front view",
-          "caption": "From this angle, it looks normal."
+          "name": "Healthcare claims",
+          "caption": "Hospitals and clinics send in claims from four lines of business."
         },
         {
-          "name": "Peer groups",
-          "caption": "BIRCH groups similar providers."
+          "name": "Risk analytics",
+          "caption": "Claims become features, groups and one score that shows what looks unusual."
         },
         {
-          "name": "Turned view",
-          "caption": "Turn the data, and it stands out."
+          "name": "Prioritized leads",
+          "caption": "The strongest leads go to a person first. A lead is not proof of fraud."
         }
       ]
     }

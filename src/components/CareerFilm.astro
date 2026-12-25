@@ -16,27 +16,32 @@ const last = film.stages[film.stages.length - 1];
     <h3 class="case-title">{film.title}</h3>
     <span class="case-kicker">Film</span>
   </div>
-  <div class="case-frame">
-    <div class="case-stage" data-career-stage tabindex="0" role="group" aria-label={film.controlsHelp}>
-      <svg class="case-svg" data-career-svg role="img" aria-label={film.description}></svg>
+  <div class="case-frame" data-career-frame>
+    <div class="case-stage" data-career-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
+      <canvas class="case-canvas" data-career-canvas role="img" aria-label={film.description}></canvas>
       <div aria-hidden="true">
-        {Object.entries(film.labels).map(([key, text]) => (
-          <span class:list={["case-label", key === "finding" && "is-finding"]} data-career-label={key}>{text}</span>
+        {Object.entries(film.labels).map(([key, label]) => (
+          <div class={`case-label at-${key}`} data-career-label={key}>
+            {label.name && <b>{label.name}</b>}
+            {label.notes.map((note) => <span class:list={[{ wide: label.shortNote }]}>{note}</span>)}
+            {label.shortNote && <span class="narrow">{label.shortNote}</span>}
+            {label.impact && <strong>{label.impact}</strong>}
+          </div>
         ))}
       </div>
     </div>
     <p class="case-hint" data-career-hint aria-hidden="true">
-      <span class="for-mouse">Drag to turn. Ctrl and scroll to zoom.</span>
+      <span class="for-mouse">Drag to turn. Scroll to zoom.</span>
       <span class="for-touch">Drag to turn. Pinch to zoom.</span>
     </p>
     <div class="case-corner" data-career-corner role="group" aria-label="Camera">
-      <button type="button" data-career-view="reset" aria-label="Reset the view" title="Reset the view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15M10 10H14V14H10Z" /></svg></button>
-      <button type="button" data-career-view="turn" aria-label="Turn all the way round" title="Turn all the way round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12A8 8 0 1 1 17 5.8M17 2V6H13" /></svg></button>
+      <button type="button" data-career-reset aria-label="Put the drawing back" title="Put the drawing back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
+      <button type="button" data-career-cube aria-pressed="false" aria-label="Turn the drawing" title="Turn the drawing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20.3 6.6L12 11.2L3.7 6.6ZM2.9 8.2L11.2 12.8V22L2.9 17.4ZM21.1 8.2V17.4L12.8 22V12.8Z" /></svg></button>
     </div>
   </div>
 
   <p class="case-caption" aria-live="polite">
-    <strong data-career-text>{last.caption}</strong>
+    <strong data-career-name>{last.name}.</strong> <span data-career-text>{last.caption}</span>
   </p>
 
   <div class="case-controls" data-career-controls>
@@ -47,7 +52,7 @@ const last = film.stages[film.stages.length - 1];
     </button>
     <div class="case-track" role="group" aria-label="Jump to a step">
       {film.stages.map((stage, i) => (
-        <button type="button" class="case-tick" data-career-tick data-caption={stage.caption} aria-label={`Step ${i + 1}, ${stage.name}`}></button>
+        <button type="button" class="case-tick" data-career-tick data-name={stage.name} data-caption={stage.caption} aria-label={`Step ${i + 1}, ${stage.name}`}></button>
       ))}
     </div>
     <span class="case-position" data-career-position>1 / {film.stages.length}</span>
@@ -89,17 +94,20 @@ const last = film.stages[film.stages.length - 1];
   .case-frame {
     position: relative;
     margin-top: 1.25rem;
-    background: #faf9f6;
+    background: #fff;
   }
 
-  /* The ratio is fixed so nothing below the stage moves. Sideways drags turn
-     the drawing while an up or down swipe still scrolls the page. */
+  /* The ratio is fixed so nothing below the stage moves. Once the cube is
+     pressed, sideways drags turn the drawing while an up or down swipe still
+     scrolls the page. */
   .case-stage {
     position: relative;
-    aspect-ratio: 8 / 7;
+    aspect-ratio: 648 / 660;
     width: 100%;
-    max-height: max(16rem, 100svh - 5.5rem);
     overflow: hidden;
+  }
+
+  .case-stage.is-live {
     cursor: grab;
     touch-action: pan-y;
     user-select: none;
@@ -114,56 +122,59 @@ const last = film.stages[film.stages.length - 1];
     outline-offset: -2px;
   }
 
-  .case-svg {
+  .case-canvas {
     display: block;
     width: 100%;
     height: 100%;
-  }
-
-  .case-svg :global(line),
-  .case-svg :global(circle) {
-    vector-effect: non-scaling-stroke;
-  }
-
-  .case-svg :global(.case-grid) {
-    stroke: #e3e3de;
-  }
-
-  .case-svg :global(.case-link) {
-    stroke: #8b9395;
-    stroke-width: 1.1;
-  }
-
-  .case-svg :global(.case-link.is-followed) {
-    stroke: #c98d88;
-    stroke-width: 1.3;
-  }
-
-  .case-svg :global(.case-ring) {
-    fill: none;
-    stroke-width: 1.6;
   }
 
   .case-label {
     position: absolute;
     top: 0;
     left: 0;
+    display: flex;
+    flex-direction: column;
     width: max-content;
-    max-width: 9.5rem;
     font-size: var(--text-small);
-    line-height: 1.3;
-    text-align: center;
+    line-height: 1.32;
     text-wrap: balance;
-    color: #565d60;
-    text-shadow: 0 0 3px #faf9f6, 0 0 3px #faf9f6, 0 0 3px #faf9f6, 0 0 3px #faf9f6;
+    color: #5d6467;
+    text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff;
     opacity: 0;
     pointer-events: none;
   }
 
-  .is-finding {
-    font-size: var(--text-body);
+  .case-label b {
     font-weight: 600;
-    color: #a8443e;
+    color: #23292b;
+  }
+
+  .case-label strong {
+    font-weight: 600;
+    color: #1f6f73;
+  }
+
+  .at-leads {
+    max-width: 6.8em;
+  }
+
+  .at-triggers {
+    max-width: 6.8em;
+  }
+
+  .at-review strong {
+    max-width: 13em;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .at-bench,
+  .at-score,
+  .at-triggers,
+  .at-leads {
+    text-align: right;
   }
 
   .case-hint {
@@ -175,8 +186,13 @@ const last = film.stages[film.stages.length - 1];
     font-size: var(--text-small);
     line-height: 1.35;
     color: var(--color-muted);
+    opacity: 0;
     transition: opacity 0.3s;
     pointer-events: none;
+  }
+
+  .case-hint.is-shown {
+    opacity: 1;
   }
 
   .for-touch {
@@ -214,16 +230,24 @@ const last = film.stages[film.stages.length - 1];
     cursor: pointer;
   }
 
-  .case-corner svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
+  .case-corner button[hidden] {
+    display: none;
   }
 
+  .case-corner button:hover,
+  .case-corner button[aria-pressed="true"] {
+    color: #6f7678;
+  }
+
+  .case-corner svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  /* Room for the longest step, so the controls stay put. */
   .case-caption {
-    min-height: 1.55em;
+    min-height: 3.1em;
     margin: 1.25rem 0 0;
   }
 
@@ -309,9 +333,67 @@ const last = film.stages[film.stages.length - 1];
     color: var(--color-text);
   }
 
-  @media (max-width: 767.98px) {
+  @container (max-width: 420px) {
+    .case-caption {
+      min-height: 4.65em;
+    }
+  }
+
+  @container (max-width: 300px) {
+    .case-caption {
+      min-height: 6.2em;
+    }
+  }
+
+  /* A narrow stage stacks the three areas, so it is tall and its labels wrap.
+     career-film.js changes its arrangement at the same width. */
+  @container (max-width: 599.98px) {
     .case-stage {
-      aspect-ratio: 10 / 11;
+      aspect-ratio: auto;
+      height: max(590px, 135cqi);
+    }
+
+    .case-label {
+      font-size: clamp(0.75rem, 3.82cqi, 0.85rem);
+      line-height: 1.28;
+    }
+
+    .at-providers,
+    .at-features {
+      text-align: right;
+    }
+
+    .at-bench {
+      max-width: 9em;
+    }
+
+    .at-bench .wide,
+    .is-brief .case-label:has(b) :not(b) {
+      display: none;
+    }
+
+    .case-stage:not(.is-brief) .narrow {
+      display: inline;
+    }
+
+    /* The shorter line goes last, clear of the panel below. */
+    .at-score span:first-of-type {
+      order: 1;
+    }
+
+    .at-review b {
+      max-width: 8em;
+    }
+
+    .at-bench,
+    .at-leads {
+      text-align: left;
+    }
+  }
+
+  @container (max-width: 279.98px) {
+    .case-label {
+      line-height: 1.2;
     }
   }
 </style>

@@ -23,7 +23,7 @@ const { exp, detail, when } = Astro.props;
     </div>
     <div>
       <p class="split-lede">{detail.intro}</p>
-      <dl class="stat-row">
+      <dl class="stat-row job-facts">
         <div>
           <dt>{site.careerDetail.roleLabel}</dt>
           <dd>{detail.role}</dd>
@@ -67,6 +67,36 @@ const { exp, detail, when } = Astro.props;
 
   .body-text + .body-text {
     margin-top: 1.25rem;
+  }
+
+  /* Columns follow their contents, so a long job title stays on one line. */
+  .job-facts {
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .job-facts dt {
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
+
+  .job-facts dd {
+    margin-top: 0.2rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .job-facts div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 479.98px) {
+    .job-facts {
+      grid-template-columns: 1fr;
+      row-gap: 1rem;
+    }
   }
 
   /* Same section rhythm and pinned headings as the project pages. */

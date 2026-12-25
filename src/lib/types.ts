@@ -217,7 +217,7 @@ export interface CareerFilm {
   title: string;
   description: string; // read out by screen readers in place of the drawing
   controlsHelp: string; // read out when the drawing takes keyboard focus
-  labels: Record<string, string>; // shown beside the parts of the drawing that career-film.js names
+  labels: Record<string, { name: string | null; notes: string[]; impact: string | null; shortNote?: string }>; // shown beside the parts of the drawing that career-film.js names
   stages: { name: string; caption: string }[]; // three, in the order career-film.js draws them
 }
 

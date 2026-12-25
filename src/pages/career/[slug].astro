@@ -25,11 +25,12 @@ interface Props {
 const { exp } = Astro.props;
 const detail = (careerDetailsData as Record<string, CareerDetail>)[exp.slug];
 
+const range = detail ? "\u2013" : "to";
 const when = exp.startDate
   ? exp.current
-    ? `${formatMonthYear(exp.startDate)} to Present`
+    ? `${formatMonthYear(exp.startDate)} ${range} Present`
     : exp.endDate
-      ? `${formatMonthYear(exp.startDate)} to ${formatMonthYear(exp.endDate)}`
+      ? `${formatMonthYear(exp.startDate)} ${range} ${formatMonthYear(exp.endDate)}`
       : formatMonthYear(exp.startDate)
   : null;
 ---
