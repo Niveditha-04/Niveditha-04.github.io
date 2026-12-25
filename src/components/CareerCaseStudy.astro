@@ -53,12 +53,8 @@ const { exp, detail, when } = Astro.props;
       </div>
       <div>
         {section.paragraphs.map((text) => <p class="body-text">{text}</p>)}
+        {section.figureCaption && detail.film && <CareerFilm film={detail.film} caption={section.figureCaption} />}
       </div>
-      {section.figureCaption && detail.film && (
-        <div class="film-row">
-          <CareerFilm film={detail.film} caption={section.figureCaption} />
-        </div>
-      )}
     </div>
   ))}
 
@@ -75,20 +71,13 @@ const { exp, detail, when } = Astro.props;
     margin-top: 1.25rem;
   }
 
-  /* The film uses the full content width, like the cover. */
-  .split-row > .film-row {
-    grid-column: 1 / -1;
-    margin-top: -1.5rem;
-    padding-top: 0;
-  }
-
   /* Sits just above the footer's rule. */
   .case-study {
     padding-bottom: 0;
   }
 
   .small-note {
-    margin: clamp(3.5rem, 3rem + 3vw, 5.5rem) 0 -2.25rem;
+    margin: clamp(6rem, 5rem + 5vw, 10rem) 0 -2.25rem;
     font-size: 0.8rem;
     font-style: italic;
     line-height: 1.5;

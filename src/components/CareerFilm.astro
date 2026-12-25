@@ -32,7 +32,8 @@ const last = film.stages[film.stages.length - 1];
       </div>
     </div>
     <p class="case-hint" data-career-hint aria-hidden="true">
-      <span class="for-mouse">Drag to turn. Scroll to zoom. Shift and drag to move.</span>
+      <span class="for-mouse">Drag to turn. Scroll to zoom.</span>
+      <span class="for-mouse-near">Drag to move. Shift and drag to turn.</span>
       <span class="for-touch">Drag to turn. Pinch to zoom. Two fingers to move.</span>
     </p>
     <div class="case-corner" data-career-corner role="group" aria-label="Camera">
@@ -116,7 +117,7 @@ const last = film.stages[film.stages.length - 1];
     -webkit-user-select: none;
   }
 
-  /* Close up, one finger turns the drawing in every direction. */
+  /* Close up, a finger works in every direction and the page stays put. */
   .case-stage.is-near {
     touch-action: none;
   }
@@ -201,12 +202,20 @@ const last = film.stages[film.stages.length - 1];
     opacity: 1;
   }
 
-  .for-touch {
+  .for-touch,
+  .for-mouse-near,
+  .is-near ~ .case-hint .for-mouse {
     display: none;
   }
 
+  .is-near ~ .case-hint .for-mouse-near {
+    display: inline;
+  }
+
   @media (pointer: coarse) {
-    .for-mouse {
+    .case-hint .for-mouse,
+    .is-near ~ .case-hint .for-mouse,
+    .is-near ~ .case-hint .for-mouse-near {
       display: none;
     }
 
@@ -333,7 +342,7 @@ const last = film.stages[film.stages.length - 1];
      it. A phone on its side keeps the row. */
   @container (max-width: 679.98px) {
     .case-stage {
-      height: clamp(540px, 145cqi, 660px);
+      height: clamp(max(540px, 92cqi), min(145cqi, 100svh - 7.5rem), 660px);
     }
   }
 

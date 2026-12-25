@@ -208,7 +208,7 @@ img {
    width, a long role wraps inside its own column, and When sits below. */
 .job-facts {
   grid-template-columns: fit-content(62%) minmax(min-content, 1fr);
-  gap: 0.9rem clamp(1.25rem, 4vw, 3.5rem);
+  gap: 0.9rem clamp(2.5rem, 1rem + 7vw, 7rem);
 }
 
 .job-facts dt,

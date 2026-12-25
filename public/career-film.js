@@ -397,8 +397,8 @@
     ];
     L.corners = L.areas.flat();
     // How far the middle of a close view can go, well inside each area.
-    L.reach = [[L.city, CITY, 0], [L.bench, BENCH, LIFT], [L.review, REVIEW, 0]].flatMap(([[x, y], [w, d], z]) =>
-      [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([i, j]) => [x + i * w * 0.3, y + j * d * 0.3, z]));
+    L.reach = [[L.city, CITY, 0], [L.bench, BENCH, LIFT], [L.review, REVIEW, 0]].map(([[x, y], [w, d], z]) =>
+      [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([i, j]) => [x + i * w * 0.4, y + j * d * 0.4, z]));
     // The edges labels keep clear of. Below, the front of each area. Above, the
     // tops of the two panels and of the files.
     const front = ([x, y], [w, d], z) => [[-1, 1], [1, 1], [1, -1]].map(([i, j]) => [x + (i * w) / 2, y + (j * d) / 2, z - 0.35]);
@@ -1004,7 +1004,8 @@
       lastFrame = performance.now();
       settling = false;
       let filled = null;
-      if (turned > 0.002) {
+      const still = turned <= 0.002;
+      if (live || !still) {
         // How much of the drawing lies under any box, from running totals.
         const columns = Math.ceil(width / CELL) + 1;
         const rows = Math.ceil(height / CELL) + 1;
@@ -1059,11 +1060,13 @@
         const dy = rest ? zero[1] + (rest[1] + rest[3]) / 2 - q[1] : 0;
         const boxAt = (ox, oy) => [q[0] + ox - l.w / 2, q[1] + oy - l.h / 2, q[0] + ox + l.w / 2, q[1] + oy + l.h / 2];
         let best = null;
-        if (!filled) {
+        // Facing front, a label keeps its resting place while that is free.
+        if (still) {
           const b = boxAt(dx, dy);
           const nudge = b[0] < 0 ? -b[0] : Math.min(0, width - 0.5 - b[2]);
-          if (rest && b[1] >= 0 && b[3] <= height && Math.abs(nudge) < 24 && !underButtons(b)) best = [dx + nudge, dy, -1];
-        } else if (q[0] > 0 && q[0] < width && q[1] > 0 && q[1] < height) {
+          if (rest && b[1] >= 0 && b[3] <= height && Math.abs(nudge) < 24 && !underButtons(b) && !(filled && meets(b))) best = [dx + nudge, dy, -1];
+        }
+        if (!best && filled && q[0] > 0 && q[0] < width && q[1] > 0 && q[1] < height) {
           let least = Infinity;
           times(81, (n) => {
             let ox = dx;
@@ -1102,7 +1105,8 @@
           l.y = best[1];
           b = boxAt(l.x, l.y);
         }
-        if (Math.hypot(l.x - best[0], l.y - best[1]) > 0.3) settling = true;
+        if (Math.hypot(l.x - best[0], l.y - best[1]) > 0.05) settling = true;
+        else [l.x, l.y] = best;
         l.seen = true;
         placed.push(b);
         l.e.style.transform = "translate(" + b[0].toFixed(1) + "px," + b[1].toFixed(1) + "px)";
@@ -1213,8 +1217,16 @@
         to.panX += (middle[0] - at[0]) * loose;
         to.panY += (middle[1] - at[1]) * loose;
       }
+      // The middle stays on the way from one area to the next, never in the empty
+      // space beside it. Zoomed out, the resting view is allowed as well.
       const { project } = lens(to);
-      const at = nearest(outline(L.reach.map(project).concat([[middle[0] + to.panX, middle[1] + to.panY]])), middle);
+      const [first, second, third] = L.reach.map((area) => area.map(project));
+      const lanes = [outline(first.concat(second)), outline(second.concat(third))];
+      const onto = (shapes, p) => shapes.map((shape) => nearest(shape, p)).reduce((a, b) => (Math.hypot(b[0] - p[0], b[1] - p[1]) < Math.hypot(a[0] - p[0], a[1] - p[1]) ? b : a));
+      const home = [middle[0] + to.panX, middle[1] + to.panY];
+      const beside = onto(lanes, home);
+      const rest = home.map((v, i) => lerp(v, beside[i], clamp((to.zoom - 1) * 2, 0, 1)));
+      const at = onto(lanes.concat([outline(second.concat([rest]))]), middle);
       to.panX += middle[0] - at[0];
       to.panY += middle[1] - at[1];
     }
@@ -1297,6 +1309,11 @@
       e.preventDefault();
     });
 
+    // Close up, a mouse drag moves across the model at the same zoom. Further
+    // out it turns the model. Shift or the right button does the other one. One
+    // finger always turns, and two fingers move.
+    const isNear = () => target().zoom > 1.15;
+    const moves = (e) => (e.pointerType !== "touch" && isNear()) !== (e.shiftKey || e.buttons === 2 || e.buttons === 4);
     stage.addEventListener("mousedown", (e) => { if (live) e.preventDefault(); });
     stage.addEventListener("pointerdown", (e) => {
       if (!live) return;
@@ -1320,7 +1337,7 @@
         const area = stage.getBoundingClientRect();
         zoomBy(gap(after) / gap(before), (after[0].x + after[1].x) / 2 - area.left, (after[0].y + after[1].y) / 2 - area.top, 0);
         look({ panX: view.panX + dx / 2, panY: view.panY + dy / 2 }, 0);
-      } else if (e.shiftKey || e.buttons === 2 || e.buttons === 4) {
+      } else if (moves(e)) {
         look({ panX: view.panX + dx, panY: view.panY + dy }, 0);
       } else {
         look({ yaw: view.yaw - dx * 0.0095, tilt: view.tilt + dy * 0.006 }, 0);
@@ -1337,15 +1354,21 @@
     stage.addEventListener("touchmove", (e) => {
       if (live && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
-    // The wheel zooms, and at either limit it scrolls the page again. With Shift
-    // it moves sideways.
+    // The wheel zooms, and at either limit it scrolls the page again. With Shift,
+    // or when a trackpad swipe starts sideways close up, it moves instead, and
+    // keeps moving until the swipe ends.
+    let swiped = 0;
     stage.addEventListener("wheel", (e) => {
       if (!live) return;
       const zoom = target().zoom;
-      if (!e.ctrlKey && !e.shiftKey && ((e.deltaY > 0 && zoom <= 0.6) || (e.deltaY < 0 && zoom >= 5))) return;
+      const sideways = !e.ctrlKey && (e.shiftKey || (isNear() && (e.timeStamp - swiped < 180 || Math.abs(e.deltaX) > Math.abs(e.deltaY))));
+      if (!e.ctrlKey && !sideways && ((e.deltaY > 0 && zoom <= 0.6) || (e.deltaY < 0 && zoom >= 5))) return;
       e.preventDefault();
       halt();
-      if (e.shiftKey) return look({ panX: view.panX - (e.deltaX || e.deltaY), panY: view.panY }, 0);
+      if (sideways) {
+        swiped = e.timeStamp;
+        return look(e.shiftKey ? { panX: view.panX - (e.deltaX || e.deltaY) } : { panX: view.panX - e.deltaX, panY: view.panY - e.deltaY }, 0);
+      }
       if (!told) gesture();
       const area = stage.getBoundingClientRect();
       zoomBy(Math.exp(-clamp(e.deltaY, -60, 60) * (e.ctrlKey ? 0.008 : 0.003)), e.clientX - area.left, e.clientY - area.top, 0);
