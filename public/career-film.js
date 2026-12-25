@@ -450,14 +450,30 @@
       features: [bx + L.matrix, by - 2.35, 1.9, 1.7], score: [bx + L.score, by - 2.35, 1.9, 1.7], triggers: [bx + 1.9, by - 1.4, 0.5, 1.2],
       anomaly: [bx + 1.95, by + 1.05, 0.4, 1.4], leads: [dx - 2.2, dy - 1.05, 0.9, 1.4], review: [dx + 2.2, dy + 0.8, 0.9, 1.5],
     };
+    // Where a connector can meet each object, as points on the object itself.
+    const on = (x, y, z, list) => list.map(([a, b, c]) => [x + a, y + b, z + c]);
+    const spaced = (n, from, step) => times(n, (i) => from + i * step);
+    const board = (x) => on(bx + x, by - 2.35, top, spaced(5, -1.6, 0.8).flatMap((a) => [[a, 0, -0.03], [a, 0, -1.9]]).concat([[-1.72, 0, -0.6], [-1.72, 0, -1.3], [1.72, 0, -0.6], [1.72, 0, -1.3]]));
+    L.anchors = {
+      providers: on(cx, cy, 0, [[-2.45, -0.45, 3.1], [-2.85, -0.3, 2.9], [-1.75, -0.3, 2.9], [-1.75, -1.6, 2.9], [-2.85, -1.6, 2.9], [0.2, -0.2, 1.6], [0.8, -1.5, 1.6], [2.05, -1.35, 1.2]]),
+      claims: STACKS.flatMap((count, k) => on(cx + L.stack + k * 1.12, cy + 1.9, 0.07 + count * 0.052, [[0, 0, 0], [-0.38, 0.5, 0], [0.38, 0.5, 0], [0, 0.55, -0.12], [-0.4, 0, -0.12], [0.4, 0, -0.12], [0, -0.5, 0]])),
+      bench: on(bx, by, LIFT, spaced(7, -3.6, 1.2).flatMap((a) => [[a, 2.75, -0.05], [a, -2.75, -0.05]]).concat(spaced(5, -2.4, 1.2).flatMap((b) => [[-3.75, b, -0.05], [3.75, b, -0.05]])).concat([[-3.78, 2.78, -0.05], [3.78, 2.78, -0.05], [3.78, -2.78, -0.05], [-3.78, -2.78, -0.05]])),
+      features: board(L.matrix),
+      score: board(L.score),
+      triggers: on(bx + 1.9, by - 1.4, LIFT, spaced(6, -1.485, 0.594).map((a) => [a, 0.12, 0.08]).concat([[1.6, 0, 0.03], [-1.6, 0, 0.03]], FIRED.map((i) => [-1.485 + i * 0.27, 0, 0.32]))),
+      anomaly: on(bx + 1.95, by + 1.05, LIFT + 0.12, GROUPS.map(({ centre }) => [centre[0] - 1.5, 1.5 - centre[1], 0]).concat([[-1.45, 0, 0], [1.45, 0, 0], [0, 1.45, 0], [0, -1.45, 0], [-1.45, 1.4, 0], [1.45, 1.4, 0], [-0.7, 1.45, 0], [0.7, 1.45, 0], [1.45, 0.7, 0], [-1.45, 0.7, 0]])),
+      leads: LEADS.flatMap((_, i) => on(dx + LEAD_AT[0] + i * 0.98, dy + LEAD_AT[1] + 0.02, 0.62 - i * 0.17, [[0, 0, SHEET_H - 0.04], [-0.36, 0, SHEET_H - 0.04], [0.36, 0, SHEET_H - 0.04], [-0.38, 0, 0.5], [0.38, 0, 0.5], [0, 0.25, -0.3]])),
+      review: on(dx + DESK_AT[0], dy + DESK_AT[1], 0, [[-1.45, 0.7, 0.95], [0, 0.72, 0.95], [1.45, 0.7, 0.95], [-1.45, -0.6, 0.95], [1.45, -0.6, 0.95], [-1.38, 0.62, 0.3], [0.94, 0.55, 0.4], [1.4, 0.6, 0.3], [-0.2, -1.12, 1.76], [-0.2, -1.62, 1.4]]),
+    };
     return L;
   }
   // Everything that stands on the model at one moment.
   function scene(L, t, parts) {
     const nodes = [];
     let origin = [0, 0, 0];
+    let of = null; // the label these things belong to
     function add(n) {
-      nodes.push(Object.assign(n, { x: (n.x || 0) + origin[0], y: (n.y || 0) + origin[1], z: (n.z || 0) + origin[2] }));
+      nodes.push(Object.assign(n, { of, x: (n.x || 0) + origin[0], y: (n.y || 0) + origin[1], z: (n.z || 0) + origin[2] }));
     }
     // Lines on a plate are kept in world places and cut to its top.
     const onPlate = (marks, w, d, x, y) => marks.map((m) => ({ ...m, p: m.p.map((q) => [q[0] - x + w / 2, d / 2 - q[1] + y]) }));
@@ -490,6 +506,7 @@
     plate(L.city, CITY, 0.18, STONE, roads.concat(crossing(claimLine, cx, cy, ...CITY), spurs));
     origin = [cx, cy, 0];
     const built = seg(t, 0.2, 1.9);
+    of = "providers";
     if (built) HOSPITAL.forEach(([m, x, y, z]) => add({ m, x: HOSPITAL_AT[0] + x, y: HOSPITAL_AT[1] + y, z: z * built, tall: built, shadow: !z }));
     CLINICS.forEach((c, i) => {
       const up = seg(t, 0.9 + i * 0.3, 2 + i * 0.3);
@@ -499,6 +516,7 @@
     });
     // Claims leave each front door and land on one of four stacks.
     const doors = [[-0.55, 0.4], [CLINICS[0].x, CLINICS[0].y + 0.75], [CLINICS[1].x, CLINICS[1].y + 0.75]];
+    of = "claims";
     STACKS.forEach((count, k) => {
       const x = L.stack + k * 1.12;
       const y = 1.9;
@@ -516,6 +534,7 @@
       });
     });
 
+    of = null;
     L.bridges.forEach(([x0, y0, x1, y1], i) => {
       origin = [0, 0, 0];
       const grown = seg(t - STARTS[i + 1], 0, 0.9);
@@ -560,11 +579,13 @@
     [[L.matrix, 1.8], [L.score, 6.6]].forEach(([x, from], k) => {
       const up = seg(two, from, from + 0.9);
       if (!up) return;
+      of = k ? "score" : "features";
       const p = k ? clamp((two - 7.3) / 3.2, 0, 1) : clamp((two - 2.6) / 2, 0, 1);
       add({ m: parts[k ? "score" : "matrix"](p), x, y: -2.35, tall: up, shadow: true });
       [-1.5, 1.5].forEach((q) => add({ m: FOOT, x: x + q, y: -2.16, tall: up }));
     });
     const spread = seg(two, 4.4, 5.2);
+    of = "anomaly";
     if (spread) {
       const p = clamp((two - 4.8) / 2.2, 0, 1);
       const place = (q, z) => ({ x: 1.95 - 1.5 + q[0], y: 1.05 + 1.5 - q[1], z });
@@ -578,6 +599,7 @@
       if (here) add({ ball: lerp(0.058, 0.095, found) * here, ...place(UNUSUAL, lerp(0.14, 0.17, found)), color: mix([150, 157, 159], RED, found) });
     }
     const rack = seg(two, 9.4, 9.9);
+    of = "triggers";
     if (rack) {
       add({ m: RACK, x: 1.9, y: -1.4, s: rack, shadow: true });
       times(12, (i) => {
@@ -587,6 +609,7 @@
     }
 
     // ---- Claims on their way to the bench ----
+    of = null;
     origin = [0, 0, 0];
     times(6, (i) => {
       const go = clamp((two - 0.6 - i * 0.22) / 1.3, 0, 1);
@@ -604,6 +627,7 @@
     const arrive = seg(three, 0.3, 1.1);
     if (arrive) plate(L.review, REVIEW, 0.18, STONE, marks, arrive);
     origin = [dx, dy, 0];
+    of = "leads";
     LEADS.forEach((m, i) => {
       const x = LEAD_AT[0] + i * 0.98;
       const up = seg(three, 1 + i * 0.18, 1.7 + i * 0.18);
@@ -612,6 +636,7 @@
       if (go) add({ m, x, y: LEAD_AT[1] + 0.02, z: 0.62 - i * 0.17 + 0.9 * (1 - go), o: Math.min(1, go * 3) });
     });
     const sit = seg(three, 1, 2.3);
+    of = "review";
     if (sit) {
       DESK.forEach(([m, x, y, z]) => add({ m, x: DESK_AT[0] + x, y: DESK_AT[1] + y, z: z * sit, tall: sit, shadow: !z }));
       BALLS.forEach(([x, y, z, r]) => add({ ball: r * sit, x: DESK_AT[0] + x, y: DESK_AT[1] + y, z: z * sit, color: PAPER, edge: INK }));
@@ -669,15 +694,16 @@
     let visible = false;
     let autoplayed = false;
     let shownStep = -1;
-    const home = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0, whole: 0 };
+    const home = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
     let view = { ...home };
+    let wide = 0; // how far the camera has left the film for the whole model
     let glide = null; // an eased camera move
     let settling = false;
     let told = false; // how to move across has been shown while close
     let lastFrame = 0;
 
     const labels = {};
-    film.querySelectorAll("[data-career-label]").forEach((e) => { labels[e.getAttribute("data-career-label")] = { e, w: 0, h: 0, x: 0, y: 0, side: -1, seen: false }; });
+    film.querySelectorAll("[data-career-label]").forEach((e) => { labels[e.getAttribute("data-career-label")] = { e, w: 0, h: 0, x: 0, y: 0, side: -1, seen: false, lines: [], link: null }; });
 
     const labelSizes = () => Object.fromEntries(Object.entries(labels).map(([name, { e }]) => [name, { w: e.offsetWidth, h: e.offsetHeight }]));
     function measureLabels() {
@@ -685,6 +711,13 @@
         l.w = l.e.offsetWidth;
         l.h = l.e.offsetHeight;
         l.seen = false;
+        // The box around each line of words, from the label's own corner.
+        const from = l.e.getBoundingClientRect();
+        l.lines = Array.from(l.e.children).flatMap((part) => {
+          const words = document.createRange();
+          words.selectNodeContents(part);
+          return Array.from(words.getClientRects());
+        }).filter((b) => b.width).map((b) => [b.left - from.left, b.top - from.top + 1, b.right - from.left, b.bottom - from.top - 1]);
       });
     }
     function layout() {
@@ -784,7 +817,7 @@
       };
       let c = blend(views[0], views[1], seg(time, STARTS[1], STARTS[1] + 2.6));
       c = blend(c, views[2], seg(time, STARTS[2], STARTS[2] + 2.6));
-      return blend(c, views[3], Math.max(pullBack(), view.whole));
+      return blend(c, views[3], Math.max(pullBack(), ease(wide)));
     }
 
     // How one view puts the model on the stage.
@@ -970,11 +1003,13 @@
         });
       }
       const seen = [];
+      const painted = [];
       function visit(i) {
         if (seen[i]) return;
         seen[i] = true;
         hides[i].forEach(visit);
         draw(nodes[i]);
+        painted.push(nodes[i]);
       }
       nodes.forEach((_, i) => visit(i));
 
@@ -993,6 +1028,7 @@
       }
 
       placeLabels(project, nodes, turned, scale, k);
+      connect(project, painted.filter((n) => !n.shade), inFront);
       showStep();
     }
 
@@ -1030,7 +1066,7 @@
         measureLabels();
       }
       // The last view names everything, in smaller type and slimmer columns.
-      const pulled = Math.max(pullBack(), view.whole);
+      const pulled = Math.max(pullBack(), ease(wide));
       const all = pulled > 0.4;
       if (all !== stage.classList.contains("is-whole")) {
         stage.classList.toggle("is-whole", all);
@@ -1109,9 +1145,104 @@
         else [l.x, l.y] = best;
         l.seen = true;
         placed.push(b);
+        [l.x0, l.y0] = b;
         l.e.style.transform = "translate(" + b[0].toFixed(1) + "px," + b[1].toFixed(1) + "px)";
         l.e.style.opacity = opacity;
       });
+    }
+
+    // ---- Connectors. In the view that names everything, one thin line joins each
+    // label to a point on its own object. The point is a place in the model, so it
+    // stays on the object however the view moves. ----
+    const cuts = (a, b, c, d) => side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+    const enters = (a, b, [x0, y0, x1, y1]) => [a, b].some((p) => p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1)
+      || cuts(a, b, [x0, y0], [x1, y1]) || cuts(a, b, [x0, y1], [x1, y0]);
+    const span = (path) => path.slice(1).reduce((sum, q, n) => sum + Math.hypot(q[0] - path[n][0], q[1] - path[n][1]), 0);
+    function connect(project, solids, inFront) {
+      const strength = seg(Math.max(pullBack(), ease(wide)), 0.6, 1);
+      const named = Object.keys(labels).filter((name) => labels[name].seen).map((name) => {
+        const l = labels[name];
+        const [x, y] = [l.x0, l.y0];
+        return { name, l, lines: l.lines.map((b) => [b[0] + x, b[1] + y, b[2] + x, b[3] + y]) };
+      });
+      Object.values(labels).forEach((l) => { if (!l.seen) l.link = null; });
+      if (!strength) return;
+      const shapes = new Map();
+      const shape = (n) => {
+        if (!shapes.has(n)) shapes.set(n, outline((n.ball ? [[n.x1, n.y1], [n.x2, n.y1], [n.x2, n.y2], [n.x1, n.y2]] : n.world.map(project))));
+        return shapes.get(n);
+      };
+      // Something else stands between this point and the viewer.
+      const hidden = (name, point, p) => solids.some((n) => n.of !== name && p[0] > n.x1 && p[0] < n.x2 && p[1] > n.y1 && p[1] < n.y2
+        && inFront(n, { lo: point, hi: point }) === true && nearest(shape(n), p) === p);
+      const clear = 4; // the space between the words and the line
+      named.forEach((label) => {
+        label.ways = L.anchors[label.name].flatMap((point, i) => {
+          const p = project(point);
+          if (p[0] < 3 || p[1] < 3 || p[0] > width - 3 || p[1] > height - 3) return [];
+          let cost = hidden(label.name, point, p) ? 160 : 0;
+          if (blocks[0] && p[0] > blocks[0][0] && p[1] > blocks[0][1]) cost += 200;
+          return label.lines.flatMap((b, j) => {
+            const near = [clamp(p[0], b[0], b[2]), clamp(p[1], b[1], b[3])];
+            const middle = (b[1] + b[3]) / 2;
+            return [near, [b[0], middle], [b[2], middle], [b[0] + 3, b[1]], [b[2] - 3, b[1]], [b[0] + 3, b[3]], [b[2] - 3, b[3]]].map((q, m) => {
+              const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+              const a = d > clear ? [lerp(q[0], p[0], clear / d), lerp(q[1], p[1], clear / d)] : p;
+              return { id: [i, j, m].join(), path: [a, p], cost: cost + (d < 14 ? 40 : d) };
+            });
+          });
+        }).sort((a, b) => a.cost - b.cost);
+        // The words a path would run through.
+        label.meets = (path) => named.filter((o) => o.lines.some((b) => {
+          const box = o === label ? b : [b[0] - 3, b[1] - 1, b[2] + 3, b[3] + 1];
+          return path.slice(1).some((q, n) => enters(path[n], q, box));
+        }));
+      });
+      // Twice over, so each line also knows the lines chosen after it. A line with
+      // words in its way may bend around them, and a turning one keeps its place.
+      times(2, () => named.forEach((label) => {
+        const others = named.filter((o) => o !== label && o.way).flatMap((o) => o.way.path.slice(1).map((q, n) => [o.way.path[n], q]));
+        const crossings = (path) => others.filter(([c, d]) => path.slice(1).some((q, n) => cuts(path[n], q, c, d))).length;
+        let least = Infinity;
+        label.way = null;
+        const consider = (w, path, cost) => {
+          const total = cost + crossings(path) * 180 - (live && w.id === label.l.link ? 16 : 0);
+          if (total < least) { least = total; label.way = { id: w.id, path }; }
+        };
+        for (const w of label.ways) {
+          if (w.cost - 16 >= least) break;
+          w.met = w.met || label.meets(w.path);
+          consider(w, w.path, w.cost + w.met.length * 220);
+          if (!w.met.length || w.met.includes(label)) continue;
+          w.bends = w.bends || w.met.flatMap(({ lines }) => {
+            const [x0, y0] = [0, 1].map((n) => Math.min(...lines.map((b) => b[n])) - 6);
+            const [x1, y1] = [2, 3].map((n) => Math.max(...lines.map((b) => b[n])) + 6);
+            const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+            const turns = corners.flatMap((c, n) => [[c], [c, corners[(n + 1) % 4]], [c, corners[(n + 3) % 4]]]);
+            return turns.map((bend) => {
+              const path = [w.path[0], ...bend, w.path[1]];
+              return { path, cost: w.cost + 14 * bend.length + span(path) - span(w.path) };
+            }).filter(({ path }) => path.every(([x, y]) => x > 2 && y > 2 && x < width - 2 && y < height - 2) && !label.meets(path).length);
+          });
+          w.bends.forEach((bend) => consider(w, bend.path, bend.cost));
+        }
+      }));
+      context.strokeStyle = context.fillStyle = "#8f979a";
+      context.lineWidth = 1;
+      named.forEach(({ l, way }) => {
+        l.link = way && way.id;
+        if (!way) return;
+        l.path = way.path;
+        context.globalAlpha = strength * l.e.style.opacity;
+        context.beginPath();
+        way.path.forEach((p) => context.lineTo(...p));
+        context.stroke();
+        const end = way.path[way.path.length - 1];
+        context.beginPath();
+        context.arc(end[0], end[1], 1.9, 0, Math.PI * 2);
+        context.fill();
+      });
+      context.globalAlpha = 1;
     }
 
     function showStep() {
@@ -1134,7 +1265,7 @@
     let last = 0;
     let pointers = {};
     function held() { return Object.keys(pointers).map((k) => pointers[k]); }
-    function running() { return playing && visible && (!hovering || stopAt < TOTAL); }
+    function running() { return playing && visible && (live || !hovering || stopAt < TOTAL); }
     function wake() {
       if (frame !== null) return;
       last = performance.now();
@@ -1151,11 +1282,12 @@
           setPlaying(false);
         }
       }
+      // The film's camera hands over to the whole model, whatever else moves.
+      if (wide !== Number(live)) wide = reduceMotion ? Number(live) : clamp(wide + (live ? delta : -delta) / 0.7, 0, 1);
       if (glide) {
         glide.progress = Math.min(1, glide.progress + delta / glide.seconds);
         Object.keys(home).forEach((k) => {
-          // The whole model comes into view well before a long turn is over.
-          view[k] = lerp(glide.from[k], glide.to[k], ease(k === "whole" ? Math.min(1, (glide.progress * glide.seconds) / 0.7) : glide.progress));
+          view[k] = lerp(glide.from[k], glide.to[k], ease(glide.progress));
         });
         if (glide.progress === 1) {
           if (glide.seconds > 1) gesture();
@@ -1163,7 +1295,7 @@
         }
       }
       render();
-      if (visible && (running() || glide || settling) && frame === null) frame = requestAnimationFrame(tick);
+      if (visible && (running() || glide || settling || wide !== Number(live)) && frame === null) frame = requestAnimationFrame(tick);
     }
 
     function setPlaying(on) {
@@ -1180,7 +1312,6 @@
     }
     function goTo(step) {
       autoplayed = true;
-      setLive(false);
       if (reduceMotion) return still(step);
       time = STARTS[step];
       stopAt = STARTS[step] + DURATIONS[step]; // a chosen step plays through and stops
@@ -1194,7 +1325,6 @@
     toggle.addEventListener("mousedown", (e) => { e.preventDefault(); });
     toggle.addEventListener("click", () => {
       autoplayed = true;
-      setLive(false);
       const ended = time >= TOTAL - 0.01;
       if (reduceMotion) return still(ended ? 0 : stepAt(time) + 1);
       if (!playing && ended) time = 0;
@@ -1204,7 +1334,8 @@
     controls.addEventListener("mouseenter", () => { hovering = true; });
     controls.addEventListener("mouseleave", () => { hovering = false; wake(); });
 
-    // ---- Interactive mode, entered with the cube ----
+    // ---- Interactive mode, entered with the cube. It only moves the camera. The
+    // film keeps its own time, so it plays, pauses and jumps as before. ----
     // Close up, a turn goes around whatever is in the middle of the stage, not
     // around the whole model. Any part of the model can be brought to the
     // middle, and the model never leaves the stage.
@@ -1273,10 +1404,9 @@
       layout();
       if (on) {
         autoplayed = true;
-        setPlaying(false);
         // One slow turn shows what the cube does. Any gesture takes over.
-        if (reduceMotion) look({ whole: 1 }, 0);
-        else look({ yaw: view.yaw + Math.PI * 2, whole: 1 }, 14);
+        if (!reduceMotion) look({ yaw: view.yaw + Math.PI * 2 }, 14);
+        wake();
       } else {
         // Unwind whole turns first, so the way back is never over half a turn.
         view.yaw = wrap(view.yaw);
@@ -1284,11 +1414,8 @@
         look(home, 0.7);
       }
     }
-    // Stops a move where it is, but keeps the whole model in view.
-    function halt() {
-      glide = null;
-      view.whole = 1;
-    }
+    // Stops a move where it is.
+    function halt() { glide = null; }
     function gesture() { hint.classList.remove("is-shown"); }
     cube.addEventListener("click", () => { setLive(!live); });
     resetButton.addEventListener("click", () => { setLive(false); });
