@@ -63,8 +63,6 @@ const { exp, detail, when } = Astro.props;
       {detail.chips.map((chip) => <li>{chip}</li>)}
     </ul>
   )}
-
-  {detail.note && <p class="small-note">* {detail.note}</p>}
 </div>
 
 <style>
@@ -110,14 +108,6 @@ const { exp, detail, when } = Astro.props;
   /* Sits just above the footer's rule. */
   .case-study {
     padding-bottom: 0;
-  }
-
-  .small-note {
-    margin: clamp(6rem, 5rem + 5vw, 10rem) 0 -2.25rem;
-    font-size: 0.8rem;
-    font-style: italic;
-    line-height: 1.5;
-    color: var(--color-muted);
   }
 
   /* Same section rhythm and pinned headings as the project pages. */
