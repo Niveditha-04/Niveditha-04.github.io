@@ -16,7 +16,7 @@
       {
         "heading": "Ranking what to check",
         "paragraphs": [
-          "Investigators needed to know which providers to review first. I implemented the team's composite risk score, which applies log scaling to signals with very different ranges, converts them to percentiles and ranks providers within their region, so large providers do not rank high on size alone. The score combined __12+ anomaly triggers__ into one ranked list. I authored the SQL queries in Athena and deployed the scoring pipelines on AWS using S3 and SageMaker."
+          "Investigators needed to know which providers to review first. I implemented the team's composite risk score, which applies log scaling to signals with very different ranges, converts them to percentiles and ranks providers within their region, so large providers do not rank high on size alone. The score combined __12+ anomaly triggers__ into one ranked list. I wrote the SQL queries in Athena and supported deployment of the scoring pipelines on AWS using S3 and SageMaker."
         ]
       },
       {
