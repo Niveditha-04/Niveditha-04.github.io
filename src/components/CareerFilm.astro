@@ -23,8 +23,7 @@ const last = film.stages[film.stages.length - 1];
         {Object.entries(film.labels).map(([key, label]) => (
           <div class={`case-label at-${key}`} data-career-label={key}>
             {label.name && <b>{label.name}</b>}
-            {label.notes.map((note) => <span class:list={[{ wide: label.shortNote }]}>{note}</span>)}
-            {label.shortNote && <span class="narrow">{label.shortNote}</span>}
+            {label.notes.map((note) => <span>{note}</span>)}
             {label.impact && <strong>{label.impact}</strong>}
           </div>
         ))}
@@ -168,10 +167,6 @@ const last = film.stages[film.stages.length - 1];
 
   .case-stage.is-whole .case-label {
     font-size: clamp(0.75rem, 1.55cqi, 0.85rem);
-  }
-
-  .narrow {
-    display: none;
   }
 
   .case-corner {
@@ -332,13 +327,8 @@ const last = film.stages[film.stages.length - 1];
     line-height: 1.28;
   }
 
-  .is-tall .at-bench .wide,
   .is-brief .case-label:has(b) :not(b) {
     display: none;
-  }
-
-  .is-tall:not(.is-brief) .narrow {
-    display: inline;
   }
 
   .is-tall.is-whole .at-providers {

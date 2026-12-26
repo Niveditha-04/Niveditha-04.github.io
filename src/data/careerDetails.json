@@ -47,10 +47,9 @@
         "bench": {
           "name": "Payment integrity analytics",
           "notes": [
-            "My area of responsibility"
+            "My area"
           ],
-          "impact": null,
-          "shortNote": "My area"
+          "impact": null
         },
         "features": {
           "name": "Feature engineering",
