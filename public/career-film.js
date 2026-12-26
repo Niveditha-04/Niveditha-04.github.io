@@ -670,13 +670,13 @@
     const canvas = find("canvas");
     const context = canvas.getContext("2d");
     const frameBox = find("frame");
-    const hint = find("hint");
     const corner = find("corner");
     const cube = find("cube");
     const resetButton = find("reset");
     const controls = find("controls");
     const toggle = find("toggle");
     const ticks = Array.from(film.querySelectorAll("[data-career-tick]"));
+    const caption = find("caption");
     const captionName = find("name");
     const captionText = find("text");
     const position = find("position");
@@ -692,8 +692,8 @@
     let whole = {}; // and in the last one
     let views = []; // the camera on each area, then on the whole model
     let L = null; // the arrangement being drawn
-    let corners = []; // the corner buttons and the hint, from the bottom edge
-    let blocks = []; // the same on the stage now, which labels avoid
+    let buttons = []; // the corner buttons, from the bottom edge
+    let block = []; // the same on the stage now, which labels avoid
     let time = 0;
     let playing = false;
     let live = false; // the cube has been pressed and the drawing can be turned
@@ -709,7 +709,6 @@
     let following = false; // the film moved on, so the view comes along
     let glide = null; // an eased camera move
     let settling = false;
-    let told = false; // how to move across has been shown while close
     let lastFrame = 0;
 
     const labels = {};
@@ -748,9 +747,7 @@
       measureLabels();
       const closest = L.row ? 70 : 46;
       views = GROUPED.map((names, i) => fitted(L.areas[i], names, false, closest)).concat(fitted(L.corners, GROUPED.flat(), true, closest));
-      // Room below for the corner buttons and the hint.
-      const strip = area(hint)[1];
-      const below = Math.max(48, 4 - strip);
+      const below = 48; // room for the corner buttons
       L.frames = views.map(({ low, high, floor, under }, i) => {
         const top = i < 3 && high - low + 12 + below < full ? low - 12 : 0;
         // Room for a label opens as the label comes in.
@@ -760,7 +757,8 @@
       L.scale = views[3].k;
       L.at = [views[3].x, views[3].y];
       views = views.map((v) => ({ k: v.k / L.scale, x: v.x - (L.at[0] * v.k) / L.scale, y: v.y - (L.at[1] * v.k) / L.scale }));
-      corners = [corner, hint].map(area);
+      buttons = area(corner);
+      sizeCaption();
       height = 0;
       frameStage();
     }
@@ -779,7 +777,21 @@
       if (tall === height) return;
       height = tall;
       stage.style.height = height + "px";
-      blocks = corners.map(([x0, y0, x1, y1]) => [x0, y0 + height, x1, y1 + height]);
+      block = buttons.map((v, i) => v + (i % 2) * height);
+    }
+    // The text above the play bar keeps room for its longest step.
+    function sizeCaption() {
+      const copy = caption.firstElementChild.cloneNode(true);
+      copy.removeAttribute("aria-live");
+      caption.style.minHeight = "";
+      caption.append(copy);
+      const heights = ticks.map((tick) => {
+        copy.children[0].textContent = tick.dataset.name + ".";
+        copy.children[1].textContent = tick.dataset.caption;
+        return copy.offsetHeight;
+      });
+      copy.remove();
+      caption.style.minHeight = Math.max(...heights) + "px";
     }
 
     // The largest view that holds these points and labels, with equal space
@@ -1127,10 +1139,8 @@
       const inView = all ? GROUPED.flat() : GROUPED[stepAt(time)];
       const rests = settle(scale, GROUPED.flat().filter((n) => all || inView.includes(n) || (GROUPED[stepAt(time) - 1] || []).includes(n)), all);
       const zero = project([0, 0, 0]);
-      const hinting = hint.classList.contains("is-shown");
-      const blocksUsed = hinting ? 2 : 1;
-      const placed = blocks.slice(0, blocksUsed);
-      const underButtons = (box) => blocks.slice(0, blocksUsed).some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+      const placed = [block];
+      const underButtons = (box) => box[0] < block[2] && box[2] > block[0] && box[1] < block[3] && box[3] > block[1];
       const meets = (box) => placed.some((b) => box[0] < b[2] + 3 && b[0] < box[2] + 3 && box[1] < b[3] + 1 && b[1] < box[3] + 1);
       const inside = (box) => box[0] >= 0 && box[1] >= 0 && box[2] <= width && box[3] <= height;
       const spots = Object.entries(L.names).map(([name, [x, y, z]]) => [name, project([x, y, z])]);
@@ -1233,7 +1243,7 @@
           const p = project(point);
           if (p[0] < 3 || p[1] < 3 || p[0] > width - 3 || p[1] > height - 3) return [];
           let cost = hidden(label.name, point, p) ? 160 : 0;
-          if (blocks[0] && p[0] > blocks[0][0] && p[1] > blocks[0][1]) cost += 200;
+          if (p[0] > block[0] && p[1] > block[1]) cost += 200;
           return label.lines.flatMap((b, j) => {
             const near = [clamp(p[0], b[0], b[2]), clamp(p[1], b[1], b[3])];
             const middle = (b[1] + b[3]) / 2;
@@ -1341,10 +1351,7 @@
         Object.keys(home).forEach((k) => {
           view[k] = lerp(glide.from[k], glide.to[k], ease(glide.progress));
         });
-        if (glide.progress === 1) {
-          if (glide.seconds > 1) gesture();
-          glide = null;
-        }
+        if (glide.progress === 1) glide = null;
       }
       render();
       if (visible && (running() || glide || settling || following || opened !== Number(live)) && frame === null) frame = requestAnimationFrame(tick);
@@ -1454,13 +1461,7 @@
       const base = target();
       const zoom = clamp(base.zoom * factor, 0.6, 5);
       const f = zoom / base.zoom;
-      // Said once more when it becomes useful.
       stage.classList.toggle("is-near", zoom > 1.15);
-      if (zoom > 1.4 && !told) {
-        told = true;
-        hint.classList.add("is-shown");
-        setTimeout(gesture, 4500);
-      }
       look({ zoom: zoom, panX: (x - width / 2) * (1 - f) + base.panX * f, panY: (y - height / 2) * (1 - f) + base.panY * f }, seconds);
     }
     function setLive(on) {
@@ -1471,9 +1472,7 @@
       cube.setAttribute("aria-pressed", String(on));
       if (!on && document.activeElement === resetButton) cube.focus({ preventScroll: true });
       resetButton.hidden = !on;
-      hint.classList.toggle("is-shown", on);
       pointers = {};
-      told = false;
       stage.classList.remove("is-held", "is-near");
       layout();
       if (on) {
@@ -1491,7 +1490,6 @@
     }
     // Stops a move where it is.
     function halt() { glide = null; }
-    function gesture() { hint.classList.remove("is-shown"); }
     cube.addEventListener("click", () => { setLive(!live); });
     resetButton.addEventListener("click", () => { setLive(false); });
     document.addEventListener("pointerdown", (e) => { if (live && !film.contains(e.target)) setLive(false); });
@@ -1507,7 +1505,6 @@
       else if (e.key === "-") zoomBy(1 / 1.35, width / 2, height / 2, 0.25);
       else if (e.key === "0" || e.key === "Escape") setLive(false);
       else return;
-      gesture();
       e.preventDefault();
     });
 
@@ -1520,7 +1517,6 @@
     stage.addEventListener("pointerdown", (e) => {
       if (!live) return;
       halt();
-      gesture();
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
       stage.setPointerCapture(e.pointerId);
       stage.classList.add("is-held");
@@ -1571,7 +1567,6 @@
         swiped = e.timeStamp;
         return look(e.shiftKey ? { panX: view.panX - (e.deltaX || e.deltaY) } : { panX: view.panX - e.deltaX, panY: view.panY - e.deltaY }, 0);
       }
-      if (!told) gesture();
       const area = stage.getBoundingClientRect();
       zoomBy(Math.exp(-clamp(e.deltaY, -60, 60) * (e.ctrlKey ? 0.008 : 0.003)), e.clientX - area.left, e.clientY - area.top, 0);
     }, { passive: false });

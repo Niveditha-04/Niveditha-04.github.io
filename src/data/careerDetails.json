@@ -1,36 +1,31 @@
 {
   "cigna-healthcare": {
-    "heading": "I turned healthcare claims into prioritized **fraud investigation leads**.",
-    "intro": "At Cigna Healthcare, I worked on payment integrity, developing statistical risk scoring and anomaly detection across healthcare claims and provider data. My work focused on identifying unusual behaviour and translating model outputs into actionable investigation leads.",
+    "heading": "I implemented **fraud triggers** that went to production on **10M+** healthcare claims.",
+    "intro": "At Cigna Healthcare, I worked on the payment integrity team, which looks for claims that were billed wrongly, by mistake or on purpose. I brought claims from four business lines into one view of each provider. On top of it I built features, implemented triggers that flagged unusual billing, and implemented the team's risk score, which ranked providers within their region.",
     "role": "Data Science Associate Analyst",
     "where": "Bengaluru",
     "coverId": "02",
     "sections": [
       {
-        "heading": "Detecting unusual provider behaviour",
+        "heading": "Three decisions that mattered",
         "paragraphs": [
-          "I engineered more than 40 features across 10M+ claim records to characterize provider behaviour, which improved model precision by 13%. Using BIRCH clustering and Local Outlier Factor, I identified providers whose activity differed from comparable groups, improving anomaly detection lift by 11%."
+          "First, I made one row per provider. Fraud is often invisible in a single claim and shows up as a pattern across many, so I fixed provider IDs that came in three formats and joined the provider details before adding anything up.",
+          "Second, a provider was only compared with similar providers. The score used log-scaled payments and ranked providers within their region, so a hospital didn't rise to the top just for being big, and we skipped peer comparison in countries with too few providers.",
+          "Third, a score was a place to start, not a verdict. Investigators got each provider's score together with the triggers it hit, so they could see why it was flagged."
         ],
-        "figureCaption": "A conceptual view of my contribution to payment integrity at Cigna. All data shown is synthetic."
+        "figureCaption": "A schematic of the workflow."
       },
       {
-        "heading": "Building comparable risk scores",
+        "heading": "What it changed",
         "paragraphs": [
-          "I developed a composite risk scoring framework using log-scaled transformations and percentile-based normalization. This powered more than 12 anomaly detection triggers.",
-          "The scoring pipelines were deployed using AWS S3, Athena and SageMaker."
-        ]
-      },
-      {
-        "heading": "From risk scores to investigations",
-        "paragraphs": [
-          "I worked with fraud investigators and business stakeholders to validate flagged claims and translate model outputs into prioritized investigation leads, contributing to an estimated $400K–$700K in potential savings."
+          "I built one consistent provider table from the four business lines, and the triggers and risk score ran on it to produce a ranked list for review. I shared the results with investigators, who checked what I had flagged. A data engineer deployed the pipeline to production, and I supported it with code and documentation. Provider names, claim data and code are kept private."
         ]
       }
     ],
     "note": "This visualization is a conceptual representation of my professional contributions, and it does not disclose proprietary code, confidential data or internal architecture.",
     "film": {
-      "title": "From healthcare claims to actionable risk intelligence",
-      "description": "A 3D model in three connected parts. A hospital and two clinics send in more than 10 million claim records from four lines of business. On an analytics bench the claims become a table of more than 40 engineered features, an anomaly plot where one made-up provider sits apart from three groups, and a composite risk score behind more than 12 anomaly triggers. Four ranked claim files then reach an investigator, who reads the strongest lead first.",
+      "title": "How a claim becomes an investigation lead",
+      "description": "A 3D model in three connected parts. A hospital and two clinics send in more than 10 million claim records from four lines of business. On an analytics bench the claims become a table of more than 40 engineered features, an anomaly plot where one made-up provider sits apart from three groups, and a composite risk score behind 8 provider triggers. Four ranked claim files then reach an investigator, who reads the strongest lead first.",
       "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
       "labels": {
         "providers": {
@@ -58,7 +53,7 @@
           "notes": [
             "40+ engineered features"
           ],
-          "impact": "13% precision improvement"
+          "impact": null
         },
         "score": {
           "name": "Composite risk score",
@@ -71,14 +66,14 @@
         "triggers": {
           "name": null,
           "notes": [],
-          "impact": "12+ anomaly triggers"
+          "impact": "8 provider triggers"
         },
         "anomaly": {
           "name": "Anomaly detection",
           "notes": [
             "BIRCH + LOF"
           ],
-          "impact": "11% detection lift"
+          "impact": null
         },
         "leads": {
           "name": "Prioritized investigation leads",
@@ -88,7 +83,7 @@
         "review": {
           "name": "Reviewed by an investigator",
           "notes": [],
-          "impact": "$400K–$700K estimated potential savings"
+          "impact": null
         }
       },
       "stages": [

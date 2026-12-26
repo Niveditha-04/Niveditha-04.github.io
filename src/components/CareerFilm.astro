@@ -1,5 +1,4 @@
 ---
-import FilmCaption from "./FilmCaption.astro";
 import { withBase } from "../lib/url";
 import type { CareerFilm } from "../lib/types";
 
@@ -31,22 +30,17 @@ const last = film.stages[film.stages.length - 1];
         ))}
       </div>
     </div>
-    <p class="case-hint" data-career-hint aria-hidden="true">
-      <span class="for-mouse">Drag to turn. Scroll to zoom.</span>
-      <span class="for-mouse-near">Drag to move. Shift and drag to turn.</span>
-      <span class="for-touch">Drag to turn. Pinch to zoom. Two fingers to move.</span>
-    </p>
     <div class="case-corner" data-career-corner role="group" aria-label="Camera">
       <button type="button" data-career-reset aria-label="Put the drawing back" title="Put the drawing back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
       <button type="button" data-career-cube aria-pressed="false" aria-label="Turn the drawing" title="Turn the drawing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20.3 6.6L12 11.2L3.7 6.6ZM2.9 8.2L11.2 12.8V22L2.9 17.4ZM21.1 8.2V17.4L12.8 22V12.8Z" /></svg></button>
     </div>
   </div>
 
-  <FilmCaption steps={film.stages.map((stage) => ({ label: `${stage.name}.`, text: stage.caption }))}>
+  <div class="film-caption" data-career-caption>
     <p class="walkthrough-caption" aria-live="polite">
       <strong data-career-name>{last.name}.</strong> <span data-career-text>{last.caption}</span>
     </p>
-  </FilmCaption>
+  </div>
 
   <div class="case-controls" data-career-controls>
     <button type="button" class="case-toggle" data-career-toggle data-state="play" aria-label="Play">
@@ -62,7 +56,12 @@ const last = film.stages[film.stages.length - 1];
     <span class="case-position" data-career-position>1 / {film.stages.length}</span>
   </div>
 
-  <figcaption><span class="figure-number">Figure 1.</span> {caption}</figcaption>
+  <p class="case-hint">
+    <span class="for-mouse">Press the cube to explore. Drag to turn, scroll to zoom. Zoomed in, drag to move and hold Shift to turn.</span>
+    <span class="for-touch">Press the cube to explore. Drag to turn, pinch to zoom, use two fingers to move.</span>
+  </p>
+
+  <figcaption><span class="figure-number">Fig. 1</span> {caption}</figcaption>
 </figure>
 
 <script is:inline src={withBase("/career-film.js")}></script>
@@ -167,15 +166,6 @@ const last = film.stages[film.stages.length - 1];
     max-width: 10.5em;
   }
 
-  .at-review strong {
-    max-width: 13em;
-  }
-
-  /* A little air sets the result apart from the technique above it. */
-  .case-label strong:not(:first-child) {
-    margin-top: 0.25em;
-  }
-
   .case-stage.is-whole .case-label {
     font-size: clamp(0.75rem, 1.55cqi, 0.85rem);
   }
@@ -185,38 +175,18 @@ const last = film.stages[film.stages.length - 1];
   }
 
   .case-hint {
-    position: absolute;
-    bottom: 0.8rem;
-    left: 0.75rem;
-    max-width: calc(100% - 7.5rem);
     margin: 0;
     font-size: var(--text-small);
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--color-muted);
-    text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
-    opacity: 0;
-    transition: opacity 0.3s;
-    pointer-events: none;
   }
 
-  .case-hint.is-shown {
-    opacity: 1;
-  }
-
-  .for-touch,
-  .for-mouse-near,
-  .is-near ~ .case-hint .for-mouse {
+  .for-touch {
     display: none;
   }
 
-  .is-near ~ .case-hint .for-mouse-near {
-    display: inline;
-  }
-
   @media (pointer: coarse) {
-    .case-hint .for-mouse,
-    .is-near ~ .case-hint .for-mouse,
-    .is-near ~ .case-hint .for-mouse-near {
+    .for-mouse {
       display: none;
     }
 
@@ -375,9 +345,5 @@ const last = film.stages[film.stages.length - 1];
 
   .is-tall.is-whole .at-bench {
     max-width: 9em;
-  }
-
-  .is-tall.is-whole .at-review strong {
-    max-width: 14em;
   }
 </style>
