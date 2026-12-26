@@ -56,11 +56,6 @@ const last = film.stages[film.stages.length - 1];
     <span class="case-position" data-career-position>1 / {film.stages.length}</span>
   </div>
 
-  <p class="case-hint">
-    <span class="for-mouse">Press the cube to explore. Drag to turn, scroll to zoom. Zoomed in, drag to move and hold Shift to turn.</span>
-    <span class="for-touch">Press the cube to explore. Drag to turn, pinch to zoom, use two fingers to move.</span>
-  </p>
-
   <figcaption><span class="figure-number">Fig. 1</span> {caption}</figcaption>
 </figure>
 
@@ -172,27 +167,6 @@ const last = film.stages[film.stages.length - 1];
 
   .narrow {
     display: none;
-  }
-
-  .case-hint {
-    margin: 0;
-    font-size: var(--text-small);
-    line-height: 1.4;
-    color: var(--color-muted);
-  }
-
-  .for-touch {
-    display: none;
-  }
-
-  @media (pointer: coarse) {
-    .for-mouse {
-      display: none;
-    }
-
-    .for-touch {
-      display: inline;
-    }
   }
 
   .case-corner {
