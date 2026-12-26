@@ -1,24 +1,28 @@
 {
   "cigna-healthcare": {
-    "heading": "I implemented **fraud triggers** that went to production on **10M+** healthcare claims.",
-    "intro": "At Cigna Healthcare, I worked on the payment integrity team, which looks for claims that were billed wrongly, by mistake or on purpose. I brought claims from four business lines into one view of each provider. On top of it I built features, implemented triggers that flagged unusual billing, and implemented the team's risk score, which ranked providers within their region.",
+    "heading": "My features helped fraud investigators **spend less** time on false leads.",
+    "intro": "At Cigna Healthcare, I worked on the payment integrity team, which detects healthcare claims billed wrongly, by mistake or on purpose. I built provider level profiles from __10M+ claim records__, compared each provider with similar providers, and ranked unusual ones for fraud investigators to review.",
     "role": "Data Science Associate Analyst",
     "where": "Bengaluru",
     "coverId": "02",
     "sections": [
       {
-        "heading": "Three decisions that mattered",
+        "heading": "Finding unusual providers",
         "paragraphs": [
-          "First, I made one row per provider. Fraud is often invisible in a single claim and shows up as a pattern across many, so I fixed provider IDs that came in three formats and joined the provider details before adding anything up.",
-          "Second, a provider was only compared with similar providers. The score used log-scaled payments and ranked providers within their region, so a hospital didn't rise to the top just for being big, and we skipped peer comparison in countries with too few providers.",
-          "Third, a score was a place to start, not a verdict. Investigators got each provider's score together with the triggers it hit, so they could see why it was flagged."
+          "Billing that is unusual for a small clinic can be normal for a large hospital, so providers need to be compared with their peers. I engineered __40+ features__ describing how each provider bills, including cost per patient, inpatient share and procedure variety. I grouped similar providers with BIRCH clustering and used Local Outlier Factor to find providers that stood apart from their group. This improved anomaly detection **lift by 11%** over applying Local Outlier Factor to all providers at once."
         ],
         "figureCaption": "A schematic of the workflow."
       },
       {
-        "heading": "What it changed",
+        "heading": "Ranking what to check",
         "paragraphs": [
-          "I built one consistent provider table from the four business lines, and the triggers and risk score ran on it to produce a ranked list for review. I shared the results with investigators, who checked what I had flagged. A data engineer deployed the pipeline to production, and I supported it with code and documentation. Provider names, claim data and code are kept private."
+          "Investigators needed to know which providers to review first. I implemented the team's composite risk score, which applies log scaling to signals with very different ranges, converts them to percentiles and ranks providers within their region, so large providers do not rank high on size alone. The score combined __12+ anomaly triggers__ into one ranked list. I supported deployment of the scoring pipelines on AWS using S3, Athena and SageMaker."
+        ]
+      },
+      {
+        "heading": "From flags to investigations",
+        "paragraphs": [
+          "I worked with fraud investigators and business stakeholders to validate flagged providers and prioritize leads. A flag was treated as a reason to review, not as proof of fraud. After my features were added, the share of reviewed leads confirmed as real issues **increased by 13%**, so investigators spent less time on false leads. Client data and code are confidential."
         ]
       }
     ],
@@ -89,17 +93,18 @@
       "stages": [
         {
           "name": "Healthcare claims",
-          "caption": "Hospitals and clinics send in claims from four lines of business."
+          "caption": "Hospitals and clinics submit claims across four lines of business."
         },
         {
           "name": "Risk analytics",
-          "caption": "Claims become features, groups and one score that shows what looks unusual."
+          "caption": "Claims become provider features, providers are compared with their peers, and one score ranks what looks unusual."
         },
         {
           "name": "Prioritized leads",
-          "caption": "The strongest leads go to a person first. A lead is not proof of fraud."
+          "caption": "The top ranked leads go to an investigator first. A lead is not proof of fraud."
         }
-      ]
+      ],
+      "answer": "A lead tells investigators where to look first, not what to conclude."
     }
   }
 }

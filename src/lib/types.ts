@@ -219,11 +219,12 @@ export interface CareerFilm {
   controlsHelp: string; // read out when the drawing takes keyboard focus
   labels: Record<string, { name: string | null; notes: string[]; impact: string | null; shortNote?: string }>; // shown beside the parts of the drawing that career-film.js names
   stages: { name: string; caption: string }[]; // three, in the order career-film.js draws them
+  answer: string; // closing line, shown once the whole model is in view
 }
 
 export interface CareerDetail {
   heading: string; // page title, with **bold** markup
-  intro: string;
+  intro: string; // here and in the sections, **result** is black and __count__ dark grey
   role: string;
   where?: string; // replaces the longer location from experience.json
   coverId: string; // a coverLibrary.json id, e.g. "02"

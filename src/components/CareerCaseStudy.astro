@@ -2,7 +2,7 @@
 import CareerFilm from "./CareerFilm.astro";
 import GradientCover from "./GradientCover.astro";
 import { withBase } from "../lib/url";
-import { bold } from "../lib/richtext";
+import { bold, paperLine } from "../lib/richtext";
 import site from "../data/site.json";
 import type { CareerDetail, Experience } from "../lib/types";
 
@@ -22,7 +22,7 @@ const { exp, detail, when } = Astro.props;
       <h1 class="split-heading" set:html={bold(detail.heading)} />
     </div>
     <div>
-      <p class="split-lede">{detail.intro}</p>
+      <p class="split-lede" set:html={paperLine(detail.intro)} />
       <dl class="stat-row job-facts">
         <div>
           <dt>{site.careerDetail.roleLabel}</dt>
@@ -52,7 +52,7 @@ const { exp, detail, when } = Astro.props;
         <h2 class="split-subheading">{section.heading}</h2>
       </div>
       <div>
-        {section.paragraphs.map((text) => <p class="body-text">{text}</p>)}
+        {section.paragraphs.map((text) => <p class="body-text" set:html={paperLine(text)} />)}
         {section.figureCaption && detail.film && <CareerFilm film={detail.film} caption={section.figureCaption} />}
       </div>
     </div>
@@ -65,6 +65,16 @@ const { exp, detail, when } = Astro.props;
   .body-text {
     color: var(--color-muted);
     margin: 0;
+  }
+
+  /* Results are black, and the counts behind them a dark grey. */
+  .case-study :global(.line-topic) {
+    font-weight: 650;
+  }
+
+  .case-study :global(.line-result) {
+    font-weight: 650;
+    color: var(--color-neutral-dark);
   }
 
   .body-text + .body-text {

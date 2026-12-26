@@ -41,6 +41,11 @@ const last = film.stages[film.stages.length - 1];
       <strong data-career-name>{last.name}.</strong> <span data-career-text>{last.caption}</span>
     </p>
   </div>
+  <div class="film-outcome">
+    <div>
+      <p class="walkthrough-result is-revealed" data-career-answer><strong>Answer.</strong> {film.answer}</p>
+    </div>
+  </div>
 
   <div class="case-controls" data-career-controls>
     <button type="button" class="case-toggle" data-career-toggle data-state="play" aria-label="Play">
@@ -203,6 +208,29 @@ const last = film.stages[film.stages.length - 1];
     width: 24px;
     height: 24px;
     fill: currentColor;
+  }
+
+  /* career-film.js sets the height for each step. */
+  .film-caption {
+    align-items: start;
+    overflow: hidden;
+    transition: height 0.4s ease-out, opacity 0.3s, visibility 0.4s;
+  }
+
+  .film-caption.is-done {
+    height: 0 !important;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film-caption {
+      transition: none;
+    }
+
+    .case-figure .film-outcome:not(:has(.is-revealed)) {
+      grid-template-rows: 0fr !important;
+    }
   }
 
   .case-controls {

@@ -677,6 +677,7 @@
     const toggle = find("toggle");
     const ticks = Array.from(film.querySelectorAll("[data-career-tick]"));
     const caption = find("caption");
+    const answer = find("answer");
     const captionName = find("name");
     const captionText = find("text");
     const position = find("position");
@@ -692,6 +693,7 @@
     let whole = {}; // and in the last one
     let views = []; // the camera on each area, then on the whole model
     let L = null; // the arrangement being drawn
+    let captionHeights = []; // of the text above the play bar, for each step
     let buttons = []; // the corner buttons, from the bottom edge
     let block = []; // the same on the stage now, which labels avoid
     let time = 0;
@@ -779,19 +781,18 @@
       stage.style.height = height + "px";
       block = buttons.map((v, i) => v + (i % 2) * height);
     }
-    // The text above the play bar keeps room for its longest step.
+    // The text above the play bar is as tall as each step needs, and changes smoothly.
     function sizeCaption() {
       const copy = caption.firstElementChild.cloneNode(true);
       copy.removeAttribute("aria-live");
-      caption.style.minHeight = "";
       caption.append(copy);
-      const heights = ticks.map((tick) => {
+      captionHeights = ticks.map((tick) => {
         copy.children[0].textContent = tick.dataset.name + ".";
         copy.children[1].textContent = tick.dataset.caption;
         return copy.offsetHeight;
       });
       copy.remove();
-      caption.style.minHeight = Math.max(...heights) + "px";
+      caption.style.height = captionHeights[stepAt(time)] + "px";
     }
 
     // The largest view that holds these points and labels, with equal space
@@ -1308,9 +1309,14 @@
     }
 
     function showStep() {
+      // The answer takes the place of the last step's text.
+      const answered = pullBack() === 1;
+      answer.classList.toggle("is-revealed", answered);
+      caption.classList.toggle("is-done", answered);
       const step = stepAt(time);
       if (step === shownStep) return;
       shownStep = step;
+      caption.style.height = captionHeights[step] + "px";
       captionName.textContent = ticks[step].getAttribute("data-name") + ".";
       captionText.textContent = ticks[step].getAttribute("data-caption");
       position.textContent = step + 1 + " / " + ticks.length;
