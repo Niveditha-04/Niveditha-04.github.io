@@ -26,6 +26,25 @@
         ]
       }
     ],
+    "chips": [
+      "Python",
+      "SQL",
+      "PySpark",
+      "AWS S3",
+      "AWS Athena",
+      "AWS SageMaker",
+      "Feature Engineering",
+      "Anomaly Detection",
+      "BIRCH Clustering",
+      "Local Outlier Factor",
+      "Risk Scoring",
+      "Log Scaling",
+      "Percentile Normalization",
+      "Fraud Detection",
+      "Payment Integrity",
+      "Healthcare Claims",
+      "Stakeholder Collaboration"
+    ],
     "note": "This visualization is a conceptual representation of my professional contributions, and it does not disclose proprietary code, confidential data or internal architecture.",
     "film": {
       "title": "How a claim becomes an investigation lead",

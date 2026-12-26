@@ -229,6 +229,7 @@ export interface CareerDetail {
   where?: string; // replaces the longer location from experience.json
   coverId: string; // a coverLibrary.json id, e.g. "02"
   sections: CareerSection[];
+  chips?: string[]; // tools and methods, after the last section
   note?: string; // small print above the footer
   film?: CareerFilm | null;
 }
