@@ -177,7 +177,7 @@ const filters = [
 <style>
   .paper-stats {
     grid-template-columns: repeat(2, 1fr);
-    gap: 0.65rem 1rem;
+    gap: 1.1rem 1rem;
     margin-block: 2.3rem 0;
     padding-top: 1.1rem;
   }
@@ -186,10 +186,10 @@ const filters = [
     white-space: nowrap;
   }
 
-  /* A quarter of the row each, so the fourth quarter stays open. */
+  /* Years takes a little extra, which sets Venues apart from it. */
   @media (min-width: 600px) {
     .paper-stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.7fr);
       column-gap: 1.25rem;
       margin-top: 2.5rem;
       padding-top: 1.25rem;
