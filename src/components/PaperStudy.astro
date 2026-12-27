@@ -1,0 +1,280 @@
+---
+import BibtexBlock from "./BibtexBlock.astro";
+import PaperFilm from "./PaperFilm.astro";
+import { withBase } from "../lib/url";
+import { bold, paperLine, withSourceLink } from "../lib/richtext";
+import site from "../data/site.json";
+import type { Paper, PaperDetail } from "../lib/types";
+
+interface Props {
+  paper: Paper;
+  detail: PaperDetail;
+}
+
+const { paper, detail } = Astro.props;
+const labels = site.paperDetail;
+const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<span class="line-topic">$1</span>').replace(/__(.+?)__/g, '<b class="line-result">$1</b>');
+---
+
+<div class="index-column page-pad paper-study">
+  <div class="split-row hero-row">
+    <div>
+      <p class="eyebrow"><a href={withBase("/papers")}>{labels.eyebrow}</a></p>
+      <h1 class="split-heading" set:html={bold(detail.heading)} />
+    </div>
+    <div>
+      <p class="split-lede" set:html={paperLine(detail.intro)} />
+      <p class="split-lede original-title">{labels.publishedAs} <cite>{paper.title}</cite></p>
+      <dl class="stat-row paper-facts">
+        {detail.facts.map(([name, value]) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+
+  <PaperFilm film={detail.film} />
+
+  {detail.sections.map((section) => (
+    <div class="split-row">
+      <div>
+        <h2 class="split-subheading">{section.heading}</h2>
+      </div>
+      <div>
+        {section.paragraphs.map((text) => <p class="body-text" set:html={rich(text)} />)}
+        {section.table && (
+          <figure class="paper-table">
+            <table aria-describedby="paper-table-caption">
+              <thead>
+                <tr>{section.table.columns.map((name) => <th scope="col">{name}</th>)}</tr>
+              </thead>
+              <tbody>
+                {section.table.rows.map(([name, ...cells]) => (
+                  <tr>
+                    <th scope="row">{name}</th>
+                    {cells.map((cell, i) => <td data-column={section.table!.columns[i + 1]}>{cell}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <figcaption id="paper-table-caption"><span class="table-number">{section.table.label}</span> {section.table.caption}</figcaption>
+          </figure>
+        )}
+        {section.after && <p class="body-text">{section.after}</p>}
+      </div>
+    </div>
+  ))}
+
+  {detail.contribution && (
+    <div class="split-row">
+      <div><h2 class="split-subheading">{labels.contributionHeading}</h2></div>
+      <div><p class="body-text" set:html={rich(detail.contribution)} /></div>
+    </div>
+  )}
+
+  <div class="split-row">
+    <div><h2 class="split-subheading">{labels.authorsHeading}</h2></div>
+    <div>
+      <p class="body-text">
+        {paper.authors.map((author, i) => <>{i > 0 && ", "}{author === paper.myName ? <strong>{author}</strong> : author}</>)}
+      </p>
+    </div>
+  </div>
+
+  <div class="split-row">
+    <div><h2 class="split-subheading">{labels.linksHeading}</h2></div>
+    <div>
+      {paper.citation && <p class="body-text">{paper.citation}</p>}
+      <div class="actions">
+        {paper.paperUrl && <a class="btn" href={paper.paperUrl} target="_blank" rel="noopener noreferrer">{site.ui.paper}</a>}
+        {paper.codeUrl && <a class="btn" href={paper.codeUrl} target="_blank" rel="noopener noreferrer">{site.ui.code}</a>}
+        <BibtexBlock bibtex={paper.bibtex} />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .original-title {
+    margin-top: 1rem;
+  }
+
+  .original-title cite {
+    font-style: normal;
+    color: var(--color-text);
+  }
+
+  .paper-facts {
+    gap: 0.9rem 1.5rem;
+  }
+
+  .paper-facts dt,
+  .paper-facts dd {
+    line-height: 1.4;
+  }
+
+  .paper-facts dd {
+    text-wrap: balance;
+  }
+
+  @media (min-width: 560px) {
+    .paper-facts {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem 1.5rem;
+    }
+  }
+
+  .body-text {
+    margin: 0;
+    color: var(--color-muted);
+    overflow-wrap: break-word;
+  }
+
+  .body-text strong {
+    color: var(--color-text);
+  }
+
+  .paper-study :global(.line-topic) {
+    font-weight: 650;
+  }
+
+  .paper-study :global(.line-result) {
+    font-weight: 650;
+    color: var(--color-neutral-dark);
+  }
+
+  .body-text + .body-text,
+  .paper-table + .body-text {
+    margin-top: 1.25rem;
+  }
+
+  .paper-table {
+    container-type: inline-size;
+    margin: 1.75rem 0 0;
+  }
+
+  .paper-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper-table :is(th, td) {
+    padding: 0.6rem 0 0.6rem 1rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: right;
+    vertical-align: bottom;
+    font-weight: 400;
+  }
+
+  .paper-table thead th {
+    color: var(--color-muted);
+  }
+
+  .paper-table tr > :first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  @media (hover: hover) {
+    .paper-table tbody tr:hover {
+      background-color: rgba(0, 0, 0, 0.045);
+    }
+  }
+
+  .paper-table figcaption {
+    margin-top: 1rem;
+    color: var(--color-muted);
+  }
+
+  .table-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+
+  /* On a phone each model gets its own small list, so nothing scrolls sideways. */
+  @container (max-width: 519.98px) {
+    .paper-table thead {
+      display: none;
+    }
+
+    .paper-table :is(table, tbody, tr, tbody th, td) {
+      display: block;
+    }
+
+    .paper-table tr {
+      padding-block: 0.75rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .paper-table tbody th {
+      padding: 0 0 0.25rem;
+      border: none;
+      font-weight: 600;
+    }
+
+    .paper-table td {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.1rem 0;
+      border: none;
+    }
+
+    .paper-table td::before {
+      content: attr(data-column);
+      color: var(--color-muted);
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    font-size: var(--text-small);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .split-row:not(.hero-row) {
+    margin-top: clamp(3.5rem, 3rem + 3.5vw, 6.5rem);
+  }
+
+  .paper-study {
+    padding-bottom: 0;
+  }
+
+  @media (max-width: 1023.98px) {
+    .paper-study {
+      padding-top: 2.3rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .split-row:not(.hero-row) > :first-child {
+      position: sticky;
+      top: calc(var(--nav-height) + 1rem);
+      align-self: start;
+    }
+  }
+</style>

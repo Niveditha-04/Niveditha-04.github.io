@@ -1,0 +1,463 @@
+---
+import FilmCaption from "./FilmCaption.astro";
+import { withBase } from "../lib/url";
+import type { PaperFilm } from "../lib/types";
+
+interface Props {
+  film: PaperFilm;
+}
+
+const { film } = Astro.props;
+const count = (n: number) => n.toLocaleString("en-US");
+const total = film.models[0].tn + film.models[0].fp + film.models[0].fn + film.models[0].tp;
+const negatives = film.models[0].tn + film.models[0].fp;
+const share = (part: number, whole: number) => ({ value: `${((part / whole) * 100).toFixed(2)}%`, of: `${count(part)} of ${count(whole)}` });
+
+// Every figure in the table is worked out from the four counts of each model.
+const rows = [
+  { name: "Records tested", cells: film.models.map(() => ({ value: count(total), of: null })) },
+  { name: "Correct", cells: film.models.map((m) => ({ value: count(m.tn + m.tp), of: null })) },
+  { name: "Incorrect", cells: film.models.map((m) => ({ value: count(m.fp + m.fn), of: null })) },
+  { name: "Accuracy", note: "Correct, of all records", cells: film.models.map((m) => share(m.tn + m.tp, total)) },
+  { name: "Stroke recall", note: "Found, of records with a stroke", cells: film.models.map((m) => share(m.tp, m.tp + m.fn)) },
+  { name: "Specificity", note: "Cleared, of records without one", cells: film.models.map((m) => share(m.tn, m.tn + m.fp)) },
+];
+const key = [
+  ["tn", "True negative", "No stroke on record, and the model agreed"],
+  ["tp", "True positive", "Stroke on record, and the model found it"],
+  ["fp", "False positive", "No stroke on record, but flagged"],
+  ["fn", "False negative", "Stroke on record, but missed"],
+];
+const last = film.steps[film.steps.length - 1];
+---
+
+<figure class="paper-film" data-paper-film>
+  <div class="film-header">
+    <h2 class="film-title">{film.title}</h2>
+    <span class="film-kicker">Film</span>
+  </div>
+
+  <div class="film-frame">
+    <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
+      <canvas data-canvas role="img" aria-label={film.description}></canvas>
+      <div aria-hidden="true">
+        <p class="film-label at-sample" data-label="sample">
+          <b>{count(total)} test records</b>
+          <span><i class="is-tn"></i>{count(negatives)} without a stroke</span>
+          <span><i class="is-tp"></i>{count(total - negatives)} with a stroke</span>
+        </p>
+        {film.models.map((m, i) => (
+          <>
+            <p class="film-label" data-label={`name-${i}`}><b>{m.name}</b></p>
+            <p class="film-label" data-label={`score-${i}`}><span>{count(m.tn + m.tp)} correct</span><span class="is-wrong">{m.fp + m.fn} wrong</span></p>
+            <p class="film-label" data-label={`error-${i}`} data-fp={m.fp} data-fn={m.fn}><span class="is-wrong">{m.fp} false positives</span><span>{m.fn} false negatives</span></p>
+          </>
+        ))}
+        <ul class="film-key" data-key>
+          {key.map(([id, name, note]) => <li><i class={`is-${id}`}></i><span><b>{name}</b> <small>{note}</small></span></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="film-camera" role="group" aria-label="Camera">
+      <button type="button" class="film-button" data-reset aria-label="Put the drawing back" title="Put the drawing back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
+      <button type="button" class="film-button" data-cube aria-pressed="false" aria-label="Turn the drawing" title="Turn the drawing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20.3 6.6L12 11.2L3.7 6.6ZM2.9 8.2L11.2 12.8V22L2.9 17.4ZM21.1 8.2V17.4L12.8 22V12.8Z" /></svg></button>
+    </div>
+  </div>
+
+  <div class="film-outcome film-numbers">
+    <div>
+      <table class="walkthrough-result is-revealed" data-ending>
+        <caption class="visually-hidden">Results reported in 2023, counted from the paper's confusion matrices</caption>
+        <thead>
+          <tr><td>Reported in 2023</td>{film.models.map((m) => <th scope="col">{m.name}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr>
+              <th scope="row">{row.name}{row.note && <small>{row.note}</small>}</th>
+              {row.cells.map((cell) => <td>{cell.value}{cell.of && <small>{cell.of}</small>}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <FilmCaption steps={film.steps.map((s) => ({ label: s.name, text: s.text }))}>
+    <p class="walkthrough-caption" aria-live="polite"><strong data-name>{last.name}</strong> <span data-text>{last.text}</span></p>
+  </FilmCaption>
+  <div class="film-outcome">
+    <div>
+      <p class="walkthrough-result is-revealed" data-ending><strong>Answer.</strong> {film.answer}</p>
+    </div>
+  </div>
+
+  <div class="film-controls">
+    <button type="button" class="film-button film-toggle" data-toggle data-state="play" aria-label="Play">
+      <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L10 3L10 21L5 21ZM14 3L19 3L19 21L14 21Z" /></svg>
+      <svg class="icon-again" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15L6 18L18 18L18 9L12 9L12 6L21 6L21 21L3 21L3 15ZM12 3L12 12L3 7.5Z" /></svg>
+    </button>
+    <div class="film-track" role="group" aria-label="Jump to a step">
+      {film.steps.map((step, i) => (
+        <button type="button" class="film-tick" data-tick data-name={step.name} data-text={step.text} aria-label={`Step ${i + 1}, ${step.name.replace(/\.$/, "")}`}></button>
+      ))}
+    </div>
+    <span class="film-position" data-position>1 / {film.steps.length}</span>
+  </div>
+
+  <figcaption><span class="figure-number">Fig. 1</span> {film.caption}</figcaption>
+</figure>
+
+<script is:inline src={withBase("/paper-film.js")}></script>
+
+<style>
+  .paper-film {
+    --navy: #14294b;
+    --crimson: #b3263a;
+    container-type: inline-size;
+    margin: clamp(2.5rem, 2rem + 2vw, 3.6rem) 0 0;
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+
+  .film-kicker,
+  .film-position,
+  figcaption {
+    color: var(--color-muted);
+  }
+
+  .film-frame {
+    position: relative;
+    margin-top: 1.25rem;
+  }
+
+  /* paper-film.js sets the height, which follows the scene in view. */
+  .film-stage {
+    position: relative;
+    height: 60cqi;
+    max-height: 520px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .film-stage.is-sized {
+    max-height: none;
+  }
+
+  /* An up or down swipe still scrolls the page, until the view is close. */
+  .film-stage.is-live {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .film-stage.is-near {
+    touch-action: none;
+  }
+
+  .film-stage.is-held {
+    cursor: grabbing;
+  }
+
+  .film-stage:focus-visible {
+    outline-offset: -2px;
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .film-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--navy);
+    text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .film-label b,
+  .film-key b {
+    font-weight: 600;
+  }
+
+  .is-row .film-label {
+    text-align: center;
+  }
+
+  .at-sample {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.1rem 1.25rem;
+    max-width: 100cqi;
+  }
+
+  .is-wrong {
+    font-weight: 600;
+    color: var(--crimson);
+  }
+
+  i {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 1.5px solid transparent;
+  }
+
+  .at-sample i {
+    margin-right: 0.4rem;
+  }
+
+  i.is-tn {
+    background: #bcc4cd;
+  }
+
+  i.is-tp {
+    background: #5b8db8;
+  }
+
+  i.is-fp {
+    background: var(--crimson);
+  }
+
+  i.is-fn {
+    border-color: var(--crimson);
+  }
+
+  .film-key {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    gap: 0.7rem;
+    width: 19cqi;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+    line-height: 1.35;
+    color: var(--navy);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .film-key li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  small {
+    display: block;
+    font-size: 0.8rem;
+    color: #5f6873;
+  }
+
+  /* The table's columns sit under the three plates. */
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy);
+  }
+
+  thead td {
+    width: 22%;
+    padding-left: 0;
+    text-align: left;
+    color: #5f6873;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.4rem;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: center;
+    vertical-align: baseline;
+    font-weight: 400;
+  }
+
+  thead th {
+    font-weight: 600;
+  }
+
+  tbody th {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .film-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: var(--player-gap);
+  }
+
+  .film-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .film-button[hidden] {
+    display: none;
+  }
+
+  .film-button svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .film-camera {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+  }
+
+  .film-camera .film-button:hover,
+  .film-camera .film-button[aria-pressed="true"] {
+    color: #6f7678;
+  }
+
+  .film-toggle {
+    flex-shrink: 0;
+    justify-content: flex-start;
+    width: 2rem;
+  }
+
+  .film-toggle svg {
+    display: none;
+  }
+
+  .film-toggle[data-state="play"] .icon-play,
+  .film-toggle[data-state="pause"] .icon-pause,
+  .film-toggle[data-state="again"] .icon-again {
+    display: block;
+  }
+
+  .film-track {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .film-tick {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .film-tick::before {
+    content: "";
+    width: 100%;
+    height: 2px;
+    background: var(--color-rule);
+    transition: background var(--transition-fast);
+  }
+
+  .film-tick.is-past::before,
+  .film-tick:hover::before {
+    background: var(--color-text);
+  }
+
+  .film-tick:focus-visible,
+  .film-button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .film-position {
+    min-width: 2.6em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  figcaption {
+    max-width: 62rem;
+    margin-top: var(--player-gap);
+  }
+
+  .figure-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+
+  @container (max-width: 899.98px) {
+    .film-key small {
+      display: none;
+    }
+  }
+
+  /* On a narrow stage the plates stand in a column and the key runs above them. */
+  @container (max-width: 679.98px) {
+    .film-key {
+      grid-template-columns: repeat(2, max-content);
+      gap: 0.3rem 1.5rem;
+      width: 100%;
+    }
+
+    thead td {
+      width: 27%;
+    }
+
+    th,
+    td {
+      padding-inline: 0.2rem;
+    }
+
+    td small {
+      font-size: 0.75rem;
+    }
+
+    tbody th small {
+      display: none;
+    }
+  }
+
+  /* Without scripts the table and the text still tell the whole story. */
+  @media (scripting: none) {
+    .film-frame,
+    .film-controls {
+      display: none;
+    }
+  }
+</style>

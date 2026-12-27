@@ -1,0 +1,74 @@
+{
+  "cerebrovascular-accident-prognosis": {
+    "heading": "Comparing **three machine learning models** for stroke classification.",
+    "intro": "Can everyday health facts tell apart the records of people who have had a stroke? This page shows what our 2023 paper reported for three models, and what changed when the same models were tested again in 2026 on people they had never seen.",
+    "facts": [
+      ["Venue", "IEEE WCONF 2023"],
+      ["Date", "July 2023"],
+      ["My role", "Co-author, second of 2"],
+      ["Recognition", "Best Presentation Award, WCONF 2023"]
+    ],
+    "film": {
+      "title": "Beyond accuracy: comparing stroke classification models",
+      "description": "Each small square is one test record. A sample of 1,945 records, 975 without a stroke and 970 with one, is given to Random Forest, XGBoost and a decision tree, shown as three plates of the same size. Wrong answers turn red and rise. Random Forest has 11, XGBoost 40 and the decision tree 48. All of them are false positives.",
+      "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
+      "models": [
+        { "name": "Random Forest", "tn": 964, "fp": 11, "fn": 0, "tp": 970 },
+        { "name": "XGBoost", "tn": 935, "fp": 40, "fn": 0, "tp": 970 },
+        { "name": "Decision Tree", "tn": 927, "fp": 48, "fn": 0, "tp": 970 }
+      ],
+      "steps": [
+        { "name": "The test sample.", "text": "Each square is one record. The paper tested 1,945 of them. The two groups were balanced on purpose, so this does not show how common stroke is." },
+        { "name": "Three models.", "text": "Each model labels the same 1,945 records. A square that turns red is a wrong answer." },
+        { "name": "The errors.", "text": "Every error is a false positive, someone with no stroke on record who was flagged. A false negative would be a stroke record the model missed, and there are none here." },
+        { "name": "The comparison.", "text": "The table counts every outcome, and each percentage shows the records behind it." }
+      ],
+      "answer": "Random Forest made the fewest errors on this sample. But every stroke record tested here also had an identical copy in training, so these scores do not show how the models do with new people.",
+      "caption": "The confusion matrix counts from the 2023 paper, drawn as squares. Errors are gathered at the front of each group. A square's place does not identify a person, and red squares in the same place on two plates are not the same record."
+    },
+    "sections": [
+      {
+        "heading": "Research question",
+        "paragraphs": [
+          "Which of three common models best separates records with a stroke from records without one? The data says whether a stroke was recorded, not when it happened. So this is sorting past records, not predicting who will have a stroke."
+        ]
+      },
+      {
+        "heading": "Dataset and methodology",
+        "paragraphs": [
+          "The data is a public [stroke dataset on Kaggle](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset). It has __5,110 records__ with ten facts about each person, such as age, blood sugar, BMI, smoking and heart disease. Only __249__ of them had a stroke.",
+          "Missing BMI values were filled with the median. Stroke records were then copied at random until both groups had 4,861 records, and a fifth of the result was held out for testing."
+        ]
+      },
+      {
+        "heading": "Experimental findings",
+        "paragraphs": [
+          "In 2023 all three models found every stroke record, so they differed only in false positives. Repeating those steps 20 times in 2026 gave close to the same counts. Random Forest always came first, but XGBoost and the decision tree swapped places.",
+          "The perfect recall has a simple cause. The stroke records were copied **before the split**, so copies of the same person landed on both sides. Of the 970 stroke records tested, 914 were copies. In every repeat, all 970 also had an identical record in training.",
+          "So the models were tested again in 2026 with **the split done first**. Only the training part was balanced, and each of the 5,110 people was tested once by a model that had never seen them."
+        ],
+        "table": {
+          "label": "Table 1",
+          "caption": "A new experiment from 2026, not part of the published paper. Five rounds, same settings as 2023, with the usual 0.5 cutoff. Logistic regression comes from the project's notebook. In 20 repeats, Random Forest found between 4 and 12 strokes, XGBoost 35 to 51, the decision tree 24 to 45 and logistic regression 192 to 200.",
+          "columns": ["Model", "Strokes found, of 249", "False positives, of 4,861", "Accuracy", "ROC AUC"],
+          "rows": [
+            ["Random Forest", "10", "53", "94.3%", "0.795"],
+            ["XGBoost", "41", "182", "92.4%", "0.796"],
+            ["Decision Tree", "36", "211", "91.7%", "0.551"],
+            ["Logistic regression", "195", "1,266", "74.2%", "0.837"],
+            ["Always answering no stroke", "0", "0", "95.1%", "0.500"]
+          ]
+        },
+        "after": "Never predicting a stroke gives the best accuracy in the table and finds nobody. That is why accuracy alone is the wrong way to judge a model when few people have the condition."
+      },
+      {
+        "heading": "Limitations",
+        "paragraphs": [
+          "All results come from one public file, with no second dataset to confirm them. The paper gives a larger record count than the 5,110 that its code and test sample fit, and a slightly higher Random Forest accuracy than its own confusion matrix gives. This page uses the numbers that can be recalculated. The paper also describes tuning on a validation set, which is not in the public code.",
+          "None of these models has been tested in a clinic, and none should be used for diagnosis."
+        ]
+      }
+    ],
+    "contribution": "I carried out the **computational research**, from data preprocessing and feature analysis to model development and evaluation. I also reviewed past work, made the figures, prepared the manuscript and **presented the paper** at WCONF 2023. Prof. Bhalashri Sethuraman gave academic guidance on the methods and clarified research questions."
+  }
+}

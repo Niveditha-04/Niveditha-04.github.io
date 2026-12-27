@@ -219,6 +219,11 @@
   },
   "paperDetail": {
     "backToPapers": "&larr; All papers",
+    "eyebrow": "Papers",
+    "publishedAs": "Published as",
+    "contributionHeading": "My contribution",
+    "authorsHeading": "Authors",
+    "linksHeading": "Research links",
     "roleTemplate": "My role was {role}",
     "reproducibilityHeading": "Reproducibility",
     "reproLabels": {

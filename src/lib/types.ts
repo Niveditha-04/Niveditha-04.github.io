@@ -308,3 +308,36 @@ export interface WritingItem {
   url: string;
   source: string;
 }
+
+// The results of one model as its four confusion matrix counts.
+export interface ModelCounts {
+  name: string;
+  tn: number;
+  fp: number;
+  fn: number;
+  tp: number;
+}
+
+export interface PaperFilm {
+  title: string;
+  description: string;
+  controlsHelp: string;
+  models: ModelCounts[];
+  steps: { name: string; text: string }[];
+  answer: string;
+  caption: string;
+}
+
+export interface PaperDetail {
+  heading: string;
+  intro: string;
+  facts: [string, string][];
+  film: PaperFilm;
+  sections: {
+    heading: string;
+    paragraphs: string[];
+    table?: { label: string; caption: string; columns: string[]; rows: string[][] };
+    after?: string;
+  }[];
+  contribution: string | null;
+}

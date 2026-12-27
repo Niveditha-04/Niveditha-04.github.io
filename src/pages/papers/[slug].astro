@@ -1,13 +1,15 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BibtexBlock from "../../components/BibtexBlock.astro";
+import PaperStudy from "../../components/PaperStudy.astro";
 import { withBase } from "../../lib/url";
 import { figureAlt } from "../../lib/figureAlt";
-import { fillTemplate } from "../../lib/richtext";
+import { fillTemplate, stripMarkup } from "../../lib/richtext";
 import papersData from "../../data/papers.json";
+import paperDetailsData from "../../data/paperDetails.json";
 import profile from "../../data/profile.json";
 import site from "../../data/site.json";
-import type { Paper, Reproducibility } from "../../lib/types";
+import type { Paper, PaperDetail, Reproducibility } from "../../lib/types";
 
 export function getStaticPaths() {
   const papers = papersData as Paper[];
@@ -24,6 +26,7 @@ interface Props {
 }
 
 const { paper } = Astro.props;
+const detail = (paperDetailsData as unknown as Record<string, PaperDetail>)[paper.slug];
 
 const badgeParts = [paper.venue, paper.year].filter(Boolean);
 const statusLabel = paper.status === "under_review" ? site.ui.underReview : paper.status === "published" ? site.ui.published : null;
@@ -35,7 +38,10 @@ function hasReproducibility(r: Reproducibility | null): r is Reproducibility {
 const repro = hasReproducibility(paper.reproducibility) ? paper.reproducibility : null;
 ---
 
-<BaseLayout pageName={paper.title} description={paper.abstract ?? paper.title}>
+<BaseLayout pageName={paper.title} description={detail ? stripMarkup(detail.intro) : paper.abstract ?? paper.title}>
+  {detail ? (
+    <PaperStudy paper={paper} detail={detail} />
+  ) : (
   <div class="reading-column page-pad">
     <p><a href={withBase("/papers")} set:html={site.paperDetail.backToPapers} /></p>
 
@@ -109,6 +115,7 @@ const repro = hasReproducibility(paper.reproducibility) ? paper.reproducibility 
       <BibtexBlock bibtex={paper.bibtex} />
     </div>
   </div>
+  )}
 </BaseLayout>
 
 <style>

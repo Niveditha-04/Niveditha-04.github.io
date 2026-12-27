@@ -118,7 +118,7 @@
     "figure": "/images/papers/cerebrovascular-confusion-matrices.webp",
     "reproducibility": null,
     "figureCaption": "Confusion matrices for Random Forest, Decision Tree and XGBoost, from Sethuraman & Niveditha, IEEE WCONF 2023.",
-    "oneLiner": "**Stroke prognosis** compares Random Forest, XGBoost and decision trees on __43,400 patient records__, and __won Best Presentation__ at IEEE WCONF."
+    "oneLiner": "**Stroke prognosis** compares Random Forest, XGBoost and decision trees on __5,110 patient records__, and __won Best Presentation__ at IEEE WCONF."
   },
   {
     "slug": "nlp-resume-screening",
