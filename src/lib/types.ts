@@ -65,6 +65,24 @@ export interface Paper {
   oneLiner: string; // one sentence for the home and /papers line lists, with **topic** and __result__ markup
 }
 
+export interface PapersPageItem {
+  line: string; // one sentence, with **name** markup for the bold short name
+  slug?: string; // the matching papers.json entry, which gives the link, year and first author
+  href?: string; // replaces the link from papers.json, or gives one when there is no slug
+  domain?: string; // key of its option in papers.sorts in site.json
+  venue?: string; // short venue or book publisher, counted at the top of the page
+  date?: string; // when it came out, for the newest first order
+}
+
+export interface PapersPageGroup {
+  key: string;
+  filter: string; // the pill
+  label: string; // small label above the group when all work is shown
+  headingTemplate: string; // side heading when only this group is shown
+  allLine?: string; // replaces the lists when all work is shown
+  lists: { label?: string; items: PapersPageItem[] }[];
+}
+
 export interface Project {
   slug: string;
   title: string;

@@ -68,21 +68,86 @@
   },
   "papers": {
     "eyebrow": "Papers",
-    "headingTemplate": "{count} publications, {firstAuthor} as **first** author.",
-    "intro": "Peer-reviewed work at IEEE, Springer and Elsevier venues, on medical imaging, malware detection, speech segmentation and NLP.",
-    "countStat": "Count",
-    "yearsStat": "Years",
-    "venuesStat": "Venues",
-    "awardsStat": "Awards",
-    "allPapersHeadingTemplate": "All {n} papers",
-    "filters": [
-      { "key": "all", "label": "All" },
-      { "key": "selected", "label": "Selected" },
-      { "key": "journal", "label": "Journal" },
-      { "key": "conference", "label": "Conference" },
-      { "key": "chapter", "label": "Book chapter" },
-      { "key": "under-review", "label": "Under review" }
-    ]
+    "headingTemplate": "**{count}** publications, {firstAuthor} as **first author**.",
+    "intro": "Peer reviewed work at IEEE, Elsevier, Springer and CRC Press, on medical imaging, healthcare prediction, malware detection, speech and language.",
+    "stats": {
+      "count": "Count",
+      "years": "Years",
+      "venues": "Venues"
+    },
+    "allLabel": "All",
+    "allHeading": "Everything so far",
+    "filterGroupLabel": "Filter by type",
+    "sortLabel": "Sort",
+    "sorts": [
+      {
+        "key": "featured",
+        "label": "Featured",
+        "for": [
+          "all",
+          "research"
+        ]
+      },
+      {
+        "key": "newest",
+        "label": "Newest",
+        "for": [
+          "research"
+        ]
+      },
+      {
+        "key": "first-author",
+        "label": "First author",
+        "for": [
+          "all",
+          "research"
+        ]
+      },
+      {
+        "key": "medicine",
+        "label": "Medicine and biology",
+        "for": [
+          "all"
+        ]
+      },
+      {
+        "key": "accessibility",
+        "label": "Accessibility",
+        "for": [
+          "all"
+        ]
+      },
+      {
+        "key": "language",
+        "label": "Speech and language",
+        "for": [
+          "all"
+        ]
+      },
+      {
+        "key": "security",
+        "label": "Security and privacy",
+        "for": [
+          "all"
+        ]
+      },
+      {
+        "key": "systems",
+        "label": "Computing systems",
+        "for": [
+          "all"
+        ]
+      },
+      {
+        "key": "data-science",
+        "label": "Data science",
+        "for": [
+          "all"
+        ]
+      }
+    ],
+    "yearsRange": "2022–present",
+    "firstAuthorHeadingTemplate": "{n} first author papers"
   },
   "projects": {
     "eyebrow": "Projects",

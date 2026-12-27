@@ -1,158 +1,344 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PaperLine from "../../components/PaperLine.astro";
 import { withBase } from "../../lib/url";
-import { bold, fillTemplate, numberToWords, paperLine } from "../../lib/richtext";
+import { figureAlt } from "../../lib/figureAlt";
+import { bold, capitalize, fillTemplate, numberToWords, paperLine } from "../../lib/richtext";
 import papersData from "../../data/papers.json";
-import awardsData from "../../data/awards.json";
-import profile from "../../data/profile.json";
+import groupsData from "../../data/papersPage.json";
 import site from "../../data/site.json";
-import type { Paper, AwardItem } from "../../lib/types";
+import type { Paper, PapersPageGroup, PapersPageItem } from "../../lib/types";
 
 const papers = papersData as Paper[];
-const awards = awardsData as AwardItem[];
-const copyrights = awards.filter((a) => a.type === "copyright");
-const designs = awards.filter((a) => a.type === "design");
+const groups = groupsData as PapersPageGroup[];
+const copy = site.papers;
 
-const filters = site.papers.filters;
-
-function filterTags(paper: Paper): string {
-  const tags: string[] = [];
-  if (paper.selected) tags.push("selected");
-  if (paper.type) tags.push(paper.type);
-  if (paper.status === "under_review") tags.push("under-review");
-  return tags.join(" ");
+function paperFor(item: PapersPageItem): Paper | undefined {
+  return papers.find((p) => p.slug === item.slug);
 }
 
-function awardLine(item: AwardItem): string {
-  return item.context ? `**${item.title}**, ${item.context}.` : `**${item.title}**.`;
+function isFirstAuthor(paper: Paper | undefined): boolean {
+  return Boolean(paper && paper.authors[0] === paper.myName);
 }
 
-const publishedPapers = papers.filter((p) => p.status === "published");
-const publishedCount = publishedPapers.length;
-const firstAuthorCount = publishedPapers.filter((p) => p.authors[0] === p.myName).length;
+// A paper's own page when it has one, otherwise its publisher.
+function linkFor(item: PapersPageItem): string | null {
+  if (item.href) return item.href.startsWith("/") ? withBase(encodeURI(item.href)) : item.href;
+  const paper = paperFor(item);
+  if (!paper) return null;
+  if (paper.selected) return withBase(`/papers/${paper.slug}`);
+  return paper.doi ? `https://doi.org/${paper.doi}` : paper.paperUrl;
+}
 
-const years = publishedPapers.map((p) => p.year).filter((y): y is number => y !== null);
-const yearRange = years.length > 0 ? `${Math.min(...years)}–${Math.max(...years)}` : null;
+function itemsOf(key: string): PapersPageItem[] {
+  return groups.filter((g) => g.key === key).flatMap((g) => g.lists.flatMap((l) => l.items));
+}
 
-const venueCount = new Set(publishedPapers.map((p) => p.venue).filter(Boolean)).size;
-const awardCount = publishedPapers.filter((p) => p.award).length;
+const publishedItems = [...itemsOf("research"), ...itemsOf("chapters")];
+const firstAuthorCount = publishedItems.filter((item) => isFirstAuthor(paperFor(item))).length;
+const venueCount = new Set(publishedItems.map((item) => item.venue)).size;
 
-const countWord = numberToWords(publishedCount);
-const capitalizedCount = countWord.charAt(0).toUpperCase() + countWord.slice(1);
-const heading = fillTemplate(site.papers.headingTemplate, {
-  count: `**${capitalizedCount}**`,
+const heading = fillTemplate(copy.headingTemplate, {
+  count: capitalize(numberToWords(publishedItems.length)),
   firstAuthor: numberToWords(firstAuthorCount),
 });
 
-function bySort(a: Paper, b: Paper): number {
-  if ((a.status === "under_review") !== (b.status === "under_review")) {
-    return a.status === "under_review" ? 1 : -1;
-  }
-  return (b.year ?? 0) - (a.year ?? 0);
-}
+const firstAuthorHeading = fillTemplate(copy.firstAuthorHeadingTemplate, {
+  n: itemsOf("research").filter((item) => isFirstAuthor(paperFor(item))).length,
+});
 
-const sortedPapersOnly = papers.filter((p) => p.type !== "chapter").sort(bySort);
-const sortedChapters = papers.filter((p) => p.type === "chapter").sort(bySort);
-
-const allPapersHeading = fillTemplate(site.papers.allPapersHeadingTemplate, { n: papers.length });
+const filters = [
+  { key: "all", label: copy.allLabel, heading: copy.allHeading },
+  ...groups.map((g) => ({
+    key: g.key,
+    label: g.filter,
+    heading: fillTemplate(g.headingTemplate, { n: itemsOf(g.key).length }),
+  })),
+];
 ---
 
-<BaseLayout pageName="Papers" description="Published papers, book chapters, and manuscripts under review.">
+<BaseLayout pageName="Papers" description={copy.intro}>
   <div class="index-column page-pad">
     <div class="split-row">
       <div>
-        <p class="eyebrow">{site.papers.eyebrow}</p>
+        <p class="eyebrow">{copy.eyebrow}</p>
         <h1 class="split-heading" set:html={bold(heading)} />
       </div>
       <div>
-        <p class="split-lede">{site.papers.intro}</p>
-        <dl class="stat-row">
+        <p class="split-lede">{copy.intro}</p>
+        <dl class="stat-row paper-stats">
           <div>
-            <dt>{site.papers.countStat}</dt>
-            <dd>{publishedCount}</dd>
+            <dt>{copy.stats.count}</dt>
+            <dd>{publishedItems.length}</dd>
           </div>
-          {yearRange && (
-            <div>
-              <dt>{site.papers.yearsStat}</dt>
-              <dd>{yearRange}</dd>
-            </div>
-          )}
           <div>
-            <dt>{site.papers.venuesStat}</dt>
+            <dt>{copy.stats.years}</dt>
+            <dd>{copy.yearsRange}</dd>
+          </div>
+          <div>
+            <dt>{copy.stats.venues}</dt>
             <dd>{venueCount}</dd>
           </div>
-          {awardCount > 0 && (
-            <div>
-              <dt>{site.papers.awardsStat}</dt>
-              <dd>{awardCount}</dd>
-            </div>
-          )}
         </dl>
       </div>
     </div>
 
-    <div class="split-row" data-filter-list>
-      <div>
-        <h2 class="split-subheading" data-filtered-heading data-all-template={site.papers.allPapersHeadingTemplate}>{allPapersHeading}</h2>
+    <div class="work">
+      <h2 class="split-subheading" data-work-heading aria-live="polite">{copy.allHeading}</h2>
+
+      <div class="filter-chips-plain needs-script" role="group" aria-label={copy.filterGroupLabel}>
+        {filters.map((f) => (
+          <button
+            type="button"
+            class="chip-plain"
+            data-filter-chip={f.key}
+            data-heading={f.heading}
+            aria-pressed={f.key === "all" ? "true" : "false"}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
-      <div>
-        <div class="filter-chips-plain" role="group" aria-label="Filter papers by type">
-          {filters.map((f) => (
-            <button
-              type="button"
-              class="chip-plain"
-              data-filter-chip={f.key}
-              aria-pressed={f.key === "all" ? "true" : "false"}
-            >
-              {f.label}
-            </button>
+
+      <div class="sort-row needs-script" data-sort-row>
+        <p class="item-line" data-sort-current aria-live="polite">{copy.sorts[0].label}</p>
+        <details class="sort" data-sort-box>
+          <summary>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13V3M2.2 5.8L5 3l2.8 2.8M11 3v10M8.2 10.2L11 13l2.8-2.8" /></svg>
+            {copy.sortLabel}
+          </summary>
+          <div class="sort-menu" role="group" aria-label={copy.sortLabel}>
+            {copy.sorts.map((s) => (
+              <button
+                type="button"
+                data-sort={s.key}
+                data-sort-for={s.for.join(" ")}
+                data-research-heading={s.key === "first-author" ? firstAuthorHeading : undefined}
+                aria-pressed={s.key === "featured" ? "true" : "false"}
+                hidden={!s.for.includes("all")}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </details>
+      </div>
+
+      {/* The page starts as all work, which is also what shows without scripts. */}
+      {groups.map((group) => (
+        <div class="list-section" data-work-group={group.key}>
+          <p class="list-section-heading" data-shown-in="all">{group.label}</p>
+          {group.allLine && <p class="item-line" data-shown-in="all">{group.allLine}</p>}
+          {group.lists.map((list) => (
+            <>
+              {list.label && <p class="list-section-heading sub-label" data-shown-in="group" hidden>{list.label}</p>}
+              <ul
+                class="line-list"
+                data-shown-in={group.allLine ? "group" : undefined}
+                hidden={Boolean(group.allLine)}
+              >
+                {list.items.map((item) => {
+                  const paper = paperFor(item);
+                  const href = linkFor(item);
+                  const ownPage = Boolean(paper?.selected);
+                  return (
+                    <li
+                      class="item-line"
+                      data-domain={item.domain}
+                      data-date={item.date}
+                      data-first-author={isFirstAuthor(paper) ? "" : undefined}
+                    >
+                      {href ? (
+                        <a
+                          href={href}
+                          target={ownPage ? undefined : "_blank"}
+                          rel={ownPage ? undefined : "noopener noreferrer"}
+                          class={paper?.figure ? "has-thumb" : undefined}
+                        >
+                          {paper?.figure && (
+                            <img class="paper-thumb" src={withBase(paper.figure)} alt={figureAlt[paper.slug] ?? `Figure from ${paper.title}`} loading="lazy" />
+                          )}
+                          <span set:html={paperLine(item.line)} />
+                        </a>
+                      ) : item.line}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
           ))}
         </div>
-
-        <div class="list-section" data-filter-group>
-          <p class="list-section-heading">Papers</p>
-          <ul class="line-list">
-            {sortedPapersOnly.map((paper) => (
-              <li data-filter-tags={filterTags(paper)}><PaperLine paper={paper} showThumb /></li>
-            ))}
-          </ul>
-        </div>
-
-        <div class="list-section" data-filter-group>
-          <p class="list-section-heading">Book Chapters</p>
-          <ul class="line-list">
-            {sortedChapters.map((paper) => (
-              <li data-filter-tags={filterTags(paper)}><PaperLine paper={paper} showThumb /></li>
-            ))}
-          </ul>
-        </div>
-
-        {copyrights.length > 0 && (
-          <div class="list-section">
-            <p class="list-section-heading">Copyrights</p>
-            <ul class="line-list">
-              {copyrights.map((item) => (
-                <li><span set:html={paperLine(awardLine(item))} /></li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {designs.length > 0 && (
-          <div class="list-section">
-            <p class="list-section-heading">Design Registration &amp; Patents</p>
-            <ul class="line-list">
-              {designs.map((item) => (
-                <li><span set:html={paperLine(awardLine(item))} /></li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
+      ))}
     </div>
   </div>
 </BaseLayout>
 
 <script is:inline src={withBase("/filter-chips.js")}></script>
 
+<style>
+  .paper-stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem 1rem;
+    margin-block: 2.3rem 0;
+    padding-top: 1.1rem;
+  }
+
+  .paper-stats dd {
+    white-space: nowrap;
+  }
+
+  /* A quarter of the row each, so the fourth quarter stays open. */
+  @media (min-width: 600px) {
+    .paper-stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 1.25rem;
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+    }
+  }
+
+  /* The intro starts level with the heading, not with the label above it. */
+  @media (min-width: 1024px) {
+    .split-row > :last-child {
+      padding-top: 2.8rem;
+    }
+
+    .paper-stats {
+      column-gap: 1.5rem;
+      margin-top: 2.95rem;
+    }
+  }
+
+  .line-list {
+    margin-top: 0;
+  }
+
+  /* With the small labels between them hidden, two lists read as one. */
+  .line-list + .sub-label[hidden] + .line-list {
+    margin-top: 1.1rem;
+  }
+
+  .line-list + .sub-label {
+    margin-top: 2.5rem;
+  }
+
+  .work {
+    margin-top: 4rem;
+  }
+
+  @media (min-width: 600px) {
+    .work {
+      margin-top: 4.6rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .work {
+      margin-top: 5rem;
+    }
+  }
+
+  .filter-chips-plain {
+    margin-bottom: 0;
+  }
+
+  /* The thin line between the filters and everything they show. */
+  .filter-chips-plain::after {
+    content: "";
+    flex-basis: 100%;
+    margin-top: 1.15rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .sort-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .sort-row[hidden] {
+    display: none;
+  }
+
+  .list-section {
+    margin-top: 1.75rem;
+  }
+
+  .list-section:not([hidden]) ~ .list-section {
+    margin-top: 2.5rem;
+  }
+
+  .sort {
+    position: relative;
+    font-family: var(--font-ui);
+    font-size: 1rem;
+  }
+
+  .sort summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--touch-target);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-text);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .sort summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .sort svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4px;
+  }
+
+  .sort summary:hover,
+  .sort[open] summary,
+  .sort-menu button:hover {
+    background: #f0f0f0;
+  }
+
+  .sort-menu {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 0;
+    z-index: 5;
+    min-width: 10rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-text);
+  }
+
+  .sort-menu button {
+    display: block;
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: 0.5rem 1rem;
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--color-text);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .sort-menu button[hidden] {
+    display: none;
+  }
+
+  .sort-menu button[aria-pressed="true"] {
+    font-weight: 700;
+  }
+
+  @media (scripting: none) {
+    .needs-script {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,197 @@
+[
+  {
+    "key": "research",
+    "filter": "Research papers",
+    "label": "Papers",
+    "headingTemplate": "{n} research papers",
+    "lists": [
+      {
+        "items": [
+          {
+            "slug": "malware-classification-cuckoo",
+            "line": "**Malware classification** tackles malware that slips past static checks by learning from how it behaves in a Cuckoo sandbox, reaching 96% recall on phishing with KNN and Boruta feature selection, in Procedia Computer Science.",
+            "domain": "security",
+            "venue": "Procedia Computer Science",
+            "date": "2024-05"
+          },
+          {
+            "slug": "kernelized-speech-segmentation",
+            "line": "**Speech segmentation** splits continuous speech into segments with kernelized deep networks and spectral clustering on TIMIT, and won the Best Presentation and Paper Award at IEEE CSNT.",
+            "domain": "language",
+            "venue": "IEEE CSNT",
+            "date": "2023-04"
+          },
+          {
+            "slug": "cerebrovascular-accident-prognosis",
+            "line": "**Stroke prognosis** compares Random Forest, XGBoost and decision trees for predicting stroke from patient records, and won Best Presentation at IEEE WCONF.",
+            "domain": "medicine",
+            "venue": "IEEE WCONF",
+            "date": "2023-07"
+          },
+          {
+            "slug": "brain-tumor-globalnet-fusionnet",
+            "line": "**Brain tumor segmentation** combines global context, multitask learning and model fusion to segment tumors across imaging types, at IEEE CSNT.",
+            "domain": "medicine",
+            "venue": "IEEE CSNT",
+            "date": "2023-04"
+          },
+          {
+            "slug": "nlp-resume-screening",
+            "line": "**Resume screening** replaces slow manual screening with a custom spaCy entity model that extracts skills and ranks candidates, at ICICT with Springer.",
+            "domain": "language",
+            "venue": "ICICT",
+            "date": "2024-08"
+          },
+          {
+            "slug": "smart-wearable-tech-specially-abled",
+            "line": "**Smart wearables for learning** designs wearable technology to support learning for specially abled students, at ICON BITS with Springer.",
+            "domain": "accessibility",
+            "venue": "ICON BITS",
+            "date": "2024-10"
+          },
+          {
+            "slug": "ml-vlsi-circuit-design",
+            "line": "**Machine learning in VLSI design** shows how machine learning can automate slow, expert led chip design steps, including an ML based built in self test, in SN Computer Science.",
+            "domain": "systems",
+            "venue": "SN Computer Science",
+            "date": "2023-01"
+          },
+          {
+            "slug": "fintech-crisis-marketing",
+            "line": "**Fintech customer retention** uses RFM analysis and entropy weighted customer lifetime value to find which customers to keep during a crisis, at ICETBM.",
+            "domain": "data-science",
+            "venue": "ICETBM",
+            "date": "2023-05"
+          },
+          {
+            "slug": "neural-image-caption-generation",
+            "line": "**Image captioning** makes online images accessible to visually impaired people by generating captions with a CNN and RNN attention model and reading them aloud, in IJSRSET.",
+            "domain": "accessibility",
+            "venue": "IJSRSET",
+            "date": "2023-06-10"
+          },
+          {
+            "slug": "cluster-grid-computing-wireless-routing",
+            "line": "**Grid computing** routes wireless network data with clustering and deep learning to improve throughput, latency and energy use, in IJAR.",
+            "domain": "systems",
+            "venue": "IJAR",
+            "date": "2023-06-30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "in-progress",
+    "filter": "Research in progress",
+    "label": "In progress",
+    "headingTemplate": "{n} in progress",
+    "lists": [
+      {
+        "items": [
+          {
+            "line": "mclust gene clustering for immune checkpoint analysis",
+            "domain": "medicine"
+          },
+          {
+            "line": "Fully residual CNN for brain tumors",
+            "domain": "medicine"
+          },
+          {
+            "line": "Memory augmented RNNs for long term dependencies",
+            "domain": "language"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "chapters",
+    "filter": "Book chapters",
+    "label": "Book chapters",
+    "headingTemplate": "{n} book chapters",
+    "lists": [
+      {
+        "items": [
+          {
+            "slug": "brain-computer-interfaces-elderly-disabled",
+            "line": "**Brain computer interfaces** reviews how BCIs can help elderly and disabled people live more independently, in an Elsevier book on biomedical signal processing.",
+            "domain": "accessibility",
+            "venue": "Elsevier"
+          },
+          {
+            "slug": "advancing-digital-forensic-intelligence",
+            "line": "**Digital forensic intelligence** covers how edge AI supports real time threat detection while protecting privacy, in a CRC Press book on cyber defence.",
+            "domain": "security",
+            "venue": "CRC Press"
+          },
+          {
+            "slug": "iot-vulnerability-assessment",
+            "line": "**IoT vulnerability assessment** surveys current strategies and open barriers in securing IoT systems, in a CRC Press book on cyber defence.",
+            "href": "https://doi.org/10.1201/9781003215523-1",
+            "domain": "security",
+            "venue": "CRC Press"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "ip",
+    "filter": "Intellectual property",
+    "label": "Intellectual property",
+    "headingTemplate": "Intellectual property",
+    "lists": [
+      {
+        "label": "Copyrights",
+        "items": [
+          {
+            "line": "**Stroke prognosis software** registers the prediction code behind the WCONF stroke paper, SW-16851/2023.",
+            "href": "/copyrights/copyright cerebrovascular.pdf",
+            "domain": "medicine"
+          },
+          {
+            "line": "**Video organizer and splitter** is a multithreaded tool that splits and sorts large video files, SW-16203/2023.",
+            "href": "/copyrights/Copyright Computer Software.pdf",
+            "domain": "systems"
+          }
+        ]
+      },
+      {
+        "label": "Registered design",
+        "items": [
+          {
+            "line": "**Nano robotic arm** uses AI to control endoscope movement, UK Registered Design 6291782, 2023.",
+            "href": "https://www.registered-design.service.gov.uk/find/6291782",
+            "domain": "medicine"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "service",
+    "filter": "Academic service",
+    "label": "Academic service",
+    "headingTemplate": "Academic service",
+    "allLine": "Reviewer for 8 IEEE and Springer conferences and IEEE member.",
+    "lists": [
+      {
+        "items": [
+          {
+            "line": "Reviewer for 8 IEEE and Springer conferences (NMITCON 2025, ICICACS 2024, ICDSIS 2024, INDISCON 2023, EASCT 2023, AIKIIE 2023, ICDSNS 2023, ICAISC 2023)"
+          },
+          {
+            "line": "IEEE member"
+          },
+          {
+            "line": "Editorial board member, PriMera Scientific Engineering"
+          },
+          {
+            "line": "Reviewer, Medicon Engineering Themes"
+          }
+        ]
+      }
+    ]
+  }
+]
