@@ -4,15 +4,15 @@
   // Each plate turns around its own middle, so a turn never moves a plate or a
   // label.
 
-  const STARTS = [0, 4.5, 12, 21];
-  const TOTAL = 27;
+  const STARTS = [0, 4.5, 9.5, 18.5];
+  const TOTAL = 24.5;
   const SLAB = 1.2;
   // Strokes run through a plum gradient, and the ones added by balancing through
   // a lighter one. The coral comes from the page's cover.
   const [GREY, FOUND] = ["#cdcdd0", "#f97660"];
   const [PLUM, ADDED] = [["#9c456f", "#560f3c"], ["#c691aa", "#9a7089"]];
   // When each group of numbers appears, and when it counts up.
-  const COUNTING = { wrong: [6.4, 6.5, 7.5], score: [8.4, 8.5, 10.3], found: [21.8, 22.6, 24.4] };
+  const COUNTING = { wrong: [6.4, 6.5, 7.5], found: [19.3, 20.1, 21.9] };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, p) => a + (b - a) * p;
@@ -21,7 +21,7 @@
   const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
 
   // The film's own camera, as time, turn and tilt.
-  const CAMERA = [[0, -0.4, 0.75], [2.6, 0, 1], [4.6, 0, 1], [6.1, -0.14, 0.9], [12, -0.14, 0.9], [13, 0, 1]];
+  const CAMERA = [[0, -0.4, 0.75], [2.6, 0, 1], [4.6, 0, 1], [6.1, -0.14, 0.9], [9.5, -0.14, 0.9], [10.5, 0, 1]];
   function filmed(t) {
     const i = CAMERA.findIndex((c, n) => n === CAMERA.length - 1 || t < CAMERA[n + 1][0]);
     const [a, b] = [CAMERA[i], CAMERA[Math.min(i + 1, CAMERA.length - 1)]];
@@ -29,9 +29,8 @@
     return { yaw: lerp(a[1], b[1], p), tilt: lerp(a[2], b[2], p) };
   }
 
-  // The moves between the three arrangements of the test set. One plate, three
-  // plates, and three plates with room for the scores.
-  const MOVES = [[4.6, 6.1], [7.8, 8.6]];
+  // When the one plate of the test set becomes three.
+  const MOVE = [4.6, 6.1];
 
   document.querySelectorAll("[data-paper-film]").forEach((film) => {
     const find = (name) => film.querySelector("[data-" + name + "]");
@@ -42,12 +41,12 @@
     const sheet = document.createElement("canvas"); // holds one drawing while the next fades in
     const [toggle, cube, reset, position] = ["toggle", "cube", "reset", "position"].map(find);
     const ticks = all("tick");
+    const answer = find("answer");
     const labels = Object.fromEntries(all("label").map((e) => [e.dataset.label, { e, h: 0 }]));
     const counts = all("count").map((e) => ({
       e,
       name: e.dataset.count,
-      to: Number(e.textContent.replace(",", "")),
-      places: (e.textContent.split(".")[1] || "").length,
+      to: Number(e.textContent),
       length: e.textContent.length,
     }));
     const { records, strokes, models } = JSON.parse(film.dataset.test);
@@ -89,7 +88,8 @@
       const [W, H] = [width, height - (wide ? 0 : 46)]; // a narrow stage keeps a strip for the buttons
       const spread = Math.min(W / 3, 380);
       const third = (i) => W / 2 + spread * (i - 1);
-      range(3, (i) => ["score-", "model-"].forEach((n) => { labels[n + i].e.style.maxWidth = spread - 6 + "px"; }));
+      range(3, (i) => { labels["model-" + i].e.style.maxWidth = spread - 6 + "px"; });
+      labels.test.e.style.maxWidth = Math.min(W / setup.folds, 190) - 4 + "px";
       Object.values(labels).forEach((l) => { l.h = l.e.offsetHeight; });
       const tallest = (n) => Math.max(...range(3, (i) => labels[n + i].h));
 
@@ -107,13 +107,11 @@
       const over = labels.source.h + tallest("name-") + 12;
       const one = zone(4, H - labels.records.h - 14, Math.min(W * 0.98, wide ? W * 0.62 : W * 0.8));
       const three = zone(over, H - under, spread - 14);
-      const scored = zone(over + tallest("score-") + 6, H - under, spread - 14);
 
       // The folds, with room for the strokes that balancing adds.
-      const above = labels.cohort.h + labels["fold-0"].h + 16;
-      const below = labels["rate-0"].h + 14;
+      const above = labels.cohort.h + labels.training.h + 16;
       const column = Math.min(W / setup.folds, 190);
-      const room = { w: column - (wide ? 14 : 5), d: H - above - below };
+      const room = { w: column - (wide ? 14 : 5), d: H - above - 14 };
       const most = Math.max(...folds.map((f) => f.records - f.strokes));
       // The number of squares across that makes them largest.
       const sizeOf = (n) => Math.min(room.w / (n + 1.2), room.d / ((Math.ceil(most / n) * 2 + 2.2) * flat + SLAB));
@@ -121,12 +119,12 @@
       const half = Math.ceil(most / wideness);
       const start = Math.ceil(Math.max(...folds.map((f) => f.strokes)) / wideness);
       const why = { ...room, y: above + room.d / 2, across: wideness, half, start, x: (i) => W / 2 + column * (i - (setup.folds - 1) / 2) };
+      const name = three.y - three.d / 2 - 4 - tallest("name-");
       L = {
         shape,
         scenes: [
           { ...one, x: () => W / 2 },
           { ...three, x: third },
-          { ...scored, x: third },
         ],
         why,
         x: range(records, (i) => {
@@ -139,24 +137,18 @@
         }),
         labels: {
           records: [W / 2, one.y + one.d / 2 + 8, 0.5],
-          source: [W / 2, 0, 0.5],
+          source: [W / 2, name - labels.source.h - 3, 0.5],
           cohort: [W / 2, 2, 0.5],
-          balanced: [W / 2, 2, 0.5],
           legend: [W / 2, 2, 0.5],
         },
       };
-      range(setup.folds, (i) => {
-        const size = sizeOf(wideness);
-        const deep = (rows) => (size * ((rows + 1.2) * flat + SLAB)) / 2;
-        const [short, long] = [deep(half + 1 + start), deep(half * 2 + 1)];
-        L.labels["fold-" + i] = [why.x(i), why.y - short - labels["fold-0"].h - 6, 0.5];
-        L.labels["role-" + i] = [why.x(i), why.y - (i < setup.folds - 1 ? long : short) - labels["role-0"].h - 6, 0.5];
-        L.labels["rate-" + i] = [why.x(i), why.y + (i < setup.folds - 1 ? long : short) + 6, 0.5];
-      });
+      // One label over all the training folds, and one over the test fold.
+      const overhead = (name, x, rows) => { L.labels[name] = [x, why.y - (sizeOf(wideness) * ((rows + 1.2) * flat + SLAB)) / 2 - labels[name].h - 6, 0.5]; };
+      overhead("training", why.x(setup.folds / 2 - 1), half * 2 + 1);
+      overhead("test", why.x(setup.folds - 1), half + 1 + start);
       range(3, (i) => {
-        L.labels["score-" + i] = [third(i), scored.y - scored.d / 2 - labels["score-" + i].h - 2, 0.5];
-        L.labels["name-" + i] = [third(i), 0, 0.5];
-        L.labels["model-" + i] = [third(i), 0, 0.5];
+        L.labels["name-" + i] = [third(i), name, 0.5];
+        L.labels["model-" + i] = [third(i), three.y + three.d / 2 + 6, 0.5];
       });
       // One row of stroke squares for each model, with room above it for its label.
       const long = W >= 900 ? 83 : W >= 520 ? 63 : 42;
@@ -170,8 +162,6 @@
       const first = top + (lane - pitch) * (setup.found.length / 2);
       L.rows = { long, slim, cell, y: (i) => first + pitch * i + text + ((slim + 1.2) * cell) / 2 };
       setup.found.forEach((_, i) => { L.labels["row-" + i] = [W / 2 - ((long + 1.2) * cell) / 2, first + pitch * i, 0]; });
-      L.over = [three.y - three.d / 2 - 4, scored.y - scored.d / 2 - tallest("score-") - 2].map((y) => y - tallest("name-"));
-      L.under = [three, scored].map((z) => z.y + z.d / 2 + 6);
     }
 
     function draw() {
@@ -238,23 +228,21 @@
       const square = (x, y, d) => context.fillRect(x - d / 2, y - d / 2, d, d);
 
       // ---- The test set ----
-      let n = MOVES.findIndex(([, to]) => time < to);
-      if (n < 0) n = MOVES.length - 1;
-      const p = seg(time, ...MOVES[n]);
+      const p = seg(time, ...MOVE);
       const rise = 1.6 * seg(time, 6.5, 7.5);
       const places = L.scenes.map((area) => {
         const size = fit(L.shape, 1.2, area, area === L.scenes[0] ? 0 : rise * clamp(1 - c, 0, 1));
         return range(3, (i) => ({ at: ground(area.x(i), area.y), k: size }));
       });
       const plates = range(3, (i) => {
-        const [a, b] = [places[n][i], places[n + 1][i]];
+        const [a, b] = [places[0][i], places[1][i]];
         return { x: lerp(a.at[0], b.at[0], p), y: lerp(a.at[1], b.at[1], p), k: lerp(a.k, b.k, p) };
       });
       // ---- The 2026 data, in its folds ----
       const drawFolds = () => {
         const { why } = L;
-        const apart = seg(time, 14.4, 15.6);
-        const grown = seg(time, 18, 19.6);
+        const apart = seg(time, 11.9, 13.1);
+        const grown = seg(time, 15.5, 17.1);
         const [short, long] = [why.half + 1 + why.start, why.half * 2 + 1];
         const k = fit([why.across, long], 1.2, why);
         const centre = ground(middle[0], why.y);
@@ -287,7 +275,7 @@
       // so a turn tips each one back and forth in its own lane. ----
       const drawRows = () => {
         const { long, slim, cell: k, y: lane } = L.rows;
-        const filled = seg(time, 22.6, 24.4);
+        const filled = seg(time, 20.1, 21.9);
         const [w, d, edge] = [(long / 2) * k, (slim / 2) * k, 0.6 * k];
         aim(0, clamp(tilt - 0.6 * Math.abs(Math.sin(yaw)), 0.3, 1.5));
         setup.found.forEach(([, found], i) => {
@@ -308,7 +296,7 @@
       // ---- The plates ----
       const drawPlates = () => {
         // The middle plate comes last, so it covers the others while they pass.
-        (n === 0 && p === 0 ? [1] : [0, 2, 1]).forEach((m) => {
+        (p === 0 ? [1] : [0, 2, 1]).forEach((m) => {
           const { x, y, k: size } = plates[m];
           const [w, d] = L.shape.map((v) => ((v + 1.2) * size) / 2);
           slab(x - w, y - d, x + w, y + d, SLAB * size, seg(time, 0, 0.4));
@@ -347,8 +335,8 @@
         context.drawImage(sheet, 0, 0);
         level();
       };
-      if (time < STARTS[3]) blend(seg(time, 12, 12.8), drawPlates, drawFolds);
-      else blend(seg(time, 21, 21.8), drawFolds, drawRows);
+      if (time < STARTS[3]) blend(seg(time, 9.5, 10.3), drawPlates, drawFolds);
+      else blend(seg(time, 18.5, 19.3), drawFolds, drawRows);
       context.globalAlpha = 1;
 
       // ---- Labels, always level and always the same size ----
@@ -360,33 +348,26 @@
       };
       const during = (from, to) => seg(time, from, from + 0.5) * (1 - seg(time, to, to + 0.3));
       show("records", during(2.2, 4.5));
-      const lower = seg(time, ...MOVES[1]);
-      const name = lerp(...L.over, lower);
-      L.labels.source[1] = name - labels.source.h - 3;
-      show("source", during(5.8, 12));
+      show("source", during(5.8, 9.5));
       range(3, (i) => {
-        L.labels["model-" + i][1] = lerp(...L.under, lower);
-        L.labels["name-" + i][1] = name;
-        show("name-" + i, during(5.8, 12));
-        show("model-" + i, during(6.4, 12));
-        show("score-" + i, during(8.4, 12));
+        show("name-" + i, during(5.8, 9.5));
+        show("model-" + i, during(6.4, 9.5));
       });
-      counts.forEach(({ e, to, places, name, length }) => {
+      counts.forEach(({ e, to, name, length }) => {
         const [from, start, end] = COUNTING[name];
         const now = to * (time < from ? 1 : seg(time, start, end)); // the full number while unseen
-        const text = now.toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places }).padStart(length, "\u2007");
+        const text = String(Math.round(now)).padStart(length, "\u2007");
         if (e.textContent !== text) e.textContent = text;
       });
-      show("cohort", during(12.8, 17.2));
-      show("balanced", during(17.6, 21));
-      range(setup.folds, (i) => {
-        show("fold-" + i, during(15.4, 17.2));
-        show("role-" + i, during(17.6, 21));
-        show("rate-" + i, during(19.4, 21));
-      });
-      show("legend", during(21.8, TOTAL));
-      setup.found.forEach((_, i) => show("row-" + i, during(21.8, TOTAL)));
+      show("cohort", during(10.3, 18.5));
+      show("training", during(16.9, 18.5));
+      show("test", during(13.1, 18.5));
+      show("legend", during(19.3, TOTAL));
+      setup.found.forEach((_, i) => show("row-" + i, during(19.3, TOTAL)));
       showStep();
+      // The answer opens once all the steps are done. Without motion it has no transition to wait for.
+      answer.classList.toggle("is-revealed", ended());
+      answer.hidden = still && !ended();
     }
 
     function stepAt(t) { return STARTS.filter((from) => t >= from).length - 1; }

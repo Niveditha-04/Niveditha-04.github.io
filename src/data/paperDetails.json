@@ -1,7 +1,7 @@
 {
   "cerebrovascular-accident-prognosis": {
-    "heading": "Random Forest made the fewest errors, but missed the **most strokes** when stroke was rare.",
-    "intro": "Stroke is rare, so models are often tested on data where half the records have one. Our 2023 paper compared Random Forest, XGBoost and a decision tree this way, and all three found every stroke. In 2026 I tested the same model types on records where only 4.9% had a stroke, and the ranking changed.",
+    "heading": "The ranking of three stroke models changes when stroke is **rare**.",
+    "intro": "The effectiveness of stroke prediction models depends on how they are evaluated. Our 2023 IEEE paper compared three machine learning models for stroke classification on a balanced test set, where Random Forest performed best. Three years later, I revisited the method to see whether the same ranking would hold when stroke was rare.",
     "coverId": "11",
     "facts": [
       [
@@ -22,8 +22,8 @@
       ]
     ],
     "film": {
-      "title": "Two evaluation setups compared",
-      "description": "A film in four steps. Step one shows the balanced test set of the 2023 paper as 1,945 squares, 970 with a stroke and 975 without. Step two shows the 2023 results. Random Forest had 99.43% accuracy, 100% ROC AUC and 11 false positives, XGBoost had 97.94% accuracy, 99.84% ROC AUC and 40 false positives, and Decision Tree had 97.53% accuracy, 97.54% ROC AUC and 48 false positives. Each model found 970 of 970 strokes. Step three shows the 2026 data as 5,110 squares, 249 with a stroke, split into five folds. Only the four training folds are then balanced, so half of their records have a stroke, and the test fold stays at 4.9%. Step four shows the 249 strokes as one row for each model, with the strokes found at the 0.5 cutoff in coral. Random Forest found 10, XGBoost 41, Decision Tree 36 and logistic regression 195.",
+      "title": "What happens when stroke is rare?",
+      "description": "A film in four steps. Step one shows the balanced test set of the 2023 paper as 1,945 squares, 970 with a stroke and 975 without. Step two shows the 2023 results. Random Forest had 11 false alarms, XGBoost 40 and Decision Tree 48, and each model found 970 of 970 strokes. Step three shows the 2026 data as 5,110 squares, 249 with a stroke, split into five folds. Only the four training folds are then balanced, and the test fold stays at 4.9% strokes. Step four shows the 249 strokes as one row for each model, with the strokes found in coral. Random Forest found 10, XGBoost 41, Decision Tree 36 and logistic regression 195.",
       "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
       "test": {
         "records": 1945,
@@ -31,41 +31,38 @@
         "models": [
           {
             "name": "Random Forest",
-            "wrong": 11,
-            "rocAuc": "100"
+            "wrong": 11
           },
           {
             "name": "XGBoost",
-            "wrong": 40,
-            "rocAuc": "99.84"
+            "wrong": 40
           },
           {
             "name": "Decision Tree",
-            "wrong": 48,
-            "rocAuc": "97.54"
+            "wrong": 48
           }
         ]
       },
       "steps": [
         {
-          "name": "The 2023 test set.",
-          "text": "Our 2023 paper tested on 1,945 balanced records, 970 with a stroke and 975 without."
+          "name": "Balanced.",
+          "text": "Half of the 1,945 test records are strokes."
         },
         {
-          "name": "The 2023 results.",
-          "text": "In our tests, Random Forest reached 99.43% with 11 false positives, XGBoost 97.94% with 40 and the decision tree 97.53% with 48."
+          "name": "2023.",
+          "text": "Every stroke found. 11, 40 and 48 false alarms."
         },
         {
-          "name": "The 2026 setup.",
-          "text": "This time the data was split into five folds first and only the training folds were balanced, so my test patients kept the dataset's stroke rate of 4.9%."
+          "name": "Split first.",
+          "text": "Only the training folds are balanced. Each test keeps 1 stroke in 20."
         },
         {
-          "name": "Key takeaway.",
-          "text": "On my unbalanced test set, average precision (AP) and recall told me more than raw accuracy."
+          "name": "Rare.",
+          "text": "Random Forest finds 10 of 249 strokes. Logistic regression finds 195."
         }
       ],
-      "answer": "On our balanced test set all three models found every stroke. At the dataset's stroke rate of 4.9%, Random Forest found 10 of 249 strokes and logistic regression 195.",
-      "caption": "Steps 1 and 2 use the counts in our paper's confusion matrices. Steps 3 and 4 show my 2026 follow up, with the strokes each model found at the 0.5 cutoff in its main run.",
+      "answer": "When stroke was rare, the simplest model found the most strokes.",
+      "caption": "Each square is one record, with steps 1 and 2 drawn from the paper's confusion matrices and steps 3 and 4 from the 2026 follow up at the 0.5 cutoff.",
       "setup": {
         "records": 5110,
         "strokes": 249,
@@ -92,26 +89,40 @@
     },
     "sections": [
       {
-        "heading": "The 2023 benchmark",
+        "heading": "The problem",
         "paragraphs": [
-          "The published study compares Random Forest, XGBoost and a decision tree on __12 clinical features__, among them age, blood pressure, glucose, BMI, smoking status and medical history. The paper describes filling missing values, scaling the variables and tuning the settings of each model. The test set was **balanced**, with 970 stroke and 975 other records. All three models found every stroke record, and Random Forest made the fewest errors. Its confusion matrix gives 1,934 of 1,945 correct, which is __99.43%__, and the text of the paper reports 99.93%. Accuracy here is counted from the paper's confusion matrices, and ROC AUC is as reported in the paper."
+          "Only 4.9% of the records in the public [stroke dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) are strokes, so a model that always says no stroke is right __95.1%__ of the time while finding no one. That is why accuracy alone cannot tell a useful stroke model from a useless one."
         ]
       },
       {
-        "heading": "2026 out of sample extension",
+        "heading": "What we compared",
         "paragraphs": [
-          "This is an independent extension of the method on the public [stroke dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) of __5,110 records__, including __249__ with a stroke. I used stratified cross validation with five folds, repeated 20 times, and balanced the classes **only inside each training fold**. I added logistic regression, and a model that always answers no, as reference points."
+          "We trained Random Forest, XGBoost and a decision tree on __12 clinical features__, such as age, glucose, BMI and heart disease, and tested them on a balanced set of 1,945 records. All three models found every stroke, so they differed only in false alarms, where Random Forest made **11** against 40 for XGBoost and 48 for the decision tree. Counted from its confusion matrix, Random Forest scored __99.43%__, while the text of the paper gives 99.93%."
+        ],
+        "film": true
+      },
+      {
+        "heading": "How I tested it again",
+        "paragraphs": [
+          "In 2026 I split __5,110__ public records into five folds before any balancing and balanced only the training folds, so every test fold kept the dataset's own mix of about one stroke in twenty. I repeated this 20 times and added two reference points, logistic regression as a simple linear model and a model that always says no stroke."
+        ]
+      },
+      {
+        "heading": "The result",
+        "paragraphs": [
+          "At the usual 0.5 cutoff, Random Forest found **10 of 249** strokes, while logistic regression found **195** at the cost of more false alarms. The gap was not caused by the cutoff alone, because logistic regression also did better on two measures that ignore it. Its ROC AUC, which shows how well a model separates stroke from no stroke where 0.5 is chance, was __0.836__ against 0.795, and it stayed higher in all 20 repeats. Its average precision, which shows how well real strokes rise to the top of the list, was __0.181__ against 0.137.",
+          "When I set each model to find about 80% of strokes, using cutoffs chosen on the training folds only, logistic regression raised __1,310__ false alarms and Random Forest 1,420, and since their ranges overlap the two are close at that level. The decision tree gives only scores of 0 or 1, so it could reach 80% only by flagging every record."
         ],
         "table": {
           "label": "Table 1",
-          "caption": "The 2026 follow up, not part of the published paper. Each cell gives the main run at the usual 0.5 cutoff. The brackets show the minimum and maximum across 20 repeats, not confidence intervals.",
+          "caption": "The 2026 follow up at the 0.5 cutoff. Toggle \"Show ranges\" for the lowest and highest values across 20 repeats.",
           "columns": [
             "Model",
-            "Strokes found, of 249",
-            "False positives, of 4,861",
+            "Found",
+            "False alarms",
             "Accuracy",
             "ROC AUC",
-            "Average precision (AP)"
+            "Avg precision"
           ],
           "rows": [
             [
@@ -155,19 +166,18 @@
               "0.049"
             ]
           ]
-        },
-        "after": "I also set a cutoff for each model, chosen **on the training folds only**, to find about __80% of strokes__, 199 of 249. On the test folds, Random Forest then raised 1,420 (1,420–1,642) false alarms, XGBoost 1,755 (1,755–1,950), the decision tree 4,861 (4,861–4,861) and logistic regression 1,310 (1,290–1,425). The fitted decision tree produced only binary probability scores, so its cutoff flagged every patient."
+        }
       },
       {
-        "heading": "Scope and limits",
+        "heading": "Its limits",
         "paragraphs": [
-          "The 2023 study and the 2026 follow up each use **one public observational dataset**, with no external clinical validation. The published title says prognosis, but the target records whether a stroke occurred, not how a patient recovered afterwards. The 2026 analysis is a separate out of sample extension and not an exact reproduction of the 2023 study. It evaluates the default 0.5 cutoff and the 80% recall cutoffs, without formal calibration of the probabilities."
+          "Both analyses rely on one public dataset, with no external validation and no clinical testing, and the target records whether a stroke occurred rather than how a patient recovered. The 2026 analysis was rebuilt on public data, so it extends the paper rather than reproducing it, and its probabilities were not calibrated."
         ]
       },
       {
         "heading": "My part",
         "paragraphs": [
-          "I did the **computational work**, from cleaning the data and analysing features to building and evaluating the models. I made the figures, wrote the manuscript and **presented it** at [WCONF 2023](https://ieeexplore.ieee.org/xpl/conhome/10234727/proceeding), where it won Best Presentation. The code is registered as [copyright SW-16851/2023](/copyrights/copyright%20cerebrovascular.pdf). Prof. Bhalashri Sethuraman guided the methods. I did this work as a research assistant at Rajalakshmi Engineering College."
+          "My contribution covered data preparation, feature analysis, model development, evaluation, figure preparation and manuscript writing. I presented the work at [IEEE WCONF 2023](https://ieeexplore.ieee.org/xpl/conhome/10234727/proceeding) and received the Best Presentation Award. The code was registered under copyright [SW-16851/2023](/copyrights/copyright%20cerebrovascular.pdf) as part of the original research. This research was conducted at Rajalakshmi Engineering College during my time as a research assistant under the methodological guidance of Prof. Bhalashri Sethuraman."
         ]
       }
     ],

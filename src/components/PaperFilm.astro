@@ -9,7 +9,6 @@ interface Props {
 const { film } = Astro.props;
 const count = (n: number) => n.toLocaleString("en-US");
 const { records, strokes, models } = film.test;
-const accuracy = (wrong: number) => ((100 * (records - wrong)) / records).toFixed(2);
 const { setup } = film;
 const last = film.steps[film.steps.length - 1];
 ---
@@ -24,34 +23,23 @@ const last = film.steps[film.steps.length - 1];
     <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
       <canvas data-canvas role="img" aria-label={film.description}></canvas>
       <div aria-hidden="true">
-        <p class="film-label is-line" data-label="records"><b>{count(records)} test records</b>{" "}<span class="is-pair"><b><i></i>{strokes} with a stroke</b>{" "}<b><i class="is-clear"></i>{records - strokes} without</b></span></p>{" "}
-        <p class="film-label is-note" data-label="source">Accuracy counted from our confusion matrices, ROC AUC from our paper</p>{" "}
+        <p class="film-label is-line" data-label="records"><b>{count(records)} test records</b>{" "}<span class="is-pair"><b><i></i>{strokes} stroke</b>{" "}<b><i class="is-clear"></i>{records - strokes} none</b></span></p>{" "}
+        <p class="film-label is-note" data-label="source">From the paper's confusion matrices</p>{" "}
         {models.map((m, i) => (
           <>
             <p class="film-label is-score" data-label={`name-${i}`}><b>{m.name}</b></p>{" "}
-            <div class="film-label is-score" data-label={`score-${i}`}>
-              <span><b><span data-count="score">{accuracy(m.wrong)}</span>%</b> accuracy</span>{" "}
-              <small><span data-count="score">{count(records - m.wrong)}</span> of {count(records)}</small>{" "}
-              <span><b><span data-count="score">{m.rocAuc}</span>%</b> ROC AUC</span>
-            </div>{" "}
             <div class="film-label is-score" data-label={`model-${i}`}>
-              <span><span data-count="wrong">{m.wrong}</span> false positives</span>{" "}
+              <span><span data-count="wrong">{m.wrong}</span> false alarms</span>{" "}
               <span><span data-count="wrong">{strokes}</span> of {strokes} found</span>
             </div>{" "}
           </>
         ))}
-        <p class="film-label is-line" data-label="cohort"><b>{count(setup.records)} records in 2026</b>{" "}<span class="is-pair"><b><i></i>{setup.strokes} with a stroke</b>{" "}<b><i class="is-clear"></i>{count(setup.records - setup.strokes)} without</b></span></p>{" "}
-        <p class="film-label is-line" data-label="balanced"><span><i></i>With a stroke</span>{" "}<span><i class="is-added"></i>Added by balancing</span></p>{" "}
-        {Array.from({ length: setup.folds }, (_, i) => (
-          <>
-            <p class="film-label is-score" data-label={`fold-${i}`}><b>Fold {i + 1}</b></p>{" "}
-            <p class="film-label is-score" data-label={`role-${i}`}><b>{i < setup.folds - 1 ? "Training" : "Test"}</b></p>{" "}
-            <p class="film-label is-score" data-label={`rate-${i}`}><b>{i < setup.folds - 1 ? "50%" : `${((100 * setup.strokes) / setup.records).toFixed(1)}%`}</b>{" "}<span>strokes</span></p>{" "}
-          </>
-        ))}
-        <p class="film-label is-line" data-label="legend"><span><i class="is-found"></i>Stroke found at the 0.5 cutoff</span>{" "}<span><i></i>Stroke missed</span></p>{" "}
+        <p class="film-label is-line" data-label="cohort"><b>{count(setup.records)} records, {setup.strokes} strokes</b></p>{" "}
+        <p class="film-label is-score" data-label="training"><b><i class="is-added"></i>Training, balanced</b></p>{" "}
+        <p class="film-label is-score" data-label="test"><b>Test, {((100 * setup.strokes) / setup.records).toFixed(1)}% strokes</b></p>{" "}
+        <p class="film-label is-line" data-label="legend"><span><i class="is-found"></i>Found</span>{" "}<span><i></i>Missed</span></p>{" "}
         {setup.found.map(([name, found], i) => (
-          <p class="film-label is-row" data-label={`row-${i}`}><b>{name}</b>{" "}<span><span data-count="found">{found}</span> of {setup.strokes} found</span></p>
+          <p class="film-label is-row" data-label={`row-${i}`}><b>{name}</b>{" "}<span><span data-count="found">{found}</span> of {setup.strokes}</span></p>
         ))}
       </div>
     </div>
@@ -68,7 +56,11 @@ const last = film.steps[film.steps.length - 1];
     ))}
     <p class="walkthrough-caption" aria-live="polite"><strong data-name>{last.name}</strong> <span data-text>{last.text}</span></p>
   </div>
-  <p class="walkthrough-result is-revealed"><strong>Answer.</strong> {film.answer}</p>
+  <div class="film-outcome">
+    <div>
+      <p class="walkthrough-result is-revealed" data-answer><strong>Answer.</strong> {film.answer}</p>
+    </div>
+  </div>
 
   <div class="film-controls">
     <button type="button" class="film-button film-toggle" data-toggle data-state="play" aria-label="Play">
@@ -207,7 +199,6 @@ const last = film.steps[film.steps.length - 1];
     text-wrap: balance;
   }
 
-  small,
   .is-note {
     font-size: 0.8rem;
     color: var(--color-muted);
@@ -345,12 +336,7 @@ const last = film.steps[film.steps.length - 1];
     color: var(--color-text);
   }
 
-  /* On a narrow stage only the main lines of the labels stay. */
   @container (max-width: 599.98px) {
-    .film-label small {
-      display: none;
-    }
-
     .film-stage {
       height: 470px;
     }
@@ -363,7 +349,7 @@ const last = film.steps[film.steps.length - 1];
       font-size: 0.75rem;
     }
 
-    .is-score > span {
+    .is-score > * {
       text-wrap: balance;
     }
   }

@@ -223,6 +223,7 @@
     "eyebrow": "Papers",
     "authorsHeading": "Authors",
     "recheckCode": "Recheck code",
+    "showRanges": "Show ranges",
     "roleTemplate": "My role was {role}",
     "reproducibilityHeading": "Reproducibility",
     "reproLabels": {

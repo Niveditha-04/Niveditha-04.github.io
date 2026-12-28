@@ -313,7 +313,7 @@ export interface PaperFilm {
   title: string;
   description: string;
   controlsHelp: string;
-  test: { records: number; strokes: number; models: { name: string; wrong: number; rocAuc: string }[] };
+  test: { records: number; strokes: number; models: { name: string; wrong: number }[] };
   setup: { records: number; strokes: number; folds: number; found: [string, number][] }; // the data of the follow up, and the strokes each model found
   steps: { name: string; text: string }[];
   answer: string;
@@ -330,7 +330,7 @@ export interface PaperDetail {
     heading: string;
     paragraphs: string[];
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
-    after?: string;
+    film?: boolean; // shows the film after the paragraphs
   }[];
   authorsVersionUrl: string | null; // a file on this site, her own manuscript and not the publisher's copy
   recheckUrl: string | null; // code of a later recheck

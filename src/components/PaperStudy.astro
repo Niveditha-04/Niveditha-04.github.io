@@ -21,7 +21,7 @@ const links = [
   [site.ui.links.github, paper.codeUrl],
   [labels.recheckCode, detail.recheckUrl],
 ].filter(([, href]) => href);
-const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<span class="line-topic">$1</span>').replace(/__(.+?)__/g, '<b class="line-result">$1</b>').replace(/\([\d,]+–[\d,]+\)/g, '<span class="whole">$&</span>');
+const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<span class="line-topic">$1</span>').replace(/__(.+?)__/g, '<b class="line-result">$1</b>');
 ---
 
 <div class="index-column page-pad paper-study">
@@ -53,10 +53,11 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
       </div>
       <div>
         {section.paragraphs.map((text) => <p class="body-text" set:html={rich(text)} />)}
-        {i === 0 && <PaperFilm film={detail.film} />}
+        {section.film && <PaperFilm film={detail.film} />}
         {section.table && (
           <figure class="paper-table">
-            <table aria-describedby="paper-table-caption">
+            <input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label>
+            <table aria-describedby={`table-caption-${i}`}>
               <thead>
                 <tr>{section.table.columns.map((name) => <th scope="col">{name}</th>)}</tr>
               </thead>
@@ -72,10 +73,9 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
                 ))}
               </tbody>
             </table>
-            <figcaption id="paper-table-caption"><span class="table-number">{section.table.label}</span> {section.table.caption}</figcaption>
+            <figcaption id={`table-caption-${i}`}><span class="table-number">{section.table.label}</span> {section.table.caption}</figcaption>
           </figure>
         )}
-        {section.after && <p class="body-text after-table" set:html={rich(section.after)} />}
       </div>
     </div>
   ))}
@@ -127,6 +127,14 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     overflow-wrap: break-word;
   }
 
+  .body-text :global(.arrow-icon) {
+    margin-right: 0;
+  }
+
+  .body-text + .body-text {
+    margin-top: 1rem;
+  }
+
   .body-text :global(strong) {
     color: var(--color-text);
   }
@@ -138,10 +146,6 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   .paper-study :global(.line-result) {
     font-weight: 650;
     color: var(--color-neutral-dark);
-  }
-
-  .paper-study :global(.whole) {
-    white-space: nowrap;
   }
 
   .paper-table {
@@ -165,15 +169,36 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     font-weight: 400;
   }
 
+  .range-switch {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--color-text);
+    vertical-align: middle;
+    cursor: pointer;
+  }
+
+  .range-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0 0.75rem 0 0.5rem;
+    font-size: var(--text-small);
+    font-weight: 400;
+    color: var(--color-text);
+    vertical-align: middle;
+    cursor: pointer;
+  }
+
   .paper-table small {
-    display: block;
+    display: none;
     font-size: 0.75rem;
     color: var(--color-muted);
     white-space: nowrap;
   }
 
-  .after-table {
-    margin-top: 1.75rem;
+  .range-switch:checked ~ table small {
+    display: block;
   }
 
   .paper-table thead th {
@@ -229,7 +254,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
       border: none;
     }
 
-    .paper-table small {
+    .range-switch:checked ~ table small {
       display: inline;
     }
 
