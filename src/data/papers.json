@@ -13,7 +13,7 @@
     "type": "conference",
     "status": "published",
     "selected": true,
-    "order": 1,
+    "order": 4,
     "doi": "10.1109/CSNT57126.2023.10134722",
     "paperUrl": "https://ieeexplore.ieee.org/document/10134722",
     "codeUrl": null,
@@ -26,7 +26,7 @@
     "figure": "/images/papers/brain-tumor-segmentation-predictions.webp",
     "reproducibility": null,
     "figureCaption": "Four predicted severity levels with the segmented tumor region, from Shreyanth, Niveditha & Kathiroli, IEEE CSNT 2023.",
-    "oneLiner": "**GlobalNet and FusionNet** combine global context with multi-task learning to segment brain tumors across imaging modalities, at IEEE CSNT."
+    "oneLiner": "**Brain tumor segmentation** combines a global context network, multitask learning and model fusion to segment tumors across imaging types, at IEEE CSNT."
   },
   {
     "slug": "malware-classification-cuckoo",
@@ -59,7 +59,7 @@
     "figure": "/images/papers/malware-classification-knn-boruta.webp",
     "reproducibility": null,
     "figureCaption": "KNN-Boruta performance across malware families, from Niveditha S et al., Procedia Computer Science 2024.",
-    "oneLiner": "**Malware classification** runs Boruta feature selection on Cuckoo sandbox behaviour and reaches __96% recall__ on phishing, in Procedia Computer Science."
+    "oneLiner": "**Malware classification** runs 10,000 samples of six malware types in a Cuckoo sandbox, and adding Boruta feature selection with cross validation raised phishing F1 from __90% to 92%__ over the basic KNN model, in Procedia Computer Science."
   },
   {
     "slug": "kernelized-speech-segmentation",
@@ -90,7 +90,7 @@
     "figure": null,
     "reproducibility": null,
     "figureCaption": null,
-    "oneLiner": "**Kernelized deep networks** segment speech with spectral clustering on TIMIT, and __won Best Paper__ at IEEE CSNT."
+    "oneLiner": "**Speech segmentation** splits speech with kernelized deep networks and spectral clustering on the TIMIT and BURN corpora, and __won the Best Presentation and Paper Award__ at IEEE CSNT."
   },
   {
     "slug": "cerebrovascular-accident-prognosis",
@@ -105,7 +105,7 @@
     "type": "conference",
     "status": "published",
     "selected": true,
-    "order": 4,
+    "order": 1,
     "doi": "10.1109/WCONF58270.2023.10235122",
     "paperUrl": "https://ieeexplore.ieee.org/abstract/document/10235122",
     "codeUrl": "https://github.com/Niveditha-04/Cerebrovascular-Accident-Prognosis-using-Supervised-ML",
@@ -118,7 +118,7 @@
     "figure": "/images/papers/cerebrovascular-confusion-matrices.webp",
     "reproducibility": null,
     "figureCaption": "Confusion matrices for Random Forest, Decision Tree and XGBoost, from Sethuraman & Niveditha, IEEE WCONF 2023.",
-    "oneLiner": "**Stroke prognosis** compares Random Forest, XGBoost and decision trees on __5,110 patient records__, and __won Best Presentation__ at IEEE WCONF."
+    "oneLiner": "**Stroke prognosis** compares Random Forest, XGBoost and decision trees for stroke classification and __won Best Presentation__ at IEEE WCONF, and a later recheck on patients the models had never seen shows why their accuracy ranged from 97% to 99%."
   },
   {
     "slug": "nlp-resume-screening",
@@ -150,7 +150,7 @@
     "figure": null,
     "reproducibility": null,
     "figureCaption": null,
-    "oneLiner": "**Resume screening** ranks candidates with a custom spaCy entity model, at ICICT."
+    "oneLiner": "**Resume screening** extracts names, skills, job titles and education with a custom spaCy entity model and ranks candidates for a role, at ICICT with Springer."
   },
   {
     "slug": "ml-vlsi-circuit-design",

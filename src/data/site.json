@@ -6,6 +6,7 @@
     "published": "Published",
     "code": "Code",
     "paper": "Paper",
+    "ieee": "IEEE",
     "cite": "Cite",
     "abstract": "Abstract",
     "bibtex": "BibTeX",
@@ -63,7 +64,7 @@
       "heading": "How do you find **structure** when labels run out?",
       "intro": "Today a model that flags fraud or disease learns from labels a person wrote by hand, and it misses the new patterns no one has labelled yet. I want models to find that structure in unlabelled data first, and to earn trust only after beating a simple baseline. My **papers** come from earlier work on brain tumor segmentation, malware classification, speech segmentation and stroke prognosis.",
       "allPublicationsTemplate": "All {n} publications",
-      "researchStatementLink": "Read my research statement"
+      "researchStatementLink": "Research Statement"
     }
   },
   "papers": {
@@ -220,10 +221,7 @@
   "paperDetail": {
     "backToPapers": "&larr; All papers",
     "eyebrow": "Papers",
-    "publishedAs": "Published as",
-    "contributionHeading": "My contribution",
     "authorsHeading": "Authors",
-    "linksHeading": "Research links",
     "roleTemplate": "My role was {role}",
     "reproducibilityHeading": "Reproducibility",
     "reproLabels": {

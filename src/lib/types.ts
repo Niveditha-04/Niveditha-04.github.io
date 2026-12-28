@@ -309,20 +309,11 @@ export interface WritingItem {
   source: string;
 }
 
-// The results of one model as its four confusion matrix counts.
-export interface ModelCounts {
-  name: string;
-  tn: number;
-  fp: number;
-  fn: number;
-  tp: number;
-}
-
 export interface PaperFilm {
   title: string;
   description: string;
   controlsHelp: string;
-  models: ModelCounts[];
+  test: { records: number; strokes: number; models: { name: string; wrong: number; rocAuc: string }[] };
   steps: { name: string; text: string }[];
   answer: string;
   caption: string;
@@ -337,7 +328,6 @@ export interface PaperDetail {
     heading: string;
     paragraphs: string[];
     table?: { label: string; caption: string; columns: string[]; rows: string[][] };
-    after?: string;
   }[];
-  contribution: string | null;
+  authorsVersionUrl: string | null; // her own manuscript, not the publisher's copy
 }

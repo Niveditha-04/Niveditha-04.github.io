@@ -12,12 +12,13 @@ import { projectLines } from "../lib/projectLines";
 import profile from "../data/profile.json";
 import site from "../data/site.json";
 import papersData from "../data/papers.json";
+import papersPageData from "../data/papersPage.json";
 import projectsData from "../data/projects.json";
 import projectDetailsData from "../data/projectDetails.json";
 import newsData from "../data/news.json";
 import faqData from "../data/faq.json";
 import experienceData from "../data/experience.json";
-import type { Paper, Project, Experience, ProjectDetail } from "../lib/types";
+import type { Paper, Project, Experience, ProjectDetail, PapersPageGroup } from "../lib/types";
 
 const projectDetails = projectDetailsData as Record<string, ProjectDetail>;
 
@@ -29,7 +30,10 @@ const selectedPapers = papers
   .filter((p) => p.selected)
   .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-const publishedCount = papers.filter((p) => p.status === "published").length;
+// The same count as the top of the Papers page.
+const publishedCount = (papersPageData as PapersPageGroup[])
+  .filter((g) => g.key === "research" || g.key === "chapters")
+  .flatMap((g) => g.lists.flatMap((l) => l.items)).length;
 
 const latestNews = (newsData as { date: string | null; text: string }[]).slice(0, 5);
 

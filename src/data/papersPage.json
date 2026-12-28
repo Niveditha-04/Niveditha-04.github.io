@@ -9,35 +9,35 @@
         "items": [
           {
             "slug": "malware-classification-cuckoo",
-            "line": "**Malware classification** tackles malware that slips past static checks by learning from how it behaves in a Cuckoo sandbox, reaching 96% recall on phishing with KNN and Boruta feature selection, in Procedia Computer Science.",
+            "line": "**Malware classification** runs 10,000 samples of six malware types in a Cuckoo sandbox, and adding Boruta feature selection with cross validation raised phishing F1 from 90% to 92% over the basic KNN model, in Procedia Computer Science, and a parser that totals each sample's API calls shrank 248 GB of sandbox reports to a 2.2 MB dataset.",
             "domain": "security",
             "venue": "Procedia Computer Science",
             "date": "2024-05"
           },
           {
             "slug": "kernelized-speech-segmentation",
-            "line": "**Speech segmentation** splits continuous speech into segments with kernelized deep networks and spectral clustering on TIMIT, and won the Best Presentation and Paper Award at IEEE CSNT.",
+            "line": "**Speech segmentation** splits speech with kernelized deep networks and spectral clustering on the TIMIT and BURN corpora, and won the Best Presentation and Paper Award at IEEE CSNT.",
             "domain": "language",
             "venue": "IEEE CSNT",
             "date": "2023-04"
           },
           {
             "slug": "cerebrovascular-accident-prognosis",
-            "line": "**Stroke prognosis** compares Random Forest, XGBoost and decision trees for predicting stroke from patient records, and won Best Presentation at IEEE WCONF.",
+            "line": "**Stroke prognosis** found all 970 strokes in a test set of 1,945 records with three models, and a 2026 recheck on unseen patients showed Random Forest finding 10 of 249 strokes against 195 for logistic regression. It won Best Presentation at IEEE WCONF.",
             "domain": "medicine",
             "venue": "IEEE WCONF",
             "date": "2023-07"
           },
           {
             "slug": "brain-tumor-globalnet-fusionnet",
-            "line": "**Brain tumor segmentation** combines global context, multitask learning and model fusion to segment tumors across imaging types, at IEEE CSNT.",
+            "line": "**Brain tumor segmentation** combines a global context network, multitask learning and model fusion to segment tumors across imaging types, at IEEE CSNT.",
             "domain": "medicine",
             "venue": "IEEE CSNT",
             "date": "2023-04"
           },
           {
             "slug": "nlp-resume-screening",
-            "line": "**Resume screening** replaces slow manual screening with a custom spaCy entity model that extracts skills and ranks candidates, at ICICT with Springer.",
+            "line": "**Resume screening** extracts names, skills, job titles and education with a custom spaCy entity model and ranks candidates for a role, at ICICT with Springer.",
             "domain": "language",
             "venue": "ICICT",
             "date": "2024-08"
@@ -51,21 +51,21 @@
           },
           {
             "slug": "ml-vlsi-circuit-design",
-            "line": "**Machine learning in VLSI design** shows how machine learning can automate slow, expert led chip design steps, including an ML based built in self test, in SN Computer Science.",
+            "line": "**Machine learning in VLSI design** shows how machine learning can automate slow, expert led chip design steps, including a built in self test, in SN Computer Science.",
             "domain": "systems",
             "venue": "SN Computer Science",
             "date": "2023-01"
           },
           {
             "slug": "fintech-crisis-marketing",
-            "line": "**Fintech customer retention** uses RFM analysis and entropy weighted customer lifetime value to find which customers to keep during a crisis, at ICETBM.",
+            "line": "**Fintech customer retention** uses RFM analysis and entropy weighted customer lifetime value to decide which customers to keep during a crisis, at ICETBM.",
             "domain": "data-science",
             "venue": "ICETBM",
             "date": "2023-05"
           },
           {
             "slug": "neural-image-caption-generation",
-            "line": "**Image captioning** makes online images accessible to visually impaired people by generating captions with a CNN and RNN attention model and reading them aloud, in IJSRSET.",
+            "line": "**Image captioning** generates captions with a CNN and RNN attention model and reads them aloud, so visually impaired people can access online images, in IJSRSET.",
             "domain": "accessibility",
             "venue": "IJSRSET",
             "date": "2023-06-10"

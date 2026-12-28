@@ -1,30 +1,23 @@
 (function () {
-  // Three models on one test sample. Every small square is one record, and the
-  // three plates share one size and one angle at all times, so a turn never
-  // changes how they compare. The drawing is a function of time and view.
+  // The test set of the 2023 paper, one square for one record, and then a
+  // schematic of how copies reach a test set. The counts come from data-test.
+  // Each plate turns around its own middle, so a turn never moves a plate or a
+  // label.
 
-  const STARTS = [0, 7, 15.5, 24];
-  const TOTAL = 29;
-  const COLUMNS = 25; // of each group on a plate
-  const ROWS = 39;
-  const GAP = 2; // between the two groups, in squares
-  const WIDE = COLUMNS * 2 + GAP;
-  const SLAB = 1.5;
-  const TALL = 5; // how high an error rises
-
-  const PALE = { tn: [230, 234, 238], tp: [211, 225, 237] };
-  const FULL = { tn: [188, 196, 205], tp: [91, 141, 184] };
-  const ERROR = [179, 38, 58];
+  const STARTS = [0, 4.5, 10, 16];
+  const TOTAL = 24;
+  const SLAB = 1.2;
+  const [GREY, DARK] = ["#bcc4cd", "#26303d"];
+  const REDS = ["#7a1022", "#b3263a", "#dc5a52", "#eda39b"]; // one for each patient in the schematic
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, p) => a + (b - a) * p;
   const ease = (p) => p * p * (3 - 2 * p);
   const seg = (t, from, to) => ease(clamp((t - from) / (to - from), 0, 1));
-  const css = (c, light = 1) => "rgb(" + c.map((v) => Math.round(Math.min(255, v * light))).join() + ")";
-  const blend = (a, b, p) => css(a.map((v, i) => lerp(v, b[i], p)));
+  const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
 
   // The film's own camera, as time, turn and tilt.
-  const CAMERA = [[0, -0.42, 0.7], [3.4, 0, 1], [15.5, 0, 1], [18.5, -0.3, 0.74], [24, -0.3, 0.74], [26, 0, 0.95]];
+  const CAMERA = [[0, -0.4, 0.75], [2.6, 0, 1], [4.6, 0, 1], [6.1, -0.14, 0.9], [16, -0.14, 0.9], [17, -0.1, 0.95]];
   function filmed(t) {
     const i = CAMERA.findIndex((c, n) => n === CAMERA.length - 1 || t < CAMERA[n + 1][0]);
     const [a, b] = [CAMERA[i], CAMERA[Math.min(i + 1, CAMERA.length - 1)]];
@@ -32,22 +25,28 @@
     return { yaw: lerp(a[1], b[1], p), tilt: lerp(a[2], b[2], p) };
   }
 
-  // The place of each record, by group. Errors take the front of their group.
-  function places(count, left) {
-    return Array.from({ length: count }, (_, i) => ({ x: left + (i % COLUMNS) - WIDE / 2, y: ROWS / 2 - 1 - Math.floor(i / COLUMNS) }));
-  }
+  // The moves between the three arrangements of the test set. One plate, three
+  // plates, and three plates with room for the scores.
+  const MOVES = [[4.6, 6.1], [10, 10.8]];
+
+  // The schematic. Each row is one patient, with the original in the third
+  // column. The split falls right after it.
+  const [ROWS, HALF, ORIGINAL] = [4, 3, 2];
+  const COPIES = [1, 0, 3, 4, 5]; // columns, the nearest first on each side
 
   document.querySelectorAll("[data-paper-film]").forEach((film) => {
     const find = (name) => film.querySelector("[data-" + name + "]");
+    const all = (name) => Array.from(film.querySelectorAll("[data-" + name + "]"));
     const stage = find("stage");
     const canvas = find("canvas");
     const context = canvas.getContext("2d");
-    const [toggle, cube, reset, key, position] = ["toggle", "cube", "reset", "key", "position"].map(find);
-    const ticks = Array.from(film.querySelectorAll("[data-tick]"));
-    const endings = Array.from(film.querySelectorAll("[data-ending]"));
-    const labels = Object.fromEntries(Array.from(film.querySelectorAll("[data-label]")).map((e) => [e.dataset.label, { e, w: 0, h: 0 }]));
-    const errors = [0, 1, 2].map((i) => ["fp", "fn"].map((k) => Number(labels["error-" + i].e.dataset[k])));
-    const groups = [{ kind: "tn", at: places(975, 0) }, { kind: "tp", at: places(970, COLUMNS + GAP) }];
+    const sheet = document.createElement("canvas"); // holds the schematic while it fades in
+    const [toggle, cube, reset, position] = ["toggle", "cube", "reset", "position"].map(find);
+    const ticks = all("tick");
+    const labels = Object.fromEntries(all("label").map((e) => [e.dataset.label, { e, h: 0 }]));
+    const counts = all("count");
+    const { records, strokes, models } = JSON.parse(film.dataset.test);
+    const clear = records - strokes;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const HOME = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
@@ -58,7 +57,6 @@
     let density = 1;
     let L = null;
     let time = 0;
-    let stopAt = TOTAL;
     let playing = false;
     let live = false;
     let visible = false;
@@ -68,158 +66,297 @@
     let last = 0;
     const pointers = new Map();
 
-    // ---- Layout. A wide stage has the plates in a row above the columns of the
-    // table, and a narrow one has them in a column with their names beside them. ----
+    // ---- Layout. Plates have their own area of the stage, and labels have
+    // areas that no plate can enter. ----
     function layout() {
       width = stage.clientWidth;
-      density = Math.min(window.devicePixelRatio || 1, 3);
-      stage.classList.add("is-sized");
-      Object.values(labels).forEach((l) => { l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; });
-      const row = width >= 680;
-      stage.classList.toggle("is-row", row);
-      const depth = ROWS + SLAB + 1; // a plate seen from above, front to back
-      const room = Math.max(260, window.innerHeight - 170);
-      const sample = labels.sample.h + 14;
-      const big = Math.min(width * 0.96, 600, ((room - sample) * WIDE) / depth) / WIDE;
-      const high = [big * (depth + 3) + sample + 12];
-      // Room for the two corner buttons, where the last label would reach them.
-      const widest = Math.max(...[0, 1, 2].map((i) => labels["error-" + i].w));
-      const strip = row && width * 0.13 - widest / 2 > 94 ? 0 : 40;
-      if (!row) high[0] += strip;
-      let k;
-      let plates;
-      if (row) {
-        k = (width * 0.26 * 0.9) / WIDE;
-        const [above, below] = [labels["name-0"].h + 10, labels["error-0"].h + 14];
-        const tall = Math.max(above + k * (depth + 5) + below, key.offsetHeight + 8);
-        high.push(tall + strip);
-        plates = [0, 1, 2].map((i) => ({ x: width * (0.35 + 0.26 * i), y: above + (tall - above - below) / 2 }));
-      } else {
-        const words = Math.max(...[0, 1, 2].flatMap((i) => [labels["name-" + i].w, labels["error-" + i].w]));
-        k = Math.min(width - words - 26, 330) / WIDE;
-        const each = Math.max(k * (depth + 4), labels["name-0"].h + labels["error-0"].h + 16);
-        const above = key.offsetHeight + 12;
-        high.push(above + each * 3 + strip);
-        plates = [0, 1, 2].map((i) => ({ x: (k * WIDE) / 2 + 4, y: above + each * (i + 0.5) }));
-      }
-      L = { row, big, k, high, plates, space: [row ? width * 0.26 - 8 : k * WIDE + 8, k * (depth + 4)], first: { x: width / 2, y: (high[0] - sample - (row ? 0 : strip)) / 2 }, aside: (k * WIDE) / 2 + 18 };
-      height = 0;
+      height = stage.clientHeight;
+      density = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = sheet.width = Math.round(width * density);
+      canvas.height = sheet.height = Math.round(height * density);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      const wide = width >= 700;
+      const [W, H] = [width, height - (wide ? 0 : 46)]; // a narrow stage keeps a strip for the buttons
+      const spread = Math.min(W / 3, 380);
+      const third = (i) => W / 2 + spread * (i - 1);
+      range(3, (i) => ["score-", "model-"].forEach((n) => { labels[n + i].e.style.maxWidth = spread - 6 + "px"; }));
+      Object.values(labels).forEach((l) => { l.h = l.e.offsetHeight; });
+      const tallest = (n) => Math.max(...range(3, (i) => labels[n + i].h));
+
+      // Half of the plate for each group, side by side or one behind the other.
+      const across = wide ? 25 : 26;
+      const deep = Math.ceil(clear / across);
+      const shape = wide ? [across * 2 + 2, deep] : [across, deep * 2 + 2];
+      const flat = Math.sin(1);
+      // A zone is no deeper than its plates can use, so labels stay close to them.
+      const zone = (top, bottom, w) => {
+        const d = Math.min(bottom - top, (w / (shape[0] + 1.2)) * ((shape[1] + 1.2) * flat + SLAB) + 12);
+        return { y: (top + bottom) / 2, w, d };
+      };
+      const under = tallest("model-") + 10;
+      const over = labels.source.h + tallest("name-") + 12;
+      const one = zone(4, H - labels.records.h - 14, Math.min(W * 0.98, wide ? W * 0.62 : W * 0.8));
+      const three = zone(over, H - under, spread - 14);
+      const scored = zone(over + tallest("score-") + 6, H - under, spread - 14);
+
+      // The schematic.
+      const above = labels.schematic.h + labels.legend.h + 16;
+      const below = labels.training.h + 16;
+      const w = Math.min(W, 720) / 2 - 14;
+      const unit = Math.min(w / (HALF + 1.2), (H - above - below) / ((ROWS + 1.2) * flat + 0.2), 76);
+      const d = Math.min(H - above - below, unit * (ROWS + 1.6));
+      const why = { y: above + (H - above - below) / 2, w, d, off: Math.min(W / 4, unit * 2.3) };
+      L = {
+        shape,
+        scenes: [
+          { ...one, x: () => W / 2 },
+          { ...three, x: third },
+          { ...scored, x: third },
+        ],
+        why,
+        x: range(records, (i) => {
+          const n = i < clear ? i : i - clear;
+          return (n % across) - shape[0] / 2 + 0.5 + (wide && i >= clear ? across + 2 : 0);
+        }),
+        y: range(records, (i) => {
+          const n = i < clear ? i : i - clear;
+          return shape[1] / 2 - 0.5 - Math.floor(n / across) - (!wide && i >= clear ? deep + 2 : 0);
+        }),
+        labels: {
+          records: [W / 2, one.y + one.d / 2 + 8, 0.5],
+          source: [W / 2, 0, 0.5],
+          reports: [W / 2, 0, 0.5],
+          schematic: [W / 2, why.y - d / 2 - labels.legend.h - labels.schematic.h - 10, 0.5],
+          legend: [W / 2, why.y - d / 2 - labels.legend.h - 6, 0.5],
+          training: [W / 2 - why.off, why.y + d / 2 + 6, 0.5],
+          testing: [W / 2 + why.off, why.y + d / 2 + 6, 0.5],
+        },
+      };
+      range(3, (i) => {
+        L.labels["score-" + i] = [third(i), scored.y - scored.d / 2 - labels["score-" + i].h - 2, 0.5];
+        L.labels["name-" + i] = [third(i), 0, 0.5];
+        L.labels["model-" + i] = [third(i), 0, 0.5];
+      });
+      L.over = [three.y - three.d / 2 - 4, scored.y - scored.d / 2 - tallest("score-") - 2].map((y) => y - tallest("name-"));
+      L.under = [three, scored].map((z) => z.y + z.d / 2 + 6);
     }
 
     function draw() {
-      const part = seg(time, STARTS[1], STARTS[1] + 1.8); // the sample becomes three plates
-      const tall = Math.round(lerp(L.high[0], L.high[1], part));
-      if (tall !== height) {
-        height = tall;
-        stage.style.height = height + "px";
-        canvas.style.width = width + "px";
-        canvas.style.height = height + "px";
-        canvas.width = Math.round(width * density);
-        canvas.height = Math.round(height * density);
-      }
-      const base = filmed(time);
-      const yaw = base.yaw + view.yaw;
-      const tilt = clamp(base.tilt + view.tilt, 0.3, 1.5);
+      const turn = filmed(time);
+      const yaw = turn.yaw + view.yaw;
+      const tilt = clamp(turn.tilt + view.tilt, 0.3, 1.5);
       const [c, s, st, ct] = [Math.cos(yaw), Math.sin(yaw), Math.sin(tilt), Math.cos(tilt)];
-      const across = WIDE * Math.abs(c) + ROWS * Math.abs(s);
-      const deep = (WIDE * Math.abs(s) + ROWS * Math.abs(c)) * st;
-      const space = [lerp(width, L.space[0], part), lerp(L.big * (ROWS + 5), L.space[1], part)];
-      // One size for all three plates, small enough to clear each other at any turn.
-      // Turned round, the errors stand at the far edge and need room above it.
-      const rise = TALL * seg(time, STARTS[2] + 0.8, STARTS[2] + 2.6);
-      const over = rise * ct * clamp(1 - c, 0, 1);
-      const k = Math.min(lerp(L.big, L.k, part), space[0] / across, space[1] / (deep + SLAB * ct + over * 2)) * view.zoom;
+      const { zoom } = view;
       const middle = [width / 2, height / 2];
-      const centre = (p) => [(p.x - middle[0]) * view.zoom + middle[0] + view.panX, (p.y - middle[1]) * view.zoom + middle[1] + view.panY];
-      const centres = L.plates.map((p) => centre({ x: lerp(L.first.x, p.x, part), y: lerp(L.first.y, p.y, part) }));
+      const shift = [middle[0] + view.panX, middle[1] + view.panY];
+      // A place on the stage, in the flat coordinates that the whole drawing shares.
+      const ground = (x, y) => { const [a, b] = [x - middle[0], (y - middle[1]) / st]; return [a * c + b * s, b * c - a * s]; };
+      const at = (x, y, z = 0) => [shift[0] + zoom * (x * c - y * s), shift[1] + zoom * ((x * s + y * c) * st - z * ct)];
+      // The largest square that keeps a turned plate inside its area.
+      const fit = ([w, d], margin, area, lift = 0) => {
+        const across = (w + margin) * Math.abs(c) + (d + margin) * Math.abs(s);
+        const depth = ((w + margin) * Math.abs(s) + (d + margin) * Math.abs(c)) * st + (SLAB + lift) * ct;
+        return Math.min(area.w / across, area.d / depth);
+      };
 
-      const answered = (time - STARTS[1] - 2.4) / 3.4; // how far the answers have come across
-      const quiet = seg(time, STARTS[2], STARTS[2] + 1.2);
-
-      context.setTransform(density, 0, 0, density, 0, 0);
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, width, height);
-      (part ? [0, 1, 2] : [0]).forEach((m) => plate(centres[m], m));
-
-      function plate([cx, cy], m) {
-        const at = (x, y, z) => [cx + k * (x * c - y * s), cy + k * ((x * s + y * c) * st - z * ct)];
-        const shape = (points, fill) => {
-          context.beginPath();
-          points.forEach((p) => context.lineTo(p[0], p[1]));
-          context.closePath();
-          context.fillStyle = fill;
-          context.fill();
-        };
-        // Upright faces of a block that look towards the viewer, then its top.
-        const block = (x0, y0, x1, y1, z0, z1, side, top) => {
-          [[x0, y1, x1, y1, c, 1], [x1, y0, x0, y0, -c, 1], [x1, y1, x1, y0, s, 0.86], [x0, y0, x0, y1, -s, 0.86]].forEach(([ax, ay, bx, by, facing, light]) => {
-            if (facing > 0.001) shape([at(ax, ay, z0), at(bx, by, z0), at(bx, by, z1), at(ax, ay, z1)], css(side, light));
-          });
-          shape([at(x0, y0, z1), at(x1, y0, z1), at(x1, y1, z1), at(x0, y1, z1)], css(top));
-        };
-        const [w, d] = [WIDE / 2 + 0.6, ROWS / 2 + 0.6];
-        const shown = seg(time, 0, 0.7);
-        context.globalAlpha = shown;
-        block(-w, -d, w, d, -SLAB, 0, [222, 227, 232], [249, 250, 251]);
-
-        // The squares lie flat, so one change of axes draws them all.
-        context.setTransform(density * k * c, density * k * st * s, -density * k * s, density * k * st * c, density * cx, density * cy);
-        const raised = [];
-        groups.forEach(({ kind, at: spots }, g) => {
-          for (let column = 0; column < COLUMNS; column++) {
-            const order = (column + g * COLUMNS) / (COLUMNS * 2);
-            const enter = seg(time, 0.4 + order * 1.8, 1 + order * 1.8);
-            if (!enter) continue;
-            const known = part ? seg(answered, order, order + 0.08) : 0;
-            const strength = part < 1 && !known ? 1 - part : known * (1 - quiet);
-            context.fillStyle = blend(PALE[kind], FULL[kind], strength);
-            const size = 0.8 * enter;
-            context.beginPath();
-            for (let i = column; i < spots.length; i += COLUMNS) {
-              const { x, y } = spots[i];
-              if (known && i < errors[m][g]) raised.push({ x, y, known });
-              else context.rect(x + (1 - size) / 2, y + (1 - size) / 2, size, size);
-            }
-            context.fill();
-          }
-        });
+      const wipe = () => {
         context.setTransform(density, 0, 0, density, 0, 0);
-        raised.sort((a, b) => a.x * s + a.y * c - b.x * s - b.y * c).forEach(({ x, y, known }) => {
-          context.globalAlpha = known;
-          block(x + 0.1, y + 0.1, x + 0.9, y + 0.9, 0, rise, [150, 30, 48], ERROR);
-        });
         context.globalAlpha = 1;
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, width, height);
+      };
+      wipe();
+      const path = (points) => {
+        context.beginPath();
+        points.forEach((p) => context.lineTo(p[0], p[1]));
+      };
+      const face = (points, fill, line, thin) => {
+        path(points);
+        context.closePath();
+        context.fillStyle = fill;
+        context.fill();
+        if (!line) return;
+        context.strokeStyle = line;
+        context.lineWidth = thin * zoom;
+        context.stroke();
+      };
+      const block = (x0, y0, x1, y1, z0, z1, sides, top, line, thin) => {
+        [[x0, y1, x1, y1, c, 0], [x1, y0, x0, y0, -c, 0], [x1, y1, x1, y0, s, 1], [x0, y0, x0, y1, -s, 1]].forEach(([ax, ay, bx, by, facing, i]) => {
+          if (facing > 0.001) face([at(ax, ay, z0), at(bx, by, z0), at(bx, by, z1), at(ax, ay, z1)], sides[i], line, thin);
+        });
+        face([at(x0, y0, z1), at(x1, y0, z1), at(x1, y1, z1), at(x0, y1, z1)], top, line, thin);
+      };
+      const slab = (x0, y0, x1, y1, thick, opacity) => {
+        if (opacity < 0.01) return;
+        context.globalAlpha = opacity;
+        block(x0, y0, x1, y1, -thick, 0, ["#dee3e8", "#c6ccd3"], "#f7f8fa");
+      };
+      // Squares lie flat, so one change of axes draws them all.
+      const lay = () => { const f = density * zoom; context.setTransform(f * c, f * st * s, -f * s, f * st * c, density * shift[0], density * shift[1]); };
+      const level = () => context.setTransform(density, 0, 0, density, 0, 0);
+      const square = (x, y, d) => context.fillRect(x - d / 2, y - d / 2, d, d);
+
+      // ---- The schematic's place, which the test set moves into ----
+      const { why } = L;
+      const k = fit([HALF, ROWS], 1, why);
+      const whole = Math.min(k, fit([HALF * 2, ROWS], 1, { w: why.w * 2, d: why.d }));
+      const apart = seg(time, 19.4, 20.3);
+      const centre = ground(middle[0], why.y);
+      const unit = lerp(whole, k, apart);
+      const halves = [-1, 1].map((side) => {
+        const to = ground(middle[0] + side * why.off, why.y);
+        return [lerp(centre[0] + side * (HALF / 2) * unit, to[0], apart), lerp(centre[1], to[1], apart)];
+      });
+      const box = [(HALF * 2 + 1) * whole, (ROWS + 1) * whole];
+
+      // ---- The test set ----
+      let n = MOVES.findIndex(([, to]) => time < to);
+      if (n < 0) n = MOVES.length - 1;
+      const p = seg(time, ...MOVES[n]);
+      const rise = 1.6 * seg(time, 6.5, 7.5);
+      const places = L.scenes.map((area) => {
+        const size = fit(L.shape, 1.2, area, area === L.scenes[0] ? 0 : rise * clamp(1 - c, 0, 1));
+        return range(3, (i) => ({ at: ground(area.x(i), area.y), k: size }));
+      });
+      const plates = range(3, (i) => {
+        const [a, b] = [places[n][i], places[n + 1][i]];
+        return { x: lerp(a.at[0], b.at[0], p), y: lerp(a.at[1], b.at[1], p), k: lerp(a.k, b.k, p) };
+      });
+      // ---- The schematic. It is drawn first, and laid over the plates as they fade. ----
+      const shown = seg(time, 16.1, 17);
+      if (shown) {
+        const [w, d] = [(HALF / 2) * unit, (ROWS / 2) * unit];
+        const [edge, inner] = [unit / 2, (unit / 2) * apart];
+        if (!apart) slab(centre[0] - box[0] / 2, centre[1] - box[1] / 2, centre[0] + box[0] / 2, centre[1] + box[1] / 2, whole * 0.2, 1);
+        else halves.forEach(([x, y], i) => slab(x - w - (i ? inner : edge), y - d - edge, x + w + (i ? edge : inner), y + d + edge, unit * 0.2, 1));
+        const spot = (column, row) => {
+          const [x, y] = halves[column < HALF ? 0 : 1];
+          return [x + ((column % HALF) + 0.5) * unit - w, y + (row + 0.5) * unit - d];
+        };
+        const big = unit * 0.58;
+        lay();
+        // The originals come last, so their copies leave from under them.
+        range(ROWS, (row) => {
+          const from = spot(ORIGINAL, row);
+          context.fillStyle = REDS[row];
+          COPIES.forEach((column) => {
+            const start = 16.5 + Math.abs(column - ORIGINAL) * 0.2 + row * 0.05;
+            const go = seg(time, start, start + 0.9);
+            const to = spot(column, row);
+            if (go) square(lerp(from[0], to[0], go), lerp(from[1], to[1], go), big);
+          });
+          context.fillStyle = DARK;
+          square(from[0], from[1], big);
+        });
+        level();
+        const cut = seg(time, 18.7, 19.4);
+        if (cut && apart < 1) {
+          const reach = d + unit * 0.9;
+          context.globalAlpha = 1 - apart;
+          path([at(centre[0], centre[1] - reach), at(centre[0], centre[1] - reach + reach * 2 * cut)]);
+          context.strokeStyle = DARK;
+          context.lineWidth = 2;
+          context.stroke();
+          context.globalAlpha = 1;
+        }
+        // One arc from each original to each of its own copies, over the squares between.
+        const tied = seg(time, 20.4, 21.6);
+        if (tied) range(ROWS, (row) => {
+          context.strokeStyle = REDS[row];
+          context.lineWidth = 1.4;
+          COPIES.forEach((column) => {
+            const steps = Math.abs(column - ORIGINAL);
+            const side = Math.sign(column - ORIGINAL);
+            const [from, to] = [spot(ORIGINAL, row), spot(column, row)];
+            const reach = clamp(tied * 1.4 - row * 0.13, 0, 1);
+            // The arc changes level only in the gap between the halves.
+            const inside = column < HALF ? 0 : column - HALF + 1;
+            const gap = Math.max(Math.abs(to[0] - from[0]) / unit - inside, 0.5);
+            const over = (e) => clamp((e * (inside + gap) - 0.5) / gap, 0, 1);
+            path(range(25, (i) => {
+              const q = (i / 24) * reach;
+              const x = lerp(from[0] + side * (0.22 - steps * 0.06) * unit, to[0], ease(q));
+              return at(x, lerp(from[1], to[1], over(ease(q))) - big / 2 - (0.05 + steps * 0.085) * unit * Math.sqrt(Math.max(0, 1 - (2 * q - 1) ** 6)));
+            }));
+            context.stroke();
+          });
+        });
       }
+
+      // ---- The plates ----
+      if (shown < 1) {
+        if (shown) {
+          sheet.getContext("2d").drawImage(canvas, 0, 0);
+          wipe();
+        }
+        // The middle plate comes last, so it covers the others while they pass.
+        (n === 0 && p === 0 ? [1] : [0, 2, 1]).forEach((m) => {
+          const { x, y, k: size } = plates[m];
+          const [w, d] = L.shape.map((v) => ((v + 1.2) * size) / 2);
+          slab(x - w, y - d, x + w, y + d, SLAB * size, seg(time, 0, 0.4));
+          lay();
+          for (let i = 0; i < records; i++) {
+            if (i === 0 || i === clear) context.fillStyle = i ? DARK : GREY;
+            const start = 0.1 + (L.y[i] / L.shape[1] + 0.5) * 1.8;
+            context.globalAlpha = time < 2.8 ? Math.round(20 * seg(time, start, start + 0.5)) / 20 : 1;
+            square(x + L.x[i] * size, y + L.y[i] * size, size * 0.8);
+          }
+          level();
+        });
+        // Wrong answers, as counts from the front of the no stroke half.
+        if (rise > 0.01) {
+          context.globalAlpha = Math.min(1, rise);
+          models.forEach(({ wrong }, m) => {
+            const { x, y, k: size } = plates[m];
+            const r = size * 0.42;
+            range(wrong, (i) => [x + L.x[i] * size, y + L.y[i] * size])
+              .sort((a, b) => a[0] * s + a[1] * c - b[0] * s - b[1] * c)
+              .forEach(([u, v]) => block(u - r, v - r, u + r, v + r, 0, rise * size, ["#8c96a2", "#78828f"], "#e4e8ec", DARK, clamp(size * 0.16, 0.4, 1.1)));
+          });
+        }
+        if (shown) {
+          context.setTransform(1, 0, 0, 1, 0, 0);
+          context.globalAlpha = shown;
+          context.drawImage(sheet, 0, 0);
+          level();
+        }
+      }
+      context.globalAlpha = 1;
 
       // ---- Labels, always level and always the same size ----
-      const show = (name, x, y, opacity) => {
+      const show = (name, opacity) => {
         const { e } = labels[name];
+        const [x, y, side] = L.labels[name];
         e.style.opacity = opacity;
-        e.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+        e.style.transform = "translate(" + ((x - middle[0]) * zoom + shift[0]).toFixed(1) + "px," + ((y - middle[1]) * zoom + shift[1]).toFixed(1) + "px) translateX(" + -side * 100 + "%)";
       };
-      const half = (k * (deep + SLAB * ct)) / 2;
-      const first = labels.sample;
-      const alone = seg(time, 2.4, 3) * (1 - seg(time, STARTS[1], STARTS[1] + 0.4));
-      show("sample", clamp(centres[0][0] - first.w / 2, 0, Math.max(0, width - first.w)), Math.min(centres[0][1] + half + 14, height - first.h), alone);
-      const named = seg(time, STARTS[1] + 1.5, STARTS[1] + 2.1);
-      const scored = seg(time, STARTS[1] + 6, STARTS[1] + 6.6) * (1 - seg(time, STARTS[2], STARTS[2] + 0.4));
-      const told = seg(time, STARTS[2] + 2.4, STARTS[2] + 3);
-      centres.forEach(([x, y], i) => {
-        const [name, score, error] = ["name-", "score-", "error-"].map((n) => labels[n + i]);
-        const top = y - (name.h + error.h) / 2;
-        const beside = x + L.aside * view.zoom;
-        show("name-" + i, L.row ? x - name.w / 2 : beside, L.row ? y - half - k * over - name.h - 6 : top, named);
-        [["score-", score, scored], ["error-", error, told]].forEach(([n, l, opacity]) => show(n + i, L.row ? x - l.w / 2 : beside, L.row ? y + half + 8 : top + name.h, opacity));
+      const during = (from, to) => seg(time, from, from + 0.5) * (1 - seg(time, to, to + 0.3));
+      show("records", during(2.2, 4.5));
+      const lower = seg(time, ...MOVES[1]);
+      const name = lerp(...L.over, lower);
+      ["source", "reports"].forEach((n) => { L.labels[n][1] = name - labels.source.h - 3; });
+      show("source", during(5.8, 10));
+      show("reports", during(10.3, 16));
+      range(3, (i) => {
+        L.labels["model-" + i][1] = lerp(...L.under, lower);
+        L.labels["name-" + i][1] = name;
+        show("name-" + i, during(5.8, 16));
+        show("model-" + i, during(6.4, 16));
+        show("score-" + i, during(10.6, 16));
       });
-      // The key gives way when a closer look needs its space.
-      key.style.opacity = named * (1 - clamp((Math.abs(view.zoom - 1) + Math.hypot(view.panX, view.panY) / 400) * 5, 0, 1));
+      const counted = seg(time, 10.7, 12.5);
+      counts.forEach((e) => {
+        const text = (Number(e.dataset.count) * counted).toFixed((e.dataset.count.split(".")[1] || "").length) + "%";
+        if (e.textContent !== text) e.textContent = text;
+      });
+      ["schematic", "legend"].forEach((name) => show(name, during(16.5, TOTAL)));
+      ["training", "testing"].forEach((name) => show(name, during(19.9, TOTAL)));
       showStep();
     }
 
     function stepAt(t) { return STARTS.filter((from) => t >= from).length - 1; }
     function showStep() {
-      const ended = time >= STARTS[3] + 1;
-      endings.forEach((e) => e.classList.toggle("is-revealed", ended));
       const now = stepAt(time);
       if (now === step) return;
       step = now;
@@ -244,8 +381,8 @@
       last = now;
       frame = null;
       if (playing && visible) {
-        time = Math.min(stopAt - 0.001, time + delta);
-        if (time >= stopAt - 0.002) setPlaying(false);
+        time = Math.min(TOTAL - 0.001, time + delta);
+        if (ended()) setPlaying(false);
       }
       if (glide) {
         glide.progress = Math.min(1, glide.progress + delta / glide.seconds);
@@ -253,7 +390,7 @@
         if (glide.progress === 1) glide = null;
       }
       draw();
-      if (visible && (playing || glide)) wake();
+      if (visible && (playing || glide) && frame === null) frame = requestAnimationFrame(tick);
     }
     const ended = () => time >= TOTAL - 0.01;
     function setPlaying(on) {
@@ -263,19 +400,17 @@
       toggle.setAttribute("aria-label", { pause: "Pause", play: "Play", again: "Replay" }[state]);
       wake();
     }
-    // A chosen step plays through and stops. With reduced motion it shows its last frame.
+    // A chosen step shows its last frame, and Play goes on from there.
     function goTo(i) {
       started = true;
-      stopAt = STARTS[i + 1] || TOTAL;
-      time = still ? stopAt - 0.001 : STARTS[i];
-      setPlaying(!still);
+      time = (STARTS[i + 1] || TOTAL) - 0.001;
+      setPlaying(false);
     }
     ticks.forEach((e, i) => e.addEventListener("click", () => goTo(i)));
     toggle.addEventListener("click", () => {
       started = true;
       if (still) return goTo(ended() ? 0 : stepAt(time) + 1);
       if (!playing && ended()) time = 0;
-      stopAt = TOTAL;
       setPlaying(!playing);
     });
 
@@ -390,7 +525,7 @@
 
     // ---- Start ----
     layout();
-    if (still) time = TOTAL - 0.001;
+    if (still) time = STARTS[1] - 0.001;
     setPlaying(false);
     draw();
     const resize = () => { layout(); wake(); };

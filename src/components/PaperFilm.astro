@@ -9,29 +9,11 @@ interface Props {
 
 const { film } = Astro.props;
 const count = (n: number) => n.toLocaleString("en-US");
-const total = film.models[0].tn + film.models[0].fp + film.models[0].fn + film.models[0].tp;
-const negatives = film.models[0].tn + film.models[0].fp;
-const share = (part: number, whole: number) => ({ value: `${((part / whole) * 100).toFixed(2)}%`, of: `${count(part)} of ${count(whole)}` });
-
-// Every figure in the table is worked out from the four counts of each model.
-const rows = [
-  { name: "Records tested", cells: film.models.map(() => ({ value: count(total), of: null })) },
-  { name: "Correct", cells: film.models.map((m) => ({ value: count(m.tn + m.tp), of: null })) },
-  { name: "Incorrect", cells: film.models.map((m) => ({ value: count(m.fp + m.fn), of: null })) },
-  { name: "Accuracy", note: "Correct, of all records", cells: film.models.map((m) => share(m.tn + m.tp, total)) },
-  { name: "Stroke recall", note: "Found, of records with a stroke", cells: film.models.map((m) => share(m.tp, m.tp + m.fn)) },
-  { name: "Specificity", note: "Cleared, of records without one", cells: film.models.map((m) => share(m.tn, m.tn + m.fp)) },
-];
-const key = [
-  ["tn", "True negative", "No stroke on record, and the model agreed"],
-  ["tp", "True positive", "Stroke on record, and the model found it"],
-  ["fp", "False positive", "No stroke on record, but flagged"],
-  ["fn", "False negative", "Stroke on record, but missed"],
-];
+const { records, strokes, models } = film.test;
 const last = film.steps[film.steps.length - 1];
 ---
 
-<figure class="paper-film" data-paper-film>
+<figure class="paper-film" data-paper-film data-test={JSON.stringify(film.test)}>
   <div class="film-header">
     <h2 class="film-title">{film.title}</h2>
     <span class="film-kicker">Film</span>
@@ -41,21 +23,27 @@ const last = film.steps[film.steps.length - 1];
     <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
       <canvas data-canvas role="img" aria-label={film.description}></canvas>
       <div aria-hidden="true">
-        <p class="film-label at-sample" data-label="sample">
-          <b>{count(total)} test records</b>
-          <span><i class="is-tn"></i>{count(negatives)} without a stroke</span>
-          <span><i class="is-tp"></i>{count(total - negatives)} with a stroke</span>
-        </p>
-        {film.models.map((m, i) => (
+        <p class="film-label is-line" data-label="records"><b>{count(records)} test records</b><span class="is-pair"><b><i></i>{strokes} with a stroke</b><b><i class="is-clear"></i>{records - strokes} without</b></span></p>
+        <p class="film-label is-note" data-label="source">As reported in the paper</p>
+        <p class="film-label is-note" data-label="reports">From the paper's confusion reports</p>
+        {models.map((m, i) => (
           <>
-            <p class="film-label" data-label={`name-${i}`}><b>{m.name}</b></p>
-            <p class="film-label" data-label={`score-${i}`}><span>{count(m.tn + m.tp)} correct</span><span class="is-wrong">{m.fp + m.fn} wrong</span></p>
-            <p class="film-label" data-label={`error-${i}`} data-fp={m.fp} data-fn={m.fn}><span class="is-wrong">{m.fp} false positives</span><span>{m.fn} false negatives</span></p>
+            <p class="film-label is-score" data-label={`name-${i}`}><b>{m.name}</b></p>
+            <div class="film-label is-score" data-label={`score-${i}`}>
+              <span><b data-count={((100 * (records - m.wrong)) / records).toFixed(2)}></b> accuracy</span>
+              <small>{count(records - m.wrong)} of {count(records)}</small>
+              <span><b data-count={m.rocAuc}></b> ROC AUC</span>
+            </div>
+            <div class="film-label is-score" data-label={`model-${i}`}>
+              <span>{m.wrong} false alarms</span>
+              <span>{strokes} of {strokes} found</span>
+            </div>
           </>
         ))}
-        <ul class="film-key" data-key>
-          {key.map(([id, name, note]) => <li><i class={`is-${id}`}></i><span><b>{name}</b> <small>{note}</small></span></li>)}
-        </ul>
+        <p class="film-label" data-label="schematic"><b>Schematic</b></p>
+        <p class="film-label is-line" data-label="legend"><span><i></i>Stroke record</span><span><i class="is-copy"></i>Copies, one shade for each patient</span></p>
+        <p class="film-label" data-label="training"><b>Training half</b></p>
+        <p class="film-label" data-label="testing"><b>Test half</b></p>
       </div>
     </div>
     <div class="film-camera" role="group" aria-label="Camera">
@@ -64,33 +52,10 @@ const last = film.steps[film.steps.length - 1];
     </div>
   </div>
 
-  <div class="film-outcome film-numbers">
-    <div>
-      <table class="walkthrough-result is-revealed" data-ending>
-        <caption class="visually-hidden">Results reported in 2023, counted from the paper's confusion matrices</caption>
-        <thead>
-          <tr><td>Reported in 2023</td>{film.models.map((m) => <th scope="col">{m.name}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr>
-              <th scope="row">{row.name}{row.note && <small>{row.note}</small>}</th>
-              {row.cells.map((cell) => <td>{cell.value}{cell.of && <small>{cell.of}</small>}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
   <FilmCaption steps={film.steps.map((s) => ({ label: s.name, text: s.text }))}>
     <p class="walkthrough-caption" aria-live="polite"><strong data-name>{last.name}</strong> <span data-text>{last.text}</span></p>
   </FilmCaption>
-  <div class="film-outcome">
-    <div>
-      <p class="walkthrough-result is-revealed" data-ending><strong>Answer.</strong> {film.answer}</p>
-    </div>
-  </div>
+  <p class="walkthrough-result is-revealed"><strong>Answer.</strong> {film.answer}</p>
 
   <div class="film-controls">
     <button type="button" class="film-button film-toggle" data-toggle data-state="play" aria-label="Play">
@@ -114,9 +79,8 @@ const last = film.steps[film.steps.length - 1];
 <style>
   .paper-film {
     --navy: #14294b;
-    --crimson: #b3263a;
     container-type: inline-size;
-    margin: clamp(2.5rem, 2rem + 2vw, 3.6rem) 0 0;
+    margin: clamp(3.5rem, 2.75rem + 3vw, 5.5rem) 0 0;
   }
 
   .film-header {
@@ -142,17 +106,12 @@ const last = film.steps[film.steps.length - 1];
     margin-top: 1.25rem;
   }
 
-  /* paper-film.js sets the height, which follows the scene in view. */
+  /* One height for every step, so nothing on the page moves. */
   .film-stage {
     position: relative;
-    height: 60cqi;
-    max-height: 520px;
+    height: clamp(480px, 42cqi, 520px);
     overflow: hidden;
     background: #fff;
-  }
-
-  .film-stage.is-sized {
-    max-height: none;
   }
 
   /* An up or down swipe still scrolls the page, until the view is close. */
@@ -195,118 +154,49 @@ const last = film.steps[film.steps.length - 1];
     pointer-events: none;
   }
 
-  .film-label b,
-  .film-key b {
+  .film-label b {
     font-weight: 600;
   }
 
-  .is-row .film-label {
-    text-align: center;
-  }
-
-  .at-sample {
+  .film-label.is-line {
     flex-flow: row wrap;
     justify-content: center;
-    gap: 0.1rem 1.25rem;
+    gap: 0.1rem 1.5rem;
     max-width: 100cqi;
   }
 
-  .is-wrong {
-    font-weight: 600;
-    color: var(--crimson);
-  }
-
-  i {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 0.7rem;
-    height: 0.7rem;
-    border: 1.5px solid transparent;
-  }
-
-  .at-sample i {
-    margin-right: 0.4rem;
-  }
-
-  i.is-tn {
-    background: #bcc4cd;
-  }
-
-  i.is-tp {
-    background: #5b8db8;
-  }
-
-  i.is-fp {
-    background: var(--crimson);
-  }
-
-  i.is-fn {
-    border-color: var(--crimson);
-  }
-
-  .film-key {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: grid;
-    gap: 0.7rem;
-    width: 19cqi;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-small);
-    line-height: 1.35;
-    color: var(--navy);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .film-key li {
+  .is-pair {
     display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
+    gap: inherit;
   }
 
-  small {
-    display: block;
+  .film-label.is-score {
+    align-items: center;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small,
+  .is-note {
     font-size: 0.8rem;
     color: #5f6873;
   }
 
-  /* The table's columns sit under the three plates. */
-  table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    font-size: var(--text-small);
-    line-height: 1.4;
-    font-variant-numeric: tabular-nums;
-    color: var(--navy);
+  i {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.45rem;
+    background: #26303d;
   }
 
-  thead td {
-    width: 22%;
-    padding-left: 0;
-    text-align: left;
-    color: #5f6873;
+  i.is-clear {
+    background: #bcc4cd;
   }
 
-  th,
-  td {
-    padding: 0.5rem 0.4rem;
-    border-bottom: 1px solid var(--color-rule);
-    text-align: center;
-    vertical-align: baseline;
-    font-weight: 400;
-  }
-
-  thead th {
-    font-weight: 600;
-  }
-
-  tbody th {
-    padding-left: 0;
-    text-align: left;
+  i.is-copy {
+    width: 2.2rem;
+    background: linear-gradient(90deg, #7a1022 25%, #b3263a 25% 50%, #dc5a52 50% 75%, #eda39b 75%);
   }
 
   .film-controls {
@@ -421,39 +311,43 @@ const last = film.steps[film.steps.length - 1];
     color: var(--color-text);
   }
 
-  @container (max-width: 899.98px) {
-    .film-key small {
+  /* On a narrow stage only the main lines of the labels stay. */
+  @container (max-width: 1039.98px) {
+    .film-stage {
+      height: 540px;
+    }
+
+    .film-label small {
       display: none;
     }
   }
 
-  /* On a narrow stage the plates stand in a column and the key runs above them. */
-  @container (max-width: 679.98px) {
-    .film-key {
-      grid-template-columns: repeat(2, max-content);
-      gap: 0.3rem 1.5rem;
-      width: 100%;
-    }
-
-    thead td {
-      width: 27%;
-    }
-
-    th,
-    td {
-      padding-inline: 0.2rem;
-    }
-
-    td small {
+  @container (max-width: 599.98px) {
+    .is-score {
       font-size: 0.75rem;
     }
 
-    tbody th small {
-      display: none;
+    .is-score > span {
+      text-wrap: balance;
     }
   }
 
-  /* Without scripts the table and the text still tell the whole story. */
+  @container (max-width: 299.98px) {
+    .film-label.is-line {
+      gap: 0.1rem 0.8rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (max-height: 500px) {
+    @container (min-width: 700px) {
+      .film-stage {
+        height: 400px;
+      }
+    }
+  }
+
+  /* Without scripts the text still tells the whole story. */
   @media (scripting: none) {
     .film-frame,
     .film-controls {

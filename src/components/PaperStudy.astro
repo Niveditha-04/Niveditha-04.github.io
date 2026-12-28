@@ -1,5 +1,5 @@
 ---
-import BibtexBlock from "./BibtexBlock.astro";
+import Arrow from "./Arrow.astro";
 import PaperFilm from "./PaperFilm.astro";
 import { withBase } from "../lib/url";
 import { bold, paperLine, withSourceLink } from "../lib/richtext";
@@ -13,6 +13,12 @@ interface Props {
 
 const { paper, detail } = Astro.props;
 const labels = site.paperDetail;
+const authors = bold(paper.authors.map((name) => (name === paper.myName ? `**${name}**` : name)).join(", "));
+const links = [
+  [site.ui.ieee, paper.paperUrl],
+  [site.ui.paper, detail.authorsVersionUrl],
+  [site.ui.links.github, paper.codeUrl],
+].filter(([, href]) => href);
 const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<span class="line-topic">$1</span>').replace(/__(.+?)__/g, '<b class="line-result">$1</b>');
 ---
 
@@ -24,7 +30,6 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     </div>
     <div>
       <p class="split-lede" set:html={paperLine(detail.intro)} />
-      <p class="split-lede original-title">{labels.publishedAs} <cite>{paper.title}</cite></p>
       <dl class="stat-row paper-facts">
         {detail.facts.map(([name, value]) => (
           <div>
@@ -63,50 +68,24 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
             <figcaption id="paper-table-caption"><span class="table-number">{section.table.label}</span> {section.table.caption}</figcaption>
           </figure>
         )}
-        {section.after && <p class="body-text">{section.after}</p>}
       </div>
     </div>
   ))}
 
-  {detail.contribution && (
-    <div class="split-row">
-      <div><h2 class="split-subheading">{labels.contributionHeading}</h2></div>
-      <div><p class="body-text" set:html={rich(detail.contribution)} /></div>
-    </div>
-  )}
-
   <div class="split-row">
     <div><h2 class="split-subheading">{labels.authorsHeading}</h2></div>
     <div>
-      <p class="body-text">
-        {paper.authors.map((author, i) => <>{i > 0 && ", "}{author === paper.myName ? <strong>{author}</strong> : author}</>)}
+      <p class="body-text" set:html={authors} />
+      <p class="split-links study-links">
+        {links.map(([label, href]) => (
+          <a class="all-link" href={href} target="_blank" rel="noopener noreferrer">{label} <Arrow /></a>
+        ))}
       </p>
-    </div>
-  </div>
-
-  <div class="split-row">
-    <div><h2 class="split-subheading">{labels.linksHeading}</h2></div>
-    <div>
-      {paper.citation && <p class="body-text">{paper.citation}</p>}
-      <div class="actions">
-        {paper.paperUrl && <a class="btn" href={paper.paperUrl} target="_blank" rel="noopener noreferrer">{site.ui.paper}</a>}
-        {paper.codeUrl && <a class="btn" href={paper.codeUrl} target="_blank" rel="noopener noreferrer">{site.ui.code}</a>}
-        <BibtexBlock bibtex={paper.bibtex} />
-      </div>
     </div>
   </div>
 </div>
 
 <style>
-  .original-title {
-    margin-top: 1rem;
-  }
-
-  .original-title cite {
-    font-style: normal;
-    color: var(--color-text);
-  }
-
   .paper-facts {
     gap: 0.9rem 1.5rem;
   }
@@ -133,7 +112,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     overflow-wrap: break-word;
   }
 
-  .body-text strong {
+  .body-text :global(strong) {
     color: var(--color-text);
   }
 
@@ -144,11 +123,6 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   .paper-study :global(.line-result) {
     font-weight: 650;
     color: var(--color-neutral-dark);
-  }
-
-  .body-text + .body-text,
-  .paper-table + .body-text {
-    margin-top: 1.25rem;
   }
 
   .paper-table {
@@ -203,7 +177,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
       display: none;
     }
 
-    .paper-table :is(table, tbody, tr, tbody th, td) {
+    .paper-table :is(table, tbody, tr, th) {
       display: block;
     }
 
@@ -231,37 +205,20 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     }
   }
 
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 1.5rem;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch-target);
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--color-rule);
-    border-radius: 4px;
-    font-size: var(--text-small);
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .btn:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-  }
-
   .split-row:not(.hero-row) {
     margin-top: clamp(3.5rem, 3rem + 3.5vw, 6.5rem);
   }
 
+  .study-links {
+    margin-top: 1.25rem;
+  }
+
+  .study-links .all-link {
+    margin-top: 0;
+  }
+
   .paper-study {
-    padding-bottom: 0;
+    padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 5rem);
   }
 
   @media (max-width: 1023.98px) {
