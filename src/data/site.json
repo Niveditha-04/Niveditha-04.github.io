@@ -62,7 +62,7 @@
     "papers": {
       "eyebrow": "Publications",
       "heading": "How do you find **structure** when labels run out?",
-      "intro": "Today a model that flags fraud or disease learns from labels a person wrote by hand, and it misses the new patterns no one has labelled yet. I want models to find that structure in unlabelled data first, and to earn trust only after beating a simple baseline. My **papers** come from earlier work on brain tumor segmentation, malware classification, speech segmentation and stroke prognosis.",
+      "intro": "Today a model that flags fraud or disease learns from labels a person wrote by hand, and it misses the new patterns no one has labelled yet. I want models to find that structure in unlabelled data first, and to earn trust only after beating a simple baseline. My **papers** come from earlier work on brain tumor segmentation, malware classification, speech segmentation and stroke risk prediction.",
       "allPublicationsTemplate": "All {n} publications",
       "researchStatementLink": "Research Statement"
     }

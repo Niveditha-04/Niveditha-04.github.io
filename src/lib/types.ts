@@ -314,6 +314,7 @@ export interface PaperFilm {
   description: string;
   controlsHelp: string;
   test: { records: number; strokes: number; models: { name: string; wrong: number; rocAuc: string }[] };
+  setup: { records: number; strokes: number; folds: number; found: [string, number][] }; // the data of the follow up, and the strokes each model found
   steps: { name: string; text: string }[];
   answer: string;
   caption: string;
@@ -322,13 +323,15 @@ export interface PaperFilm {
 export interface PaperDetail {
   heading: string;
   intro: string;
+  coverId: string; // a coverLibrary.json id, e.g. "11"
   facts: [string, string][];
   film: PaperFilm;
   sections: {
     heading: string;
     paragraphs: string[];
-    table?: { label: string; caption: string; columns: string[]; rows: string[][] };
+    table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
+    after?: string;
   }[];
-  authorsVersionUrl: string | null; // her own manuscript, not the publisher's copy
+  authorsVersionUrl: string | null; // a file on this site, her own manuscript and not the publisher's copy
   recheckUrl: string | null; // code of a later recheck
 }

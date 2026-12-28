@@ -10,12 +10,13 @@ const { film } = Astro.props;
 const count = (n: number) => n.toLocaleString("en-US");
 const { records, strokes, models } = film.test;
 const accuracy = (wrong: number) => ((100 * (records - wrong)) / records).toFixed(2);
+const { setup } = film;
 const last = film.steps[film.steps.length - 1];
 ---
 
-<figure class="paper-film" data-paper-film data-test={JSON.stringify(film.test)}>
+<figure class="paper-film" data-paper-film data-test={JSON.stringify(film.test)} data-setup={JSON.stringify(film.setup)}>
   <div class="film-header">
-    <h2 class="film-title">{film.title}</h2>
+    <h3 class="film-title">{film.title}</h3>
     <span class="film-kicker">Film</span>
   </div>
 
@@ -24,26 +25,34 @@ const last = film.steps[film.steps.length - 1];
       <canvas data-canvas role="img" aria-label={film.description}></canvas>
       <div aria-hidden="true">
         <p class="film-label is-line" data-label="records"><b>{count(records)} test records</b>{" "}<span class="is-pair"><b><i></i>{strokes} with a stroke</b>{" "}<b><i class="is-clear"></i>{records - strokes} without</b></span></p>{" "}
-        <p class="film-label is-note" data-label="source">As reported in the paper</p>{" "}
-        <p class="film-label is-note" data-label="reports">From the paper's confusion reports</p>{" "}
+        <p class="film-label is-note" data-label="source">Accuracy counted from our confusion matrices, ROC AUC from our paper</p>{" "}
         {models.map((m, i) => (
           <>
             <p class="film-label is-score" data-label={`name-${i}`}><b>{m.name}</b></p>{" "}
             <div class="film-label is-score" data-label={`score-${i}`}>
-              <span><b data-count={accuracy(m.wrong)}>{accuracy(m.wrong)}%</b> accuracy</span>{" "}
-              <small>{count(records - m.wrong)} of {count(records)}</small>{" "}
-              <span><b data-count={m.rocAuc}>{m.rocAuc}%</b> ROC AUC</span>
+              <span><b><span data-count="score">{accuracy(m.wrong)}</span>%</b> accuracy</span>{" "}
+              <small><span data-count="score">{count(records - m.wrong)}</span> of {count(records)}</small>{" "}
+              <span><b><span data-count="score">{m.rocAuc}</span>%</b> ROC AUC</span>
             </div>{" "}
             <div class="film-label is-score" data-label={`model-${i}`}>
-              <span>{m.wrong} false alarms</span>{" "}
-              <span>{strokes} of {strokes} found</span>
+              <span><span data-count="wrong">{m.wrong}</span> false positives</span>{" "}
+              <span><span data-count="wrong">{strokes}</span> of {strokes} found</span>
             </div>{" "}
           </>
         ))}
-        <p class="film-label" data-label="schematic"><b>Schematic</b></p>{" "}
-        <p class="film-label is-line" data-label="legend"><span><i></i>Stroke record</span>{" "}<span><i class="is-copy"></i>Copies, one shade for each patient</span></p>{" "}
-        <p class="film-label" data-label="training"><b>Training half</b></p>{" "}
-        <p class="film-label" data-label="testing"><b>Test half</b></p>
+        <p class="film-label is-line" data-label="cohort"><b>{count(setup.records)} records in 2026</b>{" "}<span class="is-pair"><b><i></i>{setup.strokes} with a stroke</b>{" "}<b><i class="is-clear"></i>{count(setup.records - setup.strokes)} without</b></span></p>{" "}
+        <p class="film-label is-line" data-label="balanced"><span><i></i>With a stroke</span>{" "}<span><i class="is-added"></i>Added by balancing</span></p>{" "}
+        {Array.from({ length: setup.folds }, (_, i) => (
+          <>
+            <p class="film-label is-score" data-label={`fold-${i}`}><b>Fold {i + 1}</b></p>{" "}
+            <p class="film-label is-score" data-label={`role-${i}`}><b>{i < setup.folds - 1 ? "Training" : "Test"}</b></p>{" "}
+            <p class="film-label is-score" data-label={`rate-${i}`}><b>{i < setup.folds - 1 ? "50%" : `${((100 * setup.strokes) / setup.records).toFixed(1)}%`}</b>{" "}<span>strokes</span></p>{" "}
+          </>
+        ))}
+        <p class="film-label is-line" data-label="legend"><span><i class="is-found"></i>Stroke found at the 0.5 cutoff</span>{" "}<span><i></i>Stroke missed</span></p>{" "}
+        {setup.found.map(([name, found], i) => (
+          <p class="film-label is-row" data-label={`row-${i}`}><b>{name}</b>{" "}<span><span data-count="found">{found}</span> of {setup.strokes} found</span></p>
+        ))}
       </div>
     </div>
     <div class="film-camera" role="group" aria-label="Camera">
@@ -82,9 +91,10 @@ const last = film.steps[film.steps.length - 1];
 
 <style>
   .paper-film {
-    --navy: #14294b;
     container-type: inline-size;
-    margin: clamp(3.5rem, 2.75rem + 3vw, 5.5rem) 0 0;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
   }
 
   .film-header {
@@ -92,6 +102,7 @@ const last = film.steps[film.steps.length - 1];
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
+    margin-bottom: 1rem;
   }
 
   .film-title {
@@ -107,13 +118,12 @@ const last = film.steps[film.steps.length - 1];
 
   .film-frame {
     position: relative;
-    margin-top: 1.25rem;
   }
 
   /* One height for every step, so nothing on the page moves. */
   .film-stage {
     position: relative;
-    height: clamp(480px, 42cqi, 520px);
+    height: 540px;
     overflow: hidden;
     background: #fff;
   }
@@ -152,7 +162,7 @@ const last = film.steps[film.steps.length - 1];
     margin: 0;
     font-size: var(--text-small);
     line-height: 1.4;
-    color: var(--navy);
+    color: var(--color-text);
     text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff;
     opacity: 0;
     pointer-events: none;
@@ -184,10 +194,23 @@ const last = film.steps[film.steps.length - 1];
     font-variant-numeric: tabular-nums;
   }
 
+  .film-label.is-row {
+    flex-direction: row;
+    gap: 0.6rem;
+    padding: 0 0.25rem 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .is-note {
+    max-width: 100cqi;
+    text-align: center;
+    text-wrap: balance;
+  }
+
   small,
   .is-note {
     font-size: 0.8rem;
-    color: #5f6873;
+    color: var(--color-muted);
   }
 
   i {
@@ -195,16 +218,19 @@ const last = film.steps[film.steps.length - 1];
     width: 0.65rem;
     height: 0.65rem;
     margin-right: 0.45rem;
-    background: #26303d;
+    background: linear-gradient(90deg, #9c456f, #560f3c);
   }
 
   i.is-clear {
-    background: #bcc4cd;
+    background: #cdcdd0;
   }
 
-  i.is-copy {
-    width: 2.2rem;
-    background: linear-gradient(90deg, #7a1022 25%, #b3263a 25% 50%, #dc5a52 50% 75%, #eda39b 75%);
+  i.is-added {
+    background: linear-gradient(90deg, #c691aa, #9a7089);
+  }
+
+  i.is-found {
+    background: #f97660;
   }
 
   .film-controls {
@@ -320,17 +346,19 @@ const last = film.steps[film.steps.length - 1];
   }
 
   /* On a narrow stage only the main lines of the labels stay. */
-  @container (max-width: 1039.98px) {
-    .film-stage {
-      height: 540px;
-    }
-
+  @container (max-width: 599.98px) {
     .film-label small {
       display: none;
     }
-  }
 
-  @container (max-width: 599.98px) {
+    .film-stage {
+      height: 470px;
+    }
+
+    .film-caption {
+      margin-top: 0.5rem;
+    }
+
     .is-score {
       font-size: 0.75rem;
     }

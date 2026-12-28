@@ -23,7 +23,7 @@
           },
           {
             "slug": "cerebrovascular-accident-prognosis",
-            "line": "**Stroke prognosis** found all 970 strokes in a test set of 1,945 records with three models, and a 2026 recheck on unseen patients showed Random Forest finding 10 of 249 strokes against 195 for logistic regression. It won Best Presentation at IEEE WCONF.",
+            "line": "**Stroke prognosis** compares Random Forest, XGBoost and decision trees, where Random Forest made __11 errors on 1,945__ balanced test records against 40 and 48, and a 2026 follow up tests the same models at the dataset's stroke rate of 4.9%. It __won Best Presentation__ at IEEE WCONF.",
             "domain": "medicine",
             "venue": "IEEE WCONF",
             "date": "2023-07"

@@ -1583,7 +1583,7 @@ const expPhases = experiment
      section's left heading stays pinned beside its own content as the reader
      scrolls, releasing once that section ends and the next one begins. */
   .split-row:not(.hero-row) + .split-row:not(.hero-row) {
-    margin-top: clamp(3.5rem, 3rem + 3.5vw, 6.5rem);
+    margin-top: var(--section-gap);
   }
 
   @media (min-width: 1024px) {

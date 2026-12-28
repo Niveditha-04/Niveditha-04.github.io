@@ -1,5 +1,6 @@
 ---
 import Arrow from "./Arrow.astro";
+import GradientCover from "./GradientCover.astro";
 import PaperFilm from "./PaperFilm.astro";
 import { withBase } from "../lib/url";
 import { bold, paperLine, withSourceLink } from "../lib/richtext";
@@ -16,11 +17,11 @@ const labels = site.paperDetail;
 const authors = bold(paper.authors.map((name) => (name === paper.myName ? `**${name}**` : name)).join(", "));
 const links = [
   [site.ui.ieee, paper.paperUrl],
-  [site.ui.paper, detail.authorsVersionUrl],
+  [site.ui.paper, detail.authorsVersionUrl && withBase(detail.authorsVersionUrl)],
   [site.ui.links.github, paper.codeUrl],
   [labels.recheckCode, detail.recheckUrl],
 ].filter(([, href]) => href);
-const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<span class="line-topic">$1</span>').replace(/__(.+?)__/g, '<b class="line-result">$1</b>');
+const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<span class="line-topic">$1</span>').replace(/__(.+?)__/g, '<b class="line-result">$1</b>').replace(/\([\d,]+–[\d,]+\)/g, '<span class="whole">$&</span>');
 ---
 
 <div class="index-column page-pad paper-study">
@@ -28,6 +29,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     <div>
       <p class="eyebrow"><a href={withBase("/papers")}>{labels.eyebrow}</a></p>
       <h1 class="split-heading" set:html={bold(detail.heading)} />
+      <p class="paper-title"><cite>{paper.title}</cite></p>
     </div>
     <div>
       <p class="split-lede" set:html={paperLine(detail.intro)} />
@@ -42,15 +44,16 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     </div>
   </div>
 
-  <PaperFilm film={detail.film} />
+  <GradientCover id={detail.coverId} />
 
-  {detail.sections.map((section) => (
+  {detail.sections.map((section, i) => (
     <div class="split-row">
       <div>
         <h2 class="split-subheading">{section.heading}</h2>
       </div>
       <div>
         {section.paragraphs.map((text) => <p class="body-text" set:html={rich(text)} />)}
+        {i === 0 && <PaperFilm film={detail.film} />}
         {section.table && (
           <figure class="paper-table">
             <table aria-describedby="paper-table-caption">
@@ -61,7 +64,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
                 {section.table.rows.map(([name, ...cells]) => (
                   <tr>
                     <th scope="row">{name}</th>
-                    {cells.map((cell, i) => <td data-column={section.table!.columns[i + 1]}>{cell}</td>)}
+                    {cells.map((cell, n) => {
+                      const [value, spread] = cell.split(/ (?=\()/);
+                      return <td data-column={section.table!.columns[n + 1]}><span>{value}{spread && <>{" "}<small>{spread}</small></>}</span></td>;
+                    })}
                   </tr>
                 ))}
               </tbody>
@@ -69,6 +75,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
             <figcaption id="paper-table-caption"><span class="table-number">{section.table.label}</span> {section.table.caption}</figcaption>
           </figure>
         )}
+        {section.after && <p class="body-text after-table" set:html={rich(section.after)} />}
       </div>
     </div>
   ))}
@@ -107,6 +114,13 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     }
   }
 
+  .paper-title {
+    margin: 0.75rem 0 0;
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
   .body-text {
     margin: 0;
     color: var(--color-muted);
@@ -124,6 +138,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   .paper-study :global(.line-result) {
     font-weight: 650;
     color: var(--color-neutral-dark);
+  }
+
+  .paper-study :global(.whole) {
+    white-space: nowrap;
   }
 
   .paper-table {
@@ -145,6 +163,17 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     text-align: right;
     vertical-align: bottom;
     font-weight: 400;
+  }
+
+  .paper-table small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .after-table {
+    margin-top: 1.75rem;
   }
 
   .paper-table thead th {
@@ -200,6 +229,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
       border: none;
     }
 
+    .paper-table small {
+      display: inline;
+    }
+
     .paper-table td::before {
       content: attr(data-column);
       color: var(--color-muted);
@@ -207,7 +240,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   }
 
   .split-row:not(.hero-row) {
-    margin-top: clamp(3.5rem, 3rem + 3.5vw, 6.5rem);
+    margin-top: var(--section-gap);
   }
 
   .study-links {
@@ -215,7 +248,12 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   }
 
   .study-links .all-link {
+    gap: 0.25rem;
     margin-top: 0;
+  }
+
+  .study-links :global(.arrow-icon) {
+    margin-left: 0;
   }
 
   .paper-study {
@@ -225,6 +263,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   @media (max-width: 1023.98px) {
     .paper-study {
       padding-top: 2.3rem;
+    }
+
+    .paper-title {
+      margin-bottom: 0.9rem;
     }
   }
 

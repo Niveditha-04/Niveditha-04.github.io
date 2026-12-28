@@ -112,7 +112,7 @@ const { exp, detail, when } = Astro.props;
 
   /* Same section rhythm and pinned headings as the project pages. */
   .split-row:not(.hero-row) + .split-row:not(.hero-row) {
-    margin-top: clamp(3.5rem, 3rem + 3.5vw, 6.5rem);
+    margin-top: var(--section-gap);
   }
 
   @media (max-width: 1023.98px) {
