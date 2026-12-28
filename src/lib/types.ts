@@ -330,4 +330,5 @@ export interface PaperDetail {
     table?: { label: string; caption: string; columns: string[]; rows: string[][] };
   }[];
   authorsVersionUrl: string | null; // her own manuscript, not the publisher's copy
+  recheckUrl: string | null; // code of a later recheck
 }

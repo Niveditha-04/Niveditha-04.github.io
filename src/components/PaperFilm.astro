@@ -1,5 +1,4 @@
 ---
-import FilmCaption from "./FilmCaption.astro";
 import { withBase } from "../lib/url";
 import type { PaperFilm } from "../lib/types";
 
@@ -10,6 +9,7 @@ interface Props {
 const { film } = Astro.props;
 const count = (n: number) => n.toLocaleString("en-US");
 const { records, strokes, models } = film.test;
+const accuracy = (wrong: number) => ((100 * (records - wrong)) / records).toFixed(2);
 const last = film.steps[film.steps.length - 1];
 ---
 
@@ -23,26 +23,26 @@ const last = film.steps[film.steps.length - 1];
     <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
       <canvas data-canvas role="img" aria-label={film.description}></canvas>
       <div aria-hidden="true">
-        <p class="film-label is-line" data-label="records"><b>{count(records)} test records</b><span class="is-pair"><b><i></i>{strokes} with a stroke</b><b><i class="is-clear"></i>{records - strokes} without</b></span></p>
-        <p class="film-label is-note" data-label="source">As reported in the paper</p>
-        <p class="film-label is-note" data-label="reports">From the paper's confusion reports</p>
+        <p class="film-label is-line" data-label="records"><b>{count(records)} test records</b>{" "}<span class="is-pair"><b><i></i>{strokes} with a stroke</b>{" "}<b><i class="is-clear"></i>{records - strokes} without</b></span></p>{" "}
+        <p class="film-label is-note" data-label="source">As reported in the paper</p>{" "}
+        <p class="film-label is-note" data-label="reports">From the paper's confusion reports</p>{" "}
         {models.map((m, i) => (
           <>
-            <p class="film-label is-score" data-label={`name-${i}`}><b>{m.name}</b></p>
+            <p class="film-label is-score" data-label={`name-${i}`}><b>{m.name}</b></p>{" "}
             <div class="film-label is-score" data-label={`score-${i}`}>
-              <span><b data-count={((100 * (records - m.wrong)) / records).toFixed(2)}></b> accuracy</span>
-              <small>{count(records - m.wrong)} of {count(records)}</small>
-              <span><b data-count={m.rocAuc}></b> ROC AUC</span>
-            </div>
+              <span><b data-count={accuracy(m.wrong)}>{accuracy(m.wrong)}%</b> accuracy</span>{" "}
+              <small>{count(records - m.wrong)} of {count(records)}</small>{" "}
+              <span><b data-count={m.rocAuc}>{m.rocAuc}%</b> ROC AUC</span>
+            </div>{" "}
             <div class="film-label is-score" data-label={`model-${i}`}>
-              <span>{m.wrong} false alarms</span>
+              <span>{m.wrong} false alarms</span>{" "}
               <span>{strokes} of {strokes} found</span>
-            </div>
+            </div>{" "}
           </>
         ))}
-        <p class="film-label" data-label="schematic"><b>Schematic</b></p>
-        <p class="film-label is-line" data-label="legend"><span><i></i>Stroke record</span><span><i class="is-copy"></i>Copies, one shade for each patient</span></p>
-        <p class="film-label" data-label="training"><b>Training half</b></p>
+        <p class="film-label" data-label="schematic"><b>Schematic</b></p>{" "}
+        <p class="film-label is-line" data-label="legend"><span><i></i>Stroke record</span>{" "}<span><i class="is-copy"></i>Copies, one shade for each patient</span></p>{" "}
+        <p class="film-label" data-label="training"><b>Training half</b></p>{" "}
         <p class="film-label" data-label="testing"><b>Test half</b></p>
       </div>
     </div>
@@ -52,9 +52,13 @@ const last = film.steps[film.steps.length - 1];
     </div>
   </div>
 
-  <FilmCaption steps={film.steps.map((s) => ({ label: s.name, text: s.text }))}>
+  <!-- Every step keeps its room through CSS, so its words are on the page only once. -->
+  <div class="film-caption">
+    {film.steps.map((s) => (
+      <p class="film-caption-size walkthrough-caption" aria-hidden="true"><strong data-room={s.name}></strong> <span data-room={s.text}></span></p>
+    ))}
     <p class="walkthrough-caption" aria-live="polite"><strong data-name>{last.name}</strong> <span data-text>{last.text}</span></p>
-  </FilmCaption>
+  </div>
   <p class="walkthrough-result is-revealed"><strong>Answer.</strong> {film.answer}</p>
 
   <div class="film-controls">
@@ -156,6 +160,10 @@ const last = film.steps[film.steps.length - 1];
 
   .film-label b {
     font-weight: 600;
+  }
+
+  [data-room]::before {
+    content: attr(data-room);
   }
 
   .film-label.is-line {

@@ -22,7 +22,7 @@
     ],
     "film": {
       "title": "How copies leaked into the test set",
-      "description": "A film in four steps. Step one shows the test set as 1,945 squares, 975 without a stroke and 970 with a stroke, so half of the records had a stroke. Step two shows the same records for three models, as reported in the paper. Random Forest had 11 wrong answers, XGBoost 40 and Decision Tree 48. All of them were false alarms, and every model found 970 of 970 strokes. Step three shows the scores. Random Forest had 99.43% accuracy and 100% ROC AUC, XGBoost 97.94% and 99.84%, and Decision Tree 97.53% and 97.54%. Step four is a schematic without counts. The stroke records of four patients are copied, with one shade of red for each patient. A line splits the records into a training half and a test half, and thin lines join each original to its own copies on both sides.",
+      "description": "A film in four steps. Step one shows the test set as 1,945 squares, 970 with a stroke and 975 without, so half of the records had a stroke. Step two shows the same records for three models, as reported in the paper. Random Forest had 11 wrong answers, XGBoost 40 and Decision Tree 48. All of them were false alarms, and every model found 970 of 970 strokes. Step three shows the scores. Random Forest had 99.43% accuracy and 100% ROC AUC, XGBoost had 97.94% accuracy and 99.84% ROC AUC, and Decision Tree had 97.53% accuracy and 97.54% ROC AUC. Step four is a schematic without counts. The stroke records of four patients are copied, with one shade of red for each patient. A line splits the records into a training half and a test half, and thin lines join each original to its own copies on both sides.",
       "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
       "test": {
         "records": 1945,
@@ -82,7 +82,7 @@
       {
         "heading": "The recheck",
         "paragraphs": [
-          "In 2026 I retrained the same three model types on the public [stroke dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) of __5,110 records__, __249__ of them with a stroke. This time I **split the data first** and balanced only the training part, so each patient was tested once by a model that had never seen them. I added logistic regression, and a model that always answers no, as reference points."
+          "In 2026 I retrained the same three model types on the public [stroke dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) of __5,110 records__, including __249__ with a stroke. This time I **split the data first** and balanced only the training part, so each patient was tested once by a model that had never seen them. I added logistic regression, and a model that always answers no, as reference points."
         ],
         "table": {
           "label": "Table 1",
@@ -142,13 +142,13 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "On new patients, Random Forest found **10 of 249 strokes**, XGBoost 41 and the decision tree 36. Logistic regression found **195**. Always answering no had the highest accuracy, 95.1%, and found no one. For a rare condition, accuracy rewards missing it, so recall and ROC AUC on unseen patients are the numbers worth reporting. This holds without the 0.5 cutoff too, since logistic regression also has the highest ROC AUC, 0.836."
+          "On new patients, Random Forest found **10 of 249 strokes**, XGBoost 41 and the decision tree 36. Logistic regression found **195**. Always answering no had the highest accuracy, 95.1%, and found no one. For a rare condition, accuracy rewards missing it, so recall and ROC AUC on unseen patients are the numbers worth reporting. This holds without the 0.5 cutoff too, since logistic regression also has the highest ROC AUC, 0.836. At the 0.5 cutoff, the tree models rarely predicted a stroke, although the ROC AUC near 0.80 of Random Forest and XGBoost shows they rank risk reasonably well. Set to find 80% of strokes, Random Forest raised 1,551 false alarms, XGBoost 1,556 and logistic regression 1,392. The decision tree only answers yes or no, so it could reach 80% only by flagging everyone, with 4,861 false alarms."
         ]
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "All results come from one public dataset, and none of these models has been tested in a clinic. The recheck is a 2026 follow up and is not part of the published paper. The paper lists 43,400 records and 99.93% accuracy. Its own confusion reports show 1,945 test records and 1,934 correct, which gives 99.43%."
+          "All results come from one public dataset, and none of these models has been tested in a clinic. The recheck is a 2026 follow up and is not part of the published paper. The paper lists 43,400 records and 99.93% accuracy. Its own confusion reports show 1,945 test records and 1,934 correct, which gives 99.43%. The recheck uses the 5,110 record public file, because the paper's test set of 1,945 records is a fifth of that file after balancing, rounded up."
         ]
       },
       {
@@ -158,6 +158,7 @@
         ]
       }
     ],
-    "authorsVersionUrl": "https://github.com/Niveditha-04/StrokeSignal/blob/main/paper/CVA_Prognosis_Research_Paper.pdf"
+    "authorsVersionUrl": "https://github.com/Niveditha-04/StrokeSignal/blob/main/paper/CVA_Prognosis_Research_Paper.pdf",
+    "recheckUrl": "https://github.com/Niveditha-04/StrokeSignal/tree/main/recheck_2026"
   }
 }

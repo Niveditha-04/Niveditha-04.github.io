@@ -345,7 +345,7 @@
         show("model-" + i, during(6.4, 16));
         show("score-" + i, during(10.6, 16));
       });
-      const counted = seg(time, 10.7, 12.5);
+      const counted = time < 10.6 ? 1 : seg(time, 10.7, 12.5); // the full score while unseen
       counts.forEach((e) => {
         const text = (Number(e.dataset.count) * counted).toFixed((e.dataset.count.split(".")[1] || "").length) + "%";
         if (e.textContent !== text) e.textContent = text;

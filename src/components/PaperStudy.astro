@@ -18,6 +18,7 @@ const links = [
   [site.ui.ieee, paper.paperUrl],
   [site.ui.paper, detail.authorsVersionUrl],
   [site.ui.links.github, paper.codeUrl],
+  [labels.recheckCode, detail.recheckUrl],
 ].filter(([, href]) => href);
 const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<span class="line-topic">$1</span>').replace(/__(.+?)__/g, '<b class="line-result">$1</b>');
 ---

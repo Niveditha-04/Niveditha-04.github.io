@@ -222,6 +222,7 @@
     "backToPapers": "&larr; All papers",
     "eyebrow": "Papers",
     "authorsHeading": "Authors",
+    "recheckCode": "Recheck code",
     "roleTemplate": "My role was {role}",
     "reproducibilityHeading": "Reproducibility",
     "reproLabels": {
