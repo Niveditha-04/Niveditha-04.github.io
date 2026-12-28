@@ -101,12 +101,15 @@ const { film } = Astro.props;
     }
 
     .signal-film :global(.film-panel p) {
-      font-size: 0.875rem;
       line-height: 1.45;
     }
 
     .signal-film :global(.film-panel:has(.is-revealed) .film-caption) {
       display: none;
+    }
+
+    .signal-film :global(.film-panel:has(.is-revealed) .film-outcome) {
+      margin-top: 0.75rem;
     }
   }
 

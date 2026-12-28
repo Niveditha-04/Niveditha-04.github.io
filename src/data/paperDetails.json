@@ -250,6 +250,12 @@
           "The chapter also points to a gap that matters most for this group. Grey matter shrinks with age, which widens the space between the skull and the brain and weakens EEG signals, yet little research has produced interfaces personalised to each older or disabled user. It suggests combining several sensors as one way to recognise what a user intends more accurately."
         ],
         "film": true
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "As first and corresponding author, I planned the chapter, wrote the sections on signal recording and machine learning, and designed its figures and tables. I did this work as a research assistant at Rajalakshmi Engineering College, guided by Prof. Bhalashri Sethuraman."
+        ]
       }
     ],
     "authorsVersionUrl": "/pdf/brain-computer-interfaces-elderly-disabled.pdf",
