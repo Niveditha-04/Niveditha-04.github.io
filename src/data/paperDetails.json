@@ -154,7 +154,7 @@
       {
         "heading": "My part",
         "paragraphs": [
-          "I did the **computational work**, from cleaning the data and analysing features to building and evaluating the models. I made the figures, wrote the manuscript and **presented it** at WCONF 2023, where it won Best Presentation. The code is registered as copyright SW-16851/2023. Prof. Bhalashri Sethuraman guided the methods. I did this work as a research assistant at Rajalakshmi Engineering College."
+          "I did the **computational work**, from cleaning the data and analysing features to building and evaluating the models. I made the figures, wrote the manuscript and **presented it** at [WCONF 2023](https://ieeexplore.ieee.org/xpl/conhome/10234727/proceeding), where it won Best Presentation. The code is registered as [copyright SW-16851/2023](/copyrights/copyright%20cerebrovascular.pdf). Prof. Bhalashri Sethuraman guided the methods. I did this work as a research assistant at Rajalakshmi Engineering College."
         ]
       }
     ],

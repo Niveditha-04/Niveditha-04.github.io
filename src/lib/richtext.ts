@@ -1,3 +1,5 @@
+import { withBase } from "./url";
+
 // Lets copy in the JSON data files mark a word or phrase **bold** without
 // writing HTML, so which words are highlighted can change without touching
 // any .astro file. Escapes the rest of the string first, so the JSON content
@@ -17,13 +19,13 @@ export function stripMarkup(text: string): string {
 }
 
 // Lets copy in the JSON data files mark a dataset's name as a link to its
-// real source with [name](url), rendered with the same small arrow glyph
+// real source, or to a file on this site, with [name](url), rendered with the same small arrow glyph
 // Nav and Footer use (Arrow.astro), which can't be used directly on a string.
 // With no such markup, returns the text unchanged (escaped).
 export function withSourceLink(text: string): string {
   return escapeHtml(text).replace(
-    /\[(.+?)\]\((https:\/\/[^\s)]+)\)/g,
-    '<a class="external-link" href="$2" target="_blank" rel="noopener noreferrer"><span class="external-link-nowrap">$1<svg class="arrow-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M.6 .6H9.4V9.4M.6 9.4L9.4 .6"/></svg></span></a>'
+    /\[(.+?)\]\((https:\/\/[^\s)]+|\/[^\s)]+)\)/g,
+    (_, words, url) => `<a class="external-link" href="${url.startsWith("/") ? withBase(url) : url}" target="_blank" rel="noopener noreferrer"><span class="external-link-nowrap">${words}<svg class="arrow-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M.6 .6H9.4V9.4M.6 9.4L9.4 .6"/></svg></span></a>`
   );
 }
 
