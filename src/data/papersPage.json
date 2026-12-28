@@ -115,7 +115,7 @@
         "items": [
           {
             "slug": "brain-computer-interfaces-elderly-disabled",
-            "line": "**Brain computer interfaces** reviews how BCIs can help elderly and disabled people live more independently, in an Elsevier book on biomedical signal processing.",
+            "line": "**Brain computer interfaces** reviews machine learning methods for decoding EEG and fNIRS signals to support mobility, communication and rehabilitation for older adults and people with disabilities, in an Elsevier book.",
             "domain": "accessibility",
             "venue": "Elsevier"
           },
