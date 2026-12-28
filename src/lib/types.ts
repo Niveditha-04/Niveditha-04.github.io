@@ -338,7 +338,7 @@ export interface PaperDetail {
   signalFilm?: SignalFilm;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[];
-  publisherLabel?: string; // the link to the published version, "IEEE" when left out
+  publisherLabel?: string; // the link to the published version, "View on IEEE" when left out
   sections: {
     heading: string;
     paragraphs: string[];

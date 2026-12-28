@@ -212,7 +212,7 @@
       "Visudha S",
       "Yazhini PM"
     ],
-    "publisherLabel": "Elsevier",
+    "publisherLabel": "View on Elsevier",
     "signalFilm": {
       "title": "From brain signals to everyday independence",
       "description": "A drawing in five stages. An older woman with a stick, a wheelchair user and a man with a prosthetic leg are shown first. EEG electrodes then record fast electrical waves. After that, fNIRS light sources and detectors record slow changes in oxygenated and deoxygenated haemoglobin. Filtering and artefact reduction make both recordings cleaner but not perfect, and features are taken from each. A support vector machine, a random forest and a convolutional neural network are shown one by one as alternative ways to tell an imagined left hand movement, a right hand movement and rest apart. In a made up example, a confident result turns a wheelchair left and an uncertain one sends no command. Mobility, communication and cognitive support follow as uses of brain computer interfaces. A cochlear implant and sleep monitoring are shown apart from them as related neurotechnologies. In the last picture the three people return, all wearing EEG caps. The woman says yes through a screen, the wheelchair moves forward, and the man turns on a lamp. The path from signals to processing, decoding and action runs above them, and feedback runs from them back to the signals.",
