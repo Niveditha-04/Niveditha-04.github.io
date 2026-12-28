@@ -1,3 +1,4 @@
+import { hasOwnPage } from "../lib/papers";
 import type { APIRoute } from "astro";
 import papersData from "../data/papers.json";
 import projectsData from "../data/projects.json";
@@ -33,7 +34,7 @@ const pages: SearchEntry[] = [
 // link) are indexed — never a search result that leads nowhere.
 const papers: SearchEntry[] = (papersData as Paper[])
   .map((p): SearchEntry | null => {
-    const url = p.selected ? withBase(`/papers/${p.slug}`) : p.paperUrl;
+    const url = hasOwnPage(p) ? withBase(`/papers/${p.slug}`) : p.paperUrl;
     if (!url) return null;
     return { title: p.title, subtitle: p.venue, url, type: "paper" };
   })

@@ -183,5 +183,78 @@
     ],
     "authorsVersionUrl": "/pdf/cerebrovascular-accident-prognosis.pdf",
     "recheckUrl": "https://github.com/Niveditha-04/StrokeSignal/tree/main/recheck_2026"
+  },
+  "brain-computer-interfaces-elderly-disabled": {
+    "heading": "How brain computer interfaces help **older adults** and people with disabilities.",
+    "intro": "By 2050 about 2.1 billion people will be aged 60 or over, and many will need support to move, communicate and manage daily life. This chapter reviews how brain computer interfaces record signals such as EEG and fNIRS, decode them with machine learning, and turn them into actions like steering a wheelchair, spelling a word or guiding rehabilitation.",
+    "coverId": "06",
+    "facts": [
+      [
+        "Book",
+        "Machine Learning Models and Architectures for Biomedical Signal Processing"
+      ],
+      [
+        "Publisher",
+        "Elsevier"
+      ],
+      [
+        "Date",
+        "January 2025"
+      ],
+      [
+        "My role",
+        "First author"
+      ]
+    ],
+    "authors": [
+      "Niveditha S",
+      "D. Shobana",
+      "Visudha S",
+      "Yazhini PM"
+    ],
+    "publisherLabel": "Elsevier",
+    "signalFilm": {
+      "title": "From brain signals to everyday independence",
+      "description": "A drawing in five stages. An older woman with a stick, a wheelchair user and a man with a prosthetic leg are shown first. EEG electrodes then record fast electrical waves. After that, fNIRS light sources and detectors record slow changes in oxygenated and deoxygenated haemoglobin. Filtering and artefact reduction make both recordings cleaner but not perfect, and features are taken from each. A support vector machine, a random forest and a convolutional neural network are shown one by one as alternative ways to tell an imagined left hand movement, a right hand movement and rest apart. In a made up example, a confident result turns a wheelchair left and an uncertain one sends no command. Mobility, communication and cognitive support follow as uses of brain computer interfaces. A cochlear implant and sleep monitoring are shown apart from them as related neurotechnologies. In the last picture the three people return, all wearing EEG caps. The woman says yes through a screen, the wheelchair moves forward, and the man turns on a lamp. The path from signals to processing, decoding and action runs above them, and feedback runs from them back to the signals.",
+      "steps": [
+        {
+          "name": "Record.",
+          "text": "EEG reads electrical activity, and fNIRS reads blood oxygen."
+        },
+        {
+          "name": "Clean.",
+          "text": "Filters strip out blinks and movement."
+        },
+        {
+          "name": "Decode.",
+          "text": "An SVM, a random forest or a CNN reads the intent."
+        },
+        {
+          "name": "Act.",
+          "text": "A wheelchair turns, a letter is chosen, and feedback trains attention."
+        },
+        {
+          "name": "Learn.",
+          "text": "The user sees the result, and the system adapts."
+        }
+      ],
+      "answerName": "Takeaway",
+      "answer": "Brain computer interfaces can turn brain signals into actions, but they still need to become more reliable, affordable and personal.",
+      "caption": "A schematic of the methods the chapter reviews. All signals, decisions and actions shown are illustrative."
+    },
+    "sections": [
+      {
+        "heading": "What the chapter covers",
+        "paragraphs": [
+          "This chapter in an Elsevier [book](https://www.sciencedirect.com/book/edited-volume/9780443221583/machine-learning-models-and-architectures-for-biomedical-signal-processing) brings together __62__ sources on how brain computer interfaces can serve older adults and people with disabilities. In the studies it reviews, support vector machines reached __82.22%__ accuracy in telling left hand from right hand motor imagery, ahead of 75.52% for linear discriminant analysis and 71.64% for naive Bayes. In a separate study, a CNN reached __94.8% to 97.2%__ on raw motor imagery signals without any hand built features.",
+          "The chapter also points to a gap that matters most for this group. Grey matter shrinks with age, which widens the space between the skull and the brain and weakens EEG signals, yet little research has produced interfaces personalised to each older or disabled user. It suggests combining several sensors as one way to recognise what a user intends more accurately."
+        ],
+        "film": true
+      }
+    ],
+    "authorsVersionUrl": "/pdf/brain-computer-interfaces-elderly-disabled.pdf",
+    "recheckUrl": null,
+    "authorsVersionLabel": "Chapter",
+    "printedTitle": "Brain Computer Interfaces for Elderly and Disabled Persons"
   }
 }

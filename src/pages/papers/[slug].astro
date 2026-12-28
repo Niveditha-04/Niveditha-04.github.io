@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import BibtexBlock from "../../components/BibtexBlock.astro";
 import PaperStudy from "../../components/PaperStudy.astro";
 import { withBase } from "../../lib/url";
+import { hasOwnPage } from "../../lib/papers";
 import { figureAlt } from "../../lib/figureAlt";
 import { fillTemplate, stripMarkup } from "../../lib/richtext";
 import papersData from "../../data/papers.json";
@@ -14,7 +15,7 @@ import type { Paper, PaperDetail, Reproducibility } from "../../lib/types";
 export function getStaticPaths() {
   const papers = papersData as Paper[];
   return papers
-    .filter((paper) => paper.selected)
+    .filter(hasOwnPage)
     .map((paper) => ({
       params: { slug: paper.slug },
       props: { paper },

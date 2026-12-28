@@ -1,0 +1,119 @@
+---
+import PaperFilmPlayer from "./PaperFilmPlayer.astro";
+import { withBase } from "../lib/url";
+import type { SignalFilm } from "../lib/types";
+
+interface Props {
+  film: SignalFilm;
+}
+
+const { film } = Astro.props;
+---
+
+<figure class="signal-film" data-signal-film>
+  <div class="film-header">
+    <h3 class="film-title">{film.title}</h3>
+    <span class="film-kicker">Film</span>
+  </div>
+  <div class="film-stage" data-stage role="img" aria-label={film.description}>
+    <canvas data-canvas aria-hidden="true"></canvas>
+  </div>
+  <PaperFilmPlayer steps={film.steps} answer={film.answer} answerName={film.answerName} caption={film.caption} />
+</figure>
+
+<script is:inline src={withBase("/signal-film.js")}></script>
+
+<style>
+  .signal-film {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+
+  .film-kicker {
+    color: var(--color-muted);
+  }
+
+  /* One height for every stage but the last, which closes up under its shorter drawing. */
+  .film-stage {
+    --tall: 540px;
+    --short: 376px;
+    height: var(--tall);
+    transition: height 0.6s ease;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .film-stage.is-short {
+    height: var(--short);
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .film-title,
+  .signal-film {
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  .film-title {
+    text-wrap: balance;
+  }
+
+  @container (max-width: 599.98px) {
+    .film-stage {
+      --tall: 488px;
+      --short: 318px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film-stage {
+      transition: none;
+    }
+  }
+
+  /* Where the film is taller than the screen, such as on a phone, its text and
+     play bar stay together at the bottom of the screen while it is in view, so
+     no line is ever half covered. The takeaway takes the last text's place. */
+  @media (scripting: enabled) and (max-width: 767.98px), (scripting: enabled) and (max-height: 800px) {
+    .signal-film :global(.film-panel) {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--color-bg);
+    }
+
+    .signal-film :global(.film-panel p) {
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .signal-film :global(.film-panel:has(.is-revealed) .film-caption) {
+      display: none;
+    }
+  }
+
+  /* Without scripts the text still tells the whole story. */
+  @media (scripting: none) {
+    .film-stage {
+      display: none;
+    }
+  }
+</style>

@@ -25,7 +25,8 @@ export function stripMarkup(text: string): string {
 export function withSourceLink(text: string): string {
   return escapeHtml(text).replace(
     /\[(.+?)\]\((https:\/\/[^\s)]+|\/[^\s)]+)\)/g,
-    (_, words, url) => `<a class="external-link" href="${url.startsWith("/") ? withBase(url) : url}" target="_blank" rel="noopener noreferrer"><span class="external-link-nowrap">${words}<svg class="arrow-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M.6 .6H9.4V9.4M.6 9.4L9.4 .6"/></svg></span></a>`
+    // Long links can wrap, and the arrow stays with the last word.
+    (_, words, url) => `<a class="external-link" href="${url.startsWith("/") ? withBase(url) : url}" target="_blank" rel="noopener noreferrer">${words.replace(/\S+$/, "")}<span class="external-link-nowrap">${words.match(/\S+$/)}<svg class="arrow-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M.6 .6H9.4V9.4M.6 9.4L9.4 .6"/></svg></span></a>`
   );
 }
 

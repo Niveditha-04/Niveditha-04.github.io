@@ -320,18 +320,32 @@ export interface PaperFilm {
   caption: string;
 }
 
+export interface SignalFilm {
+  title: string;
+  description: string; // read out in place of the drawing
+  steps: { name: string; text: string }[];
+  answerName: string;
+  answer: string;
+  caption: string;
+}
+
 export interface PaperDetail {
   heading: string;
   intro: string;
   coverId: string; // a coverLibrary.json id, e.g. "11"
   facts: [string, string][];
-  film: PaperFilm;
+  film?: PaperFilm;
+  signalFilm?: SignalFilm;
+  printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
+  authors?: string[];
+  publisherLabel?: string; // the link to the published version, "IEEE" when left out
   sections: {
     heading: string;
     paragraphs: string[];
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
     film?: boolean; // shows the film after the paragraphs
   }[];
+  authorsVersionLabel?: string; // the link to that file, "Paper" when left out
   authorsVersionUrl: string | null; // a file on this site, her own manuscript and not the publisher's copy
   recheckUrl: string | null; // code of a later recheck
 }

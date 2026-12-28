@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { withBase } from "../../lib/url";
+import { hasOwnPage } from "../../lib/papers";
 import { figureAlt } from "../../lib/figureAlt";
 import { bold, capitalize, fillTemplate, numberToWords, paperLine } from "../../lib/richtext";
 import papersData from "../../data/papers.json";
@@ -25,7 +26,7 @@ function linkFor(item: PapersPageItem): string | null {
   if (item.href) return item.href.startsWith("/") ? withBase(encodeURI(item.href)) : item.href;
   const paper = paperFor(item);
   if (!paper) return null;
-  if (paper.selected) return withBase(`/papers/${paper.slug}`);
+  if (hasOwnPage(paper)) return withBase(`/papers/${paper.slug}`);
   return paper.doi ? `https://doi.org/${paper.doi}` : paper.paperUrl;
 }
 
@@ -139,7 +140,7 @@ const filters = [
                 {list.items.map((item) => {
                   const paper = paperFor(item);
                   const href = linkFor(item);
-                  const ownPage = Boolean(paper?.selected);
+                  const ownPage = Boolean(paper && hasOwnPage(paper));
                   return (
                     <li
                       class="item-line"

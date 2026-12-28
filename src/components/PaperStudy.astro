@@ -2,6 +2,7 @@
 import Arrow from "./Arrow.astro";
 import GradientCover from "./GradientCover.astro";
 import PaperFilm from "./PaperFilm.astro";
+import SignalFilm from "./SignalFilm.astro";
 import { withBase } from "../lib/url";
 import { bold, paperLine, withSourceLink } from "../lib/richtext";
 import site from "../data/site.json";
@@ -14,10 +15,10 @@ interface Props {
 
 const { paper, detail } = Astro.props;
 const labels = site.paperDetail;
-const authors = bold(paper.authors.map((name) => (name === paper.myName ? `**${name}**` : name)).join(", "));
+const authors = bold((detail.authors ?? paper.authors).map((name) => (name === paper.myName ? `**${name}**` : name)).join(", "));
 const links = [
-  [site.ui.ieee, paper.paperUrl],
-  [site.ui.paper, detail.authorsVersionUrl && withBase(detail.authorsVersionUrl)],
+  [detail.publisherLabel ?? site.ui.ieee, paper.paperUrl],
+  [detail.authorsVersionLabel ?? site.ui.paper, detail.authorsVersionUrl && withBase(detail.authorsVersionUrl)],
   [site.ui.links.github, paper.codeUrl],
   [labels.recheckCode, detail.recheckUrl],
 ].filter(([, href]) => href);
@@ -29,11 +30,11 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     <div>
       <p class="eyebrow"><a href={withBase("/papers")}>{labels.eyebrow}</a></p>
       <h1 class="split-heading" set:html={bold(detail.heading)} />
-      <p class="paper-title"><cite>{paper.title}</cite></p>
+      <p class="paper-title"><cite>{detail.printedTitle ?? paper.title}</cite></p>
     </div>
     <div>
       <p class="split-lede" set:html={paperLine(detail.intro)} />
-      <dl class="stat-row paper-facts">
+      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" }]}>
         {detail.facts.map(([name, value]) => (
           <div>
             <dt>{name}</dt>
@@ -53,7 +54,8 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
       </div>
       <div>
         {section.paragraphs.map((text) => <p class="body-text" set:html={rich(text)} />)}
-        {section.film && <PaperFilm film={detail.film} />}
+        {section.film && detail.film && <PaperFilm film={detail.film} />}
+        {section.film && detail.signalFilm && <SignalFilm film={detail.signalFilm} />}
         {section.table && (
           <figure class="paper-table">
             <input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label>
@@ -111,6 +113,14 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     .paper-facts {
       grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem 1.5rem;
+    }
+  }
+
+  /* Upright screens keep two facts to a row. Wide ones fit the date beside a long book title. */
+  @media (min-width: 560px) and (orientation: landscape) {
+    .paper-facts.has-book {
+      grid-template-columns: 2fr 1fr minmax(max-content, 1fr);
+      row-gap: 1.25rem;
     }
   }
 
