@@ -125,58 +125,82 @@
     }
   },
   "rec-research-assistant": {
-    "heading": "I learned research from the first question to the **published paper**.",
-    "intro": "For two years I was a research assistant at Rajalakshmi Engineering College, guided by Prof. Bhalashri Sethuraman. I prepared data, compared machine learning models, reviewed scientific literature and supported other students with their research.",
+    "heading": "I won **Best Presentation** at IEEE WCONF and led a chapter for Elsevier.",
+    "intro": "As a research assistant at Rajalakshmi Engineering College, I worked on two published studies. One compared machine learning models for stroke classification, and the other reviewed brain computer interfaces for older adults and people with disabilities.",
     "role": "Research Assistant",
     "where": "Chennai",
     "coverId": "03",
     "sections": [
       {
-        "heading": "Learning how research works",
+        "heading": "What I did",
+        "paragraphs": [],
+        "figureCaption": "The three parts of this role.",
+        "topics": [
+          {
+            "name": "Stroke classification",
+            "text": "Under **Prof. Bhalashri Sethuraman**, I prepared the clinical data, trained and compared the three models, and wrote and presented the paper at IEEE WCONF 2023."
+          },
+          {
+            "name": "Brain computer interfaces",
+            "text": "As first and corresponding author, I planned the chapter and wrote its sections on signal recording and machine learning. It covers EEG and fNIRS, two ways of recording brain activity."
+          }
+        ]
+      },
+      {
+        "heading": "How it was measured",
         "paragraphs": [
-          "I started in August 2022 with papers to read, notes to keep and a question to answer. Over the next two years the work grew into three connected activities. I tested machine learning on clinical records, reviewed research on biomedical signals, and worked with students and juniors on their projects."
+          "All three models were tested on the same balanced records, so their errors can be compared directly. The chapter is a literature review and reports no new experiments."
         ],
-        "figureCaption": "A schematic of my research assistantship. All values and examples are illustrative. Zoom in to read the details."
-      },
-      {
-        "heading": "Clinical machine learning",
-        "paragraphs": [
-          "I worked on stroke classification, using __12 clinical features__ such as age, glucose, BMI and heart disease to train Random Forest, XGBoost and a decision tree. My contribution covered data preparation, feature analysis, model development, evaluation, figure preparation and manuscript writing. The [paper](/papers/cerebrovascular-accident-prognosis) was published at IEEE WCONF in July 2023, where I presented it and received the Best Presentation Award. The code was registered under copyright SW-16851/2023."
-        ]
-      },
-      {
-        "heading": "Biomedical signal processing",
-        "paragraphs": [
-          "As first author, I planned a literature review on how brain computer interfaces can help older adults and people with disabilities. It brings together __62__ sources on recording EEG and fNIRS signals and decoding them with machine learning. The systems it describes were built by other researchers, and I did not build or test one myself. Elsevier published the [book chapter](/papers/brain-computer-interfaces-elderly-disabled) in January 2025, after my assistantship had ended."
-        ]
+        "chart": {
+          "title": "False alarms on the balanced test set",
+          "note": "Every stroke was found, only false alarms differed.",
+          "caption": "Counts from the paper's confusion matrices, on 1,945 test records.",
+          "max": 50,
+          "bars": [
+            {
+              "label": "Random Forest",
+              "value": 11
+            },
+            {
+              "label": "XGBoost",
+              "value": 40
+            },
+            {
+              "label": "Decision tree",
+              "value": 48
+            }
+          ]
+        }
       },
       {
         "heading": "Working with other students",
         "paragraphs": [
-          "I also worked with students and juniors across different research projects. I helped them review literature, prepare data, talk through their methods and develop their manuscripts. These were their projects, and my role was to support them."
+          "I supported fellow students by reviewing literature, preparing data and discussing their methods. The papers are their own work, and I am not listed as an author."
+        ],
+        "links": [
+          {
+            "label": "Stroke paper",
+            "href": "/papers/cerebrovascular-accident-prognosis"
+          },
+          {
+            "label": "BCI chapter",
+            "href": "/papers/brain-computer-interfaces-elderly-disabled"
+          }
         ]
       }
     ],
     "chips": [
       "Python",
-      "Data Preparation",
-      "Feature Analysis",
-      "Supervised Learning",
       "Random Forest",
       "XGBoost",
-      "Decision Trees",
-      "Model Evaluation",
-      "Literature Review",
-      "EEG",
-      "fNIRS",
-      "Brain Computer Interfaces",
-      "Manuscript Writing",
-      "Research Presentation",
-      "Student Collaboration"
+      "Model evaluation",
+      "Literature review",
+      "Research presentation",
+      "Scientific writing"
     ],
     "film": {
       "title": "Inside the research process",
-      "description": "A 3D research workspace with three desks. The first is a project on cerebrovascular accidents, also called strokes. Made up patient records with age, BMI, glucose and other features are prepared and split into training and test data. Random Forest, XGBoost and Decision Tree are trained separately on the same training data, a labelled confusion matrix for each is drawn on the same test data, without scores, and the work becomes a conference paper. At the second, published studies on brain computer interfaces are read and compared by signal, method, application and limitation. A board shows how such an interface records, cleans and decodes a signal, turns it into an action and gives feedback, with EEG and fNIRS below. The comparison leads to a literature review chapter. At the third, the research assistant, four other students and their faculty mentor work together around one table. They pass and mark papers, clean a dataset, write Python code and fill in a shared paper draft, and the mentor explains at a whiteboard why test data stays apart. They ask what the literature shows, how to handle the gaps and which method fits. The view then opens to the whole workspace. A small tag, Me, with an arrow marks the research assistant throughout.",
+      "description": "A 3D research workspace with three desks. A small tag, Me, with an arrow marks the research assistant throughout. At the first desk, made up patient records are prepared and split into training and test data. Random Forest, XGBoost and a decision tree are trained on the same training data and compared on the same test data, and the work becomes a conference paper. At the second, published studies on brain computer interfaces are read and compared, a board shows how such an interface works with EEG and fNIRS signals, and the comparison becomes an Elsevier review chapter. At the third, the research assistant, four other students and their faculty mentor work together around one table on papers, data, code and a shared paper draft. The view then opens to the whole workspace.",
       "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
       "scripts": [
         "/career-engine.js",
@@ -189,13 +213,8 @@
           "notes": [],
           "impact": null
         },
-        "features": {
-          "name": "Prepared features",
-          "notes": [],
-          "impact": null
-        },
         "models": {
-          "name": "Three separate models",
+          "name": "Random Forest, XGBoost and decision tree",
           "notes": [],
           "impact": null
         },
@@ -214,67 +233,64 @@
           "notes": [],
           "impact": null
         },
-        "compared": {
-          "name": "Studies compared",
-          "notes": [],
-          "impact": null
-        },
         "chapter": {
           "name": "Elsevier review chapter",
           "notes": [],
           "impact": null
         },
         "literature": {
-          "name": "Literature Review",
+          "name": "Literature review",
           "notes": [],
           "impact": null
         },
         "data": {
-          "name": "Data Preparation",
+          "name": "Data preparation",
           "notes": [],
           "impact": null
         },
         "method": {
-          "name": "Research Methodology & Discussions",
+          "name": "Research methods",
           "notes": [],
           "impact": null
         },
         "out-models": {
           "name": null,
           "notes": [],
-          "impact": "Applied Machine Learning"
+          "impact": "Applied machine learning"
         },
         "out-literature": {
           "name": null,
           "notes": [],
-          "impact": "Scientific Literature & Synthesis"
+          "impact": "Scientific literature"
         },
         "out-collaboration": {
           "name": null,
           "notes": [],
-          "impact": "Collaborative Research"
+          "impact": "Collaborative research"
         }
       },
       "stages": [
         {
-          "name": "Applied machine learning",
-          "caption": "For a paper on cerebrovascular accidents, or strokes, I prepared clinical data, trained three models separately and compared them on the same test data."
+          "name": "Which model?",
+          "caption": "Three were trained on the same stroke data."
         },
         {
-          "name": "Scientific literature",
-          "caption": "I compared published studies on brain computer interfaces by signal, method, use and limitation, and wrote a review chapter from them. The experiments were not mine."
+          "name": "What's known?",
+          "caption": "62 sources became one review."
         },
         {
-          "name": "Collaborative research",
-          "caption": "As an undergraduate research assistant, I learned alongside other students and our faculty mentor as we read papers, prepared data, wrote code and drafted papers."
+          "name": "Who helps?",
+          "caption": "Students and a mentor, working side by side."
         },
         {
           "name": "Together",
-          "caption": "I test models on real questions, read research critically, and learn by working with others."
+          "caption": "One role, three ways of doing research."
         }
       ],
-      "answer": "I test models on real questions, read research critically, and learn by working with others.",
+      "answer": "One role, three ways of doing research.",
       "answerName": "Together"
-    }
+    },
+    "factsInRow": true,
+    "roomBelow": true
   }
 }

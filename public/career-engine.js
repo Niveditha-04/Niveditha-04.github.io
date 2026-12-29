@@ -220,13 +220,15 @@
       stage.style.height = height + "px";
       block = buttons.map((v, i) => v + (i % 2) * height);
     }
+    // The bold name of a step. A question keeps its own mark.
+    const ended = (name) => (name.endsWith("?") ? name : name + ".");
     // The text above the play bar is as tall as each step needs, and changes smoothly.
     function sizeCaption() {
       const copy = caption.firstElementChild.cloneNode(true);
       copy.removeAttribute("aria-live");
       caption.append(copy);
       captionHeights = ticks.map((tick) => {
-        copy.children[0].textContent = tick.dataset.name + ".";
+        copy.children[0].textContent = ended(tick.dataset.name);
         copy.children[1].textContent = tick.dataset.caption;
         return copy.offsetHeight;
       });
@@ -477,8 +479,8 @@
         let clear = 1;
         if (mark.fine) {
           const size = Math.hypot(v[0] - o[0], v[1] - o[1]) * mark.h * 1.35;
-          clear = seg(size, 4.4, 5.6);
-          const bar = 1 - seg(size, 3.6, 4.4);
+          clear = seg(size, mark.fine, mark.fine + 1);
+          const bar = 1 - seg(size, mark.fine - 0.8, mark.fine + 0.2);
           const long = mark.t.length * mark.h * 0.68;
           const from = mark.at[0] - { left: 0, center: long / 2, right: long }[mark.align];
           if (bar) paint([[0, 0.2], [long, 0.2], [long, 0.75], [0, 0.75]].map(([a, b]) => place([from + a, mark.at[1] + b * mark.h])), { fill: mark.fill, closed: true, o: (mark.o === undefined ? 1 : mark.o) * 0.28 * bar }, opacity);
@@ -862,7 +864,7 @@
       if (step === shownStep) return;
       shownStep = step;
       caption.style.height = captionHeights[step] + "px";
-      captionName.textContent = ticks[step].getAttribute("data-name") + ".";
+      captionName.textContent = ended(ticks[step].getAttribute("data-name"));
       captionText.textContent = ticks[step].getAttribute("data-caption");
       position.textContent = step + 1 + " / " + ticks.length;
       ticks.forEach((tick, i) => {

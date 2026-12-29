@@ -1,4 +1,6 @@
 ---
+import Arrow from "./Arrow.astro";
+import CareerChart from "./CareerChart.astro";
 import CareerFilm from "./CareerFilm.astro";
 import GradientCover from "./GradientCover.astro";
 import { withBase } from "../lib/url";
@@ -15,7 +17,7 @@ interface Props {
 const { exp, detail, when } = Astro.props;
 ---
 
-<div class="index-column page-pad case-study">
+<div class:list={["index-column page-pad case-study", { "has-room": detail.roomBelow }]}>
   <div class="split-row hero-row">
     <div>
       <p class="eyebrow"><a href={withBase("/career")}>{site.careerDetail.backToCareer}</a></p>
@@ -23,7 +25,7 @@ const { exp, detail, when } = Astro.props;
     </div>
     <div>
       <p class="split-lede" set:html={paperLine(detail.intro)} />
-      <dl class="stat-row job-facts">
+      <dl class:list={["stat-row", "job-facts", { "in-row": detail.factsInRow }]}>
         <div>
           <dt>{site.careerDetail.roleLabel}</dt>
           <dd>{detail.role}</dd>
@@ -53,7 +55,21 @@ const { exp, detail, when } = Astro.props;
       </div>
       <div>
         {section.paragraphs.map((text) => <p class="body-text" set:html={careerText(text)} />)}
+        {section.topics?.map(({ name, text }) => (
+          <div class="topic">
+            <h3>{name}</h3>
+            <p class="body-text" set:html={careerText(text)} />
+          </div>
+        ))}
         {section.figureCaption && detail.film && <CareerFilm film={detail.film} caption={section.figureCaption} />}
+        {section.chart && <CareerChart chart={section.chart} />}
+        {section.links && (
+          <p class="split-links role-links">
+            {section.links.map(({ label, href }) => href.startsWith("/")
+              ? <a class="all-link" href={withBase(href)}>{label} <Arrow /></a>
+              : <a class="all-link" href={href} target="_blank" rel="noopener noreferrer">{label} <Arrow /></a>)}
+          </p>
+        )}
       </div>
     </div>
   ))}
@@ -85,6 +101,29 @@ const { exp, detail, when } = Astro.props;
     margin-top: 1.25rem;
   }
 
+  * + .topic {
+    margin-top: 1.75rem;
+  }
+
+  .topic h3 {
+    margin: 0 0 0.25rem;
+    font-size: var(--text-body);
+    color: var(--color-text);
+  }
+
+  .role-links {
+    margin-top: 1.25rem;
+  }
+
+  .role-links .all-link {
+    gap: 0.25rem;
+    margin-top: 0;
+  }
+
+  .role-links :global(.arrow-icon) {
+    margin-left: 0;
+  }
+
   /* Grey blocks across the whole page, only for reading. */
   .chip-list {
     display: flex;
@@ -108,6 +147,10 @@ const { exp, detail, when } = Astro.props;
   /* Sits just above the footer's rule. */
   .case-study {
     padding-bottom: 0;
+  }
+
+  .case-study.has-room {
+    padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 5rem);
   }
 
   /* Same section rhythm and pinned headings as the project pages. */

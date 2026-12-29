@@ -225,10 +225,21 @@ export interface Experience {
   order: number;
 }
 
+export interface CareerChart {
+  title: string;
+  note: string; // the line above the bars
+  caption: string;
+  max: number; // the end of the axis, which starts at zero
+  bars: { label: string; value: number }[]; // the first one is the darkest
+}
+
 export interface CareerSection {
   heading: string;
   paragraphs: string[];
+  topics?: { name: string; text: string }[]; // short named parts under the paragraphs
   figureCaption?: string | null; // shows the role's film as Figure 1 under this section
+  chart?: CareerChart | null; // a bar chart under the film
+  links?: { label: string; href: string }[]; // a path on this site, or a full address
 }
 
 export interface CareerFilm {
@@ -249,6 +260,8 @@ export interface CareerDetail {
   role: string;
   where?: string; // replaces the longer location from experience.json
   coverId: string; // a coverLibrary.json id, e.g. "02"
+  roomBelow?: boolean; // more space between the chips and the footer
+  factsInRow?: boolean; // When joins Role and Where on one row, if there is room
   sections: CareerSection[];
   chips?: string[]; // tools and methods, after the last section
   film?: CareerFilm | null;

@@ -37,9 +37,13 @@
   const FOOT = box(0.12, 0.34, 0.08, GRAPHITE);
   const LEG = box(0.16, 0.16, 1.14, GREY);
   // Small print. From afar it is a soft bar, and up close it can be read. It
-  // shrinks when it would be wider than its place.
-  const note = (t, u, v, h, room, fill = INK, align = "left", weight = 500) => ({ ...text(t, u, v, Math.min(h, room / (t.length * 0.76)), fill, align, weight), fine: true });
-  const title = (t, u, v, h, room, fill = INK, align = "left") => ({ ...note(t, u, v, h, room, fill, align, 700), fine: h < 0.11 });
+  // shrinks when it would be wider than its place. The number is the size it needs.
+  const note = (t, u, v, h, room, fill = INK, align = "left", weight = 500) => ({ ...text(t, u, v, Math.min(h, room / (t.length * 0.76)), fill, align, weight), fine: 10.6 });
+// A title shows on any wide screen, and turns into a bar where it would be tiny.
+  const title = (t, u, v, h, room, fill = INK, align = "left") => {
+    const mark = note(t, u, v, h, room, fill, align, 700);
+    return { ...mark, fine: mark.h * 34 };
+  };
   // A table. Each cell is a word, or a word with its own background.
   function grid(u, v, widths, step, rows, h, head = pine) {
     const total = widths.reduce((a, b) => a + b, 0);
@@ -104,7 +108,7 @@
   const stump = (t, u, v, yes, [a, b] = ["No", "Yes"]) => [branch([u, v], [u - 0.115, v - 0.25], !yes), branch([u, v], [u + 0.115, v - 0.25], yes), ...pill(t, u, v, 0.36), ...pill(a, u - 0.115, v - 0.25, 0.2, !yes), ...pill(b, u + 0.115, v - 0.25, 0.2, yes)];
   const model = (name, line, groups) => () => kept((p) => {
     const band = css(mix(SAGE, PINE, p));
-    const marks = [rect(0, 0, 1.45, 0.27, band), text(name, 0.725, 0.085, 0.13, "#fff", "center", 700), ...groups.flatMap((g, i) => fade(g, seg(p, i / groups.length, (i + 0.8) / groups.length))), note(line, 0.725, 0.33, 0.062, 1.36, MOSS_TEXT, "center")];
+    const marks = [rect(0, 0, 1.45, 0.27, band), title(name, 0.725, 0.085, 0.13, 1.4, "#fff", "center"), ...groups.flatMap((g, i) => fade(g, seg(p, i / groups.length, (i + 0.8) / groups.length))), note(line, 0.725, 0.33, 0.062, 1.36, MOSS_TEXT, "center")];
     return box(1.45, 0.66, 1.25, PAPER, { front: marks, side: [rect(0, 0, 0.66, 0.27, band)] }, lit);
   });
   const MODELS = [
@@ -115,7 +119,7 @@
     model("XGBoost", "Scores add up, each tree corrects the last", ["Age", "Glucose", "BMI"].map((t, i) => [...stump(t, 0.26 + i * 0.465, 1.05, i === 0, ["\u2212", "+"]), note("Tree " + (i + 1), 0.26 + i * 0.465, 0.6, 0.062, 0.4, INK, "center"),
       ...(i ? [stroke([[0.26 + i * 0.465 - 0.305, 0.62], [0.26 + i * 0.465 - 0.2, 0.62]], moss, 1.2), tip(0.26 + i * 0.465 - 0.15, 0.62, [1, 0], moss, 0.035)] : [])])),
     // One tree, read from the top down.
-    model("Decision Tree", "One set of questions, from top to bottom", [[branch([0.725, 1.15], [0.39, 0.86]), branch([0.725, 1.15], [1.06, 0.86], true), ...pill("Age", 0.725, 1.15, 0.36)],
+    model("Decision tree", "One set of questions, from top to bottom", [[branch([0.725, 1.15], [0.39, 0.86]), branch([0.725, 1.15], [1.06, 0.86], true), ...pill("Age", 0.725, 1.15, 0.36)],
       [[0.39, "BMI"], [1.06, "Glucose"]].flatMap(([u, t], i) => [branch([u, 0.86], [u - 0.17, 0.57]), branch([u, 0.86], [u + 0.17, 0.57], !!i), ...pill(t, u, 0.86, 0.4)]),
       [0.22, 0.56, 0.89, 1.23].flatMap((u, i) => pill(i % 2 ? "Stroke" : "No stroke", u, 0.57, 0.3, i === 3))]),
   ];
@@ -123,7 +127,7 @@
   const [EVAL_X, EVAL_W] = [2.4, 5.3];
   // One confusion matrix for each model, in line with it. They hold names, not scores.
   const evaluationPanel = () => kept((p) => panel(EVAL_W, 2.05, [title("Confusion matrices, same test data", 0.14, 1.82, 0.13, 3.4), note("Schematic, so no scores are shown", 5.16, 1.83, 0.08, 1.7, MOSS_TEXT, "right"),
-    ...["Random Forest", "XGBoost", "Decision Tree"].flatMap((name, i) => {
+    ...["Random Forest", "XGBoost", "Decision tree"].flatMap((name, i) => {
       const c = MODEL_X[i] - EVAL_X + EVAL_W / 2;
       const u = c - 0.36;
       return [title(name, c + 0.15, 1.55, 0.105, 1.1, INK, "center"), note("Predicted", c + 0.15, 1.38, 0.07, 0.8, MOSS_TEXT, "center"), note("Actual", u - 0.05, 1.24, 0.07, 0.4, MOSS_TEXT, "right"),
@@ -183,7 +187,7 @@
   const comparePanel = () => kept((p) => panel(COMPARE_W, 2.05, [title("Brain computer interface studies compared", 0.14, 1.8, 0.14, 3.4), note("Five approaches from the chapter", 5.46, 1.81, 0.08, 1.7, MOSS_TEXT, "right"),
     ...grid(0.14, 1.67, [0.62, 0.62, 1.3, 1.24, 1.54], 0.25, [["Study", "Signal", "ML method", "Application", "Limitation"], ...STUDIES.map((row, i) => [String(i + 1), ...row].map((t, c) => ({ t, fill: c === 1 ? (i === 4 ? sage : pale) : null, o: seg(p, i * 0.17 + c * 0.02, i * 0.17 + 0.2 + c * 0.02) })))], 0.1)]));
   const FLYER = box(0.62, 0.03, 0.62, PAPER, { front: [title("Notes", 0.06, 0.49, 0.08, 0.5), ...ASPECTS.map((t, i) => note(t, 0.06, 0.36 - i * 0.1, 0.06, 0.5))] }, lit);
-  const BOOK = box(1.75, 0.36, 2.15, PINE, { front: [rect(0.1, 0.1, 1.55, 1.95, null, sage, 0.9), ...["Brain", "computer", "interfaces"].map((t, i) => text(t, 0.2, 1.72 - i * 0.22, 0.17, "#fff", "left", 700)), stroke([[0.2, 1.07], [1.1, 1.07]], sage, 1),
+  const BOOK = box(1.75, 0.36, 2.15, PINE, { front: [rect(0.1, 0.1, 1.55, 1.95, null, sage, 0.9), ...["Brain", "computer", "interfaces"].map((t, i) => title(t, 0.2, 1.72 - i * 0.22, 0.17, 1.4, "#fff")), stroke([[0.2, 1.07], [1.1, 1.07]], sage, 1),
     note("for elderly and disabled persons", 0.2, 1.17, 0.075, 1.35, "#fff"), title("Literature review", 0.2, 0.88, 0.12, 1.35, pale), note("Chapter in an Elsevier book", 0.2, 0.73, 0.075, 1.35, pale), ...["Signals", "Methods", "Applications", "Limitations"].map((t, i) => note(t, 0.2, 0.54 - i * 0.12, 0.07, 1.3, pale))],
     side: [rect(0.04, 0.04, 0.28, 2.07, "#fff", RULE, 0.6), ...times(4, (i) => stroke([[0.09 + i * 0.06, 0.05], [0.09 + i * 0.06, 2.1]], FAINT, 0.5))] });
 
@@ -208,7 +212,7 @@
   // Learning to prepare data in code, one line at a time.
   const codeScreen = () => kept((p) => lid({ front: [rect(0.05, 0.05, 2, 1.4, "#fff"), title("Preparing data in Python", 0.13, 1.26, 0.11, 1.8),
     ...["import pandas as pd", "from sklearn.model_selection import train_test_split", 'data = pd.read_csv("data.csv")', "data = data.drop_duplicates()", "train, test = train_test_split(data)"].flatMap((t, i) => [note(String(i + 1), 0.13, 1.03 - i * 0.18, 0.075, 0.1, MOSS_TEXT), ...fade([note(t, 0.28, 1.03 - i * 0.18, 0.085, 1.68)], seg(p, i * 0.18, i * 0.18 + 0.15))])] }));
-  const CARD = box(1.05, 0.16, 0.24, PAPER, { front: [note("Faculty mentor", 0.525, 0.08, 0.09, 0.98, INK, "center", 600)] }, lit);
+  const CARD = box(1.05, 0.16, 0.24, PAPER, { front: [title("Faculty mentor", 0.525, 0.08, 0.09, 0.98, INK, "center")] }, lit);
   // The paper everyone is working on. Each part is written as the group reaches it.
   const draftSheet = () => kept((p) => {
     const section = (name, lines, u, v, from) => { const o = from ? seg(p, from, from + 0.15) : 1; return [title(name, u, v, 0.1, 1.5), ...lines.flatMap((t, i) => [...fade([stroke([[u, v - 0.13 - i * 0.14], [u + 1.3, v - 0.13 - i * 0.14]], FAINT, 1)], 1 - o), ...fade([note(t, u, v - 0.155 - i * 0.14, 0.078, 1.5)], o)]), ...fade([rect(u - 0.07, v - 0.2 - (lines.length - 1) * 0.14, 0.025, 0.29 + (lines.length - 1) * 0.14, moss)], o)]; };
@@ -219,7 +223,7 @@
   // What the mentor explains while the group listens and asks.
   const [LESSON_W, LESSON_H] = [2.3, 1.75];
   const lessonBoard = () => kept((p) => {
-    const cell = (t, u, v, w, on) => [rect(u, v, w, 0.26, on ? moss : "#fff", INK, 0.9), note(t, u + w / 2, v + 0.095, 0.08, w - 0.06, on ? "#fff" : INK, "center", 600)];
+    const cell = (t, u, v, w, on) => [rect(u, v, w, 0.26, on ? moss : "#fff", INK, 0.9), title(t, u + w / 2, v + 0.095, 0.085, w - 0.06, on ? "#fff" : INK, "center")];
     const link = (points, d) => [stroke(points, INK, 1.1), tip(points[points.length - 1][0] + d[0] * 0.05, points[points.length - 1][1] + d[1] * 0.05, d, INK, 0.04)];
     return panel(LESSON_W, LESSON_H, [title("Why test data stays apart", 0.14, 1.5, 0.12, 2),
       ...fade(cell("Data", 0.8, 1.08, 0.7), seg(p, 0, 0.15)),
@@ -242,7 +246,7 @@
     const high = [2.05, 2.15, 1.95];
     L.areas = L.spots.map(([x, y], i) => {
       const [w, h] = SIZES[i].map((v) => v / 2);
-      return [[-w, -h, 0], [w, -h, 0], [w, h, -0.2], [-w, h, -0.2], [-w * 0.6, -h * 0.75, high[i]], [w * 0.85, -h * 0.75, high[i]]].concat([[[-2.2, 3.4, -0.7]], [[-6.2, 0, 0.9], [-4.95, -1.9, SIGNAL_H], [-1.45, -1.9, SIGNAL_H]], [[-5.3, 0, 1.5], [-5.7, -3.6, 1.65], [-3.4, -3.6, 1.65], [-2.7, -3.1, 1.7], [2.9, -3.1, 1.3], [0, 3.4, -1.1], [3, 3.4, -1.1]]][i]).map(([s, t, z]) => [x + s, y + t, z]);
+      return [[-w, -h, 0], [w, -h, 0], [w, h, -0.2], [-w, h, -0.2], [-w * 0.6, -h * 0.75, high[i]], [w * 0.85, -h * 0.75, high[i]]].concat([[[-2.2, 3.4, -0.7], [-4.95, -1.9, 2.1], [-1.25, -1.9, 2.1]], [[-6.2, 0, 0.9], [-4.95, -1.9, SIGNAL_H], [-1.45, -1.9, SIGNAL_H]], [[-5.3, 0, 1.5], [-5.7, -3.6, 1.65], [-3.4, -3.6, 1.65], [-2.7, -3.1, 1.7], [2.9, -3.1, 1.3], [0, 3.4, -1.1], [3, 3.4, -1.1]]][i]).map(([s, t, z]) => [x + s, y + t, z]);
     });
     L.corners = L.floor.map(([x, y]) => [x, y, FLOOR - 0.15]).concat([[-3, 1, 1.2], [15.5, -2, 2.1]]);
     L.pivot = [(x0 + x1) / 2, (y0 + y1) / 2, 0];
@@ -268,11 +272,9 @@
     const near = (at, [x, y, z], ...rest) => [at[0] + x, at[1] + y, z, ...rest];
     L.near = {
       records: near(a, [-5, 0.6, 0], 0.5, 1, 0, -14, -1, "aTop"),
-      features: near(a, [-3, -1.9, 1.95], 0.4, 1, 0, -14, -1, "aTop"),
       evaluation: near(a, [2.4, -1.9, 2.05], 0.4, 1, 0, -14, -1, "aTop"),
       models: near(a, [1.4, 2.5, 0], 0.7, 0, 0, 14, 1, "a", "me"),
       signals: near(b, [-3.1, -1.9, SIGNAL_H], 0.5, 1, 0, -14, -1, "bTop"),
-      compared: near(b, [2, -1.9, 2.05], 0.4, 1, 0, -14, -1, "bTop"),
       articles: near(b, [-2.4, 2.5, 0], 0.7, 0, 0, 14, 1, "b", "left1"),
       chapter: near(b, [4.6, 2.5, 0], 0.8, 0, 0, 14, 1, "b", "right1"),
       literature: near(c, [-2.7, 2.4, 0], 0.85, 0, 0, 14, 1, "c", "left2"),
@@ -289,11 +291,10 @@
     // Where a line can meet each object.
     L.anchors = {
       records: on(a, [[-4.8, 0.3, 0.04], [-4.8, 1.2, 0.04], [-4.2, 0.1, 0.04]]),
-      features: board(a, -3.1, -1.9, TABLE_W, TABLE_H),
       models: on(a, MODEL_X.map((x) => [x, 1.63, 0.1])),
       evaluation: board(a, EVAL_X, -1.9, EVAL_W, 2.05),
       articles: on(b, ARTICLE_X.map((x) => [x, 1.9, 0.03])),
-      signals: board(b, -3.2, -1.9, SIGNAL_W, SIGNAL_H), compared: board(b, COMPARE_X, -1.9, COMPARE_W, 2.05),
+      signals: board(b, -3.2, -1.9, SIGNAL_W, SIGNAL_H),
       chapter: on(b, [[4.45, 1.3, 0.3], [4.45, 1.2, 1], [3.8, 1.38, 0.2]]),
       literature: on(c, [[-2.7, 2.2, 0.03], [-2.4, 2.2, 0.03], [-3, 2.2, 0.03]]),
       data: on(c, [[2.3, 2.08, 0.03], [1.8, 2.08, 0.03], [4.1, 1.7, 0.05]]),
@@ -304,8 +305,8 @@
     };
     // The middle of each object, and how far its label may stand from it.
     L.names = Object.fromEntries(Object.entries({
-      records: [a, -3.9, 0.9, 0.05, 1.3], features: [a, -3.1, -1.9, 1, 1.8], models: [a, 2.45, 1.3, 0.7, 2.4], evaluation: [a, EVAL_X, -1.9, 1.1, 2.4],
-      signals: [b, -3.2, -1.9, 1.5, 2.2], articles: [b, -1.75, 1.1, 0.05, 2.6], compared: [b, COMPARE_X, -1.9, 1.1, 2.4], chapter: [b, 3.6, 1.2, 1.1, 1.4],
+      records: [a, -3.9, 0.9, 0.05, 1.3], models: [a, 2.45, 1.3, 0.7, 2.4], evaluation: [a, EVAL_X, -1.9, 1.1, 2.4],
+      signals: [b, -3.2, -1.9, 1.5, 2.2], articles: [b, -1.75, 1.1, 0.05, 2.6], chapter: [b, 3.6, 1.2, 1.1, 1.4],
       literature: [c, -2.7, 1.6, 0.05, 1.3], data: [c, 2.6, 1.4, 0.4, 1.7], method: [c, -4.55, -3.6, 0.7, 1.5],
       "out-models": [a, 0, 0, 0.5, 5], "out-literature": [b, 0, 0, 0.5, 5], "out-collaboration": [c, 0, 0, 0.5, 5],
     }).map(([name, [at, x, y, z, r]]) => [name, [at[0] + x, at[1] + y, z, r]]));
@@ -422,7 +423,7 @@
     shown = focus[0];
     stage(one, "records", 1.7);
     laid(RECORDS, -3.85, 1.05, seg(one, 0.2, 0.7));
-    stage(one, "features", 3.2);
+    stage(one, null, 3.2);
     if (one > 0.9) standing(parts.table(clamp((one - 1.2) / 1.4, 0, 1)), -3.1, -1.9, seg(one, 0.9, 1.4), TABLE_W);
     // The prepared data is split in two before any model sees it.
     stage(one, "models", 5);
@@ -451,7 +452,7 @@
       }
       stage(two, "signals", 3.3);
       if (two > 1.9) standing(parts.signals(clamp((two - 2.2) / 1.1, 0, 1)), -3.2, -1.9, seg(two, 1.9, 2.4), SIGNAL_W);
-      stage(two, "compared", 5);
+      stage(two, null, 5);
       if (two > 3) standing(parts.compared(clamp((two - 3.3) / 1.3, 0, 1)), COMPARE_X, -1.9, seg(two, 3, 3.5), COMPARE_W);
       // Notes from the comparison meet in the chapter.
       stage(two, "chapter", 9);
@@ -561,13 +562,13 @@
     TRAVEL: 1.8, OPENING: 3, ANSWER: WHOLE, TRIM: true, CLEAR: true,
     parts: () => ({ table: tablePanel(), models: MODELS.map((m) => m()), evaluation: evaluationPanel(), articles: STUDIES.map((study, i) => article(study, i)()), signals: signalPanel(), compared: comparePanel(), clean: cleanScreen(), code: codeScreen(), marked: markedPaper(), draft: draftSheet(), lesson: lessonBoard() }),
     // The labels of each desk, then the ones for the whole workspace.
-    GROUPED: [["records", "features", "models", "evaluation"], ["articles", "signals", "compared", "chapter"], ["literature", "data", "method"]],
+    GROUPED: [["records", "models", "evaluation"], ["articles", "signals", "chapter"], ["literature", "data", "method"]],
     CLOSING: ["out-models", "out-literature", "out-collaboration"],
     // When each one comes and goes, so one is in view at a time.
     LABELS: [
       ["out-models", 24.6], ["out-literature", 24.8], ["out-collaboration", 25],
-      ["records", 0.4, 1.4], ["features", 1.7, 2.9], ["models", 3.2, 4.6], ["evaluation", 5],
-      ["articles", 7.9, 9], ["signals", 9.3, 10.2], ["compared", 10.5, 11.6], ["chapter", 12],
+      ["records", 0.4, 2.2], ["models", 2.9, 4.6], ["evaluation", 5],
+      ["articles", 7.9, 9], ["signals", 9.3, 11.2], ["chapter", 12],
       ["literature", 15.8, 17.3], ["data", 17.6, 19.5], ["method", 21],
     ],
   });

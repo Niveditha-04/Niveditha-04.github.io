@@ -37,7 +37,7 @@ const last = film.stages[film.stages.length - 1];
 
   <div class="film-caption" data-career-caption>
     <p class="walkthrough-caption" aria-live="polite">
-      <strong data-career-name>{last.name}.</strong> <span data-career-text>{last.caption}</span>
+      <strong data-career-name>{last.name.endsWith("?") ? last.name : `${last.name}.`}</strong> <span data-career-text>{last.caption}</span>
     </p>
   </div>
   <div class="film-outcome">
@@ -169,7 +169,7 @@ const last = film.stages[film.stages.length - 1];
     font-size: clamp(0.8rem, 2.2cqi, 0.95rem);
   }
 
-  .at-method {
+  .at-models {
     max-width: 13em;
   }
 
@@ -342,6 +342,10 @@ const last = film.stages[film.stages.length - 1];
   .is-tall .case-label {
     font-size: clamp(0.75rem, 3.82cqi, 0.85rem);
     line-height: 1.28;
+  }
+
+  .tone-forest .is-tall .case-label {
+    font-size: 0.9375rem;
   }
 
   .is-brief .case-label:has(b) :not(b) {
