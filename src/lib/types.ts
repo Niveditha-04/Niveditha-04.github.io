@@ -347,9 +347,8 @@ export interface SignalFilm {
 
 export interface MalwareFilm {
   title: string;
-  description: string; // read out in place of the drawing
   controlsHelp: string; // read out with the 3D model's keys
-  steps: { name: string; text: string }[];
+  steps: { name: string; text: string; about: string }[]; // about is read out in place of the drawing
   answerName?: string;
   answer: string;
   caption: string;

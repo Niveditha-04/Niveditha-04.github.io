@@ -209,32 +209,36 @@
     "publisherLabel": "View on Elsevier",
     "malwareFilm": {
       "title": "Can the right features reveal a threat?",
-      "description": "A 3D model in five connected parts that follows one unknown file. The file enters a sealed sandbox, where its API calls, file activity, registry activity and network activity are recorded one by one into a single report. The API calls in the report stack up into five columns, and each stack becomes a number, so the file becomes a row of five counts. Four labelled samples join it as further rows. Counting shrinks the reports from 248 GB to 2.2 MB, more than 100,000 times smaller. Boruta then takes one feature and makes a shuffled copy of it. The same is done for all five, and a Random Forest scores the real features and the copies over 20 rounds. Three features beat the strongest shuffled copy in at least 19 of the rounds and are kept, one is left undecided and one is rejected. The three kept features become the axes of a 3D space, where each labelled sample is a point. The unknown file lands among them, and a sphere grows until it holds the five nearest samples. Four are Trojan horse and one is spyware, so the file is predicted to be a Trojan horse. A dot plot then compares the mean F1 scores reported in the paper, 82.2% with all features, 82.3% with all features and 10-fold cross validation, 83.3% with Boruta, and 84.8% with Boruta and 10-fold cross validation. At the end the view opens to show the five parts joined together.",
       "controlsHelp": "3D model. Press the cube button, then drag or use the arrow keys to turn it, and plus or minus to zoom. Choose a part to read about it.",
       "steps": [
         {
           "name": "Observe.",
-          "text": "An unknown file runs in a sealed sandbox, and what it does is recorded in one report."
+          "text": "An unknown file runs in a sealed sandbox, and what it does is recorded in one report.",
+          "about": "An unknown file sits in a sealed sandbox. Its API calls, files, registry changes and network activity are recorded one by one into a single behaviour report."
         },
         {
           "name": "Count.",
-          "text": "Repeated API calls are counted, so each sample becomes a row of numbers."
+          "text": "Repeated API calls are counted, so each sample becomes a row of numbers.",
+          "about": "The API calls in the report stack into five columns and become a row of counts, joined by rows from four labelled samples. Counting shrinks 248 GB of reports to 2.2 MB, more than 100,000 times smaller."
         },
         {
           "name": "Select.",
-          "text": "Boruta keeps a feature only if it keeps beating the strongest shuffled copy."
+          "text": "Boruta keeps a feature only if it keeps beating the strongest shuffled copy.",
+          "about": "A Random Forest scores five real features against shuffled copies over 20 rounds. Three features beat the strongest copy in all 20 rounds and are kept, one is undecided and one is dropped."
         },
         {
           "name": "Classify.",
-          "text": "kNN finds the five closest known samples and takes a majority vote."
+          "text": "kNN lets the five closest known samples vote. With only the kept features, the answer changes.",
+          "about": "The five known samples closest to the unknown file vote on what it is. With all five features the vote says spyware, and with only the three kept features, drawn as the axes of a 3D space, it says Trojan horse."
         },
         {
           "name": "Compare.",
-          "text": "The mean F1 score rises from 82.2% with neither step to 84.8% with both."
+          "text": "The highest reported mean F1 was 84.8%, using Boruta features and measured by ten fold cross validation. With all features and no cross validation it was 82.2%.",
+          "about": "A dot plot groups four mean F1 scores by how they were measured. Without cross validation, all features scored 82.2% and Boruta features 83.3%, and measured by ten fold cross validation they scored 82.3% and 84.8%."
         }
       ],
-      "answer": "In this paper, yes. The highest reported score used both Boruta and cross validation. This compares reported setups and does not prove that one step caused the gain.",
-      "caption": "A schematic of the method. The samples, counts and feature names are illustrative. The F1 scores are from Table 2 of the paper, and each mean is unweighted."
+      "answer": "In this paper, yes. The highest reported score used Boruta features and was measured by ten fold cross validation. This compares reported setups and does not prove that one step caused the gain.",
+      "caption": "A schematic of the method. The samples, counts and feature names are illustrative, chosen to show how selection can change a vote. The F1 scores are from Table 2 of the paper, and each mean is unweighted."
     },
     "sections": [
       {
@@ -261,12 +265,12 @@
       {
         "heading": "What we found",
         "paragraphs": [
-          "We tested the model with and without Boruta, and with and without 10-fold cross validation. Using both gave the highest F1 score in **all six** categories. With cross validation in place, choosing features added __2.5 points__ to the average. Botnets gained the most, and adware stayed the hardest to recognise.",
+          "We tested the model with and without Boruta, and with and without ten fold cross validation. Using both gave the highest F1 score in **all six** categories. With cross validation in place, choosing features added __2.5 points__ to the average. Botnets gained the most, and adware stayed the hardest to recognise.",
           "The gain is modest, and it comes from our own test scenarios. The paper reports no test on a separate outside dataset."
         ],
         "table": {
           "label": "Table 1",
-          "caption": "F1 score by threat category with 10-fold cross validation, from Table 2 of the paper. The average is a plain mean of the six.",
+          "caption": "F1 score by threat category with ten fold cross validation, from Table 2 of the paper. The average is a plain mean of the six.",
           "columns": [
             "Threat category",
             "All features",
