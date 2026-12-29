@@ -30,6 +30,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Highlighted text keeps its own colour on light grey. */
+::selection {
+  background-color: #e0e0e0;
+}
+
 body.menu-open {
   overflow: hidden;
 }
