@@ -141,6 +141,11 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     margin-right: 0;
   }
 
+  /* Keeps the full stop off the arrow of a link that ends the text. */
+  .body-text :global(.external-link:last-child .arrow-icon) {
+    margin-right: 0.15em;
+  }
+
   .body-text + .body-text {
     margin-top: 1rem;
   }

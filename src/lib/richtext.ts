@@ -21,12 +21,12 @@ export function stripMarkup(text: string): string {
 // Lets copy in the JSON data files mark a dataset's name as a link to its
 // real source, or to a file on this site, with [name](url), rendered with the same small arrow glyph
 // Nav and Footer use (Arrow.astro), which can't be used directly on a string.
-// With no such markup, returns the text unchanged (escaped).
+// Another page of this site opens in the same tab. With no such markup, returns the text unchanged (escaped).
 export function withSourceLink(text: string): string {
   return escapeHtml(text).replace(
     /\[(.+?)\]\((https:\/\/[^\s)]+|\/[^\s)]+)\)/g,
     // Long links can wrap, and the arrow stays with the last word.
-    (_, words, url) => `<a class="external-link" href="${url.startsWith("/") ? withBase(url) : url}" target="_blank" rel="noopener noreferrer">${words.replace(/\S+$/, "")}<span class="external-link-nowrap">${words.match(/\S+$/)}<svg class="arrow-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M.6 .6H9.4V9.4M.6 9.4L9.4 .6"/></svg></span></a>`
+    (_, words, url) => `<a class="external-link" href="${url.startsWith("/") ? withBase(url) : url}"${/^\/[^.]*$/.test(url) ? "" : ' target="_blank" rel="noopener noreferrer"'}>${words.replace(/\S+$/, "")}<span class="external-link-nowrap">${words.match(/\S+$/)}<svg class="arrow-icon" viewBox="0 0 10 10" aria-hidden="true"><path d="M.6 .6H9.4V9.4M.6 9.4L9.4 .6"/></svg></span></a>`
   );
 }
 
