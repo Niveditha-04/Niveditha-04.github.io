@@ -4,6 +4,7 @@ import GradientCover from "./GradientCover.astro";
 import PaperFilm from "./PaperFilm.astro";
 import SignalFilm from "./SignalFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
+import AttentionFilm from "./AttentionFilm.astro";
 import { withBase } from "../lib/url";
 import { bold, paperLine, withSourceLink } from "../lib/richtext";
 import site from "../data/site.json";
@@ -58,6 +59,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.film && detail.film && <PaperFilm film={detail.film} />}
         {section.film && detail.signalFilm && <SignalFilm film={detail.signalFilm} />}
         {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
+        {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
         {section.table && (
           <figure class="paper-table">
             {section.table.rows.flat().some((cell) => cell.includes(" (")) && <><input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label></>}

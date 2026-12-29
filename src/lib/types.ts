@@ -354,6 +354,11 @@ export interface MalwareFilm {
   caption: string;
 }
 
+export interface AttentionFilm extends MalwareFilm {
+  spoken: string; // the generated caption, word for word what the audio says
+  audio: string;
+}
+
 export interface PaperDetail {
   heading: string;
   intro: string;
@@ -362,6 +367,7 @@ export interface PaperDetail {
   film?: PaperFilm;
   signalFilm?: SignalFilm;
   malwareFilm?: MalwareFilm;
+  attentionFilm?: AttentionFilm;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[];
   publisherLabel?: string; // the link to the published version, "View on IEEE" when left out

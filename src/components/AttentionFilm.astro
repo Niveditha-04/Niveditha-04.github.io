@@ -1,0 +1,567 @@
+---
+import PaperFilmPlayer from "./PaperFilmPlayer.astro";
+import type { AttentionFilm } from "../lib/types";
+import { withBase } from "../lib/url";
+import speech from "../scripts/attention-film.json";
+
+interface Props {
+  film: AttentionFilm;
+}
+
+const { film } = Astro.props;
+const asset = (name: string) => withBase(`/images/papers/attention-film/${name}.webp`);
+const words = film.spoken.split(" ");
+const PITCH = 4;
+---
+
+<figure class="attention-film" data-attention-film>
+  <div class="film-header">
+    <h3 class="film-title">{film.title}</h3>
+    <span class="film-kicker">Film</span>
+  </div>
+  <div class="film-words" data-words aria-live="polite">
+    {film.steps.map((step) => <p>{step.about}</p>)}
+  </div>
+  <div class="film-frame" data-frame>
+    <div class="film-stage" data-stage data-photo={asset("photo")} data-bands={asset("bands")} data-features={asset("features")} tabindex="-1" role="group" aria-label={film.controlsHelp}>
+      <div data-labels aria-hidden="true"></div>
+      <div class="speech" data-speech>
+        <p class="speech-name">Generated caption</p>
+        <div class="speech-words" role="group" aria-label="Generated caption. Choose a word to see its attention.">
+          {words.map((word) => <button type="button" data-word>{word}</button>)}
+        </div>
+        <div class="speech-sound" data-wave>
+          <p class="speech-name">Text to speech</p>
+          <div class="speech-row">
+            <button type="button" class="speech-play" data-listen aria-pressed="false" aria-label="Hear the caption">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12L5 21L5 3Z" /></svg>
+              <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H19V19H5Z" /></svg>
+            </button>
+            <svg class="speech-wave" viewBox={`0 0 ${speech.waveform.length * PITCH} 64`} preserveAspectRatio="none" aria-hidden="true">
+              {speech.waveform.map((v, i) => {
+                const tall = Math.max(2, v * 60);
+                return <rect x={i * PITCH} y={32 - tall / 2} width="2.2" height={tall} />;
+              })}
+            </svg>
+          </div>
+          <audio data-sound preload="none" aria-label="Hear the caption" src={withBase(film.audio)}></audio>
+        </div>
+      </div>
+    </div>
+    <div class="film-corner" role="group" aria-label="Camera">
+      <button type="button" data-reset aria-label="Reset the view" title="Reset the view" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
+      <button type="button" data-cube aria-pressed="false" aria-label="Turn and zoom the model" title="Turn and zoom the model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20.3 6.6L12 11.2L3.7 6.6ZM2.9 8.2L11.2 12.8V22L2.9 17.4ZM21.1 8.2V17.4L12.8 22V12.8Z" /></svg></button>
+    </div>
+  </div>
+  <PaperFilmPlayer steps={film.steps} answer={film.answer} answerName={film.answerName} caption={film.caption} quiet />
+  <!-- One image for each step, loaded only when the model can't be drawn. -->
+  <template data-stills>
+    {film.steps.map((_, i) => (
+      <picture class="film-still" data-still hidden>
+        <source media="(max-width: 660px) and (min-height: 500.02px)" srcset={asset(`step-${i + 1}-narrow`)} />
+        <img src={asset(`step-${i + 1}-wide`)} alt="" />
+      </picture>
+    ))}
+  </template>
+</figure>
+
+<script>
+  import { filmSteps } from "../scripts/film-steps.js";
+  import { startStills } from "../scripts/malware-stills.js";
+
+  // The 3D library loads only once the film is about to come into view, and
+  // only where the browser can draw with it.
+  function canDraw() {
+    const context = document.createElement("canvas").getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!context;
+  }
+  // The still images can't be pressed, so the browser's own player comes along.
+  function showStills(root: HTMLElement, steps: ReturnType<typeof filmSteps>) {
+    startStills(root, steps);
+    const sound = root.querySelector<HTMLAudioElement>("[data-sound]")!;
+    sound.controls = true;
+    root.querySelector("[data-frame]")!.append(sound);
+  }
+  document.querySelectorAll<HTMLElement>("[data-attention-film]").forEach((root) => {
+    const steps = filmSteps(root);
+    steps.show(0);
+    steps.reveal(false);
+    if (!canDraw()) {
+      showStills(root, steps);
+      return;
+    }
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { start } = await import("../scripts/attention-scene.js");
+        await start(root, steps);
+      } catch {
+        showStills(root, steps);
+      }
+    }, { rootMargin: "900px" });
+    near.observe(root);
+  });
+</script>
+
+<style>
+  .attention-film {
+    --orchid: #8a2f86; /* from the page cover, as is the scale in the drawing */
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .film-kicker {
+    color: var(--color-muted);
+  }
+
+  /* The whole film in words, for screen readers. */
+  .film-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .film-frame {
+    position: relative;
+  }
+
+  .film-stage {
+    position: relative;
+    height: 540px;
+    overflow: hidden;
+    background: #fff;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .film-stage.is-open {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .film-stage.is-open:active {
+    cursor: grabbing;
+  }
+
+  .film-stage:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+  }
+
+  .film-stage :global(canvas) {
+    display: block;
+  }
+
+  .film-stage :global(.scene-label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff;
+    color: var(--color-text);
+    font: 500 1rem/1.3 var(--font-ui);
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .film-stage :global(.scene-label.is-strong) {
+    font-weight: 700;
+  }
+
+  .film-stage :global(.scene-label small) {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .film-stage :global(.scene-label.is-small) {
+    font-size: var(--text-small);
+  }
+
+  .film-stage :global(.scene-label.is-muted) {
+    color: var(--color-muted);
+  }
+
+  .film-stage :global(.scene-label:is(.is-math, .is-symbol)) {
+    font-style: italic;
+  }
+
+  .film-stage :global(.scene-label.is-symbol) {
+    text-shadow: none;
+    font-size: 1.125rem;
+  }
+
+  .film-stage :global(.scene-label sub) {
+    font-size: 0.72em;
+    line-height: 0;
+  }
+
+  .speech {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 0;
+    visibility: hidden;
+    width: calc(100% - 6rem);
+  }
+
+  .speech.is-shown {
+    visibility: visible;
+  }
+
+  .speech-name {
+    display: none;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .speech-words {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .speech-words button {
+    min-height: 2rem;
+    margin: 0;
+    padding: 0 0.28rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--color-text);
+    font: 500 1.25rem/1.4 var(--font-ui);
+    text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 6px #fff;
+    cursor: pointer;
+  }
+
+  /* Words already written once stay in reach while an earlier one is shown. */
+  .speech-words button:not(.is-on) {
+    color: var(--color-heading);
+  }
+
+  .speech-words button:not(.is-known) {
+    visibility: hidden;
+  }
+
+  .speech-words button.is-now {
+    border-color: var(--orchid);
+    font-weight: 700;
+  }
+
+  .speech-words button:hover {
+    border-color: var(--color-muted);
+  }
+
+  .speech button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 1px;
+  }
+
+  .speech-sound {
+    visibility: hidden;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+
+  /* The closing view. The caption moves beside the photograph. */
+  .speech.is-closing {
+    top: 0;
+    right: 0.5rem;
+    bottom: 0;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: auto;
+  }
+
+  .speech.is-closing :is(.speech-name, .speech-sound) {
+    display: block;
+  }
+
+  .speech.is-closing .speech-words {
+    max-width: 19rem;
+    margin: 0.35rem 0 0 -0.28rem;
+  }
+
+  .speech.is-closing .speech-words button {
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+
+  .speech.is-closing .speech-sound {
+    margin-top: clamp(1rem, 4vh, 2.25rem);
+  }
+
+  .speech-sound.is-shown {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .speech-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+  }
+
+  .speech-play {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: 1px solid var(--color-text);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .speech-play svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .speech-play[aria-pressed="false"] .icon-stop,
+  .speech-play[aria-pressed="true"] .icon-play {
+    display: none;
+  }
+
+  .speech-wave {
+    flex: 1;
+    min-width: 0;
+    max-width: 17rem;
+    height: 52px;
+  }
+
+  .speech-wave rect {
+    fill: #c25aa7;
+  }
+
+  .speech-play[aria-pressed="true"] ~ .speech-wave rect:not(.is-heard) {
+    fill: #e6bfdb;
+  }
+
+  .film-corner {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+  }
+
+  .film-corner button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .film-corner button[hidden] {
+    display: none;
+  }
+
+  .film-corner button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+  }
+
+  .film-corner svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  .is-narrow .speech-words button {
+    padding: 0 0.2rem;
+    font-size: 1.0625rem;
+    min-height: 1.75rem;
+  }
+
+  .is-narrow .speech.is-closing {
+    top: auto;
+    left: 0;
+    padding-bottom: 0.25rem;
+  }
+
+  .is-narrow .speech.is-closing .speech-words {
+    max-width: none;
+    margin: 0.1rem 0 0 -0.2rem;
+  }
+
+  .is-narrow .speech.is-closing .speech-words button {
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .is-narrow .speech.is-closing .speech-sound {
+    margin-top: 0.5rem;
+    padding-right: 6rem;
+  }
+
+  @container (max-width: 599.98px) {
+    .film-stage {
+      height: clamp(410px, 100svh - 320px, 480px);
+    }
+
+    .film-stage :global(.scene-label:not(.is-small)) {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* The drawing and its text fit under the page header together. */
+  @media (min-height: 500.02px) and (max-height: 800px) {
+    @container (min-width: 600px) {
+      .film-stage {
+        height: clamp(400px, 100svh - 270px, 540px);
+      }
+    }
+  }
+
+  @media (max-height: 500px) {
+    .film-stage {
+      height: max(240px, calc(100vh - 13.5rem));
+    }
+
+    .film-stage :global(.scene-label:not(.is-small)) {
+      font-size: 0.875rem;
+    }
+
+    .speech.is-closing {
+      right: 5.75rem;
+    }
+
+    .speech.is-closing .speech-words button {
+      min-height: 1.75rem;
+      font-size: 1.125rem;
+    }
+
+    .speech.is-closing .speech-sound {
+      margin-top: 0.5rem;
+    }
+  }
+
+  .attention-film :global(.film-panel) {
+    padding-top: clamp(1rem, 4vh, 2rem);
+  }
+
+  /* On small screens the text and play bar stay in view. */
+  @media (scripting: enabled) and (max-width: 767.98px) and (min-height: 500.02px), (scripting: enabled) and (min-height: 500.02px) and (max-height: 800px) {
+    .attention-film :global(.film-panel) {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--color-bg);
+    }
+
+    .attention-film :global(.film-panel p) {
+      line-height: 1.45;
+    }
+
+    .attention-film:not(.no-model) :global(.film-panel:has(.is-revealed) .film-caption) {
+      display: none;
+    }
+
+    .attention-film :global(.film-panel:has(.is-revealed) .film-outcome) {
+      margin-top: 0.75rem;
+    }
+  }
+
+  .no-model :is(.film-stage, .film-corner) {
+    display: none;
+  }
+
+  .no-model audio {
+    display: block;
+    width: 100%;
+    max-width: 20rem;
+    height: 40px;
+    margin-top: 0.5rem;
+  }
+
+  .no-model:not(:has(.is-revealed)) audio {
+    display: none;
+  }
+
+  .film-still:not([hidden]) {
+    display: block;
+  }
+
+  .film-still img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-height: 500px) {
+    .film-still img {
+      height: 320px;
+      object-fit: contain;
+    }
+
+    .attention-film.no-model :global(.film-panel) {
+      position: static;
+    }
+  }
+
+  /* The answer waits for the last step, also with reduced motion. */
+  @media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+    .attention-film :global(.film-outcome:not(:has(.is-revealed))) {
+      display: none;
+    }
+  }
+
+  /* Without scripts the words tell the story. */
+  @media (scripting: none) {
+    .film-frame {
+      display: none;
+    }
+
+    .film-words {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      color: var(--color-muted);
+    }
+
+    .film-words p {
+      margin: 0 0 0.5rem;
+    }
+  }
+</style>
