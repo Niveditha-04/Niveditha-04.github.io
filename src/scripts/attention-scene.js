@@ -8,11 +8,13 @@ import {
 } from "three";
 import film from "./attention-film.json";
 
-export const STARTS = [0, 4.2, 10.8, 17.6, 29.6];
-const TOTAL = 35;
-const REST = [4, 10.7, 17.3, 29.2, TOTAL]; // where a step button stops
-const FIRST = 18.8, EACH = 1.18; // the first word, and the time each word takes
+export const STARTS = [0, 4.2, 15.6, 29.2, 54.6];
+const TOTAL = 60;
+const REST = [4, 15.4, 28.9, 54, TOTAL]; // where a step button stops
+const FIRST = 31.6, EACH = 2.5; // the first word, and the time each word takes
+const PICKED = 1.75; // how far into its time a word is written
 const DEMO = 1; // the word whose weights the third step explains
+const NEAR = [25, 26, 27, 28]; // the four vectors shown close up
 
 const V = (x, y, z) => new Vector3(x, y, z);
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -22,47 +24,62 @@ const ease = (v) => { const k = clamp(v); return k * k * (3 - 2 * k); };
 const over = (t, a, b) => ease((t - a) / (b - a));
 const during = (t, a, b, fade = 0.35) => Math.min(over(t, a, a + fade), 1 - over(t, b - fade, b));
 
-// Weights sum to one. Colour and height compare the 64 places within one word.
+// Weights sum to one. Colour and height use one scale for every word, up to TOP.
 const WEIGHTS = film.attention.map((row) => { const sum = row.reduce((a, b) => a + b); return row.map((v) => v / sum); });
-const SHARES = WEIGHTS.map((row) => { const top = Math.max(...row); return row.map((v) => v / top); });
+const TOP = 0.2;
+const SHARES = WEIGHTS.map((row) => row.map((v) => clamp(v / TOP)));
 
 // ---- Where things stand, for normal, upright and low screens ----
+// look and give start in the third step as asked and fed, and end in the fourth.
 const slot = (i) => i * 0.112 + Math.floor(i / 8) * 0.12 + 0.05;
 const PLACES = {
   wide: {
-    turned: V(0, 1, 0), sheet: (i) => V(5.4, 4 - slot(i), 0), long: 7,
+    turned: V(0, 1, 0), sheet: (i) => V(5.4, 4 - slot(i), 0), hidden: (i) => V(-3.5, 4 - slot(i), -0.3), long: 7,
+    near: (n) => V(5.4, -5.3 - n * 0.7, 0), nearLong: 7, nearThick: 0.56, zoom: [V(12.5, 0.62, 0), V(13, 0.62, 0), V(13, -6.35, 0), V(12.6, -6.35, 0)],
     bar: (i) => V(12.7, 4 - slot(i), 0), barLong: 1.7,
-    sum: { at: V(5.4, -7, 0), long: 5.6 }, sumLater: { at: V(6.4, 3, 0), long: 4.6 },
-    state: V(13.4, -7, 0), stateLater: V(8.7, -0.2, 0), size: 2.4,
-    ask: [V(13.4, -5.6, 0), V(13.4, -4.4, 0)], feed: [V(11.2, -7, 0), V(12.1, -7, 0)],
-    give: [V(8.7, 2.5, 0), V(8.7, 1.15, 0)], write: [V(8.7, -1.5, 0), V(8.7, -2.7, 0)], word: V(8.7, -3.2, 0),
-    back: [V(10.2, -3.2, 0), V(12, -3.2, 0), V(12, -0.2, 0), V(10.05, -0.2, 0)], past: V(11.1, 0.05, 0),
-    loop: [V(7.4, -0.8, 0), V(6.5, -0.8, 0), V(6.5, 0.4, 0), V(7.4, 0.4, 0)],
-    text: { state: [V(13.4, -8.45, 0), 0, 1], score: [V(13, -5, 0), -1, 0], sum: [V(8.2, -7.4, 0), 0, 1], sumName: [V(8.2, -6.6, 0), 0, -1], later: [V(9, 1.75, 0), 1, 0], hint: [V(0, -4.05, 0), 0, 1], past: [0, -1] },
+    sum: { at: V(5.4, -7, 0), long: 5.6 }, sumLater: { at: V(6.3, 0.2, 0), long: 2.8 },
+    state: V(13.4, -7, 0), stateLater: V(11.2, 0.2, 0), size: 2.3,
+    look: [V(13.4, -5.6, 0), V(13.4, -5, 0), V(13.4, -4.4, 0)], lookLater: [V(11, 1.5, 0), V(11, 2.7, 0), V(5.2, 2.7, 0)],
+    give: [V(11.2, -7, 0), V(11.7, -7, 0), V(12.1, -7, 0)], giveLater: [V(9.2, 0.2, 0), V(9.6, 0.2, 0), V(10, 0.2, 0)],
+    take: [V(5.2, 0.2, 0), V(6.2, 0.2, 0)], write: [V(11.2, -1.1, 0), V(11.2, -2.1, 0)],
+    back: [V(13.6, -3, 0), V(14.3, -3, 0), V(14.3, 0, 0), V(12.5, 0, 0)], begin: [V(14.3, 0, 0), V(12.5, 0, 0)],
+    loop: [V(11.5, 1.5, 0), V(11.5, 2.3, 0), V(12.1, 2.3, 0), V(12.1, 1.5, 0)],
+    text: {
+      near: [V(5.1, -5.8, 0), -1, 0], state: [V(13.4, -8.45, 0), 0, 1], stateLater: [V(11, -1.6, 0), -1, 0], score: [V(13, -5, 0), -1, 0], sum: [V(8.2, -7.4, 0), 0, 1],
+      sumName: [V(8.2, -6.6, 0), 0, -1], sumLater: [V(7.7, 0.6, 0), 0, -1], hint: [V(0, -4.05, 0), 0, 1], look: [V(8.1, 2.75, 0), 0, -1], past: [V(14.5, 0.1, 0), -1, -1], begin: [V(14.5, 0.1, 0), -1, -1], choice: [V(10.4, -2.1, 0), 0, 1],
+    },
   },
   low: {
-    turned: V(0, 1, 0), sheet: (i) => V(7, 4 - slot(i), 0), long: 10,
-    bar: (i) => V(17.3, 4 - slot(i), 0), barLong: 2,
-    sum: { at: V(7, -6.3, 0), long: 10 }, sumLater: { at: V(6.7, 0.4, 0), long: 5 },
-    state: V(22.6, 0, 0), stateLater: V(14.4, 0.4, 0), size: 2.6,
-    ask: [V(21.1, 0, 0), V(19.9, 0, 0)],
-    feed: [V(17.3, -6.3, 0), V(22.6, -6.3, 0), V(22.6, -1.5, 0)],
-    give: [V(11.9, 0.4, 0), V(12.9, 0.4, 0)], write: [V(15.9, 0.4, 0), V(17, 0.4, 0)], word: V(20.2, 0.4, 0),
-    back: [V(20.2, -0.5, 0), V(20.2, -2.9, 0), V(14.4, -2.9, 0), V(14.4, -1.1, 0)], past: V(17.3, -3, 0),
-    loop: [V(15.2, 1.8, 0), V(15.2, 2.9, 0), V(13.6, 2.9, 0), V(13.6, 1.9, 0)],
-    text: { state: [V(22.6, 1.4, 0), 0, -1], score: [V(22.4, -1.4, 0), 0, 1], sum: [V(12, -6.7, 0), 0, 1], sumName: [V(6.8, -6.3, 0), -1, 0], later: [V(14.4, 3, 0), 0, -1], hint: [V(0, -4.05, 0), 0, 1], past: [0, 1] },
+    turned: V(0, 1, 0), sheet: (i) => V(6, 4 - slot(i), 0), hidden: (i) => V(-3.9, 4 - slot(i), -0.3), long: 7.8,
+    near: (n) => V(17, 1.9 - n * 1.05, 0), nearLong: 9, nearThick: 0.86, zoom: [V(14, 0.35, 0), V(16.7, 0.35, 0)],
+    bar: (i) => V(14.1, 4 - slot(i), 0), barLong: 2,
+    sum: { at: V(6, -6.7, 0), long: 7.8 }, sumLater: { at: V(6.7, 0.4, 0), long: 5 },
+    state: V(19.6, 0, 0), stateLater: V(14.4, 0.4, 0), size: 2.6,
+    look: [V(18.1, 0, 0), V(17.5, 0, 0), V(16.7, 0, 0)], lookLater: [V(14.4, 1.9, 0), V(14.4, 3, 0), V(5.3, 3, 0)],
+    give: [V(14.2, -6.7, 0), V(19.6, -6.7, 0), V(19.6, -1.5, 0)], giveLater: [V(11.9, 0.4, 0), V(12.3, 0.4, 0), V(12.9, 0.4, 0)],
+    take: [V(5.3, 0.4, 0), V(6.5, 0.4, 0)], write: [V(15.9, 0.4, 0), V(17, 0.4, 0)],
+    back: [V(21, -2.7, 0), V(21, -3.4, 0), V(14.8, -3.4, 0), V(14.8, -1.1, 0)], begin: [V(14.8, -3.4, 0), V(14.8, -1.1, 0)],
+    loop: [V(13.6, -1, 0), V(13.6, -1.9, 0), V(14.3, -1.9, 0), V(14.3, -1.1, 0)],
+    text: {
+      near: [V(21.5, -1.8, 0), 0, 1], state: [V(21.1, 0, 0), 1, 0], stateLater: [V(13.4, -2.4, 0), -1, 0], score: [V(19.4, -1.4, 0), 0, 1], sum: [V(13.8, -7.1, 0), 0, 1],
+      sumName: [V(7.6, -7.1, 0), 0, 1], sumLater: [V(9.2, 0, 0), 0, 1], hint: [V(0, -4.05, 0), 0, 1], look: [V(9.6, 3.05, 0), 0, -1], past: [V(17.9, -3.45, 0), 0, 1], begin: [V(14.8, -3.4, 0), 0, 1], choice: [V(17.1, 0.4, 0), 1, 0],
+    },
   },
   narrow: {
-    turned: V(1, 0, 0), sheet: (i) => V(-4 + slot(i), -5, 0), long: 4.4,
-    bar: (i) => V(-4 + slot(i), -9.6, 0), barLong: 1.3,
-    sum: { at: V(5.8, -5, 0), long: 4.4 }, sumLater: { at: V(-4.1, -7, 0), long: 2.9 },
-    state: V(0, -13.6, 0), stateLater: V(0.9, -7, 0), size: 2,
-    ask: [V(0, -12.4, 0), V(0, -11.3, 0)],
-    feed: [V(5.8, -9.6, 0), V(5.8, -13.6, 0), V(1.2, -13.6, 0)],
-    give: [V(-1, -7, 0), V(-0.25, -7, 0)], write: [V(2.05, -7, 0), V(2.8, -7, 0)], word: V(4.4, -7, 0),
-    back: [V(4.4, -7.6, 0), V(4.4, -9.1, 0), V(0.9, -9.1, 0), V(0.9, -8.15, 0)], past: V(2.65, -9.2, 0),
-    loop: [V(1.4, -5.95, 0), V(1.4, -5.25, 0), V(0.4, -5.25, 0), V(0.4, -5.85, 0)],
-    text: { state: [V(0, -14.8, 0), 0, 1], score: [V(0.4, -11.9, 0), 1, 0], sum: [V(5.5, -11, 0), -1, 0], sumName: [V(5.8, -4.9, 0), 0, -1], later: [V(1.7, -5.45, 0), 1, 0], hint: [V(-4, -4.05, 0), 1, 1], past: [0, 1] },
+    turned: V(1, 0, 0), sheet: (i) => V(-4 + slot(i), -5.8, 0), hidden: (i) => V(-4 + slot(i), 3.8, -0.3), long: 3.9,
+    near: (n) => V(-4, -10.9 - n * 0.68, 0), nearLong: 8, nearThick: 0.54, zoom: [V(-0.62, -9.75, 0), V(-0.62, -10.55, 0)],
+    bar: (i) => V(-4 + slot(i), -9.8, 0), barLong: 1.3,
+    sum: { at: V(-5.8, -5.8, 0), long: 3.9 }, sumLater: { at: V(-4.1, -7.4, 0), long: 2.5 },
+    state: V(0, -13.8, 0), stateLater: V(-0.05, -7.4, 0), size: 1.7,
+    look: [V(0, -12.8, 0), V(0, -12.2, 0), V(0, -11.4, 0)], lookLater: [V(0.2, -6.45, 0), V(0.2, -5.9, 0), V(0.2, -5.1, 0)],
+    give: [V(-5.8, -9.9, 0), V(-5.8, -13.8, 0), V(-1.05, -13.8, 0)], giveLater: [V(-1.5, -7.4, 0), V(-1.3, -7.4, 0), V(-1, -7.4, 0)],
+    take: [V(-2.85, -5.1, 0), V(-2.85, -6.95, 0)], write: [V(0.95, -7.4, 0), V(1.6, -7.4, 0)],
+    back: [V(4, -10, 0), V(4, -10.5, 0), V(0.45, -10.5, 0), V(0.45, -8.4, 0)], begin: [V(0.45, -10.5, 0), V(0.45, -8.4, 0)],
+    loop: [V(-0.65, -8.3, 0), V(-0.65, -9, 0), V(-0.15, -9, 0), V(-0.15, -8.4, 0)],
+    text: {
+      near: [V(0, -13.3, 0), 0, 1], state: [V(0.5, -14.8, 0), 0, 1], stateLater: [V(1.3, -5.95, 0), 1, 0], score: [V(0.4, -12.1, 0), 1, 0], sum: [V(-5.5, -12.3, 0), 1, 0],
+      sumName: [V(-5.5, -11.3, 0), 1, 0], sumLater: [V(-3.4, -7.85, 0), 0, 1], hint: [V(0, -4.05, 0), 0, 1], look: [V(0.3, -5.8, 0), 1, 0], past: [V(2.2, -10.55, 0), 0, 1], begin: [V(0.45, -10.5, 0), 0, 1], choice: [V(1.65, -8.35, 0), 1, 0],
+    },
   },
 };
 const LATER_LONG = 3.2; // how deep the vectors stand behind the photograph in the fourth step
@@ -71,27 +88,30 @@ const LATER_LONG = 3.2; // how deep the vectors stand behind the photograph in t
 const SHOTS = {
   wide: [
     { from: 0, to: 0, x: 0, y: 0, z: 0, w: 9, h: 8.6, turn: 0, tilt: 0, top: 44, low: 10 },
-    { from: 4.2, to: 6.4, x: 0, y: -0.2, z: -4.6, w: 15.5, h: 14, turn: 40, tilt: 20, top: 56, low: 10 },
-    { from: 7.8, to: 10, x: 4.2, y: 0, z: 0, w: 17, h: 9, turn: 0, tilt: 0, top: 56, low: 20 },
-    { from: 10.8, to: 12, x: 5.4, y: -2.7, z: 0, w: 20, h: 13.8, turn: 0, tilt: 0, top: 40, low: 38 },
-    { from: 17.6, to: 19, x: 4.1, y: 0, z: 0, w: 17, h: 9.6, turn: 15, tilt: 8, top: 10, low: 60 },
-    { from: 29.6, to: 31.4, x: 4.5, y: 0, z: 0, w: 17.4, h: 8.4, turn: 0, tilt: 0, top: 12, low: 12 },
+    { from: 4.2, to: 6.4, x: 0, y: -0.2, z: -4.6, w: 15.5, h: 14, turn: 40, tilt: 20, top: 56, low: 44 },
+    { from: 8.8, to: 10.1, x: 0, y: 0, z: 0, w: 18, h: 12.6, turn: 0, tilt: 0, top: 56, low: 44 },
+    { from: 10.1, to: 11.2, x: 4.5, y: -1.9, z: 0, w: 18, h: 12.6, turn: 0, tilt: 0, top: 56, low: 14 },
+    { from: 15.7, to: 16.9, x: 5.4, y: -2.7, z: 0, w: 20, h: 13.8, turn: 0, tilt: 0, top: 40, low: 38 },
+    { from: 29.5, to: 31.2, x: 5.1, y: -0.5, z: 0, w: 19.6, h: 10.6, turn: 13, tilt: 7, top: 8, low: 56 },
+    { from: 54.6, to: 56.4, x: 4.5, y: 0, z: 0, w: 17.4, h: 8.4, turn: 0, tilt: 0, top: 12, low: 12 },
   ],
   low: [
     { from: 0, to: 0, x: 0, y: 0, z: 0, w: 9, h: 8.6, turn: 0, tilt: 0, top: 24, low: 10 },
-    { from: 4.2, to: 6.4, x: 0, y: 0, z: -4.6, w: 15.5, h: 14, turn: 40, tilt: 20, top: 40, low: 10 },
-    { from: 7.8, to: 10, x: 6.7, y: 0, z: 0, w: 22.4, h: 9, turn: 0, tilt: 0, top: 40, low: 20 },
-    { from: 10.8, to: 12, x: 9.9, y: -2, z: 0, w: 29.2, h: 13.6, turn: 0, tilt: 0, top: 24, low: 10 },
-    { from: 17.6, to: 19, x: 9, y: -0.3, z: 0, w: 27, h: 10, turn: 20, tilt: 9, top: 20, low: 64 },
-    { from: 29.6, to: 31.4, x: 6, y: 0, z: 0, w: 20.6, h: 8.4, turn: 0, tilt: 0, top: 12, low: 12 },
+    { from: 4.2, to: 6.4, x: 0, y: 0, z: -4.6, w: 15.5, h: 14, turn: 40, tilt: 20, top: 40, low: 24 },
+    { from: 8.8, to: 10.1, x: 0, y: 0, z: 0, w: 31, h: 9, turn: 0, tilt: 0, top: 40, low: 24 },
+    { from: 10.1, to: 11.2, x: 11, y: 0, z: 0, w: 31, h: 9, turn: 0, tilt: 0, top: 40, low: 24 },
+    { from: 15.7, to: 16.9, x: 8.6, y: -2.2, z: 0, w: 27, h: 14, turn: 0, tilt: 0, top: 24, low: 6 },
+    { from: 29.5, to: 31.2, x: 11, y: -0.8, z: 0, w: 31, h: 10.8, turn: 13, tilt: 6, top: 4, low: 46 },
+    { from: 54.6, to: 56.4, x: 6, y: 0, z: 0, w: 20.6, h: 8.4, turn: 0, tilt: 0, top: 12, low: 12 },
   ],
   narrow: [
     { from: 0, to: 0, x: 0, y: 0, z: 0, w: 8.8, h: 8.4, turn: 0, tilt: 0, top: 36, low: 48 },
-    { from: 4.2, to: 6.4, x: 0, y: 0, z: -4.4, w: 15, h: 14, turn: 38, tilt: 20, top: 56, low: 30 },
-    { from: 7.8, to: 10, x: 0, y: -2.7, z: 0, w: 9.4, h: 13.8, turn: 0, tilt: 0, top: 56, low: 10 },
-    { from: 10.8, to: 12, x: 0.8, y: -5.4, z: 0, w: 11.6, h: 19, turn: 0, tilt: 0, top: 26, low: 26 },
-    { from: 17.6, to: 19, x: 0.7, y: -2.9, z: 0, w: 11.6, h: 14.6, turn: 16, tilt: 6, top: 4, low: 62 },
-    { from: 29.6, to: 31.4, x: 0, y: 0, z: 0, w: 8.8, h: 8.2, turn: 0, tilt: 0, top: 4, low: 190 },
+    { from: 4.2, to: 6.4, x: 0, y: 0, z: -4.4, w: 15, h: 14, turn: 38, tilt: 20, top: 56, low: 62 },
+    { from: 8.8, to: 10.1, x: 0, y: 0, z: 0, w: 9.4, h: 17.6, turn: 0, tilt: 0, top: 56, low: 62 },
+    { from: 10.1, to: 11.2, x: 0, y: -4.7, z: 0, w: 9.4, h: 17.6, turn: 0, tilt: 0, top: 48, low: 24 },
+    { from: 15.7, to: 16.9, x: -0.8, y: -5.5, z: 0, w: 11.6, h: 19.2, turn: 0, tilt: 0, top: 26, low: 26 },
+    { from: 29.5, to: 31.2, x: 0.9, y: -3.3, z: 0, w: 11.6, h: 14.8, turn: 10, tilt: 5, top: 4, low: 80 },
+    { from: 54.6, to: 56.4, x: 0, y: 0, z: 0, w: 8.8, h: 8.2, turn: 0, tilt: 0, top: 4, low: 190 },
   ],
 };
 const HOME = { turn: 0, tilt: 0, zoom: 1, x: 0, y: 0 };
@@ -128,13 +148,13 @@ const BLOCKS = `
     if (n.z > .5) {
       c = texture2D(photo, patchAt(p.xy + .5)).rgb;
       c = mix(c, mix(c, vec3(1.), .34), focus * (1. - k));
-      c = mix(c, vec3(.84, .33, .70), focus * .6 * pow(k, .8));
-    } else c = mix(vec3(.93), orchid(.25 + .75 * k), focus) * light(world);
+      c = mix(c, vec3(.84, .33, .70), focus * .68 * k);
+    } else c = mix(vec3(.93), orchid(.1 + .9 * k), focus) * light(world);
     gl_FragColor = vec4(mix(vec3(1.), c, ink), 1.);
   }`;
 const VECTORS = `
   uniform sampler2D photo, bands, values;
-  uniform float focus, ink, cap, narrow, haze;
+  uniform float focus, ink, cap, narrow, haze, edge;
   varying vec3 p, n, world;
   varying float id, k;
   ${SCALE}${PATCH}
@@ -146,7 +166,6 @@ const VECTORS = `
     vec3 grey = mix(vec3(.955, .95, .955), vec3(.3, .28, .31), min(1., v * 1.25));
     vec3 lit = mix(orchid(.12 + .3 * k), orchid(.35 + .65 * k), v);
     vec3 c = mix(grey, mix(mix(grey, vec3(1.), .55), lit, smoothstep(.05, .5, k)), focus) * light(world);
-    float edge = .055;
     if (cap > 0. && abs(n.z) < .5 && p.z < edge * cap) {
       vec2 inside = narrow > .5 ? vec2(p.x + .5, 1. - p.z / edge) : vec2(p.z / edge, p.y + .5);
       c = texture2D(photo, patchAt(inside)).rgb;
@@ -201,10 +220,11 @@ export async function start(root, steps) {
 
   // ---- The things in the scene ----
   const cells = range(64, (i) => i);
-  function many(fragment, values, base, count = 64, clear = false) {
+  function many(fragment, values, base, ids = cells, clear = false) {
+    const count = ids.length;
     const geometry = base.clone();
     const shares = new InstancedBufferAttribute(new Float32Array(count), 1);
-    geometry.setAttribute("cell", new InstancedBufferAttribute(Float32Array.from(cells.slice(0, count)), 1));
+    geometry.setAttribute("cell", new InstancedBufferAttribute(Float32Array.from(ids), 1));
     geometry.setAttribute("share", shares);
     const mesh = new InstancedMesh(geometry, new ShaderMaterial({ vertexShader: VERTEX, fragmentShader: fragment, uniforms: uniforms(values), transparent: clear, depthWrite: !clear }), count);
     mesh.frustumCulled = false;
@@ -213,11 +233,17 @@ export async function start(root, steps) {
   }
   const forward = new BoxGeometry().translate(0, 0, 0.5); // grows along its own z
   const blocks = many(BLOCKS, { photo, focus: 0, ink: 1 }, forward);
-  const look = { photo, bands, values, focus: 0, ink: 1, cap: 0, narrow: 0, haze: -1 };
+  const look = { photo, bands, values, focus: 0, ink: 1, cap: 0, narrow: 0, haze: -1, edge: 0.08 };
   const vectors = many(VECTORS, look, forward);
-  const parts = many(VECTORS, { ...look, focus: 1 }, forward, 64, true);
+  const parts = many(VECTORS, { ...look, focus: 1 }, forward, cells, true);
+  const near = many(VECTORS, { ...look, cap: 1 }, forward, NEAR);
   const bars = many(BARS, { ink: 1 }, forward);
-  const sum = many(SUM, { bands, values, a: DEMO, b: DEMO, blend: 0, ink: 1 }, forward, 1);
+  const sum = many(SUM, { bands, values, a: DEMO, b: DEMO, blend: 0, ink: 1 }, forward, [0]);
+
+  // Keeps the vectors that wait behind the photograph out of sight.
+  const screen = new Mesh(new BoxGeometry(8, 8, 0.01), new MeshBasicMaterial());
+  screen.position.z = -0.03;
+  scene.add(screen);
 
   const decoder = new Group();
   const box = new BoxGeometry();
@@ -228,16 +254,16 @@ export async function start(root, steps) {
 
   // An arrow of straight runs that draws itself from its start to its head.
   const PALE = new Color("#ffffff"), CALM = new Color("#a9a5ab"), DARK = new Color("#262329");
-  function arrow(name) {
+  function arrow() {
     const group = new Group(), material = new MeshBasicMaterial();
     const runs = range(3, () => new Mesh(box, material)), head = new Mesh(new ConeGeometry(0.17, 0.4, 20), material);
     group.add(...runs, head);
     scene.add(group);
-    return (place, drawn, ink = 1, strong = 1) => {
+    return (at, drawn, ink = 1, strong = 1) => {
       group.visible = drawn > 0.01 && ink > 0.01;
       if (!group.visible) return;
       material.color.copy(PALE).lerp(CALM.clone().lerp(DARK, strong), ink);
-      const at = place[name], lengths = at.slice(1).map((p, i) => p.distanceTo(at[i]));
+      const lengths = at.slice(1).map((p, i) => p.distanceTo(at[i]));
       let left = lengths.reduce((a, b) => a + b) * drawn;
       runs.forEach((run, i) => {
         const long = Math.min(left, lengths[i] ?? 0);
@@ -247,20 +273,21 @@ export async function start(root, steps) {
         const way = at[i + 1].clone().sub(at[i]).normalize(), tip = at[i].clone().addScaledVector(way, long);
         const cut = left > 0.001 ? 0 : 0.2;
         run.position.copy(at[i]).add(tip).multiplyScalar(0.5).addScaledVector(way, -cut / 2);
-        run.scale.set(...["x", "y", "z"].map((k) => 0.06 + Math.abs(way[k]) * Math.max(long - cut, 0.01)));
+        run.scale.set(0.06, Math.max(long - cut, 0.01) + 0.06, 0.06);
+        run.quaternion.setFromUnitVectors(V(0, 1, 0), way);
         head.position.copy(tip).addScaledVector(way, -0.2);
         head.quaternion.setFromUnitVectors(V(0, 1, 0), way);
       });
     };
   }
-  const arrows = Object.fromEntries(["ask", "feed", "give", "write", "back", "loop"].map((name) => [name, arrow(name)]));
+  const arrows = Object.fromEntries(["zoom", "look", "take", "give", "write", "begin", "back", "loop"].map((name) => [name, arrow()]));
 
   // ---- The state of the film ----
   const matrix = new Matrix4(), turn = new Quaternion(), half = new Quaternion();
   const word = (t) => clamp(Math.floor((t - FIRST) / EACH), -1, 8);
   // The weights on show, easing from one word to the next.
   function attention(t) {
-    const now = word(t), k = now < 0 ? 0 : over(t - FIRST - now * EACH, 0, 0.4);
+    const now = word(t), k = now < 0 ? 0 : over(t - FIRST - now * EACH, 0.35, 0.95);
     const was = now < 1 ? DEMO : now - 1, next = now < 0 ? DEMO : now;
     return { was, next, k, share: cells.map((i) => mix(SHARES[was][i], SHARES[next][i], k)) };
   }
@@ -268,10 +295,14 @@ export async function start(root, steps) {
   function draw(t) {
     const place = PLACES[form];
     const { was, next, k, share } = attention(t);
-    const grid = over(t, 2.8, 3.8) * (1 - over(t, 30, 31.4));
-    const focus = over(t, 12.6, 13.6) * (1 - over(t, 29.6, 30.8));
-    const back = over(t, 17.6, 18.9), gone = over(t, 29.4, 30.4);
+    const grid = over(t, 2.8, 3.8) * (1 - over(t, 55, 56.4));
+    const lit = over(t, 20.8, 22), focus = lit * (1 - over(t, 54.6, 55.8));
+    const gone = over(t, 54.4, 55.4);
 
+    // The tensor grows behind the photograph. Once the camera faces it, the
+    // rows slide out from there to their own places, one grid row at a time.
+    const laid = t >= 10.2 && t < 30.1;
+    const deep = laid ? 0 : t < 10.2 ? 8.6 * over(t, 4.9, 7) : LATER_LONG * over(t, 30.2, 31.2) * (1 - gone);
     blocks.u.ink.value = over(t, 0, 0.9);
     blocks.u.focus.value = focus;
     cells.forEach((i) => {
@@ -282,70 +313,98 @@ export async function start(root, steps) {
       blocks.mesh.setMatrixAt(i, matrix);
       blocks.shares.array[i] = share[i];
 
-      // From behind its block to its own row, keeping the order of the grid.
-      const late = (row * 8 + column) / 63;
-      const out = over(t, 7.8 + late * 0.9, 9.1 + late * 0.9) * (1 - over(t, 17.6, 18.8));
-      const deep = mix(8.6, LATER_LONG, back) * over(t, 4.9, 7) * (1 - gone);
-      const from = V(column - 3.5, 3.5 - row, -0.02), to = place.sheet(i);
-      half.setFromAxisAngle(place.turned, Math.PI - (Math.PI / 2) * out);
-      const thick = mix(0.86, 0.1, out);
-      matrix.compose(from.lerp(to, out).add(V(0, 0, -2.5 * Math.sin(out * Math.PI))), half, V(thick, thick, Math.max(mix(deep, place.long, out), 0.001)));
+      const rest = turn.setFromAxisAngle(place.turned, Math.PI / 2);
+      if (laid) {
+        const out = over(t, 10.7 + row * 0.16, 11.8 + row * 0.16);
+        matrix.compose(place.hidden(i).lerp(place.sheet(i), out), rest, V(0.082, 0.082, place.long));
+      } else matrix.compose(V(column - 3.5, 3.5 - row, -0.02), half.setFromAxisAngle(place.turned, Math.PI), V(0.86, 0.86, Math.max(deep, 0.001)));
       vectors.mesh.setMatrixAt(i, matrix);
       vectors.shares.array[i] = share[i];
 
       // Each weighted vector moves into the sum.
-      const join = over(t, 14.5 + late * 0.3, 15.9 + late * 0.3);
-      const end = place.sum.at.clone();
-      matrix.compose(place.sheet(i).add(V(0, 0, 0.1)).lerp(end.add(V(0, 0, 0.3)), join), turn.setFromAxisAngle(place.turned, Math.PI / 2), V(mix(0.1, 0.5, join), mix(0.1, 0.5, join), mix(place.long, place.sum.long, join)));
+      const late = i / 63, join = over(t, 24.2 + late * 0.4, 25.8 + late * 0.4);
+      matrix.compose(place.sheet(i).add(V(0, 0, 0.1)).lerp(place.sum.at.clone().add(V(0, 0, 0.3)), join), rest, V(mix(0.1, 0.5, join), mix(0.1, 0.5, join), mix(place.long, place.sum.long, join)));
       parts.mesh.setMatrixAt(i, matrix);
       parts.shares.array[i] = SHARES[DEMO][i];
 
-      const tall = SHARES[DEMO][i] * place.barLong * over(t, 12.6, 13.6) * (1 - over(t, 17.4, 18));
-      matrix.compose(place.bar(i), turn, V(0.1, 0.1, Math.max(tall, 0.001)));
+      const tall = SHARES[DEMO][i] * place.barLong * lit;
+      matrix.compose(place.bar(i), rest, V(0.1, 0.1, Math.max(tall, 0.001)));
       bars.mesh.setMatrixAt(i, matrix);
       bars.shares.array[i] = SHARES[DEMO][i];
     });
-    vectors.mesh.visible = t > 4.9 && gone < 0.99;
+    const folded = 1 - over(t, 29.3, 30);
+    screen.visible = laid && t < 12.8;
+    vectors.mesh.visible = t > 4.9 && gone < 0.99 && (!laid || folded > 0.01);
     vectors.u.focus.value = focus;
-    vectors.u.cap.value = over(t, 7.8, 9) * (1 - back);
+    vectors.u.ink.value = laid ? folded : 1;
+    vectors.u.cap.value = laid ? 1 : 0;
     vectors.u.narrow.value = parts.u.narrow.value = form === "narrow" ? 1 : 0;
-    parts.mesh.visible = t > 14.5 && t < 16.8;
-    parts.u.haze.value = 0.85 * during(t, 14.5, 16.8, 0.5);
-    bars.mesh.visible = t > 12.6 && t < 18;
-    [blocks, vectors, parts, bars].forEach((o) => { o.mesh.instanceMatrix.needsUpdate = o.shares.needsUpdate = true; });
+    parts.mesh.visible = t > 24.2 && t < 26.9;
+    parts.u.haze.value = 0.85 * during(t, 24.2, 26.9, 0.5);
+    bars.mesh.visible = t > 20.8 && folded > 0.01;
+    bars.u.ink.value = folded;
 
-    // The context vector, summed from the weights and features on show.
+    // Four of the rows close up, each starting with its piece of the photograph.
+    const close = during(t, 12.9, 16, 0.6);
+    NEAR.forEach((_, n) => {
+      const open = over(t, 12.9 + n * 0.12, 13.6 + n * 0.12);
+      matrix.compose(place.near(n), half.setFromAxisAngle(V(0, 1, 0), Math.PI / 2), V(place.nearThick, place.nearThick, Math.max(place.nearLong * open, 0.001)));
+      near.mesh.setMatrixAt(n, matrix);
+    });
+    near.mesh.visible = close > 0.01;
+    near.u.ink.value = close;
+    near.u.edge.value = place.nearThick / place.nearLong;
+    [blocks, vectors, parts, bars, near].forEach((o) => { o.mesh.instanceMatrix.needsUpdate = o.shares.needsUpdate = true; });
+
+    // Into the fourth step the context vector and the decoder move together,
+    // still joined by their arrows. Where they swap sides, the vector leads.
+    const follow = over(t, 29.9, 31.2), lead = form === "wide" ? follow : over(t, 29.5, 30.6);
     const { at, long } = place.sum, later = place.sumLater;
-    const slide = over(t, 17.8, 19);
-    half.setFromAxisAngle(V(0, 1, 0), Math.PI / 2);
-    turn.setFromAxisAngle(place.turned, Math.PI / 2).slerp(half, slide);
-    matrix.compose(at.clone().lerp(later.at, slide), turn, V(0.62, 0.62, mix(long, later.long, slide)));
+    turn.setFromAxisAngle(place.turned, Math.PI / 2).slerp(half.setFromAxisAngle(V(0, 1, 0), Math.PI / 2), lead);
+    matrix.compose(at.clone().lerp(later.at, lead), turn, V(0.62, 0.62, mix(long, later.long, lead)));
     sum.mesh.setMatrixAt(0, matrix);
     sum.mesh.instanceMatrix.needsUpdate = true;
-    sum.mesh.visible = t > 15.2 && gone < 0.99;
-    sum.u.ink.value = over(t, 15.3, 16.2) * (1 - during(t, 17.5, 19.1, 0.4)) * (1 - gone);
-    sum.mesh.visible &&= sum.u.ink.value > 0.01;
+    sum.u.ink.value = over(t, 25.2, 26.2) * (1 - gone);
+    sum.mesh.visible = sum.u.ink.value > 0.01;
     sum.u.a.value = was;
     sum.u.b.value = next;
     sum.u.blend.value = k;
 
-    // The decoder stays in one place while its state moves on.
-    const shown = over(t, 11.2, 12) * (1 - gone);
+    const shown = over(t, 16.2, 17) * (1 - gone);
     decoder.visible = shown > 0.01;
-    decoder.position.copy(place.state).lerp(place.stateLater, slide);
+    decoder.position.copy(place.state).lerp(place.stateLater, follow);
     decoder.scale.setScalar(place.size);
     face.material.color.set("#f3f2f4").lerp(PALE, 1 - shown);
     rim.material.color.copy(PALE).lerp(DARK, shown);
 
-    const early = 1 - over(t, 17.4, 17.9), within = since(t);
-    arrows.ask(place, over(t, 12, 12.6), early);
-    arrows.feed(place, over(t, 16.1, 16.9), early);
-    const ready = over(t, 18.7, 19), beat = (a, b) => (t < FIRST ? 0 : during(within, a, b, 0.18));
-    arrows.give(place, ready, 1 - gone, beat(0.2, 0.8));
-    arrows.write(place, ready, 1 - gone, beat(0.5, 1.15));
-    arrows.back(place, word(t) > 0 ? 1 : over(t, FIRST + EACH, FIRST + EACH + 0.3), 1 - gone, beat(0, 0.5));
-    arrows.loop(place, word(t) > 0 ? 1 : over(t, FIRST + EACH, FIRST + EACH + 0.3), 1 - gone, beat(0, 0.5));
-    return place;
+    // One word goes around the loop. State and features give the weights, the
+    // weights give the context, and the decoder picks a word that feeds back.
+    const within = since(t), ready = over(t, 31.2, 31.5), stay = 1 - gone;
+    const beat = (a, b) => (t < FIRST ? 0 : during(within, a, b, 0.2));
+    // Paths straighten while their ends travel, and stay outside the decoder.
+    const path = (from, to, first, last) => {
+      const [a, b, c] = from.map((p, i) => p.clone().lerp(to[i], [first, (first + last) / 2, last][i]));
+      return [a, b.lerp(a.clone().add(c).multiplyScalar(0.5), clamp(2 * Math.sin((Math.PI * (first + last)) / 2))), c];
+    };
+    const clear = (p) => {
+      const off = p.clone().sub(decoder.position), far = Math.max(Math.abs(off.x), Math.abs(off.y)), least = place.size * 0.54;
+      return far < least ? p.copy(decoder.position).addScaledVector(off, least / far) : p;
+    };
+    const early = 1 - follow, aimed = over(t, 29.8, 30.9);
+    const look = path(place.look, place.lookLater, follow, aimed), give = path(place.give, place.giveLater, lead, follow);
+    clear(look[0]);
+    clear(give[2]);
+    const drawn = ready > 0 ? 1 : 0;
+    arrows.zoom(place.zoom, over(t, 12.7, 13.2), close, 0.3);
+    arrows.look(look, over(t, 17, 17.6), stay, Math.max(early, beat(0.1, 0.8)));
+    arrows.take(place.take, drawn, ready * stay, beat(0.6, 1.2));
+    arrows.give(give, over(t, 26.3, 27), stay, Math.max(early, beat(0.9, 1.5)));
+    arrows.write(place.write, drawn, ready * stay, beat(1.2, 1.9));
+    arrows.begin(place.begin, drawn, t < FIRST + EACH ? ready : 0, beat(0, 0.7));
+    const again = t < FIRST + EACH ? 0 : 1;
+    arrows.back(place.back, again, stay, beat(0, 0.7));
+    arrows.loop(place.loop, drawn, ready * stay, beat(0.9, 1.5));
+    return { place, lead, follow };
   }
 
   // ---- Labels ----
@@ -359,40 +418,64 @@ export async function start(root, steps) {
   const say = (l, text) => { l.write = text; return l; };
   const fixed = (text) => () => text;
   const since = (t) => (t - FIRST) - Math.max(word(t), 0) * EACH; // seconds into the word being written
-  const state = (t) => (t < FIRST ? 0 : word(t) + (since(t) > 0.45 ? 1 : 0));
-  const later = (t) => 1 - over(t, 29.4, 29.8);
+  const state = (t) => (t < FIRST ? 0 : word(t) + (since(t) > 1.4 ? 1 : 0));
+  const later = (t) => 1 - over(t, 54.4, 54.8);
+  // The most likely words of each step. The first is the one that is written.
+  const REACH = "Each vector also draws on a wide, overlapping area around its square.";
+  const CHOICES = film.choices.map((step) => {
+    const rest = 100 - step.reduce((sum, [, share]) => sum + share, 0);
+    const line = ([name, share], kind) => `<span class="choice-row ${kind}"><i>${name.replace("<", "&lt;")}</i><svg viewBox="0 0 100 6" preserveAspectRatio="none"><rect height="6" data-share="${share}"/></svg><i>${share}%</i></span>`;
+    return `<strong>Illustrative probabilities</strong>${step.map((c, i) => line(c, i ? "" : "is-first")).join("")}${line(["other words", rest], "is-rest")}`;
+  });
+  function choose(el, t) {
+    const grown = over(since(t), 1.3, 1.7);
+    el.querySelectorAll("rect").forEach((bar) => bar.setAttribute("width", bar.dataset.share * grown));
+    el.classList.toggle("is-picked", since(t) > PICKED - 0.1);
+  }
   const labels = [
     say(label("top", (t) => during(t, 0.6, 4.3), "is-strong"), fixed("Input image")),
-    say(label("top", (t) => during(t, 5, 10.9), "is-strong"), (t) => `InceptionV3<small>8 × 8 × 2048${t > 8.6 ? " → 64 × 2048" : ""}</small>`),
-    say(label(() => [V(0, -4, 0), 0, 1], (t) => during(t, 5.8, 7.9), "is-small"), fixed("8")),
-    say(label(() => [V(-4, 0, 0), -1, 0], (t) => during(t, 5.8, 7.9), "is-small"), fixed("8")),
-    say(label(() => [V(4, -4, -4.3), 0.6, 0.7], (t) => during(t, 6.3, 7.9), "is-small"), fixed("2048")),
-    say(label("top", (t) => during(t, 12.4, 17.6), "is-strong"), fixed("Spatial attention")),
-    say(label((p) => p.state, (t) => during(t, 11.6, 17.8), "is-symbol"), fixed("h<sub>t−1</sub>")),
-    say(label((p) => p.text.state, (t) => during(t, 11.9, 17.8)), fixed("LSTM decoder")),
-    say(label((p) => p.text.score, (t) => during(t, 12.1, 13.4), "is-math"), fixed("e<sub>i</sub> = score(v<sub>i</sub>, h<sub>t−1</sub>)")),
-    say(label((p) => p.text.score, (t) => during(t, 13.4, 15.1), "is-math"), fixed("α = softmax(e)")),
-    say(label((p) => p.text.sum, (t) => during(t, 15.1, 17.6), "is-math"), fixed("c = Σ α<sub>i</sub>v<sub>i</sub>")),
-    say(label((p) => p.text.sumName, (t) => during(t, 15.6, 17.6)), () => (form === "narrow" ? "Context<br>vector" : "Context vector")),
-    say(label((p) => p.text.hint, (t) => Math.min(over(t, 13, 13.6), 1 - over(t, 29.2, 29.6)), "is-small is-muted"), fixed("Illustrative attention")),
-    say(label((p) => [p.sumLater.at.clone().add(V(p.sumLater.long / 2, 0.4, 0)), 0, -1], (t) => Math.min(over(t, 18.9, 19.2), later(t)), "is-small"), fixed("Context vector")),
-    say(label((p) => p.stateLater, (t) => Math.min(over(t, 18.8, 19.1), later(t)), "is-symbol"), (t) => `h<sub>${state(t)}</sub>`),
-    say(label((p) => p.text.later, (t) => Math.min(over(t, 18.9, 19.2), later(t))), fixed("LSTM decoder")),
-    say(label((p) => p.word, (t) => (t < FIRST ? 0 : Math.min(over(since(t), 0.6, 0.75), later(t))), "is-strong"), (t) => sentence[Math.max(word(t), 0)].replace("<", "&lt;")),
-    say(label((p) => [p.past, ...p.text.past], (t) => (word(t) < 1 ? 0 : Math.min(over(since(t), 0.05, 0.25), later(t))), "is-small"), (t) => sentence[Math.max(word(t) - 1, 0)]),
+    say(label("top", (t) => during(t, 5, 15.6), "is-strong"), (t) => `InceptionV3<small>8 × 8 × 2048${t > 11 ? " → 64 × 2048" : ""}</small>`),
+    say(label(() => [V(0, -4, 0), 0, 1], (t) => during(t, 5.8, 9), "is-small"), fixed("8")),
+    say(label(() => [V(-4, 0, 0), -1, 0], (t) => during(t, 5.8, 9), "is-small"), fixed("8")),
+    say(label(() => [V(4, -4, -4.3), 0.6, 0.7], (t) => during(t, 6.3, 9), "is-small"), fixed("2048")),
+    say(label(() => (form === "low" ? [V(4, 0, -9.5), 1, 0] : "bottom"), (t) => during(t, 6.6, 10.3), "is-small is-note"), fixed(REACH)),
+    say(label((p) => (form === "wide" ? [V(0, -8, 0), 0, -1] : null), (t) => (form === "wide" ? during(t, 12.6, 15.6) : 0), "is-small is-note"), fixed(REACH)),
+    say(label((p) => p.text.near, (t) => during(t, 13.2, 15.8), "is-small"), fixed("4 of the 64 vectors")),
+    say(label("top", (t) => during(t, 17, 29.3), "is-strong"), fixed("Spatial attention")),
+    say(label((p, m) => m(p.state, p.stateLater, "follow"), (t) => Math.min(over(t, 16.6, 17), later(t)), "is-symbol"), (t) => (t < 31.2 ? "h<sub>t−1</sub>" : `h<sub>${state(t)}</sub>`)),
+    say(label((p, m) => {
+      if (form === "wide") return m(p.text.state, p.text.stateLater, "follow");
+      return [p.text.state[0].clone().sub(p.state).add(decoder.position), ...p.text.state.slice(1)];
+    }, (t) => Math.min(over(t, 16.6, 17), form === "wide" ? later(t) : 1 - over(t, 31.1, 31.35))), fixed("LSTM decoder")),
+    say(label((p) => p.text.stateLater, (t) => (form === "wide" ? 0 : Math.min(over(t, 31.05, 31.3), later(t)))), fixed("LSTM decoder")),
+    say(label((p) => p.text.score, (t) => during(t, 17.2, 20.6), "is-math"), fixed("e<sub>i</sub> = score(v<sub>i</sub>, h<sub>t−1</sub>)")),
+    say(label((p) => p.text.score, (t) => during(t, 20.6, 24), "is-math"), fixed("α = softmax(e)")),
+    say(label((p) => p.text.sum, (t) => during(t, 24.6, 29.4), "is-math"), fixed("c = Σ α<sub>i</sub>v<sub>i</sub>")),
+    say(label((p, m) => m(p.text.sumName, p.text.sumLater, "lead"), (t) => Math.min(over(t, 25.6, 26), later(t), form === "narrow" ? 1 - during(t, 29.5, 30.7) : 1), "is-small"), (t) => (W < 300 && t > 30 ? "Context<br>vector" : "Context vector")),
+    say(label((p) => p.text.hint, (t) => Math.min(over(t, 21, 21.6), 1 - over(t, 54.2, 54.6)), "is-small is-legend"), fixed(`Illustrative attention <span><i>0%</i><b></b><i>${TOP * 100}%</i></span>`)),
+    say(label((p) => p.text.look, (t) => Math.min(over(t, 31.1, 31.4), later(t)), "is-math is-small"), (t) => `h<sub>${Math.max(word(t), 0)}</sub>`),
+    say(label((p) => p.text.begin, (t) => during(t, 31.1, FIRST + EACH + 0.1, 0.25), "is-small"), fixed("&lt;start&gt;")),
+    say(label((p) => p.text.past, (t) => (word(t) < 1 ? 0 : Math.min(over(since(t), 0.05, 0.3), later(t))), "is-small"), (t) => sentence[Math.max(word(t) - 1, 0)]),
+    { ...say(label((p) => p.text.choice, (t) => (t < FIRST ? 0 : Math.min(over(since(t), 1.2, 1.45), 1 - (word(t) < 8 ? over(since(t), 2.35, 2.5) : 0), later(t))), "is-small is-choice"), (t) => CHOICES[Math.max(word(t), 0)]), after: choose },
   ];
 
-  function write(t, place) {
+  function write(t, { place, lead, follow }) {
+    // A label that travels with its part, from its place in one step to the next.
+    const moved = (a, b, by) => {
+      const [from, to] = [a, b].map((v) => (Array.isArray(v) ? v : [v, 0, 0])), k = by === "lead" ? lead : follow;
+      return [from[0].clone().lerp(to[0], k), mix(from[1], to[1], k), mix(from[2], to[2], k)];
+    };
     const taken = [], home = !view.turn && !view.tilt && view.zoom === 1;
     labels.forEach((l) => {
-      const alpha = l.alpha(t), at = l.at === "top" ? null : l.at(place);
+      const alpha = l.alpha(t), spot = typeof l.at === "string" ? l.at : l.at(place, moved), at = typeof spot === "string" ? null : spot;
       const [point, across, down] = Array.isArray(at) ? at : [at, 0, 0];
       l.el.style.visibility = alpha > 0.02 ? "visible" : "hidden";
       if (alpha <= 0.02) return;
       const text = l.write(t);
       if (text !== l.text) { l.el.innerHTML = l.text = text; l.w = 0; }
       if (!l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
-      let x = W / 2, y = l.h / 2 + 2;
+      l.after?.(l.el, t);
+      let x = W / 2, y = spot === "bottom" ? H - l.h / 2 - 4 : l.h / 2 + 2;
       if (at) {
         const on = point.clone().project(camera);
         x = ((on.x + 1) / 2) * W + across * (l.w / 2 + 6);
@@ -409,11 +492,11 @@ export async function start(root, steps) {
     });
 
     // The caption is also the way back to any of its words.
-    const now = word(t), closing = t >= 30;
-    const written = clamp((t - FIRST - 0.6) / EACH + 1, 0, 8);
+    const now = word(t), closing = t >= 55;
+    const written = clamp((t - FIRST - PICKED) / EACH + 1, 0, 8);
     speech.classList.toggle("is-closing", closing);
     speech.classList.toggle("is-shown", t >= FIRST);
-    speech.style.opacity = closing ? over(t, 30.3, 31.3) : 1 - over(t, 29.5, 29.95);
+    speech.style.opacity = closing ? over(t, 55.3, 56.3) : 1 - over(t, 54.5, 54.95);
     known = Math.max(known, Math.floor(written + 0.001));
     words.forEach((w, i) => {
       const on = i < Math.floor(written + 0.001);
@@ -423,7 +506,7 @@ export async function start(root, steps) {
       if (!closing && i === now && on) w.setAttribute("aria-current", "true");
       else w.removeAttribute("aria-current");
     });
-    wave.classList.toggle("is-shown", t > 31.6);
+    wave.classList.toggle("is-shown", t > 56.6);
     if (closing && form !== "narrow") {
       const edge = V(4, 0, 0).project(camera);
       speech.style.left = view.zoom === 1 && !view.turn ? `${((edge.x + 1) / 2) * W + clamp(W * 0.06, 20, 56)}px` : speech.style.left;
@@ -441,7 +524,11 @@ export async function start(root, steps) {
   function aim(t) {
     const s = shot(t);
     // On the smallest phones the caption takes a third line.
-    if (form === "narrow" && W < 300) s.low += 32 * over(t, 17.6, 19) * (1 - over(t, 29.6, 31.4));
+    if (form === "narrow" && W < 300) {
+      const writing = over(t, 29.5, 31.2) * (1 - over(t, 54.6, 56.4));
+      s.low += 24 * writing;
+      s.x += 0.5 * writing;
+    }
     const room = H - s.top - s.low;
     const unit = Math.max(s.h / room, s.w / W); // world units in one pixel
     const angle = ((s.turn + view.turn) * Math.PI) / 180, lift = (clamp(s.tilt + view.tilt, -8, 60) * Math.PI) / 180;
@@ -456,13 +543,13 @@ export async function start(root, steps) {
   }
 
   function paint() {
-    const place = draw(time);
+    const state = draw(time);
     aim(time);
     renderer.render(scene, camera);
-    write(time, place);
+    write(time, state);
     const now = STARTS.reduce((n, s, i) => (time >= s ? i : n), 0);
     steps.show(now);
-    steps.reveal(time > 32.4);
+    steps.reveal(time > 57.4);
   }
 
   // ---- Time ----
@@ -610,6 +697,7 @@ export async function start(root, steps) {
     H = stage.clientHeight || 1;
     form = W / H < 1.12 ? "narrow" : W / H > 2 ? "low" : "wide";
     stage.classList.toggle("is-narrow", form === "narrow");
+    stage.classList.toggle("is-snug", form === "wide" && W < 600);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

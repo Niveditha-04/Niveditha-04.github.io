@@ -439,18 +439,18 @@
         },
         {
           "name": "Encode.",
-          "text": "InceptionV3 describes each of the 64 places with 2,048 values.",
-          "about": "The view turns to the side. Behind every block grows one long feature vector, striped by how strongly InceptionV3 responds there. Together they form a tensor of 8 by 8 by 2,048. The vectors then line up as 64 rows of 2,048 values, each still carrying its own piece of the photograph."
+          "text": "InceptionV3 turns each of the 64 places into a vector of 2,048 values.",
+          "about": "The view turns to the side. Behind every block grows one long feature vector, striped by how strongly InceptionV3 responds there. Together they form a tensor of 8 by 8 by 2,048. A note says that each vector also draws on a wide, overlapping area around its square. The camera then faces the photograph again and the vectors slide out from behind it, one grid row at a time, as 64 rows of 2,048 values. Four of the rows are shown close up, each starting with its own piece of the photograph."
         },
         {
           "name": "Attend.",
-          "text": "The decoder's state weighs all 64 places and adds them into one context vector.",
-          "about": "The decoder's last hidden state is compared with all 64 vectors. A softmax turns the scores into 64 weights that sum to one. Places with more weight turn orchid in the photograph and in the rows. The weighted vectors then move together into a single context vector of 2,048 values, which feeds the decoder."
+          "text": "The decoder's previous state weighs the 64 vectors, and their weighted sum is the context vector.",
+          "about": "An arrow leads from the LSTM decoder, holding its previous hidden state, to the 64 vectors. Each vector gets a score against that state, and a softmax turns the scores into 64 weights that sum to one. The example is for the word person, and the places around the figure turn orchid in the photograph and in the rows. A legend gives one colour scale from 0% to 20% for every word. The weighted vectors then move together into a single context vector of 2,048 values, which feeds the decoder. The weights are illustrative."
         },
         {
           "name": "Write.",
-          "text": "Each word gets its own weights, and each word written helps to choose the next.",
-          "about": "The LSTM decoder writes a person is standing on a snowy landscape, one word at a time. For every word the weights change, blocks of the photograph rise by their weight, a new context vector reaches the decoder, and the word before it is fed back. The attention shown is illustrative."
+          "text": "Each word gets new weights from the previous state. The most likely word is written and fed back.",
+          "about": "The decoder, still labelled and connected, moves beside the photograph. The first input is the start token. For every word, an arrow carries the previous hidden state from the decoder back to the photograph, where new weights light up on the same scale. They give a new context vector, which enters the decoder. The decoder then gives every word in its vocabulary a probability. The three most likely words and the rest are listed, and the first one is written and becomes the next input. The words are a person is standing on a snowy landscape, and then the end token. Person and standing gather on the figure, on gathers on the rock below, and a, snowy and landscape spread widely. The weights and probabilities are illustrative."
         },
         {
           "name": "Speak.",
@@ -460,7 +460,7 @@
       ],
       "answerName": "Result",
       "answer": "Spatial attention guides sequential caption generation, and text-to-speech converts the resulting description into an audible representation of the image.",
-      "caption": "A schematic of the method. The caption is the one the paper reports for its own example in Fig. 5. The photograph is a similar scene by Abishkaar Chettri (CC0), and the attention is illustrative, patterned on the maps in that figure. The feature stripes come from running InceptionV3 on this photograph, and the voice was made with gTTS, the library named in the paper.",
+      "caption": "A schematic of the method. The caption is the one the paper reports for its own example in Fig. 5, shown here with a similar photograph by Abishkaar Chettri (CC0). The attention weights and word probabilities are illustrative, set by hand and not model output. Colour and block height use one scale for every word. Choosing the most likely word each time is greedy search, one of the two methods the paper describes. The feature stripes come from running InceptionV3 on this photograph, and the voice was made with gTTS, the library named in the paper.",
       "spoken": "a person is standing on a snowy landscape",
       "audio": "/audio/image-caption.mp3"
     },
