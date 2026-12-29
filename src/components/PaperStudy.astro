@@ -3,6 +3,7 @@ import Arrow from "./Arrow.astro";
 import GradientCover from "./GradientCover.astro";
 import PaperFilm from "./PaperFilm.astro";
 import SignalFilm from "./SignalFilm.astro";
+import MalwareScene3D from "./MalwareScene3D.astro";
 import { withBase } from "../lib/url";
 import { bold, paperLine, withSourceLink } from "../lib/richtext";
 import site from "../data/site.json";
@@ -56,9 +57,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.paragraphs.map((text) => <p class="body-text" set:html={rich(text)} />)}
         {section.film && detail.film && <PaperFilm film={detail.film} />}
         {section.film && detail.signalFilm && <SignalFilm film={detail.signalFilm} />}
+        {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
         {section.table && (
           <figure class="paper-table">
-            <input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label>
+            {section.table.rows.flat().some((cell) => cell.includes(" (")) && <><input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label></>}
             <table aria-describedby={`table-caption-${i}`}>
               <thead>
                 <tr>{section.table.columns.map((name) => <th scope="col">{name}</th>)}</tr>

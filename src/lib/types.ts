@@ -345,6 +345,16 @@ export interface SignalFilm {
   caption: string;
 }
 
+export interface MalwareFilm {
+  title: string;
+  description: string; // read out in place of the drawing
+  controlsHelp: string; // read out with the 3D model's keys
+  steps: { name: string; text: string }[];
+  answerName?: string;
+  answer: string;
+  caption: string;
+}
+
 export interface PaperDetail {
   heading: string;
   intro: string;
@@ -352,6 +362,7 @@ export interface PaperDetail {
   facts: [string, string][];
   film?: PaperFilm;
   signalFilm?: SignalFilm;
+  malwareFilm?: MalwareFilm;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[];
   publisherLabel?: string; // the link to the published version, "View on IEEE" when left out

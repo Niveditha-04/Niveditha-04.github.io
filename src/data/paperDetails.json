@@ -184,6 +184,144 @@
     "authorsVersionUrl": "/pdf/cerebrovascular-accident-prognosis.pdf",
     "recheckUrl": "https://github.com/Niveditha-04/StrokeSignal/tree/main/recheck_2026"
   },
+  "malware-classification-cuckoo": {
+    "heading": "Malware was easier to identify once we kept only the **informative features**.",
+    "intro": "Most antivirus software inspects a file without running it, and a well disguised file can slip past. We looked at what a program does instead. In this paper we ran samples in a sandbox, counted the API calls each one made, and tested whether keeping only the most informative calls helps a model name the threat.",
+    "coverId": "06",
+    "facts": [
+      [
+        "Published in",
+        "Procedia Computer Science, Volume 235, pages 2434–2451"
+      ],
+      [
+        "Conference",
+        "ICMLDE 2023"
+      ],
+      [
+        "Year",
+        "2024"
+      ],
+      [
+        "My role",
+        "First author"
+      ]
+    ],
+    "publisherLabel": "View on Elsevier",
+    "malwareFilm": {
+      "title": "Can the right features reveal a threat?",
+      "description": "A 3D model in five connected parts that follows one unknown file. The file enters a sealed sandbox, where its API calls, file activity, registry activity and network activity are recorded one by one into a single report. The API calls in the report stack up into five columns, and each stack becomes a number, so the file becomes a row of five counts. Four labelled samples join it as further rows. Counting shrinks the reports from 248 GB to 2.2 MB, more than 100,000 times smaller. Boruta then takes one feature and makes a shuffled copy of it. The same is done for all five, and a Random Forest scores the real features and the copies over 20 rounds. Three features beat the strongest shuffled copy in at least 19 of the rounds and are kept, one is left undecided and one is rejected. The three kept features become the axes of a 3D space, where each labelled sample is a point. The unknown file lands among them, and a sphere grows until it holds the five nearest samples. Four are Trojan horse and one is spyware, so the file is predicted to be a Trojan horse. A dot plot then compares the mean F1 scores reported in the paper, 82.2% with all features, 82.3% with all features and 10-fold cross validation, 83.3% with Boruta, and 84.8% with Boruta and 10-fold cross validation. At the end the view opens to show the five parts joined together.",
+      "controlsHelp": "3D model. Drag or use the arrow keys to turn it, and plus or minus to zoom. Choose a part to read about it.",
+      "steps": [
+        {
+          "name": "Observe.",
+          "text": "An unknown file runs in a sealed sandbox, and what it does is recorded in one report."
+        },
+        {
+          "name": "Count.",
+          "text": "Repeated API calls are counted, so each sample becomes a row of numbers."
+        },
+        {
+          "name": "Select.",
+          "text": "Boruta keeps a feature only if it keeps beating the strongest shuffled copy."
+        },
+        {
+          "name": "Classify.",
+          "text": "kNN finds the five closest known samples and takes a majority vote."
+        },
+        {
+          "name": "Compare.",
+          "text": "The mean F1 score rises from 82.2% with neither step to 84.8% with both."
+        }
+      ],
+      "answer": "In this paper, yes. The highest reported score used both Boruta and cross validation. This compares reported setups and does not prove that one step caused the gain.",
+      "caption": "A schematic of the method. The samples, counts and feature names are illustrative. The F1 scores are from Table 2 of the paper, and each mean is unweighted."
+    },
+    "sections": [
+      {
+        "heading": "The research problem",
+        "paragraphs": [
+          "Reading a file without running it is safe, but packed code and new variants can hide from it. Running the file and watching what it does is harder to fool. The catch is that a sandbox records everything, including behaviour that says little about the threat. Our question was whether a model does better when it sees only the behaviour that matters."
+        ]
+      },
+      {
+        "heading": "What we built",
+        "paragraphs": [
+          "We built a system that takes a program and returns a predicted threat category. A Cuckoo sandbox runs each sample inside an isolated Windows 10 virtual machine and writes a JSON report of its behaviour. A parser then totals the API calls in every report, which brought __248 GB__ of reports down to a __2.20 MB__ dataset.",
+          "The samples came from MalwareDB, a collection of __10,000__ covering ransomware, Trojan horse, phishing attacks, botnets, spyware and adware."
+        ]
+      },
+      {
+        "heading": "How the method works",
+        "paragraphs": [
+          "Two algorithms do two separate jobs. Boruta chooses the features. It makes a shuffled copy of every feature, so the copies carry no real signal, and a Random Forest scores the real features and the copies together. A real feature stays only if it keeps beating the best copy.",
+          "kNN does the classifying. It places a new sample among the labelled ones, measures the Euclidean distance to each of them, and gives it the category most of its nearest neighbours share."
+        ],
+        "film": true
+      },
+      {
+        "heading": "What we found",
+        "paragraphs": [
+          "We tested the model with and without Boruta, and with and without 10-fold cross validation. Using both gave the highest F1 score in **all six** categories. With cross validation in place, choosing features added __2.5 points__ to the average. Botnets gained the most, and adware stayed the hardest to recognise.",
+          "The gain is modest, and it comes from our own test scenarios. The paper reports no test on a separate outside dataset."
+        ],
+        "table": {
+          "label": "Table 1",
+          "caption": "F1 score by threat category with 10-fold cross validation, from Table 2 of the paper. The average is a plain mean of the six.",
+          "columns": [
+            "Threat category",
+            "All features",
+            "Boruta features"
+          ],
+          "rows": [
+            [
+              "Ransomware",
+              "86%",
+              "89%"
+            ],
+            [
+              "Trojan horse",
+              "81%",
+              "83%"
+            ],
+            [
+              "Phishing attacks",
+              "90%",
+              "92%"
+            ],
+            [
+              "Botnets",
+              "80%",
+              "84%"
+            ],
+            [
+              "Spyware",
+              "85%",
+              "87%"
+            ],
+            [
+              "Adware",
+              "72%",
+              "74%"
+            ],
+            [
+              "Average",
+              "82.3%",
+              "84.8%"
+            ]
+          ]
+        }
+      },
+      {
+        "heading": "My contribution",
+        "paragraphs": [
+          "As first author, I developed the research methodology and designed both the system architecture and the experiments. I preprocessed the data, connected the Cuckoo sandbox to the machine learning pipeline, and selected and justified the algorithms.",
+          "I then validated the system, compared its performance and interpreted the findings. I also coordinated the work with my six co-authors from five other institutions, revised the manuscript and prepared it for publication."
+        ]
+      }
+    ],
+    "authorsVersionUrl": null,
+    "recheckUrl": null
+  },
   "brain-computer-interfaces-elderly-disabled": {
     "heading": "How brain computer interfaces help **older adults** and people with disabilities.",
     "intro": "By 2050 about 2.1 billion people will be aged 60 or over, and many will need support to move, communicate and manage daily life. This chapter reviews how brain computer interfaces record signals such as EEG and fNIRS, decode them with machine learning, and turn them into actions like steering a wheelchair, spelling a word or guiding rehabilitation.",
