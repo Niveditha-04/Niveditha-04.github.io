@@ -236,8 +236,11 @@ export interface CareerFilm {
   description: string; // read out by screen readers in place of the drawing
   controlsHelp: string; // read out when the drawing takes keyboard focus
   labels: Record<string, { name: string | null; notes: string[]; impact: string | null }>; // shown beside the parts of the drawing that career-film.js names
-  stages: { name: string; caption: string }[]; // three, in the order career-film.js draws them
+  stages: { name: string; caption: string }[]; // in the order the film draws them
   answer: string; // closing line, shown once the whole model is in view
+  answerName?: string; // the bold words before it, "Answer" when omitted
+  scripts?: string[]; // the files that draw it, career-film.js when omitted
+  tone?: "forest"; // the accent of its labels, teal when omitted
 }
 
 export interface CareerDetail {

@@ -78,6 +78,24 @@
     "order": 3
   },
   {
+    "slug": "rec-research-assistant",
+    "org": "Rajalakshmi Engineering College",
+    "orgShort": "REC",
+    "title": "Research Assistant",
+    "shortTitle": null,
+    "team": null,
+    "logo": "/images/logos/rec.webp",
+    "location": "Chennai, Tamil Nadu, India",
+    "startDate": "2022-08",
+    "endDate": "2024-09",
+    "current": false,
+    "bullets": [],
+    "tags": [],
+    "oneLiner": "**Rajalakshmi Engineering College** is where I began research, with an IEEE paper on stroke classification, an Elsevier chapter on brain computer interfaces and support for other students' projects.",
+    "cvOnly": false,
+    "order": 4
+  },
+  {
     "slug": "ai-quantalytics-research-data-science",
     "org": "AI Quantalytics (VihaanAI CyberLabs Pvt Ltd.)",
     "orgShort": "AI Quantalytics",
@@ -98,6 +116,6 @@
     "tags": ["Python", "CNN", "NLP", "MDRNN", "ETL Pipelines", "Scikit-learn", "TensorFlow"],
     "oneLiner": "Built CNN and RNN models for brain tumor segmentation and malware classification, across __5+ research projects__.",
     "cvOnly": false,
-    "order": 4
+    "order": 5
   }
 ]

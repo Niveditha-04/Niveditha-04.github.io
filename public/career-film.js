@@ -77,6 +77,10 @@
   const rect = (u, v, w, h, fill, line, width) => ({ p: [[u, v], [u + w, v], [u + w, v + h], [u, v + h]], fill, stroke: line, width: width || 0.8, closed: true });
   const stroke = (p, color, width) => ({ p, stroke: color || INK, width: width || 1 });
   const text = (t, u, v, h, fill, align, weight) => ({ t, at: [u, v], h, fill, align, weight });
+  // Small print, a soft bar from afar and words once it is large enough to read.
+  const note = (t, u, v, h, fill = INK, align = "left", weight = 500) => ({ ...text(t, u, v, h, fill, align, weight), fine: true });
+  // Words on the floor only show up close.
+  const floorNote = (...args) => ({ ...note(...args), quiet: true });
   const circle = (u, v, r, n = 32) => times(n, (i) => [u + r * Math.cos((i / n) * Math.PI * 2), v + r * Math.sin((i / n) * Math.PI * 2)]);
   const ring = (u, v, r, color, width, fill) => ({ p: circle(u, v, r), stroke: color, width: width || 1, fill, closed: true });
   function cross(u, v, s, fill) {
@@ -147,25 +151,56 @@
   // ---- Claim sheets, with a printed header, a table and a signature box ----
   const SHEET_W = 0.8;
   const SHEET_H = 1.05;
-  const RISK = [0.92, 0.78, 0.61, 0.47];
-  function sheetMarks(teal, rank) {
-    const color = teal ? ACCENT : LINE;
-    const marks = [rect(0, 0.88, SHEET_W, 0.17, color), cross(0.11, 0.965, 0.1, "#fff"), stroke([[0.22, 0.965], [0.5, 0.965]], "#fff", 1.1)];
-    [0.78, 0.7].forEach((v, i) => marks.push(stroke([[0.08, v], [i ? 0.34 : 0.44, v]], LINE, 0.9), stroke([[0.54, v], [0.72, v]], LINE, 0.9)));
-    marks.push(rect(0.08, 0.36, 0.64, 0.26, null, FAINT, 0.7));
-    [0.445, 0.53].forEach((v) => marks.push(stroke([[0.08, v], [0.72, v]], "#c9cecf", 0.6)));
-    [0.3, 0.52].forEach((u) => marks.push(stroke([[u, 0.36], [u, 0.62]], "#c9cecf", 0.6)));
-    if (rank) {
-      marks.push(text(String(rank), 0.69, 0.915, 0.13, "#fff", "right", 700), rect(0.08, 0.2, 0.64, 0.06, "#e6e9e9"));
-      marks.push(rect(0.08, 0.2, 0.64 * RISK[rank - 1], 0.06, rank === 1 ? ACCENT : "#7f9fa1"), stroke([[0.08, 0.12], [0.4, 0.12]], "#a9b0b2", 0.8));
-    } else {
-      marks.push(stroke([[0.08, 0.26], [0.44, 0.26]], "#a9b0b2", 0.8), stroke([[0.08, 0.18], [0.36, 0.18]], "#a9b0b2", 0.8), rect(0.5, 0.1, 0.22, 0.12, null, color, 0.9));
-    }
-    return marks;
+  // One made up clinic, provider 05, is followed from its claim to the desk. The
+  // four values are its place from 0 to 100 on each signal.
+  const NAMES = ["Cost per patient", "Inpatient share", "Procedure variety", "Claims per patient"];
+  const RANKED = [
+    ["Provider 05, clinic", [93, 84, 89, 78]], ["Provider 02, hospital", [88, 71, 75, 78]],
+    ["Provider 06, specialist", [70, 52, 66, 56]], ["Provider 04, clinic", [60, 41, 45, 42]],
+  ].map(([who, values]) => ({ who, values, score: Math.round(average(values)) }));
+  const CLAIMS = [
+    ["Provider 01, hospital", [["Ward stay", "2", "$1,800"], ["Blood test", "3", "$90"], ["Scan", "1", "$410"]], "$2,300"],
+    ["Provider 05, clinic", [["Office visit", "1", "$120"], ["Blood test", "4", "$120"], ["Scan", "2", "$820"]], "$1,060"],
+    ["Provider 03, clinic", [["Office visit", "1", "$110"], ["Vaccine", "1", "$45"], ["Blood test", "1", "$30"]], "$185"],
+    ["Provider 02, hospital", [["Day surgery", "1", "$2,400"], ["Medicine", "5", "$150"], ["Office visit", "1", "$130"]], "$2,680"],
+  ];
+  const headed = (words, color) => [rect(0, 0.88, SHEET_W, 0.17, color), cross(0.11, 0.965, 0.1, "#fff"), note(words, 0.2, 0.945, 0.048, "#fff", "left", 700)];
+  function claimMarks(line) {
+    const [who, services, total] = CLAIMS[line];
+    const color = line === 1 ? ACCENT : "#737b7d";
+    const rows = [["Service", "Units", "Billed"], ...services];
+    return [
+      ...headed("Healthcare claim", color), note(who, 0.08, 0.8, 0.042, "#2f3638", "left", 700), note("Line of business " + (line + 1), 0.08, 0.725, 0.036),
+      rect(0.08, 0.59, 0.64, 0.09, "#eceeee"), rect(0.08, 0.32, 0.64, 0.36, null, FAINT, 0.7),
+      ...[0.41, 0.5, 0.59].map((v) => stroke([[0.08, v], [0.72, v]], "#c9cecf", 0.6)), ...[0.4, 0.54].map((u) => stroke([[u, 0.32], [u, 0.68]], "#c9cecf", 0.6)),
+      ...rows.flatMap((row, i) => [[0.1, "left"], [0.47, "center"], [0.705, "right"]].map(([u, align], c) => note(row[c], u, 0.62 - i * 0.09, 0.034, i ? INK : "#2f3638", align, i ? 500 : 700))),
+      note("Total", 0.1, 0.24, 0.042, "#2f3638", "left", 700), note(total, 0.705, 0.24, 0.042, "#2f3638", "right", 700),
+      note("Made up", 0.08, 0.11, 0.034), rect(0.44, 0.08, 0.28, 0.1, null, color, 0.9), note("Submitted", 0.58, 0.112, 0.036, color, "center", 700),
+    ];
   }
-  const FLAT = [false, true].map((teal) => box(SHEET_W, SHEET_H, 0.028, PAPER, { top: sheetMarks(teal) }, { edge: "#a3abad" }));
-  const UPRIGHT = [false, true].map((teal) => box(SHEET_W, 0.035, SHEET_H, PAPER, { front: sheetMarks(teal) }, { bright: true }));
-  const LEADS = times(4, (i) => box(SHEET_W, 0.035, SHEET_H, PAPER, { front: sheetMarks(i === 0, i + 1) }, { bright: true }));
+  function leadMarks(place) {
+    const { who, values, score } = RANKED[place];
+    const color = place ? "#737b7d" : ACCENT;
+    return [
+      ...headed("Lead " + (place + 1), color), text(String(place + 1), 0.72, 0.915, 0.13, "#fff", "right", 700),
+      note(who, 0.08, 0.8, 0.042, "#2f3638", "left", 700), note("Why it is on the list", 0.08, 0.725, 0.036),
+      ...NAMES.flatMap((name, i) => {
+        const v = 0.62 - i * 0.085;
+        return [note(name, 0.1, v, 0.036), note(String(values[i]), 0.705, v, 0.04, "#2f3638", "right", 700), stroke([[0.08, v - 0.028], [0.72, v - 0.028]], "#d3d8d8", 0.6)];
+      }),
+      note("Risk score", 0.08, 0.26, 0.042, "#2f3638", "left", 700), note(String(score), 0.705, 0.255, 0.055, color, "right", 700),
+      rect(0.08, 0.17, 0.64, 0.055, "#e6e9e9"), rect(0.08, 0.17, 0.0064 * score, 0.055, place ? "#7f9fa1" : ACCENT),
+      note("A lead, not proof of fraud", 0.08, 0.08, 0.036),
+    ];
+  }
+  const flatSheet = (marks) => box(SHEET_W, SHEET_H, 0.028, PAPER, { top: marks }, { edge: "#a3abad" });
+  const uprightSheet = (marks) => box(SHEET_W, 0.035, SHEET_H, PAPER, { front: marks }, { bright: true });
+  const FLAT = times(4, (i) => flatSheet(claimMarks(i)));
+  // A sheet with another on top of it, where only its edges show.
+  const COVERED = times(4, (i) => flatSheet([rect(0, 0.88, SHEET_W, 0.17, i === 1 ? ACCENT : "#737b7d")]));
+  const UPRIGHT = times(4, (i) => uprightSheet(claimMarks(i)));
+  const LEADS = times(4, (i) => uprightSheet(leadMarks(i)));
+  const LEADS_FLAT = times(4, (i) => flatSheet(leadMarks(i)));
 
   // ---- Providers ----
   const roofline = (w, d) => [rect(0.07, 0.07, w - 0.14, d - 0.14, "#eceeee", LINE, 0.7)];
@@ -173,8 +208,8 @@
   const facade = (w, high, columns, rows, skip) => windows(w, 0.12, high, columns, rows, skip).concat(floors(w, 0.12, high, rows));
   const HOSPITAL = [
     [box(1.25, 1.5, 2.9, STONE, {
-      front: windows(1.25, 0.2, 2.2, 3, 6).concat(floors(1.25, 0.2, 2.2, 6), cross(0.625, 2.54, 0.46, ACCENT)),
-      side: windows(1.5, 0.2, 2.2, 4, 6).concat(floors(1.5, 0.2, 2.2, 6), cross(0.75, 2.54, 0.46, ACCENT)),
+      front: windows(1.25, 0.2, 2.2, 3, 6).concat(floors(1.25, 0.2, 2.2, 6), cross(0.625, 2.54, 0.46, ACCENT), note("Hospital", 0.625, 2.79, 0.075, ACCENT, "center", 700)),
+      side: windows(1.5, 0.2, 2.2, 4, 6).concat(floors(1.5, 0.2, 2.2, 6), cross(0.75, 2.54, 0.46, ACCENT), note("Provider 01", 0.75, 2.79, 0.075, ACCENT, "center", 700)),
       top: roofline(1.25, 1.5),
     }), -1.15, -0.1, 0],
     [box(0.5, 0.55, 0.22, GREY, { front: vents(0.5, 3, 0.06), side: vents(0.55, 3, 0.06), top: [ring(0.25, 0.27, 0.16, LINE, 0.8)] }), -1.3, -0.3, 2.9],
@@ -187,30 +222,30 @@
     }), 0.6, -0.1, 0],
     ...[[0.15, -0.35], [0.95, -0.2]].map(([x, y]) => [box(0.55, 0.42, 0.2, GREY, { front: vents(0.55, 3, 0.05), side: vents(0.42, 3, 0.05), top: [ring(0.16, 0.21, 0.11, LINE, 0.8), ring(0.4, 0.21, 0.11, LINE, 0.8)] }), x, y, 1.6]),
     [box(1.3, 1.1, 0.75, STONE, {
-      front: windows(1.3, 0.12, 0.68, 4, 1),
-      side: windows(1.1, 0.12, 0.68, 3, 1),
+      front: windows(1.3, 0.12, 0.62, 4, 1).concat(note("Emergency", 0.65, 0.655, 0.055, ALERT, "center", 700)),
+      side: windows(1.1, 0.12, 0.62, 3, 1).concat(note("Outpatients", 0.55, 0.655, 0.055, INK, "center", 700)),
       top: roofline(1.3, 1.1).concat(ring(0.65, 0.55, 0.38, LINE, 1.3), stroke([[0.53, 0.38], [0.53, 0.72]], LINE, 1.6), stroke([[0.77, 0.38], [0.77, 0.72]], LINE, 1.6), stroke([[0.53, 0.55], [0.77, 0.55]], LINE, 1.6)),
     }), -1.12, 1.22, 0],
-    [box(1, 0.5, 0.07, GRAPHITE), 0.6, 0.92, 0.52],
+    [box(1, 0.5, 0.09, GRAPHITE, { front: [note("Main entrance", 0.5, 0.024, 0.045, "#fff", "center", 700)] }), 0.6, 0.92, 0.52],
     [box(0.05, 0.05, 0.52, SLATE), 0.16, 1.1, 0],
     [box(0.05, 0.05, 0.52, SLATE), 1.04, 1.1, 0],
   ];
   const HOSPITAL_AT = [-1.15, -0.85];
-  const CLINICS = [{ x: 2.05, y: -1.35, teal: true }, { x: -2.75, y: 1.75 }].map((c) => {
+  const CLINICS = [{ x: 2.05, y: -1.35, teal: true, name: "Provider 05" }, { x: -2.75, y: 1.75, name: "Provider 03" }].map((c) => {
     const w = 1.2;
     const d = 1.15;
     const front = [
       rect(w / 2 - 0.14, 0, 0.28, 0.42, c.teal ? ACCENT : "#7d8688", INK, 0.7),
       { p: circle(w / 2 + 0.08, 0.2, 0.014, 8), fill: "#fff", closed: true },
-      rect(w / 2 - 0.22, 0.45, 0.44, 0.05, "#aab1b3"),
-      cross(w / 2, 0.76, 0.26, c.teal ? ACCENT : "#7d8688"),
+      rect(w / 2 - 0.24, 0.45, 0.48, 0.09, "#fff", LINE, 0.7), note("Clinic", w / 2, 0.475, 0.045, INK, "center", 700), note(c.name, w / 2, 0.585, 0.038, INK, "center", 700),
+      cross(w / 2, 0.8, 0.24, c.teal ? ACCENT : "#7d8688"),
       ...pane(0.12, 0.2, 0.21, 0.25),
       ...pane(w - 0.33, 0.2, 0.21, 0.25),
     ];
-    return { ...c, m: house(w, d, 0.68, 0.46, STONE, c.teal ? TEAL : GREY, { front, side: windows(d, 0.14, 0.6, 3, 1) }) };
+    return { ...c, m: house(w, d, 0.68, 0.46, STONE, c.teal ? TEAL : GREY, { front, side: windows(d, 0.14, 0.56, 3, 1).concat(note(c.name, d / 2, 0.59, 0.045, INK, "center", 700)) }) };
   });
   const STEP = box(0.34, 0.16, 0.05, GREY);
-  const TRAY = box(0.98, 1.2, 0.07, GREY);
+  const TRAYS = times(4, (i) => { const name = note("Line of business " + (i + 1), 0.49, 0.018, 0.04, "#3f4749", "center", 700); return box(0.98, 1.2, 0.07, GREY, { front: [name], side: [{ ...name, at: [0.6, 0.018] }] }); });
   const STACKS = [7, 10, 5, 8]; // four lines of business, each with its own volume
 
   // ---- Synthetic providers for the anomaly plate, and their real neighbours ----
@@ -233,9 +268,15 @@
     .slice(0, 5);
 
   // ---- Panels. Four signals, by the skew of the raw curve and the scaled value. ----
-  const SIGNALS = [[0.95, 93], [0.6, 84], [0.8, 89], [0.45, 78]];
-  const SCORE = Math.round(average(SIGNALS.map((s) => s[1])));
-  const TABLE = (() => { const r = random(77); return times(6, () => times(7, () => 0.04 + 0.94 * r())); })();
+  const SIGNALS = [0.95, 0.6, 0.8, 0.45].map((skew, i) => [skew, RANKED[0].values[i]]);
+  const SCORE = RANKED[0].score;
+  // Provider profiles. A high inpatient share is normal for a hospital. The
+  // clinic in row five is high on several features at once.
+  const COLUMNS = [["Cost per", "patient"], ["Inpatient", "share"], ["Procedure", "variety"], ["Claims per", "patient"], ["Average", "claim"], ["Patients", "seen"], ["Services", "per visit"]];
+  const PROFILES = [
+    ["Hospital", [0.58, 0.88, 0.71, 0.42, 0.66, 0.92, 0.55]], ["Hospital", [0.74, 0.79, 0.68, 0.61, 0.72, 0.81, 0.49]], ["Clinic", [0.21, 0.04, 0.17, 0.3, 0.12, 0.24, 0.28]],
+    ["Clinic", [0.33, 0.06, 0.25, 0.37, 0.19, 0.31, 0.22]], ["Clinic", [0.95, 0.87, 0.91, 0.77, 0.82, 0.18, 0.9]], ["Specialist", [0.54, 0.35, 0.4, 0.46, 0.63, 0.27, 0.51]],
+  ];
   const FEATURES = (() => { const r = random(9); return times(42, () => 0.25 + 0.75 * r()); })();
   const PANEL_W = 3.5;
   const PANEL_H = 2.35;
@@ -251,21 +292,21 @@
     };
   }
   const matrixPanel = () => kept((p) => {
-    const x = 0.42;
+    const x = 0.52;
     const y = 0.16;
     const cw = (PANEL_W - x - 0.14) / 7;
     const rh = 0.235;
-    const marks = [stroke([[x, 1.88], [PANEL_W - 0.14, 1.88]], LINE, 0.8)];
+    const marks = [stroke([[x, 1.88], [PANEL_W - 0.14, 1.88]], LINE, 0.8), note("40+ features for each provider, one bar each", x, 2.25, 0.055, "#2f3638", "left", 700), note("Made up values, scaled from 0 to 1", x, 0.065, 0.05)];
     FEATURES.forEach((h, i) => {
       const u = x + 0.04 + (i * (PANEL_W - x - 0.22)) / 41;
       const grow = seg(p, 0.45 + i * 0.008, 0.6 + i * 0.008);
       if (grow) marks.push(stroke([[u, 1.88], [u, 1.88 + h * 0.33 * grow]], i % 6 === 2 ? ACCENT : "#8d9597", i % 6 === 2 ? 1.7 : 1.1));
     });
     marks.push(rect(x, y + 6 * rh, 7 * cw, 0.18, "#e4e8e8"));
-    times(7, (c) => marks.push(stroke([[x + (c + 0.22) * cw, y + 6 * rh + 0.09], [x + (c + (c % 2 ? 0.62 : 0.78)) * cw, y + 6 * rh + 0.09]], INK, 1)));
-    TABLE.forEach((row, r) => {
+    COLUMNS.forEach((words, c) => words.forEach((word, i) => marks.push(note(word, x + (c + 0.5) * cw, y + 6 * rh + 0.105 - i * 0.07, 0.044, "#2f3638", "center", 700))));
+    PROFILES.forEach(([kind, row], r) => {
       const v = y + (5 - r) * rh;
-      if (p > r * 0.1) marks.push(stroke([[0.12, v + rh * 0.62], [0.34, v + rh * 0.62]], INK, 1), stroke([[0.12, v + rh * 0.34], [0.27, v + rh * 0.34]], FAINT, 0.9));
+      if (p > r * 0.1) marks.push(note("Provider 0" + (r + 1), 0.12, v + rh * 0.55, 0.045, r === 4 ? ACCENT : "#2f3638", "left", 700), note(kind, 0.12, v + rh * 0.22, 0.04));
       row.forEach((q, c) => {
         const here = clamp((p - r * 0.1 - c * 0.02) * 12, 0, 1);
         const high = q > 0.86;
@@ -301,7 +342,11 @@
       marks.push(stroke([[u, v + 0.14], [u + w * track, v + 0.14]], LINE, 1.1));
       times(5, (i) => marks.push({ ...stroke([[u + (w * i) / 4, v + 0.1], [u + (w * i) / 4, v + 0.18]], LINE, 0.8), o: track }));
       marks.push(stroke([[u, v + 0.14], [u + (w * at) / 100, v + 0.14]], "#6fa9ab", 2), { p: circle(u + (w * at) / 100, v + 0.14, 0.06, 18), fill: ACCENT, closed: true, o: track });
+      marks.push(note(String(Math.round(at)), u + (w * at) / 100, v + 0.225, 0.07, ACCENT, "center", 700), ...[0, 50, 100].map((n) => note(String(n), u + (w * n) / 100, v + 0.035, 0.036, INK, "center")));
     });
+    NAMES.forEach((name, k) => marks.push(note(name, 0.14, 0.982 + (3 - k) * 0.4, 0.042, INK, "left", 700)));
+    [["Raw values", 0.14, 0], ["On a log scale", 1.16, 0.22], ["Place among peers, 0 to 100", 2.2, 0.42]].forEach(([words, u, from]) => { if (p >= from) marks.push(note(words, u, 2.272, 0.048, "#2f3638", "left", 700)); });
+    marks.push(note("Combined score for Provider 05, ranked within its region. Made up values.", 0.42, 0.085, 0.048));
     [1.06, 2.09].forEach((u) => marks.push(stroke([[u, 0.66], [u, 2.2]], "#e1e5e5", 0.8)));
     marks.push(stroke([[0.14, 0.55], [3.34, 0.55]], LINE, 0.9), rect(0.14, 0.2, 2.72, 0.19, "#e8ebeb", LINE, 0.7));
     const total = seg(p, 0.76, 0.98);
@@ -310,33 +355,51 @@
   });
   const anomalyPlate = () => kept((p) => {
     const marks = times(5, (i) => [stroke([[(i + 1) * 0.5, 0], [(i + 1) * 0.5, 3]], "#dde8e8", 0.6), stroke([[0, (i + 1) * 0.5], [3, (i + 1) * 0.5]], "#dde8e8", 0.6)]).flat();
+    marks.push(note("Each dot is one provider, placed by how it bills", 0.12, 2.86, 0.052, "#2f3638", "left", 700));
     const grouped = seg(p, 0.35, 0.6);
     const found = seg(p, 0.66, 0.9);
     if (grouped) {
-      GROUPS.forEach(({ centre: [x, y], reach }) => {
+      GROUPS.forEach(({ centre: [x, y], reach }, i) => {
         marks.push({ ...ring(x, y, reach * lerp(0.6, 1, grouped), LINE, 1, "rgba(92,99,102,.08)"), o: grouped });
         marks.push(stroke([[x - 0.05, y], [x + 0.05, y]], INK, 1.1), stroke([[x, y - 0.05], [x, y + 0.05]], INK, 1.1));
+        const v = i === 1 ? y + reach + 0.11 : y - reach - 0.1;
+        marks.push({ ...note(["Hospitals", "Specialists", "Clinics"][i], x, v, 0.06, "#2f3638", "center", 700), o: grouped }, { ...note("BIRCH group " + (i + 1), x, v - 0.075, 0.05, INK, "center"), o: grouped });
       });
     }
     if (found) {
       NEAREST.forEach((q) => marks.push(stroke([UNUSUAL, [lerp(UNUSUAL[0], q[0], found), lerp(UNUSUAL[1], q[1], found)]], "#cf938e", 1.1)));
       marks.push({ ...ring(UNUSUAL[0], UNUSUAL[1], 0.2, ALERT, 1.5, "rgba(176,80,74,.08)"), o: found });
+      marks.push({ ...note("Provider 05", UNUSUAL[0], UNUSUAL[1] - 0.32, 0.065, ALERT, "center", 700), o: found }, { ...note("LOF compares it with its 5 nearest", UNUSUAL[0], UNUSUAL[1] - 0.41, 0.048, INK, "center"), o: found });
     }
     return box(3, 3, 0.08, [238, 246, 246], { top: marks });
   });
   const FOOT = box(0.12, 0.3, 0.09, GRAPHITE);
-  const RECORDS = [box(1.06, 1.95, 0.05, GREY), box(0.04, 1.95, 0.34, STONE), box(1.06, 0.04, 0.34, GREY, { front: [rect(0.35, 0.1, 0.36, 0.14, "#fff", INK, 0.9), stroke([[0.41, 0.17], [0.65, 0.17]], INK, 0.9)] })];
-  const RACK = box(3.3, 0.42, 0.05, GREY);
+  const RECORDS = [box(1.06, 1.95, 0.05, GREY), box(0.04, 1.95, 0.34, STONE, { side: [note("Claims history, filed by provider", 0.975, 0.145, 0.065, INK, "center", 700)] }), box(1.06, 0.04, 0.34, GREY, { front: [rect(0.28, 0.1, 0.5, 0.14, "#fff", INK, 0.9), note("Past claims", 0.53, 0.145, 0.052, "#2f3638", "center", 700)] })];
+  
   const PINS = times(11, (i) => column(0.085, 0.085, lerp(0.1, 0.3, i / 10), mix([205, 210, 211], TEAL, i / 10)));
   const FIRED = [2, 5, 6, 10];
+  const rackBase = (raised) => box(3.3, 0.42, 0.05, GREY, { top: times(12, (i) => { const on = raised && FIRED.includes(i); const u = 0.165 + i * 0.27; return [note(String(i + 1), u, 0.07, 0.042, on ? ACCENT : INK, "center", 700), note(on ? "Raised" : "Quiet", u, 0.02, 0.034, on ? ACCENT : INK, "center", on ? 700 : 500)]; }).flat() });
+  const RACKS = [false, true].map(rackBase);
 
   // ---- The review desk, as parts with a place beside the desk's centre ----
-  const LEDGES = RISK.map((_, i) => box(0.92, 0.46, 0.62 - i * 0.17, i ? [238, 240, 240] : [214, 230, 230], { front: [stroke([[0, 0.57 - i * 0.17], [0.92, 0.57 - i * 0.17]], i ? LINE : ACCENT, 1)] }));
+  const LEDGES = ["Read first", "Second", "Third", "Fourth"].map((words, i) => {
+    const h = 0.62 - i * 0.17;
+    return box(0.92, 0.46, h, i ? [238, 240, 240] : [214, 230, 230], { front: [stroke([[0, h - 0.05], [0.92, h - 0.05]], i ? LINE : ACCENT, 1), note(words, 0.46, i === 3 ? 0.014 : h - 0.15, i === 3 ? 0.04 : 0.065, i ? INK : ACCENT, "center", 700)] });
+  });
+  // What the investigator asks. The decision is theirs.
+  const NOTES = box(0.68, 0.84, 0.03, PAPER, { top: [
+    note("Review notes", 0.07, 0.73, 0.055, "#2f3638", "left", 700), stroke([[0.07, 0.7], [0.61, 0.7]], LINE, 0.8),
+    ...["Is it a mistake?", "Normal for its peers?", "What do records show?"].flatMap((words, i) => [rect(0.07, 0.565 - i * 0.13, 0.045, 0.045, null, INK, 0.8), note(words, 0.14, 0.57 - i * 0.13, 0.036)]),
+    note("The investigator decides.", 0.07, 0.13, 0.04, ACCENT, "left", 700),
+  ] }, { edge: "#a3abad" });
+  const PLATE = box(0.86, 0.1, 0.16, STONE, { front: [note("Fraud investigator", 0.43, 0.055, 0.062, "#2f3638", "center", 700)] });
   const DESK = [
     [box(3, 1.45, 0.09, PAPER), 0, 0, 0.92],
+    [NOTES, -1.02, -0.02, 1.01],
+    [PLATE, -1, 0.62, 1.01],
     [box(0.09, 1.3, 0.92, GREY), -1.38, 0, 0],
     [box(0.09, 1.3, 0.92, GREY), 1.38, 0, 0],
-    [box(0.74, 1.1, 0.72, STONE, { front: [0.02, 0.25, 0.48].flatMap((v) => [rect(0.04, v, 0.66, 0.21, "#f8f9f9", LINE, 0.8), stroke([[0.3, v + 0.12], [0.44, v + 0.12]], INK, 1.2)]) }), 0.94, 0, 0.18],
+    [box(0.74, 1.1, 0.72, STONE, { front: ["Closed", "In review", "New leads"].flatMap((words, i) => { const v = 0.02 + i * 0.23; return [rect(0.04, v, 0.66, 0.21, "#f8f9f9", LINE, 0.8), stroke([[0.3, v + 0.15], [0.44, v + 0.15]], INK, 1.2), note(words, 0.37, v + 0.028, 0.052, INK, "center", 700)]; }) }), 0.94, 0, 0.18],
     [box(2, 0.05, 0.5, STONE), -0.36, -0.4, 0.4],
     [box(0.72, 0.08, 1.05, SLATE), -0.2, -1.62, 0.5],
     [box(0.72, 0.66, 0.09, SLATE), -0.2, -1.22, 0.48],
@@ -481,7 +544,10 @@
       nodes.push(Object.assign(n, { of, x: (n.x || 0) + origin[0], y: (n.y || 0) + origin[1], z: (n.z || 0) + origin[2] }));
     }
     // Lines on a plate are kept in world places and cut to its top.
-    const onPlate = (marks, w, d, x, y) => marks.map((m) => ({ ...m, p: m.p.map((q) => [q[0] - x + w / 2, d / 2 - q[1] + y]) }));
+    const onPlate = (marks, w, d, x, y) => {
+      const put = (q) => [q[0] - x + w / 2, d / 2 - q[1] + y];
+      return marks.map((m) => (m.t ? { ...m, at: put(m.at) } : { ...m, p: m.p.map(put) }));
+    };
     function plate([x, y], [w, d], thick, color, marks, o) {
       origin = [0, 0, 0];
       add({ m: box(w, d, thick, color, { top: onPlate(marks, w, d, x, y) }), x, y, z: (color === PAPER ? LIFT : 0) - thick, plate: true, o });
@@ -508,7 +574,7 @@
     const at = (list) => list.map((p) => [p[0] + cx, p[1] + cy]);
     const roads = [[[-0.55, 0.55], [-0.55, 1.05]], [[2.05, -0.6], [2.05, 1.05]]].map((p) => stroke(at(p), "#d5dada", 3));
     const spurs = STACKS.map((_, k) => flow(at([[L.stack + k * 1.12, 1.08], [L.stack + k * 1.12, 1.3]]))).filter((_, k) => t > 5 + k * 0.2);
-    plate(L.city, CITY, 0.18, STONE, roads.concat(crossing(claimLine, cx, cy, ...CITY), spurs));
+    plate(L.city, CITY, 0.18, STONE, roads.concat(crossing(claimLine, cx, cy, ...CITY), spurs, floorNote("Claims go to payment integrity", cx + L.stack - 0.45, cy + 1.0, 0.075, ACCENT, "left", 700)));
     origin = [cx, cy, 0];
     const built = seg(t, 0.2, 1.9);
     of = "providers";
@@ -526,13 +592,14 @@
       const x = L.stack + k * 1.12;
       const y = 1.9;
       const tray = seg(t, 1.6 + k * 0.1, 2.1 + k * 0.1);
-      if (tray) add({ m: TRAY, x, y, s: tray, shadow: true });
+      if (tray) add({ m: TRAYS[k], x, y, s: tray, shadow: true });
+      const landed = (i) => i < count && seg(t, 2 + k * 0.12 + i * 0.27, 2.9 + k * 0.12 + i * 0.27) === 1;
       times(count, (i) => {
         const go = seg(t, 2 + k * 0.12 + i * 0.27, 2.9 + k * 0.12 + i * 0.27);
         if (!go) return;
         const from = doors[(i + k) % 3];
         add({
-          m: FLAT[k === 1 ? 1 : 0], x: lerp(from[0], x, go), y: lerp(from[1], y, go),
+          m: (landed(i + 1) ? COVERED : FLAT)[k], x: lerp(from[0], x, go), y: lerp(from[1], y, go),
           z: lerp(0.3, 0.07 + i * 0.052, go) + 0.9 * Math.sin(Math.PI * go), s: lerp(0.35, 1, go), o: Math.min(1, go * 6),
           turn: i === count - 1 ? 0 : Math.sin(i * 2.3 + k * 1.7) * 0.055,
         });
@@ -566,6 +633,8 @@
     join([[L.spine, L.inlet], [L.spine, 1.05], [0.45, 1.05]], 4.4);
     join([[1.95, -0.45], [1.95, -1.18]], 7.2);
     lines.push(...crossing(leadLine, bx, by, w, d));
+    if (two > 9.9) lines.push(floorNote("Each trigger looks for one unusual pattern", bx - 0.12, by - 1.02, 0.065, INK, "left", 700));
+    if (two > 4.4) lines.push(...["Past claims become one row of features per provider.", "Similar providers are grouped, compared and scored."].map((words, i) => floorNote(words, bx - 3.5, by + 1.9 + i * 0.16, 0.075, INK, "left", 700)));
     const opened = seg(two, 0.3, 1.1);
     if (opened) plate(L.bench, BENCH, LIFT, PAPER, lines, opened);
     origin = [bx, by, LIFT];
@@ -576,7 +645,7 @@
       add({ m: RECORDS[0], x: tx, y: ty, s: file, shadow: true });
       times(10, (i) => {
         const up = seg(two, 1.3 + i * 0.13, 1.8 + i * 0.13);
-        if (up) add({ m: UPRIGHT[i === 9 ? 1 : 0], x: tx, y: ty - 0.8 + i * 0.165, z: 0.05, tall: up });
+        if (up) add({ m: UPRIGHT[i === 9 ? 1 : [0, 2, 3][i % 3]], x: tx, y: ty - 0.8 + i * 0.165, z: 0.05, tall: up });
       });
       [-0.51, 0.51].forEach((x) => add({ m: RECORDS[1], x: tx + x, y: ty, tall: file }));
       add({ m: RECORDS[2], x: tx, y: ty + 0.97, tall: file });
@@ -606,7 +675,7 @@
     const rack = seg(two, 9.4, 9.9);
     of = "triggers";
     if (rack) {
-      add({ m: RACK, x: 1.9, y: -1.4, s: rack, shadow: true });
+      add({ m: RACKS[two > 10.7 ? 1 : 0], x: 1.9, y: -1.4, s: rack, shadow: true });
       times(12, (i) => {
         const fired = FIRED.includes(i) ? seg(two, 10.3 + i * 0.05, 10.8 + i * 0.05) : 0;
         add({ m: PINS[Math.round(fired * 10)], x: 1.9 + (-1.485 + i * 0.27) * rack, y: -1.4, z: 0.05, s: rack });
@@ -620,7 +689,7 @@
       const go = clamp((two - 0.6 - i * 0.22) / 1.3, 0, 1);
       if (go <= 0 || go >= 1) return;
       const p = along(L.claimPath, ease(go));
-      add({ m: FLAT[i % 3 === 1 ? 1 : 0], x: p[0], y: p[1], z: 0.12 + LIFT * seg(go, 0.7, 0.95), s: 0.7, o: Math.min(1, go * 8, (1 - go) * 8) });
+      add({ m: FLAT[[0, 1, 2, 3, 1, 0][i]], x: p[0], y: p[1], z: 0.12 + LIFT * seg(go, 0.7, 0.95), s: 0.7, o: Math.min(1, go * 8, (1 - go) * 8) });
     });
 
     // ---- Leads and the person who reviews them ----
@@ -629,6 +698,7 @@
     LEADS.forEach((_, i) => {
       if (three > 1.5 + i * 0.1) marks.push(flow([[dx + LEAD_AT[0] + i * 0.98, dy + L.leadRow], [dx + LEAD_AT[0] + i * 0.98, dy + L.leadTick]]));
     });
+    if (three > 2) marks.push(floorNote("Highest risk first", dx + LEAD_AT[0] - 0.44, dy - 0.66, 0.075, ACCENT, "left", 700));
     const arrive = seg(three, 0.3, 1.1);
     if (arrive) plate(L.review, REVIEW, 0.18, STONE, marks, arrive);
     origin = [dx, dy, 0];
@@ -648,10 +718,10 @@
     }
     // The first lead is opened on the desk. The others wait in a pile.
     const open = seg(three, 3.8, 5);
-    if (open) add({ m: FLAT[1], x: lerp(LEAD_AT[0], DESK_AT[0] - 0.2, open), y: lerp(LEAD_AT[1] + 0.4, DESK_AT[1] + 0.12, open), z: 1.01 + 0.8 * Math.sin(Math.PI * open), s: 0.88, o: Math.min(1, open * 5) });
+    if (open) add({ m: LEADS_FLAT[0], x: lerp(LEAD_AT[0], DESK_AT[0] - 0.2, open), y: lerp(LEAD_AT[1] + 0.4, DESK_AT[1] + 0.12, open), z: 1.01 + 0.8 * Math.sin(Math.PI * open), s: 0.88, o: Math.min(1, open * 5) });
     times(3, (i) => {
       const down = seg(three, 3 + i * 0.2, 3.7 + i * 0.2);
-      if (down) add({ m: FLAT[0], x: DESK_AT[0] + 0.92, y: DESK_AT[1] + 0.02, z: 1.01 + i * 0.032 + 0.5 * (1 - down), s: 0.8, o: down });
+      if (down) add({ m: LEADS_FLAT[3 - i], x: DESK_AT[0] + 0.92, y: DESK_AT[1] + 0.02, z: 1.01 + i * 0.032 + 0.5 * (1 - down), s: 0.8, o: down });
     });
     return nodes;
   }
@@ -924,6 +994,10 @@
       return { turned, k, scale, cy, sy, ct, st, project, ground };
     }
 
+    // Where the model is drawn small, a visitor can zoom in further, until the
+    // smallest print is easy to read.
+    const closest = () => Math.max(5, 300 / lens(home).scale);
+
     function render() {
       frameStage();
       const { turned, k, scale, cy, sy, ct, st, project } = lens(view);
@@ -1018,8 +1092,19 @@
         const o = place(mark.at);
         const u = place([mark.at[0] + 1, mark.at[1]]);
         const v = place([mark.at[0], mark.at[1] + 1]);
+        // Small print is a soft bar until it is large enough to read.
+        let clear = 1;
+        if (mark.fine) {
+          const size = Math.hypot(v[0] - o[0], v[1] - o[1]) * mark.h * 1.35;
+          clear = seg(size, 4.3, 5.2);
+          const bar = mark.quiet ? 0 : 1 - seg(size, 3.8, 4.6);
+          const long = mark.t.length * mark.h * 0.68;
+          const from = mark.at[0] - { left: 0, center: long / 2, right: long }[mark.align];
+          if (bar) paint([[0, 0.2], [long, 0.2], [long, 0.75], [0, 0.75]].map(([a, b]) => place([from + a, mark.at[1] + b * mark.h])), { fill: mark.fill, closed: true, o: (mark.o === undefined ? 1 : mark.o) * 0.28 * bar }, opacity);
+          if (!clear) return;
+        }
         context.save();
-        context.globalAlpha = opacity * (mark.o === undefined ? 1 : mark.o);
+        context.globalAlpha = opacity * (mark.o === undefined ? 1 : mark.o) * clear;
         context.transform((u[0] - o[0]) / 100, (u[1] - o[1]) / 100, -(v[0] - o[0]) / 100, -(v[1] - o[1]) / 100, o[0], o[1]);
         context.font = mark.weight + " " + mark.h * 135 + "px " + family;
         context.textAlign = mark.align;
@@ -1153,7 +1238,8 @@
         const group = GROUPED.findIndex((g) => g.includes(name));
         const passed = group < 2 ? seg(time, STARTS[group + 1], STARTS[group + 1] + 0.6) : 0;
         const shown = Math.max((1 - passed) * (1 - seg(pulled, 0, 0.35)), seg(pulled, 0.6, 1));
-        const opacity = seg(time, from, from + 0.6) * shown;
+        // Zoomed in, the names step aside for the words on the model itself.
+        const opacity = seg(time, from, from + 0.6) * shown * (1 - seg(scale, 95, 125));
         const rest = rests[name];
         const dx = rest ? zero[0] + (rest[0] + rest[2]) / 2 - q[0] : 0;
         const dy = rest ? zero[1] + (rest[1] + rest[3]) / 2 - q[1] : 0;
@@ -1465,7 +1551,7 @@
     // Zooms around a point on the stage, so what is under it stays put.
     function zoomBy(factor, x, y, seconds) {
       const base = target();
-      const zoom = clamp(base.zoom * factor, 0.6, 5);
+      const zoom = clamp(base.zoom * factor, 0.6, closest());
       const f = zoom / base.zoom;
       stage.classList.toggle("is-near", zoom > 1.15);
       look({ zoom: zoom, panX: (x - width / 2) * (1 - f) + base.panX * f, panY: (y - height / 2) * (1 - f) + base.panY * f }, seconds);
@@ -1566,7 +1652,7 @@
       if (!live) return;
       const zoom = target().zoom;
       const sideways = !e.ctrlKey && (e.shiftKey || (isNear() && (e.timeStamp - swiped < 180 || Math.abs(e.deltaX) > Math.abs(e.deltaY))));
-      if (!e.ctrlKey && !sideways && ((e.deltaY > 0 && zoom <= 0.6) || (e.deltaY < 0 && zoom >= 5))) return;
+      if (!e.ctrlKey && !sideways && ((e.deltaY > 0 && zoom <= 0.6) || (e.deltaY < 0 && zoom >= closest()))) return;
       e.preventDefault();
       halt();
       if (sideways) {

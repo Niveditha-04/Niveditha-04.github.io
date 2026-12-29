@@ -55,6 +55,11 @@ export function paperLine(text: string): string {
     .replace(/__(.+?)__/g, '<b class="line-result">$1</b>');
 }
 
+// paperLine, with [words](/path) linking to another page of the site.
+export function careerText(text: string): string {
+  return paperLine(text).replace(/\[(.+?)\]\((\/[^\s)]*)\)/g, (_, words, path) => `<a href="${withBase(path)}">${words}</a>`);
+}
+
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
   "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];

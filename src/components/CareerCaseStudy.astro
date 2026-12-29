@@ -2,7 +2,7 @@
 import CareerFilm from "./CareerFilm.astro";
 import GradientCover from "./GradientCover.astro";
 import { withBase } from "../lib/url";
-import { bold, paperLine } from "../lib/richtext";
+import { bold, careerText, paperLine } from "../lib/richtext";
 import site from "../data/site.json";
 import type { CareerDetail, Experience } from "../lib/types";
 
@@ -52,7 +52,7 @@ const { exp, detail, when } = Astro.props;
         <h2 class="split-subheading">{section.heading}</h2>
       </div>
       <div>
-        {section.paragraphs.map((text) => <p class="body-text" set:html={paperLine(text)} />)}
+        {section.paragraphs.map((text) => <p class="body-text" set:html={careerText(text)} />)}
         {section.figureCaption && detail.film && <CareerFilm film={detail.film} caption={section.figureCaption} />}
       </div>
     </div>

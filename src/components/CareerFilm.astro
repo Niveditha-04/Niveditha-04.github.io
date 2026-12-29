@@ -11,7 +11,7 @@ const { film, caption } = Astro.props;
 const last = film.stages[film.stages.length - 1];
 ---
 
-<figure class="case-figure" data-career-film>
+<figure class:list={["case-figure", film.tone && `tone-${film.tone}`]} data-career-film>
   <div class="case-header">
     <h3 class="case-title">{film.title}</h3>
     <span class="case-kicker">Film</span>
@@ -42,7 +42,7 @@ const last = film.stages[film.stages.length - 1];
   </div>
   <div class="film-outcome">
     <div>
-      <p class="walkthrough-result is-revealed" data-career-answer><strong>Answer.</strong> {film.answer}</p>
+      <p class="walkthrough-result is-revealed" data-career-answer><strong>{film.answerName ?? "Answer"}.</strong> {film.answer}</p>
     </div>
   </div>
 
@@ -63,7 +63,7 @@ const last = film.stages[film.stages.length - 1];
   <figcaption><span class="figure-number">Fig. 1</span> {caption}</figcaption>
 </figure>
 
-<script is:inline src={withBase("/career-film.js")}></script>
+{(film.scripts ?? ["/career-film.js"]).map((file) => <script is:inline src={withBase(file)}></script>)}
 
 <style>
   .case-figure {
@@ -159,6 +159,18 @@ const last = film.stages[film.stages.length - 1];
   .case-label strong {
     font-weight: 600;
     color: #1f6f73;
+  }
+
+  .tone-forest .case-label strong {
+    color: #2f5324;
+  }
+
+  .tone-forest .is-whole .case-label {
+    font-size: clamp(0.8rem, 2.2cqi, 0.95rem);
+  }
+
+  .at-method {
+    max-width: 13em;
   }
 
   .at-leads {
