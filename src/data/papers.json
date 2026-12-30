@@ -59,7 +59,7 @@
     "figure": "/images/papers/malware-classification-knn-boruta.webp",
     "reproducibility": null,
     "figureCaption": "KNN-Boruta performance across malware families, from Niveditha S et al., Procedia Computer Science 2024.",
-    "oneLiner": "**Malware classification** runs 10,000 samples of six malware types in a Cuckoo sandbox, and adding Boruta feature selection with cross validation raised phishing F1 from __90% to 92%__ over the basic KNN model, in Procedia Computer Science."
+    "oneLiner": "**Malware classification** shows that not every API call matters, with feature selection raising mean F1 from __82.3% to 84.8%__, published in Elsevier's Procedia Computer Science."
   },
   {
     "slug": "kernelized-speech-segmentation",
