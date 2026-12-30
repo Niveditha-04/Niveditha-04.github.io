@@ -8,7 +8,7 @@ import AttentionFilm from "./AttentionFilm.astro";
 import MalwareResultsChart from "./MalwareResultsChart.astro";
 import CaptionComparisonFigure from "./CaptionComparisonFigure.astro";
 import { withBase } from "../lib/url";
-import { bold, paperLine, withSourceLink } from "../lib/richtext";
+import { bold, withSourceLink } from "../lib/richtext";
 import site from "../data/site.json";
 import type { Paper, PaperDetail } from "../lib/types";
 
@@ -37,7 +37,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
       <p class="paper-title"><cite>{detail.printedTitle ?? paper.title}</cite></p>
     </div>
     <div>
-      <p class="split-lede" set:html={paperLine(detail.intro)} />
+      <p class="split-lede" set:html={rich(detail.intro)} />
       <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book", "has-span-first": detail.factsSpanFirst }]}>
         {detail.facts.map(([name, value]) => (
           <div>
@@ -58,7 +58,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.stat && !section.stat.inline && (
           <p class="section-stat">
             <span class="stat-number">{section.stat.number}</span>
-            <span class="stat-label">{section.stat.label}</span>
+            <span class="stat-label" set:html={rich(section.stat.label)} />
           </p>
         )}
       </div>
@@ -69,7 +69,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
             {pi === 0 && section.stat?.inline && (
               <p class="section-stat section-stat-inline">
                 <span class="stat-number">{section.stat.number}</span>
-                <span class="stat-label">{section.stat.label}</span>
+                <span class="stat-label" set:html={rich(section.stat.label)} />
               </p>
             )}
           </>

@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { steps, answer, answerName = "Answer", caption, quiet = false } = Astro.props;
-const last = steps[steps.length - 1];
+const first = steps[0];
 ---
 
 <div class="film-panel">
@@ -19,11 +19,11 @@ const last = steps[steps.length - 1];
     {steps.map((s) => (
       <p class="film-caption-size walkthrough-caption" aria-hidden="true"><strong data-room={s.name}></strong> <span data-room={s.text}></span></p>
     ))}
-    <p class="walkthrough-caption" aria-live={quiet ? undefined : "polite"}><strong data-name>{last.name}</strong> <span data-text>{last.text}</span></p>
+    <p class="walkthrough-caption" aria-live={quiet ? undefined : "polite"}><strong data-name>{first.name}</strong> <span data-text>{first.text}</span></p>
   </div>
   <div class="film-outcome">
     <div>
-      <p class="walkthrough-result is-revealed" data-answer><strong>{answerName}.</strong> {answer}</p>
+      <p class="walkthrough-result" data-answer><strong>{answerName}.</strong> {answer}</p>
     </div>
   </div>
 

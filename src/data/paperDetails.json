@@ -190,12 +190,12 @@
     "coverId": "06",
     "facts": [
       [
-        "Proceedings",
-        "Procedia Computer Science"
-      ],
-      [
         "Venue",
         "ICMLDE 2023"
+      ],
+      [
+        "Proceedings",
+        "Procedia Computer Science"
       ],
       [
         "Publisher",
@@ -203,7 +203,7 @@
       ],
       [
         "Date",
-        "April 2024"
+        "May 2024"
       ],
       [
         "My role",
@@ -238,7 +238,7 @@
         },
         {
           "name": "Compare.",
-          "text": "With cross validation held fixed, mean F1 rose from 82.3% to 84.8%.",
+          "text": "Of four setups, Boruta with cross validation scored highest.",
           "about": "A dot plot compares mean F1 for four setups, 82.2% with all features, 82.3% with cross validation, 83.3% with Boruta and 84.8% with both."
         }
       ],
@@ -258,7 +258,7 @@
       ],
       "mean": { "before": 82.3, "after": 84.8 },
       "axis": { "min": 70, "max": 95, "step": 5 },
-      "caption": "F1 by category under ten fold CV, from Table 2 of the paper. The mean is unweighted, and the axis starts at 70%."
+      "caption": "F1 by category under tenfold CV, from Table 2 of the paper. The mean is unweighted, and the axis starts at **70%**."
     },
     "sections": [
       {
@@ -269,7 +269,7 @@
       },
       {
         "heading": "The system",
-        "stat": { "number": ">110,000×", "label": "Smaller feature dataset, from 248 GB of raw reports to 2.2 MB", "inline": true },
+        "stat": { "number": ">110,000×", "label": "Smaller feature dataset, from __248 GB__ of raw reports to __2.2 MB__", "inline": true },
         "paragraphs": [
           "We built a standalone Windows application that analyses unknown executables and predicts their threat category.",
           "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages."
@@ -287,7 +287,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Our experiments compared four model configurations within MalwareDB. The collection is described as 10,000 samples, while the Cuckoo score analysis covers 2,810. Making the connection between these samples and the classification evaluation explicit would improve reproducibility. Today, I would fit feature scaling and Boruta within each training fold, report variation across folds and evaluate the model on an independent dataset."
+          "Our experiments compared four model configurations within MalwareDB. The collection is described as __10,000 samples__, while the Cuckoo score analysis covers __2,810__. Making the connection between these samples and the classification evaluation explicit would improve reproducibility. Today, I would fit feature scaling and Boruta within each training fold, report variation across folds and evaluate the model on an independent dataset split by collection date."
         ]
       },
       {
@@ -381,7 +381,7 @@
   },
   "neural-image-caption-generation": {
     "heading": "To turn an image into speech, our model weighs **64 regions** for every word.",
-    "intro": "A photograph without a description can be inaccessible to someone with a visual impairment. We trained a captioning model on Flickr8K, a dataset of 8,000 images with five human descriptions each, and used gTTS to read its captions aloud.",
+    "intro": "We trained a captioning model on [Flickr8K](https://doi.org/10.1613/jair.3994), a dataset of 8,000 images with five human descriptions each, and used gTTS to read its captions aloud.",
     "coverId": "08",
     "facts": [
       [
@@ -464,12 +464,12 @@
         "heading": "The system",
         "stat": {
           "number": "131,072",
-          "label": "Feature values per image, 64 spatial locations × 2,048 channels",
+          "label": "Feature values per image, __64__ spatial locations × __2,048__ channels",
           "inline": true
         },
         "paragraphs": [
           "InceptionV3, pretrained on ImageNet, represents each photograph as an 8 × 8 grid of visual feature vectors.",
-          "We extracted these features before training to reduce memory demands. An LSTM decoder generates the caption, and gTTS converts it into an MP3 file. We trained the model in TensorFlow for 15 epochs using Adam and teacher forcing."
+          "We extracted these features before training to reduce memory demands. An LSTM decoder generates the caption, and gTTS converts it into an MP3 file. We trained the model in TensorFlow for **15 epochs** using Adam and teacher forcing."
         ],
         "film": true
       },
@@ -477,11 +477,11 @@
         "heading": "The result",
         "stat": {
           "number": "≈ 55%",
-          "label": "Reduction in test loss over 15 epochs, estimated from Fig. 15 of the paper",
+          "label": "Reduction in test loss over __15 epochs__, estimated from Fig. 15 of the paper",
           "inline": true
         },
         "paragraphs": [
-          "Training and test loss fell together to approximately 0.45, with both still declining at the final epoch.",
+          "Training and test loss fell together to approximately **0.45**, with both still declining at the final epoch.",
           "Lower prediction loss does not necessarily translate into more faithful descriptions. In Fig. 2, the model captures the person and the snow but describes climbing as standing and omits the shoreline. Without an overall test set BLEU score, this remains a qualitative observation."
         ],
         "figure": true
@@ -489,7 +489,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Our evaluation focused on caption generation rather than on how spoken descriptions are experienced by people with visual impairments. Today, I would extend the evaluation beyond [Flickr8K](https://doi.org/10.1613/jair.3994), compare greedy and beam search, report BLEU, METEOR and CIDEr across the full test split, and involve visually impaired listeners in assessing the usefulness of the spoken descriptions."
+          "Our evaluation focused on caption generation rather than on how spoken descriptions are experienced by people with visual impairments. Today, I would compare greedy and beam search and report BLEU, METEOR and CIDEr across the full Flickr8K test split. I would also extend the evaluation to [VizWiz](https://arxiv.org/abs/2002.08565), a captioning dataset of photographs taken by blind people, and involve visually impaired listeners in assessing the usefulness of spoken descriptions."
         ]
       },
       {
