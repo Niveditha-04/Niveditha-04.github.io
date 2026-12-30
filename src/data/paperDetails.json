@@ -186,7 +186,7 @@
   },
   "malware-classification-cuckoo": {
     "heading": "Selecting fewer features improved malware classification in all **six threat** categories.",
-    "intro": "Most antivirus tools inspect a file without running it, so packed code and new variants can slip past. We ran each sample instead and recorded what it actually did. Then we tested whether the model does better when it sees only the behaviour that matters.",
+    "intro": "A sandbox records what a program does, but not every recorded action helps distinguish between threats. We tested whether keeping only informative API call features improves malware classification.",
     "coverId": "06",
     "facts": [
       [
@@ -264,7 +264,7 @@
       {
         "heading": "The idea",
         "paragraphs": [
-          "Malware can change its code without changing what it does, making file signatures alone unreliable. We chose kNN to classify runtime behaviour because samples in the same category tend to act alike. Irrelevant features can distort the distances kNN relies on, so we tested whether Boruta's feature selection improves classification."
+          "Malware can change its code without changing what it does, making file signatures alone unreliable. We chose kNN to classify runtime behaviour because samples in the same category tend to act alike, and we added Boruta because irrelevant features can distort the distances kNN relies on."
         ]
       },
       {
