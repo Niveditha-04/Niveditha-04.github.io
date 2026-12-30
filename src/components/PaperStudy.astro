@@ -38,7 +38,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     </div>
     <div>
       <p class="split-lede" set:html={rich(detail.intro)} />
-      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book", "has-span-first": detail.factsSpanFirst }]}>
+      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book", "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
         {detail.facts.map(([name, value]) => (
           <div>
             <dt>{name}</dt>
@@ -147,6 +147,11 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     .paper-facts.has-span-first > :first-child {
       grid-column: span 2;
     }
+
+    .paper-facts.has-last-span > :last-child {
+      grid-column: 2 / span 2;
+      transform: translateX(0.6rem);
+    }
   }
 
   /* Upright screens keep two facts to a row. Wide ones fit the date beside a long book title. */
@@ -252,12 +257,37 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   }
 
   .range-switch {
+    appearance: none;
     width: 1rem;
     height: 1rem;
     margin: 0;
-    accent-color: var(--color-text);
+    border-radius: 3px;
+    background: #9c456f;
     vertical-align: middle;
     cursor: pointer;
+    position: relative;
+  }
+
+  .range-switch::after {
+    content: "";
+    display: none;
+    position: absolute;
+    left: 0.14rem;
+    top: -0.16rem;
+    width: 0.6rem;
+    height: 1.2rem;
+    border: solid #f97660;
+    border-width: 0 0.13rem 0.13rem 0;
+    transform: rotate(45deg);
+  }
+
+  .range-switch:checked::after {
+    display: block;
+  }
+
+  .range-switch:focus-visible {
+    outline: 2px solid #9c456f;
+    outline-offset: 2px;
   }
 
   .range-label {

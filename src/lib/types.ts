@@ -383,6 +383,7 @@ export interface PaperDetail {
   coverId: string; // a coverLibrary.json id, e.g. "11"
   facts: [string, string][];
   factsSpanFirst?: boolean; // the first fact spans two grid columns, splitting the rest into a 3-and-2 layout
+  factsLastSpan?: boolean; // the last fact spans two grid columns and moves to the row's far side, instead of sitting beside the one before it
   film?: PaperFilm;
   signalFilm?: SignalFilm;
   malwareFilm?: MalwareFilm;
