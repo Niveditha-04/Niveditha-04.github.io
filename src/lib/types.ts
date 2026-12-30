@@ -359,23 +359,36 @@ export interface AttentionFilm extends MalwareFilm {
   audio: string;
 }
 
+export interface MalwareChart {
+  title: string;
+  legend: [string, string]; // before, after
+  rows: { name: string; before: number; after: number; gain: number; strong?: boolean }[];
+  mean: { before: number; after: number };
+  axis: { min: number; max: number; step: number };
+  caption: string;
+}
+
 export interface PaperDetail {
   heading: string;
   intro: string;
   coverId: string; // a coverLibrary.json id, e.g. "11"
   facts: [string, string][];
+  factsSpanFirst?: boolean; // the first fact spans two grid columns, splitting the rest into a 3-and-2 layout
   film?: PaperFilm;
   signalFilm?: SignalFilm;
   malwareFilm?: MalwareFilm;
   attentionFilm?: AttentionFilm;
+  malwareChart?: MalwareChart;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[];
   publisherLabel?: string; // the link to the published version, "View on IEEE" when left out
   sections: {
     heading: string;
     paragraphs: string[];
+    stat?: { number: string; label: string; inline?: boolean }; // a big figure under the heading, left column on desktop; inline shows it between the first two paragraphs instead
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
     film?: boolean; // shows the film after the paragraphs
+    chart?: boolean; // shows the malware results chart after the paragraphs
   }[];
   authorsVersionLabel?: string; // the link to that file, "Paper" when left out
   authorsVersionUrl: string | null; // a file on this site, her own manuscript and not the publisher's copy

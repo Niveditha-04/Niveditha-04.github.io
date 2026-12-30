@@ -5,6 +5,7 @@ import PaperFilm from "./PaperFilm.astro";
 import SignalFilm from "./SignalFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
 import AttentionFilm from "./AttentionFilm.astro";
+import MalwareResultsChart from "./MalwareResultsChart.astro";
 import { withBase } from "../lib/url";
 import { bold, paperLine, withSourceLink } from "../lib/richtext";
 import site from "../data/site.json";
@@ -36,7 +37,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     </div>
     <div>
       <p class="split-lede" set:html={paperLine(detail.intro)} />
-      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" }]}>
+      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book", "has-span-first": detail.factsSpanFirst }]}>
         {detail.facts.map(([name, value]) => (
           <div>
             <dt>{name}</dt>
@@ -53,13 +54,30 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     <div class="split-row">
       <div>
         <h2 class="split-subheading">{section.heading}</h2>
+        {section.stat && !section.stat.inline && (
+          <p class="section-stat">
+            <span class="stat-number">{section.stat.number}</span>
+            <span class="stat-label">{section.stat.label}</span>
+          </p>
+        )}
       </div>
       <div>
-        {section.paragraphs.map((text) => <p class="body-text" set:html={rich(text)} />)}
+        {section.paragraphs.map((text, pi) => (
+          <>
+            <p class="body-text" set:html={rich(text)} />
+            {pi === 0 && section.stat?.inline && (
+              <p class="section-stat section-stat-inline">
+                <span class="stat-number">{section.stat.number}</span>
+                <span class="stat-label">{section.stat.label}</span>
+              </p>
+            )}
+          </>
+        ))}
         {section.film && detail.film && <PaperFilm film={detail.film} />}
         {section.film && detail.signalFilm && <SignalFilm film={detail.signalFilm} />}
         {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
         {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
+        {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}
         {section.table && (
           <figure class="paper-table">
             {section.table.rows.flat().some((cell) => cell.includes(" (")) && <><input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label></>}
@@ -102,6 +120,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
 <style>
   .paper-facts {
     gap: 0.9rem 1.5rem;
+    align-items: start;
   }
 
   .paper-facts dt,
@@ -118,6 +137,14 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
       grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem 1.5rem;
     }
+
+    .paper-facts.has-span-first {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .paper-facts.has-span-first > :first-child {
+      grid-column: span 2;
+    }
   }
 
   /* Upright screens keep two facts to a row. Wide ones fit the date beside a long book title. */
@@ -133,6 +160,40 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     font-size: var(--text-small);
     line-height: 1.45;
     color: var(--color-muted);
+  }
+
+  .section-stat {
+    margin: 0.85rem 0 0;
+    line-height: 1.15;
+  }
+
+  .stat-number {
+    display: block;
+    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  .stat-label {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 1023.98px) {
+    .section-stat {
+      margin-top: 0.5rem;
+    }
+  }
+
+  .section-stat-inline {
+    margin: 1.5rem 0;
+  }
+
+  .section-stat-inline .stat-number {
+    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
   }
 
   .body-text {
