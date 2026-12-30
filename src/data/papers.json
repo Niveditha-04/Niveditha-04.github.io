@@ -87,9 +87,9 @@
     "citation": "S. Niveditha, S. Shreyanth, V. Kathiroli, P. Agarwal and S. Ram Abishek, \"Kernelized Deep Networks for Speech Signal Segmentation Using Clustering and Artificial Intelligence in Neural Networks,\" 2023 IEEE 12th International Conference on Communication Systems and Network Technologies (CSNT), Bhopal, India, 2023, pp. 667-674, doi: 10.1109/CSNT57126.2023.10134609.",
     "bibtex": "@inproceedings{s2023kernelized,\n  author = {Niveditha S and Shreyanth S and Kathiroli V and Agarwal P and Ram Abishek S},\n  title = {Kernelized Deep Networks for Speech Signal Segmentation Using Clustering and Artificial Intelligence in Neural Networks},\n  booktitle = {2023 IEEE 12th International Conference on Communication Systems and Network Technologies (CSNT)},\n  year = {2023},\n  pages = {667--674},\n  address = {Bhopal, India},\n  doi = {10.1109/CSNT57126.2023.10134609}\n}",
     "abstract": "Speech signal segmentation is a key component of speech processing tasks including speaker recognition and emotion recognition. We propose a novel approach using kernelized deep networks with MFCC and LPC for feature extraction, spectral subtraction and Wiener filtering as preprocessing, PCA and LDA for dimensionality reduction, and spectral clustering using the graph Laplacian. Results on TIMIT and BURN corpus demonstrate superior segmentation accuracy with reduced computational complexity.",
-    "figure": null,
+    "figure": "/images/papers/speech-segmentation-diarization-pipeline.webp",
     "reproducibility": null,
-    "figureCaption": null,
+    "figureCaption": "The speaker diarization pipeline, from Niveditha, Shreyanth, Kathiroli, Agarwal & Ram Abishek, IEEE CSNT 2023.",
     "oneLiner": "**Speech segmentation** splits speech with kernelized deep networks and spectral clustering on the TIMIT and BURN corpora, and __won the Best Presentation and Paper Award__ at IEEE CSNT."
   },
   {
@@ -147,9 +147,9 @@
     "citation": "Sarveshwaran R., Karthikeyan S., Cruz M.V., Shreyanth S., Niveditha S., Rajesh P.K. (2024). NLP-Based AI-Driven Resume Screening Solution for Efficient Candidate Selection. In: Yang, XS. et al. (eds) Proceedings of Ninth International Congress on Information and Communication Technology. ICICT 2024. Lecture Notes in Networks and Systems, vol 1012. Springer, Singapore. https://doi.org/10.1007/978-981-97-3556-3_29",
     "bibtex": "@inproceedings{r2024nlpbased,\n  author = {Sarveshwaran R and Karthikeyan S and Meenalosini V Cruz and Shreyanth S and Niveditha S and Rajesh PK},\n  title = {NLP-Based AI-Driven Resume Screening Solution for Efficient Candidate Selection},\n  booktitle = {Proceedings of Ninth International Congress on Information and Communication Technology (ICICT 2024)},\n  series = {Lecture Notes in Networks and Systems},\n  volume = {1012},\n  publisher = {Springer},\n  address = {Singapore},\n  year = {2024},\n  doi = {10.1007/978-981-97-3556-3_29}\n}",
     "abstract": "This study presents an AI-driven resume screening system based on NLP using a proprietary spaCy NER library to extract key data from resumes including names, organizations, job titles, skills, and education. The system employs data preprocessing techniques including tokenization, NER-based scoring, and ranked candidate listing. Results showed the NLP-driven solution surpassed traditional approaches in accuracy, efficiency, and fairness, reducing time and effort required for resume screening.",
-    "figure": null,
+    "figure": "/images/papers/resume-screening-key-solution.webp",
     "reproducibility": null,
-    "figureCaption": null,
+    "figureCaption": "The key solution, features and differentiator for the ranking system, from Sarveshwaran et al., ICICT 2024.",
     "oneLiner": "**Resume screening** extracts names, skills, job titles and education with a custom spaCy entity model and ranks candidates for a role, at ICICT with Springer."
   },
   {
@@ -176,9 +176,9 @@
     "citation": "Shreyanth, S., Harshitha, D.S. & Niveditha, S. Implementation of Machine Learning in VLSI Integrated Circuit Design. SN COMPUT. SCI. 4, 137 (2023).",
     "bibtex": "@article{s2023implementation,\n  author = {Shreyanth S and Harshitha D S and Niveditha S},\n  title = {Implementation of Machine Learning in VLSI Integrated Circuit Design},\n  journal = {SN Computer Science},\n  volume = {4},\n  pages = {137},\n  year = {2023}\n}",
     "abstract": "Machine learning has made an impact in the microchip area and will eventually supplant current VLSI design concepts. Design creation has been automated by substituting time-consuming traditional concepts developed by experts. Several major firms including IBM and Intel have their own CAD division for design automation. This article discusses the importance of ML application in VLSI chip design and development and how ML-oriented BIST was implemented.",
-    "figure": null,
+    "figure": "/images/papers/vlsi-mask-bias-design.webp",
     "reproducibility": null,
-    "figureCaption": null,
+    "figureCaption": "The mask bias model trained on fragment and arrangement parameterizations, from Shreyanth, Harshitha & Niveditha, SN Computer Science 2023.",
     "oneLiner": "**VLSI circuit design** is automated with machine learning and an ML-oriented BIST implementation, in SN Computer Science."
   },
   {
@@ -207,9 +207,9 @@
     "citation": null,
     "bibtex": "@incollection{s2024advancing,\n  author = {Niveditha S and Shreyanth S and Delshi Howsalya Devi R and Sarveshwaran R and Rajesh P K},\n  title = {Advancing Digital Forensic Intelligence: Leveraging EdgeAI Techniques for Real-time Threat Detection and Privacy Protection},\n  booktitle = {Big Data \\& Edge Intelligence for Enhanced Cyber Defence},\n  publisher = {CRC Press},\n  year = {2024},\n  doi = {10.1201/9781003215523-3}\n}",
     "abstract": null,
-    "figure": null,
+    "figure": "/images/papers/digital-forensic-working-process.webp",
     "reproducibility": null,
-    "figureCaption": null,
+    "figureCaption": "The digital forensic investigation process, from Niveditha et al., CRC Press 2024.",
     "oneLiner": "**Digital forensic intelligence** uses EdgeAI for real-time threat detection and privacy protection, a chapter in Big Data & Edge Intelligence for Enhanced Cyber Defence."
   },
   {
@@ -259,18 +259,18 @@
     "status": "published",
     "selected": false,
     "order": null,
-    "doi": null,
+    "doi": "10.1201/9781003215523-1",
     "paperUrl": "https://www.researchgate.net/publication/382138384_Challenges_Existing_Strategies_and_New_Barriers_in_IoT_Vulnerability_Assessment_for_Sustainable_Computing",
     "codeUrl": null,
     "finding": null,
     "role": null,
     "award": null,
     "citation": null,
-    "bibtex": "@incollection{devi2024challenges,\n  author = {R. Delshi Howsalya Devi and G. K. Chithra and S. Sharmila and Pk Rajesh and S. Niveditha},\n  title = {Challenges, Existing Strategies, and New Barriers in IoT Vulnerability Assessment for Sustainable Computing},\n  booktitle = {Big Data \\& Edge Intelligence for Enhanced Cyber Defence},\n  publisher = {CRC Press},\n  year = {2024}\n}",
+    "bibtex": "@incollection{devi2024challenges,\n  author = {R. Delshi Howsalya Devi and G. K. Chithra and S. Sharmila and Pk Rajesh and S. Niveditha},\n  title = {Challenges, Existing Strategies, and New Barriers in IoT Vulnerability Assessment for Sustainable Computing},\n  booktitle = {Big Data \\& Edge Intelligence for Enhanced Cyber Defence},\n  publisher = {CRC Press},\n  year = {2024},\n  doi = {10.1201/9781003215523-1}\n}",
     "abstract": null,
-    "figure": null,
+    "figure": "/images/papers/iot-growth-projection.webp",
     "reproducibility": null,
-    "figureCaption": null,
+    "figureCaption": "World population against connected devices, 2003 to 2030, from Devi, Chithra, Sharmila, Rajesh & Niveditha, CRC Press 2024.",
     "oneLiner": "**IoT vulnerability assessment** surveys existing strategies and new barriers for sustainable computing, a chapter in Big Data & Edge Intelligence for Enhanced Cyber Defence."
   },
   {
@@ -299,9 +299,9 @@
     "citation": null,
     "bibtex": "@incollection{shreyanth2024design,\n  author = {S. Shreyanth and D. S. Harshitha and Priyanka Agarwal and V. Kathiroli and S. Niveditha},\n  title = {Design and Development of Smart Wearable Technology Enhanced Learning for Specially Abled Students},\n  booktitle = {Perspective and Strategies on Newage Education and Creative Learning},\n  publisher = {Springer},\n  year = {2024},\n  doi = {10.1007/978-981-97-3701-7_10}\n}",
     "abstract": null,
-    "figure": null,
+    "figure": "/images/papers/smart-wearable-learning-architecture.webp",
     "reproducibility": null,
-    "figureCaption": null,
+    "figureCaption": "The smart watch to smart mobile learning pipeline, from Shreyanth et al., Springer 2024.",
     "oneLiner": "**Smart wearable technology** supports learning for specially abled students, a chapter in Perspective and Strategies on Newage Education and Creative Learning."
   },
   {
