@@ -1,0 +1,205 @@
+---
+// Fig. 2 on the image caption page: a semantic comparison of the human
+// reference caption against the model's own caption, row by row. A real
+// HTML table carries the meaning; the reveal on scroll is a visual extra.
+import { withBase } from "../lib/url";
+import type { CaptionComparison } from "../lib/types";
+
+interface Props {
+  figure: CaptionComparison;
+}
+
+const { figure } = Astro.props;
+---
+
+<figure class="caption-comparison" data-caption-comparison>
+  <h3 class="comparison-title">{figure.title}</h3>
+
+  <div class="comparison-captions">
+    <p class="comparison-caption-line">
+      <span class="comparison-caption-label">Human reference</span>
+      <span class="comparison-caption-text">{figure.reference}</span>
+    </p>
+    <p class="comparison-caption-line">
+      <span class="comparison-caption-label">Model caption</span>
+      <span class="comparison-caption-text">{figure.model}</span>
+    </p>
+  </div>
+
+  <table class="comparison-table">
+    <caption class="visually-hidden">{figure.title}, by detail. For each detail, the reference word or phrase, the model's word or phrase, and how they match.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Detail</th>
+        <th scope="col">Reference</th>
+        <th scope="col">Model</th>
+        <th scope="col">Match</th>
+      </tr>
+    </thead>
+    <tbody data-comparison-rows>
+      {figure.rows.map((row) => (
+        <tr class={`is-${row.outcome}`}>
+          <th scope="row">{row.label}</th>
+          <td>{row.reference}</td>
+          <td>{row.model}</td>
+          <td class="comparison-outcome">{row.match}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <p class="comparison-bleu">{figure.bleu}</p>
+
+  <figcaption><span class="figure-number">Fig. 2</span> {figure.caption}</figcaption>
+</figure>
+
+<script is:inline src={withBase("/caption-comparison.js")}></script>
+
+<style>
+  .caption-comparison {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .comparison-title {
+    margin: 0 0 1.25rem;
+    font-size: var(--text-body);
+    color: var(--color-text);
+  }
+
+  .comparison-captions {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 1.75rem;
+  }
+
+  .comparison-caption-line {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .comparison-caption-label {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .comparison-caption-text {
+    color: var(--color-text);
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
+
+  .comparison-table :is(th, td) {
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    font-weight: 400;
+    vertical-align: top;
+  }
+
+  .comparison-table thead th {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  .comparison-table tbody th {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .comparison-outcome {
+    color: var(--color-muted);
+  }
+
+  tr.is-agree .comparison-outcome {
+    color: #8a2f86;
+  }
+
+  tr.is-omit .comparison-outcome {
+    font-style: italic;
+  }
+
+  [data-comparison-rows].is-priming tr {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: none;
+  }
+
+  [data-comparison-rows].is-revealed tr {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  [data-comparison-rows].is-revealed tr:nth-child(1) {
+    transition-delay: 0s;
+  }
+
+  [data-comparison-rows].is-revealed tr:nth-child(2) {
+    transition-delay: 0.7s;
+  }
+
+  [data-comparison-rows].is-revealed tr:nth-child(3) {
+    transition-delay: 1.4s;
+  }
+
+  [data-comparison-rows].is-revealed tr:nth-child(4) {
+    transition-delay: 2.1s;
+  }
+
+  .comparison-bleu {
+    margin: 1.25rem 0 0;
+    color: var(--color-neutral-dark);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  figcaption {
+    margin-top: 1.25rem;
+    color: var(--color-muted);
+  }
+
+  .figure-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+
+  @container (max-width: 519.98px) {
+    .comparison-caption-line {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+
+    .comparison-table thead {
+      display: none;
+    }
+
+    .comparison-table :is(table, tbody, tr, th, td) {
+      display: block;
+    }
+
+    .comparison-table tr {
+      padding-block: 0.6rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .comparison-table :is(th, td) {
+      padding: 0.1rem 0;
+      border: none;
+    }
+
+    .comparison-outcome {
+      margin-top: 0.15rem;
+    }
+  }
+</style>

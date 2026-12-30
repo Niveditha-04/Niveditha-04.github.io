@@ -6,6 +6,7 @@ import SignalFilm from "./SignalFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
 import AttentionFilm from "./AttentionFilm.astro";
 import MalwareResultsChart from "./MalwareResultsChart.astro";
+import CaptionComparisonFigure from "./CaptionComparisonFigure.astro";
 import { withBase } from "../lib/url";
 import { bold, paperLine, withSourceLink } from "../lib/richtext";
 import site from "../data/site.json";
@@ -78,6 +79,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
         {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
         {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}
+        {section.figure && detail.captionComparison && <CaptionComparisonFigure figure={detail.captionComparison} />}
         {section.table && (
           <figure class="paper-table">
             {section.table.rows.flat().some((cell) => cell.includes(" (")) && <><input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label></>}

@@ -382,88 +382,125 @@
     "printedTitle": "Brain Computer Interfaces for Elderly and Disabled Persons"
   },
   "neural-image-caption-generation": {
-    "heading": "A caption model learns where to **look** before it writes a word.",
-    "intro": "Describing a photograph in words is simple for a sighted person and impossible for someone who cannot see it. This paper builds a model that looks at an image, decides which part of it matters for the word it is about to write, and reads the finished caption aloud, so a visually impaired person can hear what the photograph shows.",
+    "heading": "To turn an image into speech, our model weighs **64 regions** for every word.",
+    "intro": "A photograph without a description can be inaccessible to someone with a visual impairment. We trained a captioning model on Flickr8K, a dataset of 8,000 images with five human descriptions each, and used gTTS to read its captions aloud.",
     "coverId": "08",
     "facts": [
       [
-        "Published in",
-        "IJSRSET, Volume 10 Issue 3, pages 562–575"
+        "Publisher",
+        "Technoscience Academy"
+      ],
+      [
+        "Venue",
+        "IJSRSET"
       ],
       [
         "Date",
         "June 2023"
       ],
       [
-        "Dataset",
-        "Flickr8K"
-      ],
-      [
         "My role",
-        "Co-author, second of five"
+        "Second author"
       ]
     ],
+    "factsSpanFirst": true,
     "publisherLabel": "View on IJSRSET",
+    "authorsVersionUrl": "/pdf/neural-image-caption-generation.pdf",
     "attentionFilm": {
       "title": "From visual perception to spoken language",
       "controlsHelp": "3D model. Press the cube button, then drag or use the arrow keys to turn it, and plus or minus to zoom.",
       "steps": [
         {
           "name": "See.",
-          "text": "A photograph is divided into an 8 by 8 grid.",
+          "text": "The photo is mapped to an 8 by 8 grid.",
           "about": "A photograph of a person standing on a rock above a snowy valley. Thin gaps open and divide it into 64 blocks, eight rows of eight."
         },
         {
           "name": "Encode.",
-          "text": "InceptionV3 turns each of the 64 places into a vector of 2,048 values.",
+          "text": "InceptionV3 turns each region into 2,048 numbers.",
           "about": "The view turns to the side. Behind every block grows one long feature vector, striped by how strongly InceptionV3 responds there. Together they form a tensor of 8 by 8 by 2,048. A note says that each vector also draws on a wide, overlapping area around its square. The camera then faces the photograph again and the vectors slide out from behind it, one grid row at a time, as 64 rows of 2,048 values. Four of the rows are shown close up, each starting with its own piece of the photograph."
         },
         {
           "name": "Attend.",
-          "text": "The decoder's previous state weighs the 64 vectors, and their weighted sum is the context vector.",
+          "text": "Before each word, all 64 regions are weighed.",
           "about": "An arrow leads from the LSTM decoder, holding its previous hidden state, to the 64 vectors. Each vector gets a score against that state, and a softmax turns the scores into 64 weights that sum to one. The example is for the word person, and the places around the figure turn orchid in the photograph and in the rows. A legend gives one colour scale from 0% to 20% for every word. The weighted vectors then move together into a single context vector of 2,048 values, which feeds the decoder. The weights are illustrative."
         },
         {
           "name": "Write.",
-          "text": "Each word gets new weights from the previous state. The most likely word is written and fed back.",
+          "text": "The caption grows one word at a time.",
           "about": "The decoder, still labelled and connected, moves beside the photograph. The first input is the start token. For every word, an arrow carries the previous hidden state from the decoder back to the photograph, where new weights light up on the same scale. They give a new context vector, which enters the decoder. The decoder then gives every word in its vocabulary a probability. The three most likely words and the rest are listed, and the first one is written and becomes the next input. The words are a person is standing on a snowy landscape, and then the end token. Person and standing gather on the figure, on gathers on the rock below, and a, snowy and landscape spread widely. The weights and probabilities are illustrative."
         },
         {
           "name": "Speak.",
-          "text": "The finished caption is turned into speech.",
+          "text": "gTTS reads the finished caption aloud.",
           "about": "The model fades and the photograph remains, with the caption a person is standing on a snowy landscape beside it. Below the caption is the waveform of its spoken version and a button to hear it."
         }
       ],
       "answerName": "Result",
-      "answer": "Spatial attention guides sequential caption generation, and text-to-speech converts the resulting description into an audible representation of the image.",
-      "caption": "A schematic of the method. The caption is the one the paper reports for its own example in Fig. 5, shown here with a similar photograph by Abishkaar Chettri (CC0). The attention weights and word probabilities are illustrative, set by hand and not model output. Colour and block height use one scale for every word. Choosing the most likely word each time is greedy search, one of the two methods the paper describes. The feature stripes come from running InceptionV3 on this photograph, and the voice was made with gTTS, the library named in the paper.",
+      "answer": "Spatial attention guides each word, and gTTS reads the completed caption aloud.",
+      "caption": "From image to spoken caption. The caption from Fig. 5 of the paper is shown with a similar photograph by Abishkaar Chettri (CC0). InceptionV3 features are extracted from the displayed photograph. Attention weights and word probabilities are illustrative.",
       "spoken": "a person is standing on a snowy landscape",
       "audio": "/audio/image-caption.mp3"
     },
+    "captionComparison": {
+      "title": "What the caption captures and misses",
+      "reference": "A man climbs over snow covered rocks by a shore.",
+      "model": "A person is standing on a snowy landscape.",
+      "rows": [
+        { "label": "Subject", "reference": "Man", "model": "Person", "match": "Broader", "outcome": "agree" },
+        { "label": "Action", "reference": "Climbs", "model": "Standing", "match": "Different", "outcome": "differ" },
+        { "label": "Environment", "reference": "Snow covered", "model": "Snowy", "match": "Retained", "outcome": "agree" },
+        { "label": "Specific details", "reference": "Rocks, shoreline", "model": "–", "match": "Missing", "outcome": "omit" }
+      ],
+      "bleu": "BLEU 1 19.5/100 · BLEU 2 to 4 ≈ 0",
+      "caption": "The paper's Fig. 9 example, compared with its human reference. BLEU scores apply to this example only."
+    },
     "sections": [
       {
-        "heading": "How the model works",
+        "heading": "The idea",
         "paragraphs": [
-          "A pretrained InceptionV3 network reads the photograph and turns it into __an 8 by 8 grid of 2,048 value feature vectors__, one for each of 64 regions of the image. Reshaping this grid to 64 by 2,048 keeps every value. It only changes the shape, not the amount of information.",
-          "At every step an LSTM decoder turns its own hidden state and the 64 feature vectors into a set of **attention weights** that add up to one. Multiplying each region's feature vector by its weight and adding the results gives one context vector, the part of the image the decoder is looking at for the word it is about to write.",
-          "Training uses __teacher forcing__, where the decoder is shown the true previous word rather than its own guess. At the time it actually writes a caption, it has only its own previous word to go on. The model trains with the __Adam__ optimiser over __15 epochs__ on __Flickr8K__, 8,000 images with five human captions each."
+          "For someone relying on a spoken description, details omitted by the caption may be lost entirely. Building on [Show, Attend and Tell](https://arxiv.org/abs/1502.03044), we used spatial attention to let the decoder revisit different regions as the sentence unfolds, rather than relying on a fixed image representation. We kept caption generation and speech synthesis separate, so either stage can be improved independently."
+        ]
+      },
+      {
+        "heading": "The system",
+        "stat": {
+          "number": "131,072",
+          "label": "Feature values per image, 64 spatial locations × 2,048 channels",
+          "inline": true
+        },
+        "paragraphs": [
+          "InceptionV3, pretrained on ImageNet, represents each photograph as an 8 × 8 grid of visual feature vectors.",
+          "We extracted these features before training to reduce memory demands. An LSTM decoder generates the caption, and gTTS converts it into an MP3 file. We trained the model in TensorFlow for 15 epochs using Adam and teacher forcing."
         ],
         "film": true
       },
       {
-        "heading": "What it found",
+        "heading": "The result",
+        "stat": {
+          "number": "≈ 55%",
+          "label": "Reduction in test loss over 15 epochs, estimated from Fig. 15 of the paper",
+          "inline": true
+        },
         "paragraphs": [
-          "The paper does not report one overall BLEU score for the test set. Its one worked example, in Figure 9, prints a score that is not a valid probability, most likely an error in how very small per n gram scores were multiplied together, so it is left out of this page. The paper explains __greedy search__, which picks the single best word at each step, against __beam search__, which keeps several candidate sentences at once, but does not say which one its own results used or compare them with numbers."
-        ]
+          "Training and test loss fell together to approximately 0.45, with both still declining at the final epoch.",
+          "Lower prediction loss does not necessarily translate into more faithful descriptions. In Fig. 2, the model captures the person and the snow but describes climbing as standing and omits the shoreline. Without an overall test set BLEU score, this remains a qualitative observation."
+        ],
+        "figure": true
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Flickr8K is a small, dated benchmark of 8,000 images, and the paper tests on no other dataset. The stated goal is image accessibility for visually impaired people, but no visually impaired person took part in testing the captions or the spoken audio, so the accessibility claim itself is not evaluated directly."
+          "Our evaluation focused on caption generation rather than on how spoken descriptions are experienced by people with visual impairments. Today, I would extend the evaluation beyond [Flickr8K](https://doi.org/10.1613/jair.3994), compare greedy and beam search, report BLEU, METEOR and CIDEr across the full test split, and involve visually impaired listeners in assessing the usefulness of the spoken descriptions."
+        ]
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "As second author, I worked closely with the first author, Priyanka Agarwal, who proposed the idea. I prepared the Flickr8K data, extracted the InceptionV3 features, built and trained the attention model, added the gTTS speech stage, evaluated the captions and drafted much of the paper."
         ]
       }
     ],
-    "authorsVersionUrl": null,
     "recheckUrl": null
   }
 }

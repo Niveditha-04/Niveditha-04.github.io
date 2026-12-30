@@ -368,6 +368,15 @@ export interface MalwareChart {
   caption: string;
 }
 
+export interface CaptionComparison {
+  title: string;
+  reference: string; // the human reference caption, shown whole
+  model: string; // the model's generated caption, shown whole
+  rows: { label: string; reference: string; model: string; match: string; outcome: "agree" | "differ" | "omit" }[];
+  bleu: string; // dark grey line, the example's own per n-gram BLEU scores
+  caption: string; // figcaption text after the "Fig. N" label
+}
+
 export interface PaperDetail {
   heading: string;
   intro: string;
@@ -379,6 +388,7 @@ export interface PaperDetail {
   malwareFilm?: MalwareFilm;
   attentionFilm?: AttentionFilm;
   malwareChart?: MalwareChart;
+  captionComparison?: CaptionComparison;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[];
   publisherLabel?: string; // the link to the published version, "View on IEEE" when left out
@@ -389,6 +399,7 @@ export interface PaperDetail {
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
     film?: boolean; // shows the film after the paragraphs
     chart?: boolean; // shows the malware results chart after the paragraphs
+    figure?: boolean; // shows the caption comparison figure after the paragraphs
   }[];
   authorsVersionLabel?: string; // the link to that file, "Paper" when left out
   authorsVersionUrl: string | null; // a file on this site, her own manuscript and not the publisher's copy
