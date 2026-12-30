@@ -286,10 +286,10 @@
       },
       {
         "heading": "Its limits",
-        "stat": { "number": "1 dataset, 0 external tests reported", "label": "MalwareDB, with 2,810 samples in the Cuckoo score analysis", "inline": true },
+        "stat": { "number": "1 dataset, 0 external tests reported", "label": "MalwareDB, 10,000 samples described and 2,810 scored by Cuckoo", "inline": true },
         "paragraphs": [
-          "The gains of 2 to 4 percentage points show a consistent direction, but without reported variation across folds, their stability remains uncertain.",
-          "The paper does not describe feature scaling, so frequent API calls may have dominated Euclidean distances. Today, I would fit scaling and Boruta within each training fold and validate the model on an independent dataset."
+          "Our experiments compared four model configurations. The gains of 2 to 4 percentage points are encouraging, although their stability across folds and generalisation to other malware collections remain open questions.",
+          "A more reproducible evaluation would explicitly trace the samples from collection to classification. Today, I would scale API counts to reduce the influence of frequent calls on distances, fit both scaling and Boruta within each training fold, and evaluate the model on an independent dataset."
         ]
       },
       {
