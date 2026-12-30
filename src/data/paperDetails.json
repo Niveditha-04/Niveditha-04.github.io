@@ -190,12 +190,12 @@
     "coverId": "06",
     "facts": [
       [
-        "Venue",
-        "ICMLDE 2023"
-      ],
-      [
         "Proceedings",
         "Procedia Computer Science"
+      ],
+      [
+        "Venue",
+        "ICMLDE 2023"
       ],
       [
         "Publisher",
