@@ -1,0 +1,164 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { withBase } from "../../lib/url";
+import { bold, withSourceLink, stripMarkup } from "../../lib/richtext";
+import site from "../../data/site.json";
+
+const heading = "The software behind our IEEE WCONF stroke study has its own **copyright registration**.";
+const intro = "I developed the software comparing Random Forest, XGBoost and Decision Tree models for stroke classification and registered it with the Copyright Office of India as its sole author.";
+const facts = {
+  authority: ["Authority", "Copyright Office, Government of India"],
+  registration: ["Registration", "SW-16851/2023"],
+  type: ["Type", "Computer software"],
+  date: ["Date", "July 2023"],
+} as const;
+const body = "The [copyright certificate](/copyrights/copyright%20cerebrovascular.pdf) records the software registration, while our [IEEE WCONF 2023 study](/papers/cerebrovascular-accident-prognosis/) describes the methodology and results. A public version of the study's pipeline, alongside a separate 2026 follow up, is available on [GitHub](https://github.com/Niveditha-04/StrokeSignal).";
+---
+
+<BaseLayout pageName="Stroke prediction software copyright" description={stripMarkup(intro)}>
+  <div class="index-column page-pad copyright-page">
+    <div class="split-row hero-row">
+      <div>
+        <p class="eyebrow"><a href={withBase("/papers")}>{site.paperDetail.eyebrow}</a></p>
+        <h1 class="split-heading" set:html={bold(heading)} />
+      </div>
+      <div>
+        <p class="split-lede" set:html={bold(intro)} />
+
+        <dl class="copyright-facts facts-narrow">
+          <div class="fact-row fact-row-wide">
+            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
+            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
+          </div>
+          <div class="fact-row fact-row-narrow">
+            <div><dt>{facts.date[0]}</dt><dd>{facts.date[1]}</dd></div>
+            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
+          </div>
+        </dl>
+
+        <dl class="copyright-facts facts-wide">
+          <div class="fact-row fact-row-triple">
+            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
+            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
+            <div><dt>{facts.date[0]}</dt><dd>{facts.date[1]}</dd></div>
+          </div>
+          <div class="fact-row">
+            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <img
+      class="copyright-cover"
+      src={withBase("/images/cover/extra/stroke-software-copyright.png")}
+      width="1200"
+      height="630"
+      alt=""
+      aria-hidden="true"
+    />
+
+    <p class="copyright-body" set:html={withSourceLink(body)} />
+  </div>
+</BaseLayout>
+
+<style>
+  .copyright-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+    margin-top: clamp(1.75rem, 1.47rem + 1.13vw, 2.5rem);
+    margin-bottom: clamp(5rem, 4rem + 5vw, 9rem);
+  }
+
+  .copyright-body {
+    margin: 0;
+    color: var(--color-muted);
+    overflow-wrap: break-word;
+  }
+
+  .copyright-body :global(strong) {
+    color: var(--color-text);
+  }
+
+  .copyright-facts {
+    margin: 3.5rem 0 0;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  /* Narrow screens: two facts a row, Authority with Date above Type with
+     Registration. Laptops and up swap to three facts across, Date alone
+     underneath, so the two versions are built separately and swapped by
+     width rather than sharing one grid that would force the same column
+     onto rows that need different gaps. */
+  .facts-wide {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .facts-narrow {
+      display: none;
+    }
+
+    .facts-wide {
+      display: block;
+    }
+  }
+
+  .fact-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .fact-row + .fact-row {
+    margin-top: 1.25rem;
+  }
+
+  /* Equal fixed-width columns, so Authority's long value wraps within its
+     own column instead of pushing Type onto a line of its own. */
+  .fact-row-triple {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  /* Authority to Date: the wider of the two gaps. */
+  .fact-row-wide {
+    gap: clamp(1rem, -2.14rem + 15.71vw, 12rem);
+  }
+
+  /* Type to Registration: half the width of the row above. */
+  .fact-row-narrow {
+    gap: clamp(0.75rem, -0.75rem + 7.5vw, 6rem);
+  }
+
+  .copyright-facts dt,
+  .copyright-facts dd {
+    line-height: 1.4;
+  }
+
+  .copyright-facts dt {
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .copyright-facts dd {
+    margin: 0;
+    font-weight: 400;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+
+  @media (max-width: 1023.98px) {
+    .copyright-facts {
+      margin-top: 2.1rem;
+    }
+  }
+</style>

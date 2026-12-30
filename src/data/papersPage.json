@@ -65,7 +65,7 @@
           },
           {
             "slug": "neural-image-caption-generation",
-            "line": "**Image captioning** generates captions with a CNN and RNN attention model and reads them aloud, so visually impaired people can access online images, in IJSRSET.",
+            "line": "**Image captioning** turns photographs into spoken descriptions for visually impaired users by weighing __64 image regions__ for each word it generates.",
             "domain": "accessibility",
             "venue": "IJSRSET",
             "date": "2023-06-10"
@@ -146,8 +146,8 @@
         "label": "Copyrights",
         "items": [
           {
-            "line": "**Stroke prognosis software** registers the prediction code behind the WCONF stroke paper, SW-16851/2023.",
-            "href": "/copyrights/copyright cerebrovascular.pdf",
+            "line": "**Stroke prognosis software**, developed for our IEEE WCONF 2023 paper, is registered with the Copyright Office of India under __SW-16851/2023__.",
+            "href": "/copyrights/stroke-prediction-software",
             "domain": "medicine"
           },
           {

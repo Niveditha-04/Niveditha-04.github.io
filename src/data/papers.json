@@ -422,7 +422,7 @@
     "figure": "/images/papers/neural-image-captioning-encoder-decoder.webp",
     "reproducibility": null,
     "figureCaption": "The CNN encoder to RNN decoder captioning pipeline, from Agarwal et al., IJSRSET 2023.",
-    "oneLiner": "**Neural image captioning** pairs a CNN-RNN attention model with text-to-speech, turning Flickr8K images into spoken captions, in IJSRSET."
+    "oneLiner": "**Image captioning** turns photographs into spoken descriptions for visually impaired users by weighing __64 image regions__ for each word it generates."
   },
   {
     "slug": "fintech-crisis-marketing",

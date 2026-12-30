@@ -140,7 +140,8 @@ const filters = [
                 {list.items.map((item) => {
                   const paper = paperFor(item);
                   const href = linkFor(item);
-                  const ownPage = Boolean(paper && hasOwnPage(paper));
+                  // A local route (no file extension) stays in the same tab, same as withSourceLink.
+                  const ownPage = Boolean((paper && hasOwnPage(paper)) || (item.href && /^\/[^.]*$/.test(item.href)));
                   return (
                     <li
                       class="item-line"
