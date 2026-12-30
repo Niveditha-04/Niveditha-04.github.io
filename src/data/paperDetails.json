@@ -13,14 +13,20 @@
         "July 2023"
       ],
       [
+        "Publisher",
+        "IEEE"
+      ],
+      [
         "My role",
-        "Co-author, second of two"
+        "Second author"
       ],
       [
         "Recognition",
         "Best Presentation Award"
       ]
     ],
+    "factsSpanFirst": true,
+    "factsLastSpan": true,
     "film": {
       "title": "What happens when stroke is rare?",
       "description": "A film in four steps. Step one shows the balanced test set of the 2023 paper as 1,945 squares, 970 with a stroke and 975 without. Step two shows the 2023 results. Random Forest had 11 false alarms, XGBoost 40 and Decision Tree 48, and each model found 970 of 970 strokes. Step three shows the 2026 data as 5,110 squares, 249 with a stroke, split into five folds. Only the four training folds are then balanced, and the test fold stays at 4.9% strokes. Step four shows the 249 strokes as one row for each model, with the strokes found in coral. Random Forest found 10, XGBoost 41, Decision Tree 36 and logistic regression 195.",
@@ -91,28 +97,52 @@
       {
         "heading": "The problem",
         "paragraphs": [
-          "Only 4.9% of the records in the public [stroke dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset) are strokes, so a model that always says no stroke is right __95.1%__ of the time while finding no one. That is why accuracy alone cannot tell a useful stroke model from a useless one."
-        ]
+          "Accuracy can be misleading when the outcome we want to identify is rare.",
+          "In the public [stroke dataset](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset), a model could achieve __95.1%__ accuracy without identifying a single stroke. The real question is how well it identifies the cases that matter."
+        ],
+        "stat": {
+          "number": "1 in 20",
+          "label": "Records in the 2026 evaluation dataset represent a stroke",
+          "inline": true
+        }
       },
       {
-        "heading": "What we compared",
+        "heading": "The comparison",
         "paragraphs": [
-          "We trained Random Forest, XGBoost and a decision tree on __12 clinical features__, such as age, glucose, BMI and heart disease, and tested them on a balanced set of 1,945 records. All three models found every stroke, so they differed only in false alarms, where Random Forest made **11** against 40 for XGBoost and 48 for the decision tree. Counted from its confusion matrix, Random Forest scored __99.43%__, while the text of the paper gives 99.93%."
+          "We trained Random Forest, XGBoost and a decision tree using 12 clinical features and evaluated them on a balanced test set of __1,945__ records. All three models identified every stroke.",
+          "Calculated from the confusion matrix, Random Forest achieved __99.43%__ accuracy, compared with **99.93%** reported in the paper."
         ],
+        "stat": {
+          "number": "72.5 to 77.1%",
+          "label": "Fewer false alarms with Random Forest than XGBoost and the decision tree, respectively",
+          "inline": true
+        },
         "film": true
       },
       {
-        "heading": "How I tested it again",
+        "heading": "The retest",
         "paragraphs": [
-          "In 2026 I split __5,110__ public records into five folds before any balancing and balanced only the training folds, so every test fold kept the dataset's own mix of about one stroke in twenty. I repeated this 20 times and added two reference points, logistic regression as a simple linear model and a model that always says no stroke."
-        ]
+          "In 2026, I used __5,110__ public records rather than reusing the paper's balanced test set. I split the data before balancing and balanced only the training folds, preserving the observed stroke prevalence during testing.",
+          "I introduced logistic regression as a simpler alternative and an always negative classifier as a reference for interpreting accuracy."
+        ],
+        "stat": {
+          "number": "100",
+          "label": "Outer test fold evaluations across 20 repeats of stratified fivefold cross validation",
+          "inline": true
+        }
       },
       {
         "heading": "The result",
         "paragraphs": [
-          "At the usual 0.5 cutoff, Random Forest found **10 of 249** strokes, while logistic regression found **195** at the cost of more false alarms. The gap was not caused by the cutoff alone, because logistic regression also did better on two measures that ignore it. Its ROC AUC, which shows how well a model separates stroke from no stroke where 0.5 is chance, was __0.836__ against 0.795, and it stayed higher in all 20 repeats. Its average precision, which shows how well real strokes rise to the top of the list, was __0.181__ against 0.137.",
-          "When I set each model to find about 80% of strokes, using cutoffs chosen on the training folds only, logistic regression raised __1,310__ false alarms and Random Forest 1,420, and since their ranges overlap the two are close at that level. The decision tree gives only scores of 0 or 1, so it could reach 80% only by flagging every record."
+          "Random Forest retained the highest accuracy among the trained models, but logistic regression identified more strokes at the **0.5 cutoff**, at the cost of additional false alarms.",
+          "Logistic regression also achieved a higher ROC AUC than Random Forest in all __20 repeats__, indicating that the difference extended beyond the choice of cutoff.",
+          "At cutoffs targeting **80%** recall, selected through inner cross validation on the training folds only, logistic regression generated 1,310 false alarms and Random Forest generated 1,420 in the first repeat. Their ranges overlapped across repeats. The fitted decision tree produced only scores of 0 or 1, so it could meet this target only by flagging every record."
         ],
+        "stat": {
+          "number": "\u2248 32%",
+          "label": "Higher average precision with logistic regression than Random Forest in the first of 20 repeats",
+          "inline": true
+        },
         "table": {
           "label": "Table 1",
           "caption": "The 2026 follow up at the 0.5 cutoff. Toggle \"Show ranges\" for the lowest and highest values across 20 repeats.",
@@ -171,13 +201,13 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Both analyses rely on one public dataset, with no external validation and no clinical testing, and the target records whether a stroke occurred rather than how a patient recovered. The 2026 analysis was rebuilt on public data, so it extends the paper rather than reproducing it, and its probabilities were not calibrated."
+          "The 2026 evaluation extends our original work rather than reproducing it. Both analyses examine recorded stroke occurrence, not recovery after stroke. Today, I would evaluate the models on an independent clinical cohort and assess probability calibration before considering their clinical utility."
         ]
       },
       {
         "heading": "My part",
         "paragraphs": [
-          "My contribution covered data preparation, feature analysis, model development, evaluation, figure preparation and manuscript writing. I presented the work at [IEEE WCONF 2023](https://ieeexplore.ieee.org/xpl/conhome/10234727/proceeding) and received the Best Presentation Award. The code was registered under copyright [SW-16851/2023](/copyrights/copyright%20cerebrovascular.pdf) as part of the original research. Prof. Bhalashri Sethuraman gave the methodological guidance. I did this work as a [research assistant at REC](/career/rec-research-assistant)."
+          "My contribution covered data preparation, feature analysis, model development, evaluation, figure preparation and manuscript writing. I presented the work at [IEEE WCONF 2023](https://ieeexplore.ieee.org/xpl/conhome/10234727/proceeding) and received the [Best Presentation Award](/images/awards/best-presentation-award-wconf-2023.webp). I also registered the software as its sole author under [copyright](https://niveditha-04.github.io/copyrights/stroke-prediction-software/). Prof. Bhalashri Sethuraman gave the methodological guidance, and I did this work as a [research assistant at REC](/career/rec-research-assistant)."
         ]
       }
     ],
