@@ -185,7 +185,7 @@
     "recheckUrl": "https://github.com/Niveditha-04/StrokeSignal/tree/main/recheck_2026"
   },
   "malware-classification-cuckoo": {
-    "heading": "Selecting fewer features improved malware classification in all **six threat** categories.",
+    "heading": "Selecting fewer features improved malware classification in **all six threat categories**.",
     "intro": "A sandbox records what a program does, but not every recorded action helps distinguish between threats. We tested whether keeping only informative API call features improves malware classification.",
     "coverId": "06",
     "facts": [
@@ -238,11 +238,11 @@
         },
         {
           "name": "Compare.",
-          "text": "Mean F1 rises from 82.2% to 84.8%.",
+          "text": "With cross validation held fixed, mean F1 rose from 82.3% to 84.8%.",
           "about": "A dot plot compares mean F1 for four setups, 82.2% with all features, 82.3% with cross validation, 83.3% with Boruta and 84.8% with both."
         }
       ],
-      "answer": "Yes. Both steps together scored best.",
+      "answer": "The highest reported mean F1 combined Boruta with cross validation.",
       "caption": "From executable to classification. Samples, counts and feature names are illustrative. Mean F1 scores are unweighted averages from Table 2 of the paper."
     },
     "malwareChart": {
@@ -269,7 +269,7 @@
       },
       {
         "heading": "The system",
-        "stat": { "number": "110,000×", "label": "Reduction in data size, from 248 GB to 2.2 MB", "inline": true },
+        "stat": { "number": ">110,000×", "label": "Smaller feature dataset, from 248 GB of raw reports to 2.2 MB", "inline": true },
         "paragraphs": [
           "We built a standalone Windows application that analyses unknown executables and predicts their threat category.",
           "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages."
@@ -279,17 +279,15 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "An improvement in mean F1 can hide losses in individual categories. Here, it did not. With cross validation held fixed, feature selection raised F1 by 2 to 4 percentage points in every category.",
-          "Phishing was the easiest category to classify, with roughly 1 in 25 samples missed. In the comparison with five other classifiers, kNN with Boruta led in five categories, while SVM performed better on spyware."
+          "With cross validation held fixed, feature selection raised F1 by **2 to 4 percentage points** in every category.",
+          "Phishing was the easiest category to classify, with roughly 1 in 25 samples missed. In the classifier comparison, kNN with Boruta led on accuracy in five of six categories, while SVM performed better on spyware."
         ],
         "chart": true
       },
       {
         "heading": "Its limits",
-        "stat": { "number": "1 dataset, 0 external tests reported", "label": "MalwareDB, 10,000 samples described and 2,810 scored by Cuckoo", "inline": true },
         "paragraphs": [
-          "Our experiments compared four model configurations. The gains of 2 to 4 percentage points are encouraging, although their stability across folds and generalisation to other malware collections remain open questions.",
-          "A more reproducible evaluation would explicitly trace the samples from collection to classification. Today, I would scale API counts to reduce the influence of frequent calls on distances, fit both scaling and Boruta within each training fold, and evaluate the model on an independent dataset."
+          "Our experiments compared four model configurations within MalwareDB. The collection is described as 10,000 samples, while the Cuckoo score analysis covers 2,810. Making the connection between these samples and the classification evaluation explicit would improve reproducibility. Today, I would fit feature scaling and Boruta within each training fold, report variation across folds and evaluate the model on an independent dataset."
         ]
       },
       {
