@@ -91,7 +91,7 @@
     "current": false,
     "bullets": [],
     "tags": [],
-    "oneLiner": "**REC** was where I first authored for Elsevier, and where our IEEE WCONF stroke paper won Best Presentation, with Random Forest raising __up to 4.4× fewer false alarms__ than XGBoost and a decision tree.",
+    "oneLiner": "**REC** was where I led an Elsevier chapter and built the stroke models for an IEEE paper, where Random Forest made __up to 77% fewer false alarms__.",
     "cvOnly": false,
     "order": 4
   },

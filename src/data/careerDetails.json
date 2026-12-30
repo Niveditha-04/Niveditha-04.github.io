@@ -125,7 +125,7 @@
     }
   },
   "rec-research-assistant": {
-    "heading": "I won **Best Presentation** at IEEE WCONF and led a chapter for Elsevier.",
+    "heading": "I led an **Elsevier** book chapter and registered my stroke prognosis software as its sole author.",
     "intro": "As a research assistant at Rajalakshmi Engineering College, I worked on two published studies. One compared machine learning models for stroke classification, and the other reviewed brain computer interfaces for older adults and people with disabilities.",
     "role": "Research Assistant",
     "where": "Chennai",
@@ -185,6 +185,10 @@
           {
             "label": "BCI chapter",
             "href": "/papers/brain-computer-interfaces-elderly-disabled"
+          },
+          {
+            "label": "Copyright",
+            "href": "https://niveditha-04.github.io/copyrights/stroke-prediction-software/"
           }
         ]
       }
