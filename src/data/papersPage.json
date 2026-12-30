@@ -23,7 +23,7 @@
           },
           {
             "slug": "cerebrovascular-accident-prognosis",
-            "line": "**Stroke prognosis** compares three models for stroke classification and __won Best Presentation__ at IEEE WCONF, and a 2026 follow up shows their ranking changes when only 4.9% of records are strokes.",
+            "line": "**Stroke prognosis** compares three models at IEEE WCONF, and a 2026 follow up shows their ranking changes when only 4.9% of records are strokes.",
             "domain": "medicine",
             "venue": "IEEE WCONF",
             "date": "2023-07"
@@ -65,7 +65,7 @@
           },
           {
             "slug": "neural-image-caption-generation",
-            "line": "**Image captioning** turns photographs into spoken descriptions for visually impaired users by weighing __64 image regions__ for each word it generates.",
+            "line": "**Image captioning** turns photographs into spoken descriptions for visually impaired users by weighing 64 image regions for each word it generates.",
             "domain": "accessibility",
             "venue": "IJSRSET",
             "date": "2023-06-10"

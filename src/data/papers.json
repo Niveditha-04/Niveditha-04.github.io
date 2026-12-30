@@ -118,7 +118,7 @@
     "figure": "/images/papers/cerebrovascular-confusion-matrices.webp",
     "reproducibility": null,
     "figureCaption": "Confusion matrices for Random Forest, Decision Tree and XGBoost, from Sethuraman & Niveditha, IEEE WCONF 2023.",
-    "oneLiner": "**Stroke prognosis** compares three models for stroke classification and __won Best Presentation__ at IEEE WCONF, and a 2026 follow up shows their ranking changes when only 4.9% of records are strokes."
+    "oneLiner": "**Stroke prognosis** compares three models at IEEE WCONF, and a 2026 follow up shows their ranking changes when only 4.9% of records are strokes."
   },
   {
     "slug": "nlp-resume-screening",
@@ -422,7 +422,7 @@
     "figure": "/images/papers/neural-image-captioning-encoder-decoder.webp",
     "reproducibility": null,
     "figureCaption": "The CNN encoder to RNN decoder captioning pipeline, from Agarwal et al., IJSRSET 2023.",
-    "oneLiner": "**Image captioning** turns photographs into spoken descriptions for visually impaired users by weighing __64 image regions__ for each word it generates."
+    "oneLiner": "**Image captioning** turns photographs into spoken descriptions for visually impaired users by weighing 64 image regions for each word it generates."
   },
   {
     "slug": "fintech-crisis-marketing",
