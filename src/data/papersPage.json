@@ -146,13 +146,13 @@
         "label": "Copyrights",
         "items": [
           {
-            "line": "**Stroke prognosis software**, developed for our IEEE WCONF 2023 paper, is registered with the Copyright Office of India under __SW-16851/2023__.",
+            "line": "**Stroke prognosis software** developed for our IEEE WCONF 2023 paper is registered with the Copyright Office of India under __SW-16851/2023__.",
             "href": "/copyrights/stroke-prediction-software",
             "domain": "medicine"
           },
           {
-            "line": "**Video organizer and splitter** is a multithreaded tool that splits and sorts large video files, SW-16203/2023.",
-            "href": "/copyrights/Copyright Computer Software.pdf",
+            "line": "**Video organizer and splitter** uses multithreading as it turns a recording and a CSV of timestamps into a ZIP of watermarked clips, and is registered with the Copyright Office of India under __SW-16203/2023__.",
+            "href": "/copyrights/video-organizer-and-splitter",
             "domain": "systems"
           }
         ]

@@ -1,0 +1,163 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import GradientCover from "../../components/GradientCover.astro";
+import { withBase } from "../../lib/url";
+import { bold, withSourceLink, stripMarkup } from "../../lib/richtext";
+import site from "../../data/site.json";
+
+const heading = "One CSV turns a long recording into a ZIP of **watermarked clips**.";
+const printedTitle = "Enhanced Tool for Efficient Video Organizer and Splitter with Multithreading";
+const intro = "We developed a Python application that uses multithreading to render video segments in the background while tracking their progress.";
+const facts = {
+  authority: ["Authority", "Copyright Office, Government of India"],
+  type: ["Type", "Computer software"],
+  date: ["Date", "May 2023"],
+  registration: ["Registration", "SW-16203/2023"],
+  role: ["My role", "Second author"],
+} as const;
+const sectionHeading = "From recording to clips";
+const body = "The application combines Flask, MoviePy and FFmpeg to extract segments from timestamps, adjust their timing, apply watermarks and package the clips for download. The [copyright certificate](/copyrights/Copyright%20Computer%20Software.pdf) records the registration, and the submitted source code excerpt is available on [GitHub](https://github.com/Niveditha-04/ClipQueue).";
+---
+
+<BaseLayout pageName="Video organizer and splitter copyright" description={stripMarkup(intro)}>
+  <div class="index-column page-pad copyright-page">
+    <div class="split-row hero-row">
+      <div>
+        <p class="eyebrow"><a href={withBase("/papers")}>{site.paperDetail.eyebrow}</a></p>
+        <h1 class="split-heading" set:html={bold(heading)} />
+        <p class="printed-title"><cite>{printedTitle}</cite></p>
+      </div>
+      <div>
+        <p class="split-lede" set:html={bold(intro)} />
+
+        <dl class="copyright-facts facts-narrow">
+          <div class="fact-row fact-row-wide">
+            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
+            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
+          </div>
+          <div class="fact-row fact-row-narrow">
+            <div><dt>{facts.date[0]}</dt><dd>{facts.date[1]}</dd></div>
+            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
+            <div><dt>{facts.role[0]}</dt><dd>{facts.role[1]}</dd></div>
+          </div>
+        </dl>
+
+        <dl class="copyright-facts facts-wide">
+          <div class="fact-row">
+            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
+            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
+          </div>
+          <div class="fact-row fact-row-triple">
+            <div><dt>{facts.date[0]}</dt><dd>{facts.date[1]}</dd></div>
+            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
+            <div><dt>{facts.role[0]}</dt><dd>{facts.role[1]}</dd></div>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <GradientCover id="04" />
+
+    <h2 class="split-subheading">{sectionHeading}</h2>
+    <p class="copyright-body" set:html={withSourceLink(body)} />
+  </div>
+</BaseLayout>
+
+<style>
+  .printed-title {
+    margin: 0.75rem 0 0;
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
+  .copyright-body {
+    margin: 0.85rem 0 0;
+    color: var(--color-muted);
+    overflow-wrap: break-word;
+  }
+
+  .copyright-body :global(strong) {
+    color: var(--color-text);
+  }
+
+  .copyright-facts {
+    margin: 3.5rem 0 0;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  /* Narrow screens: two facts a row, then three underneath. Laptops and up
+     keep the same two-then-three grouping, the bottom row now a grid. The
+     two versions are built separately and swapped by width rather than
+     sharing one grid that would force the same column onto rows that need
+     different gaps. */
+  .facts-wide {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .facts-narrow {
+      display: none;
+    }
+
+    .facts-wide {
+      display: block;
+    }
+  }
+
+  .fact-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .fact-row + .fact-row {
+    margin-top: 1.25rem;
+  }
+
+  /* Authority to Type: the wider of the two gaps. */
+  .fact-row-wide {
+    gap: clamp(1rem, -2.14rem + 15.71vw, 12rem);
+  }
+
+  /* Date, Registration and My role: a tighter gap, all three being short
+     values. */
+  .fact-row-narrow {
+    gap: clamp(0.75rem, -0.75rem + 7.5vw, 6rem);
+  }
+
+  /* Equal fixed-width columns, so a long value wraps within its own column
+     instead of pushing the next fact onto a line of its own. */
+  .fact-row-triple {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .copyright-facts dt,
+  .copyright-facts dd {
+    line-height: 1.4;
+  }
+
+  .copyright-facts dt {
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .copyright-facts dd {
+    margin: 0;
+    font-weight: 400;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+
+  @media (max-width: 1023.98px) {
+    .copyright-facts {
+      margin-top: 2.1rem;
+    }
+  }
+</style>
