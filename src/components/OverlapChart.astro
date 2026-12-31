@@ -1,0 +1,189 @@
+---
+// Fig. 2, one marker for every altered copy of the reference mask. All values
+// are read from the file that tools/boundary_experiment.py writes. Positions
+// are percentages of the plot, so the text keeps its size at any width.
+import { copies, labeled } from "../data/boundaryExperiment.json";
+
+interface Props {
+  chart: { title: string; caption: string };
+}
+
+const { chart } = Astro.props;
+const [LEFT, RIGHT, LOW, HIGH] = [0, 60, 0.4, 1];
+if (copies.some((c) => c.hd95 < LEFT || c.hd95 > RIGHT || c.dice < LOW || c.dice > HIGH)) throw new Error("a point falls outside the axes");
+const x = (v: number) => `${((v - LEFT) / (RIGHT - LEFT)) * 100}%`;
+const y = (v: number) => `${(1 - (v - LOW) / (HIGH - LOW)) * 100}%`;
+const shapes: Record<string, string> = {
+  "Too small": "M-4.5 0A4.5 4.5 0 1 0 4.5 0A4.5 4.5 0 1 0 -4.5 0Z",
+  "Too large": "M-4 -4H4V4H-4Z",
+  "Shifted": "M0 -5.2L5 4H-5Z",
+  "Stray region": "M0 -7L7 0L0 7L-7 0Z",
+};
+const kinds = Object.keys(shapes);
+const [far, near] = labeled.map((i) => copies[i]);
+const told = (c: typeof far) => [`Dice ${c.dice.toFixed(3)}`, `HD95 ${c.hd95.toFixed(1)} mm`];
+const summary = `Scatter plot of ${copies.length} altered copies of one tumor mask. A stray region ${far.gap} mm away with 5% of the tumor's volume keeps Dice at ${far.dice.toFixed(3)} but raises HD95 to ${far.hd95.toFixed(1)} mm. A copy shrunk by ${near.distance} mm has a lower Dice of ${near.dice.toFixed(3)} and an HD95 of only ${near.hd95.toFixed(1)} mm. Three stray regions with 1% of the volume leave HD95 at 0 mm.`;
+---
+
+<figure class="overlap-chart">
+  <h3 class="chart-title">{chart.title}</h3>
+
+  <ul class="legend" aria-hidden="true">
+    {kinds.map((kind) => <li><svg viewBox="-8 -8 16 16"><path class:list={{ stray: kind === "Stray region" }} d={shapes[kind]} /></svg>{kind}</li>)}
+  </ul>
+
+  <div class="plot" role="img" aria-label={summary}>
+    <p class="axis-name">Dice coefficient</p>
+    <svg class="layer" aria-hidden="true">
+      {[0.4, 0.6, 0.8, 1].map((v) => (
+        <>
+          <line class:list={["grid", { base: v === LOW }]} x1="0" x2="100%" y1={y(v)} y2={y(v)} />
+          <text x="-10" y={y(v)} dy="0.35em" text-anchor="end">{v.toFixed(1)}</text>
+        </>
+      ))}
+      {[0, 10, 20, 30, 40, 50, 60].map((v) => (
+        <>
+          <line class="grid" x1={x(v)} x2={x(v)} y1="0" y2="100%" />
+          <text x={x(v)} y="100%" dy="1.6em" text-anchor="middle">{v}</text>
+        </>
+      ))}
+      <line class="base" x1="0" x2="0" y1="0" y2="100%" />
+      {[...copies].sort((a, b) => Number(a === near) - Number(b === near)).map((c) => (
+        <svg class="mark" x={x(c.hd95)} y={y(c.dice)} data-dice={c.dice} data-hd95={c.hd95}><path class:list={{ stray: c.kind === "Stray region" }} d={shapes[c.kind]} /></svg>
+      ))}
+      <svg class="mark" x={x(far.hd95)} y={y(far.dice)}>
+        <path class="lead" d="M0 11V44" />
+        <text class="note stray" text-anchor="end" x="8" y="62">{told(far).map((line, i) => <tspan x="8" dy={i ? "1.35em" : 0}>{line}</tspan>)}</text>
+      </svg>
+      <svg class="mark" x={x(near.hd95)} y={y(near.dice)}>
+        <path class="lead" d="M7 -2L56 -7" />
+        <text class="note" x="61" y="-7">{told(near).map((line, i) => <tspan x="61" dy={i ? "1.35em" : "0.35em"}>{line}</tspan>)}</text>
+      </svg>
+    </svg>
+    <p class="distance-name">Boundary distance, HD95 (mm)</p>
+  </div>
+
+  <figcaption><span class="figure-number">Fig. 2</span> {chart.caption}</figcaption>
+</figure>
+
+<style>
+  .overlap-chart {
+    --plum: #5f1452;
+    --blush: #b8659d;
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .chart-title {
+    margin: 0 0 1rem;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: max(14px, var(--text-small));
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .legend svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .plot {
+    position: relative;
+    height: 360px;
+    margin: 3.4rem 0.6rem 4.4rem 2.2rem;
+    font-size: max(14px, var(--text-small));
+    line-height: 1.3;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .mark {
+    overflow: visible;
+  }
+
+  path {
+    fill: var(--blush);
+    stroke: #fff;
+    stroke-width: 1;
+  }
+
+  path.stray {
+    fill: var(--plum);
+  }
+
+  .lead {
+    fill: none;
+    stroke: var(--color-text);
+  }
+
+  .grid {
+    stroke: #ededed;
+  }
+
+  .base {
+    stroke: var(--color-text);
+  }
+
+  text {
+    fill: var(--color-text);
+    font-size: max(14px, var(--text-small));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    font-weight: 600;
+  }
+
+  .note.stray {
+    fill: var(--plum);
+  }
+
+  .axis-name,
+  .distance-name {
+    position: absolute;
+    margin: 0;
+  }
+
+  .axis-name {
+    bottom: calc(100% + 0.9rem);
+    left: -2.2rem;
+  }
+
+  .distance-name {
+    top: calc(100% + 2.1rem);
+    right: 0;
+    left: 0;
+    text-align: center;
+  }
+
+  figcaption {
+    color: var(--color-muted);
+  }
+
+  .figure-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+</style>

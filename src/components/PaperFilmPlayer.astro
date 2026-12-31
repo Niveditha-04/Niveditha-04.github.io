@@ -1,6 +1,8 @@
 ---
 // The text, play bar and figure line under a canvas film. The film's script
 // finds them through their data attributes.
+import { withSourceLink } from "../lib/richtext";
+
 interface Props {
   steps: { name: string; text: string }[];
   answer: string;
@@ -42,7 +44,7 @@ const first = steps[0];
   </div>
 </div>
 
-<figcaption><span class="figure-number">Fig. 1</span> {caption}</figcaption>
+<figcaption><span class="figure-number">Fig. 1</span> <Fragment set:html={withSourceLink(caption)} /></figcaption>
 
 <style>
   .film-position,

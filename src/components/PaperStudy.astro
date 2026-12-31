@@ -8,7 +8,9 @@ import EdgeFilm from "./EdgeFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
 import AttentionFilm from "./AttentionFilm.astro";
 import SpeechFilm from "./SpeechFilm.astro";
+import BrainFilm from "./BrainFilm.astro";
 import NoiseChart from "./NoiseChart.astro";
+import OverlapChart from "./OverlapChart.astro";
 import MalwareResultsChart from "./MalwareResultsChart.astro";
 import CaptionComparisonFigure from "./CaptionComparisonFigure.astro";
 import { withBase } from "../lib/url";
@@ -43,7 +45,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     </div>
     <div>
       <p class="split-lede" set:html={rich(detail.intro)} />
-      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-role-below": detail.facts.length === 4 && detail.facts[2][0] === "Publisher", "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
+      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-role-below": detail.facts.length === 4 && detail.facts[0][0] === "Venue" && detail.facts[3][0] === "My role" && detail.facts.some(([name]) => name === "Publisher"), "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
         {detail.facts.map(([name, value]) => (
           <div>
             <dt>{name}</dt>
@@ -92,7 +94,9 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
         {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
         {section.film && detail.speechFilm && <SpeechFilm film={detail.speechFilm} />}
+        {section.film && detail.brainFilm && <BrainFilm film={detail.brainFilm} />}
         {section.chart && detail.noiseChart && <NoiseChart chart={detail.noiseChart} />}
+        {section.chart && detail.overlapChart && <OverlapChart chart={detail.overlapChart} />}
         {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}
         {section.figure && detail.captionComparison && <CaptionComparisonFigure figure={detail.captionComparison} />}
         {section.table && (

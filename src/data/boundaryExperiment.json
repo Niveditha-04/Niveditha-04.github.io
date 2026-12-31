@@ -1,0 +1,280 @@
+{
+  "source": "UPENN-GBM-00096_11, tumor core (labels 1 and 4), https://doi.org/10.7937/TCIA.709X-DN49, CC BY 4.0",
+  "spacingMm": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "maskVolumeMm3": 36825.0,
+  "settings": {
+    "distancesMm": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "shiftDirection": "+y, towards the back of the head",
+    "strayShares": [
+      0.01,
+      0.05
+    ],
+    "strayGapsMm": [
+      10,
+      30,
+      50
+    ]
+  },
+  "metrics": {
+    "dice": "2|A and B| / (|A| + |B|)",
+    "hd95": "larger of the two directed 95th percentiles of surface distance in mm, surfaces by face neighbors"
+  },
+  "software": {
+    "python": "3.12.13",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "nibabel": "5.5.0"
+  },
+  "labeledBy": "the stray copy with the highest HD95, and the too small copy with the closest Dice",
+  "labeled": [
+    23,
+    0
+  ],
+  "copies": [
+    {
+      "kind": "Too small",
+      "distance": 1,
+      "volume": 31730,
+      "dice": 0.9257,
+      "hd95": 1.0,
+      "referenceToCopy": 1.0,
+      "copyToReference": 1.0
+    },
+    {
+      "kind": "Too small",
+      "distance": 2,
+      "volume": 26790,
+      "dice": 0.8423,
+      "hd95": 2.24,
+      "referenceToCopy": 2.24,
+      "copyToReference": 2.0
+    },
+    {
+      "kind": "Too small",
+      "distance": 3,
+      "volume": 21286,
+      "dice": 0.7326,
+      "hd95": 3.61,
+      "referenceToCopy": 3.61,
+      "copyToReference": 3.0
+    },
+    {
+      "kind": "Too small",
+      "distance": 4,
+      "volume": 17731,
+      "dice": 0.65,
+      "hd95": 4.47,
+      "referenceToCopy": 4.47,
+      "copyToReference": 4.0
+    },
+    {
+      "kind": "Too small",
+      "distance": 5,
+      "volume": 13682,
+      "dice": 0.5418,
+      "hd95": 5.92,
+      "referenceToCopy": 5.92,
+      "copyToReference": 5.0
+    },
+    {
+      "kind": "Too small",
+      "distance": 6,
+      "volume": 10482,
+      "dice": 0.4431,
+      "hd95": 7.07,
+      "referenceToCopy": 7.07,
+      "copyToReference": 6.0
+    },
+    {
+      "kind": "Too large",
+      "distance": 1,
+      "volume": 42253,
+      "dice": 0.9314,
+      "hd95": 1.0,
+      "referenceToCopy": 1.0,
+      "copyToReference": 1.0
+    },
+    {
+      "kind": "Too large",
+      "distance": 2,
+      "volume": 48520,
+      "dice": 0.863,
+      "hd95": 2.24,
+      "referenceToCopy": 2.24,
+      "copyToReference": 2.0
+    },
+    {
+      "kind": "Too large",
+      "distance": 3,
+      "volume": 57267,
+      "dice": 0.7827,
+      "hd95": 3.32,
+      "referenceToCopy": 3.32,
+      "copyToReference": 3.0
+    },
+    {
+      "kind": "Too large",
+      "distance": 4,
+      "volume": 64204,
+      "dice": 0.729,
+      "hd95": 4.24,
+      "referenceToCopy": 4.24,
+      "copyToReference": 4.0
+    },
+    {
+      "kind": "Too large",
+      "distance": 5,
+      "volume": 73901,
+      "dice": 0.6652,
+      "hd95": 5.39,
+      "referenceToCopy": 5.39,
+      "copyToReference": 5.0
+    },
+    {
+      "kind": "Too large",
+      "distance": 6,
+      "volume": 83765,
+      "dice": 0.6107,
+      "hd95": 6.48,
+      "referenceToCopy": 6.48,
+      "copyToReference": 6.0
+    },
+    {
+      "kind": "Shifted",
+      "distance": 1,
+      "volume": 36825,
+      "dice": 0.957,
+      "hd95": 1.0,
+      "referenceToCopy": 1.0,
+      "copyToReference": 1.0
+    },
+    {
+      "kind": "Shifted",
+      "distance": 2,
+      "volume": 36825,
+      "dice": 0.9173,
+      "hd95": 2.0,
+      "referenceToCopy": 2.0,
+      "copyToReference": 2.0
+    },
+    {
+      "kind": "Shifted",
+      "distance": 3,
+      "volume": 36825,
+      "dice": 0.8798,
+      "hd95": 2.83,
+      "referenceToCopy": 2.83,
+      "copyToReference": 2.83
+    },
+    {
+      "kind": "Shifted",
+      "distance": 4,
+      "volume": 36825,
+      "dice": 0.842,
+      "hd95": 3.61,
+      "referenceToCopy": 3.61,
+      "copyToReference": 3.61
+    },
+    {
+      "kind": "Shifted",
+      "distance": 5,
+      "volume": 36825,
+      "dice": 0.8045,
+      "hd95": 4.47,
+      "referenceToCopy": 4.47,
+      "copyToReference": 4.24
+    },
+    {
+      "kind": "Shifted",
+      "distance": 6,
+      "volume": 36825,
+      "dice": 0.7675,
+      "hd95": 5.39,
+      "referenceToCopy": 5.39,
+      "copyToReference": 5.1
+    },
+    {
+      "kind": "Stray region",
+      "share": 0.01,
+      "gap": 10,
+      "strayVolume": 368,
+      "measuredGap": 10.49,
+      "volume": 37193,
+      "dice": 0.995,
+      "hd95": 0.0,
+      "referenceToCopy": 0.0,
+      "copyToReference": 0.0
+    },
+    {
+      "kind": "Stray region",
+      "share": 0.01,
+      "gap": 30,
+      "strayVolume": 365,
+      "measuredGap": 30.1,
+      "volume": 37190,
+      "dice": 0.9951,
+      "hd95": 0.0,
+      "referenceToCopy": 0.0,
+      "copyToReference": 0.0
+    },
+    {
+      "kind": "Stray region",
+      "share": 0.01,
+      "gap": 50,
+      "strayVolume": 368,
+      "measuredGap": 50.01,
+      "volume": 37193,
+      "dice": 0.995,
+      "hd95": 0.0,
+      "referenceToCopy": 0.0,
+      "copyToReference": 0.0
+    },
+    {
+      "kind": "Stray region",
+      "share": 0.05,
+      "gap": 10,
+      "strayVolume": 1831,
+      "measuredGap": 10.25,
+      "volume": 38656,
+      "dice": 0.9757,
+      "hd95": 18.38,
+      "referenceToCopy": 0.0,
+      "copyToReference": 18.38
+    },
+    {
+      "kind": "Stray region",
+      "share": 0.05,
+      "gap": 30,
+      "strayVolume": 1842,
+      "measuredGap": 30.1,
+      "volume": 38667,
+      "dice": 0.9756,
+      "hd95": 37.77,
+      "referenceToCopy": 0.0,
+      "copyToReference": 37.77
+    },
+    {
+      "kind": "Stray region",
+      "share": 0.05,
+      "gap": 50,
+      "strayVolume": 1829,
+      "measuredGap": 50.01,
+      "volume": 38654,
+      "dice": 0.9758,
+      "hd95": 57.63,
+      "referenceToCopy": 0.0,
+      "copyToReference": 57.63
+    }
+  ]
+}

@@ -403,6 +403,8 @@ export interface PaperDetail {
   malwareFilm?: MalwareFilm;
   attentionFilm?: AttentionFilm;
   speechFilm?: MalwareFilm;
+  overlapChart?: { title: string; caption: string } | null; // Fig. 2 on the brain tumor page, its values come from boundaryExperiment.json
+  brainFilm?: MalwareFilm;
   malwareChart?: MalwareChart;
   noiseChart?: NoiseChart;
   captionComparison?: CaptionComparison;

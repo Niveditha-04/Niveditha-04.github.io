@@ -885,5 +885,116 @@
       "Priyanka Agarwal",
       "Ram Abishek S"
     ]
+  },
+  "brain-tumor-globalnet-fusionnet": {
+    "heading": "Finding a tumor is not the same as finding its **boundaries**.",
+    "intro": "Two regions of a brain MRI can look remarkably similar, yet only one may belong to a tumor. Our 2023 IEEE paper explores how combining local tissue features with wider anatomical context can help a network tell them apart and outline the tumor.",
+    "coverId": "12",
+    "facts": [
+      [
+        "Venue",
+        "IEEE CSNT 2023"
+      ],
+      [
+        "Publisher",
+        "IEEE"
+      ],
+      [
+        "Date",
+        "April 2023"
+      ],
+      [
+        "My role",
+        "Second author"
+      ]
+    ],
+    "brainFilm": {
+      "title": "Where does a tumor end?",
+      "controlsHelp": "3D view of the brain and the tumor. Press the cube button, then drag or use the arrow keys to turn it, and plus or minus to zoom.",
+      "steps": [
+        {
+          "name": "Scan.",
+          "text": "One MRI volume holds millions of voxels.",
+          "about": "A real MRI scan of a brain, seen from the side, turns gently. It is then cut open at one level, and the flat slice shows the tumor as a bright ring with a dark center."
+        },
+        {
+          "name": "Zoom.",
+          "text": "Voxels outside the tumor can share its brightness.",
+          "about": "A frame marks a small part of the tumor's rim, and the view closes in on it until single voxels are visible. One voxel inside the tumor is colored plum. Then every voxel in the brain within 5% of its brightness is colored. Plum marks the 2,152 voxels inside the tumor and pink marks the 4,100 outside it."
+        },
+        {
+          "name": "Combine.",
+          "text": "Two patches look alike until you see where they sit.",
+          "about": "Two patches of 13 by 13 voxels, A and B, are shown with the same display settings, and both have a bright band down the middle. The question is which one is tumor. The slice then returns with both places marked. A is on the rim of the tumor and B is near the midline of the brain, outside the tumor."
+        },
+        {
+          "name": "Outline.",
+          "text": "The reference mask traces the tumor slice by slice.",
+          "about": "The tumor's edge is traced on one slice, following the dataset's reference mask. The view tilts, one slice moves down through the brain, and an outline stays behind on every slice."
+        },
+        {
+          "name": "Reveal.",
+          "text": "The stacked slices form one 3D surface.",
+          "about": "The outlines become one plum surface, the whole tumor in its true place, inside a brain that is shown see through."
+        }
+      ],
+      "answer": "Fine detail shows the edge, and the wider view shows what it belongs to.",
+      "caption": "One public scan from [UPenn-GBM](https://doi.org/10.1038/s41597-022-01560-7) (CC BY) with its reference mask. It illustrates the idea, and our trained network is not shown."
+    },
+    "sections": [
+      {
+        "heading": "The problem",
+        "paragraphs": [
+          "Tumors vary in shape, size and intensity, and their edges often fade into the tissue around them. Recognizing a tumor is a classification problem, while determining which voxels belong to it is a segmentation problem."
+        ]
+      },
+      {
+        "heading": "The idea",
+        "paragraphs": [
+          "We read each scan at two scales, one close enough to see fine detail and one wide enough to see the whole brain. We also explore whether learning related tasks together can improve the representations used for segmentation."
+        ]
+      },
+      {
+        "heading": "The system",
+        "paragraphs": [
+          "GlobalNet uses dilated convolutions to capture information across wider spatial regions. One branch reads the entire image, while another examines smaller regions. An encoder compresses these representations and a decoder restores their spatial resolution to produce a segmentation map.",
+          "Multitask learning introduces related tasks, including tissue segmentation and intensity adjustment, while FusionNet uses the extracted features for tumor classification."
+        ],
+        "film": true
+      },
+      {
+        "heading": "The result",
+        "stat": {
+          "number": "≈ 99%",
+          "label": "Accuracy an empty mask would score on the paper's mild example, measured from Fig. 10",
+          "lead": true
+        },
+        "paragraphs": [
+          "The paper reports a segmentation accuracy of __97.3%__. That number needs context, because the mild tumor in Fig. 10 fills only about __1.25%__ of the image. If every pixel counts equally, a mask that finds nothing would still score higher. Dice and intersection over union are more informative, because they measure how closely the predicted and annotated regions overlap.",
+          "Overlap has a blind spot too. In Fig. 2, a small stray region far from the tumor, with __5%__ of its volume, barely changes Dice but greatly increases the boundary distance, so we need both measures to judge an outline. Even together they can miss a mistake. A stray region of only __1%__ leaves the boundary distance at zero, because HD95 ignores the farthest 5% of surface points."
+        ],
+        "chart": true
+      },
+      {
+        "heading": "Its limits",
+        "paragraphs": [
+          "Today, I would evaluate the architecture on a public MRI dataset with separate patients for training and testing, and report spatial overlap and boundary distances alongside classification performance.",
+          "I would also test the global and local branches separately, then together, to measure what each contributes to segmentation and whether learning related tasks improves the result."
+        ]
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "The first author proposed the idea, and I worked on it from the raw scans through to the results. I prepared the MRI data by resampling, normalizing and augmenting the scans, then worked on building and training the models. I also ran the evaluation, comparing FusionNet with six other networks, reviewed the literature, and made figures and tables for the paper."
+        ]
+      }
+    ],
+    "authorsVersionUrl": "/pdf/accurate-brain-tumor-segmentation.pdf",
+    "certificateUrl": "/pdf/csnt-2023-brain-tumor-certificate.pdf",
+    "recheckUrl": null,
+    "overlapChart": {
+      "title": "High overlap can hide a distant mistake",
+      "caption": "Dice and boundary distance (HD95) for altered copies of the reference mask in Fig. 1. These are not results from the paper. The Dice axis starts at 0.4. The three stray regions of 1% share one marker at 0 mm."
+    }
   }
 }
