@@ -1,22 +1,19 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import GradientCover from "../../components/GradientCover.astro";
+import ViewsFilm from "../../components/ViewsFilm.astro";
 import { withBase } from "../../lib/url";
 import { bold, withSourceLink, stripMarkup } from "../../lib/richtext";
 import site from "../../data/site.json";
 
-const heading = "Seven views define our robotic arm design for endoscopy.";
+const heading = "Seven views define our **robotic arm design** for endoscopy.";
 const intro = "We designed a robotic arm intended to control endoscope motion and registered its design with the UK Intellectual Property Office in 2023.";
-const facts = {
-  type: ["Type", "UK Registered Design"],
-  designNumber: ["Design number", "6291782"],
-  authority: ["Authority", "UK Intellectual Property Office"],
-  registration: ["Registration", "21 June 2023"],
-  granted: ["Granted", "9 August 2023"],
-  role: ["My role", "One of seven proprietors"],
-} as const;
+const facts = [
+  [["Authority", "UK Intellectual Property Office"], ["Type", "UK Registered Design"]],
+  [["Design number", "6291782"], ["Date", "August 2023"], ["My role", "Co-proprietor, fifth of seven"]],
+];
 const sectionHeading = "The design";
-const body = "The [registration certificate](/copyrights/UK%20Design%206291782%20certificate.pdf) documents the arm's external geometry from seven viewpoints, and the design is publicly listed on the [UK designs register](https://www.registered-design.service.gov.uk/find/6291782). It covers the arm's appearance rather than its functionality, and the visualisation reconstructs the registered design rather than demonstrating a clinically tested device.";
+const body = "The [registered drawings](/copyrights/UK%20Design%206291782%20certificate.pdf) show the arm from different orientations. The [registration](https://www.registered-design.service.gov.uk/find/6291782) protects its physical appearance rather than its operating mechanism.";
 const proprietorsHeading = "Registered proprietors";
 const proprietors = bold(
   ["Shreyanth Srikanth", "Renangi Sandeep", "Dr. Jayachandran Shanmuga Sundaram", "Rajesh Perinkulam Krishnan", "Niveditha Srikanth", "Manpreet Singh", "Dr. Ashok Kumar Katta"]
@@ -35,47 +32,40 @@ const proprietors = bold(
       <div>
         <p class="split-lede" set:html={bold(intro)} />
 
-        <dl class="copyright-facts facts-narrow">
-          <div class="fact-row">
-            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
-            <div><dt>{facts.designNumber[0]}</dt><dd>{facts.designNumber[1]}</dd></div>
-            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
-          </div>
-          <div class="fact-row">
-            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
-            <div><dt>{facts.granted[0]}</dt><dd>{facts.granted[1]}</dd></div>
-            <div><dt>{facts.role[0]}</dt><dd>{facts.role[1]}</dd></div>
-          </div>
-        </dl>
-
-        <dl class="copyright-facts facts-wide">
-          <div class="fact-row fact-row-triple">
-            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
-            <div><dt>{facts.designNumber[0]}</dt><dd>{facts.designNumber[1]}</dd></div>
-            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
-          </div>
-          <div class="fact-row fact-row-triple">
-            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
-            <div><dt>{facts.granted[0]}</dt><dd>{facts.granted[1]}</dd></div>
-            <div><dt>{facts.role[0]}</dt><dd>{facts.role[1]}</dd></div>
-          </div>
+        <dl class="copyright-facts">
+          {facts.map((row) => (
+            <div class="fact-row">
+              {row.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+            </div>
+          ))}
         </dl>
       </div>
     </div>
 
     <GradientCover id="07" />
 
-    <h2 class="split-subheading">{sectionHeading}</h2>
-    <p class="copyright-body" set:html={withSourceLink(body)} />
+    <div class="split-row film-row">
+      <div><h2 class="split-subheading">{sectionHeading}</h2></div>
+      <div>
+        <p class="copyright-body" set:html={withSourceLink(body)} />
+        <ViewsFilm />
+      </div>
+    </div>
 
-    <h2 class="split-subheading proprietors-heading">{proprietorsHeading}</h2>
-    <p class="copyright-body" set:html={proprietors} />
+    <div class="split-row film-row">
+      <div><h2 class="split-subheading">{proprietorsHeading}</h2></div>
+      <div><p class="copyright-body" set:html={proprietors} /></div>
+    </div>
   </div>
 </BaseLayout>
 
 <style>
+  .film-row {
+    margin-top: var(--section-gap);
+  }
+
   .copyright-body {
-    margin: 0.85rem 0 0;
+    margin: 0;
     color: var(--color-muted);
     overflow-wrap: break-word;
   }
@@ -84,50 +74,65 @@ const proprietors = bold(
     color: var(--color-text);
   }
 
-  .proprietors-heading {
-    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  .copyright-body :global(.arrow-icon) {
+    margin-right: 0;
+  }
+
+  /* Keeps the full stop off the arrow of a link that ends the text. */
+  .copyright-body :global(.external-link:last-child .arrow-icon) {
+    margin-right: 0.15em;
+  }
+
+  .copyright-page {
+    padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 5rem);
+  }
+
+  @media (min-width: 1024px) {
+    .film-row > :first-child {
+      position: sticky;
+      top: calc(var(--nav-height) + 1rem);
+      align-self: start;
+    }
   }
 
   .copyright-facts {
+    display: grid;
+    gap: 1.25rem;
     margin: 3.5rem 0 0;
     padding-top: 1.75rem;
     border-top: 1px solid var(--color-text);
   }
 
-  /* Narrow screens and laptops and up both keep three facts a row, then
-     three underneath; the two versions are built separately and swapped by
-     width because the bottom row becomes a grid once there is room. */
-  .facts-wide {
-    display: none;
-  }
-
-  @media (min-width: 1024px) {
-    .facts-narrow {
-      display: none;
-    }
-
-    .facts-wide {
-      display: block;
-    }
-  }
-
   .fact-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: start;
-    gap: 1.5rem;
-  }
-
-  .fact-row + .fact-row {
-    margin-top: 1.25rem;
-  }
-
-  /* Equal fixed-width columns, so a long value wraps within its own column
-     instead of pushing the next fact onto a line of its own. */
-  .fact-row-triple {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    column-gap: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+  }
+
+  .fact-row > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  /* The empty columns are the spaces between the facts. Type and My role start
+     at the same place, and My role stays on one line. */
+  @media (min-width: 600px) {
+    .fact-row {
+      grid-template-columns: max-content minmax(1.25rem, 130px) max-content;
+      justify-content: start;
+      gap: 0;
+    }
+
+    .fact-row + .fact-row {
+      grid-template-columns: max-content minmax(1.25rem, 75px) max-content minmax(1.25rem, 75px) max-content;
+    }
+
+    .fact-row > :nth-child(2) {
+      grid-column: 3;
+    }
+
+    .fact-row > :nth-child(3) {
+      grid-column: 5;
+    }
   }
 
   .copyright-facts dt,

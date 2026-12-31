@@ -1,0 +1,86 @@
+---
+import PaperFilmPlayer from "./PaperFilmPlayer.astro";
+import { withBase } from "../lib/url";
+
+// The registered drawings. The arm changes direction each time, so no two
+// side views that look alike follow each other.
+const views = ["Perspective", "Front", "Back", "Left", "Right", "Top", "Bottom"];
+const steps = views.map((view) => ({ name: `${view} view.`, text: "" }));
+const description = `The seven registered drawings of the robotic arm, shown one after another at the same scale. ${views.join(", ")}. The film ends on the perspective view.`;
+---
+
+<figure class="views-film" data-views-film>
+  <div class="film-header">
+    <h3 class="film-title">The arm from all sides</h3>
+    <span class="film-kicker">Film</span>
+  </div>
+  <div class="film-stage" data-stage role="img" aria-label={description}>
+    {views.map((view) => (
+      <img src={withBase(`/images/copyrights/robotic-arm/${view.toLowerCase()}.webp`)} width="768" height="900" alt="" fetchpriority="low" decoding="async" data-view />
+    ))}
+  </div>
+  <PaperFilmPlayer steps={steps} answerName="Registered" answer="Seven views define one design." caption="The seven views from the registration certificate." />
+</figure>
+
+<script is:inline src={withBase("/views-film.js")}></script>
+
+<style>
+  .views-film {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+
+  .film-kicker {
+    color: var(--color-muted);
+  }
+
+  /* One height for every view. On phones it follows the width of the drawing. */
+  .film-stage {
+    position: relative;
+    height: min(420px, 117cqw);
+    margin-bottom: 1rem;
+    background: #fff;
+  }
+
+  .film-stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Without scripts the perspective view stays as a still. */
+  .film-stage img:not(:first-child) {
+    opacity: 0;
+  }
+
+  /* The deep cyan of the cover marks how far the film has come. */
+  .views-film :global(.film-tick.is-past::before) {
+    background: #007e84;
+  }
+
+  /* Room for the closing line is kept from the start, so nothing moves. */
+  .views-film :global(.film-outcome) {
+    grid-template-rows: 1fr;
+  }
+
+  .views-film :global(.walkthrough-result:not(.is-revealed)) {
+    visibility: hidden;
+  }
+</style>
