@@ -620,7 +620,8 @@
         ]
       }
     ],
-    "authorsVersionUrl": null,
+    "authorsVersionLabel": "Chapter",
+    "authorsVersionUrl": "/pdf/iot-vulnerability-assessment.pdf",
     "recheckUrl": null
   }
 }
