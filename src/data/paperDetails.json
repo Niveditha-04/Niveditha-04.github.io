@@ -998,8 +998,8 @@
     }
   },
   "nlp-resume-screening": {
-    "heading": "Resume screening can reward the right words over the **right experience**.",
-    "intro": "Our 2024 Springer paper finds names, skills and job titles in resumes, then ranks each resume by how closely its words match the job description. The film below shows how that score works, and what it leaves out.",
+    "heading": "A qualified candidate can lose to **someone with better keywords**.",
+    "intro": "If two people have done the same work but describe it differently, will a screening system treat them the same? Our 2024 Springer paper ranks resumes by how closely they match a job, and the new experiments below ask what that score really measures.",
     "coverId": "10",
     "facts": [
       [
@@ -1016,7 +1016,7 @@
       ],
       [
         "My role",
-        "Fifth author"
+        "Co-author, fifth of six"
       ]
     ],
     "wordingChart": {
@@ -1060,36 +1060,39 @@
       {
         "heading": "The problem",
         "paragraphs": [
-          "Every resume is laid out and worded in its own way. Before a tool can compare people with a job, it has to find the same facts in each document and turn them into something it can measure."
+          "A recruiter can tell that dashboards and interactive reports may describe the same work. Software sees two different phrases, so before it can compare people, it needs a way to turn their words into something it can measure."
         ]
       },
       {
         "heading": "The system",
         "paragraphs": [
-          "We train a custom spaCy model on resumes labeled by hand. It marks __10__ kinds of detail, including names, skills, job titles, degrees and past employers.",
-          "The text is then cleaned, split into words and turned into numbers with TF‑IDF. A word gets more weight when one resume uses it often and few others use it at all. Cosine similarity compares each resume with the job description, and that score sets the order."
+          "Our system works in two parts. First, a custom spaCy model, trained on resumes labeled by hand, finds __10 kinds of detail__ such as names, skills, degrees and past employers.",
+          "Then TF-IDF turns the text into numbers, giving more weight to words that few documents share. Cosine similarity compares each resume with the job by direction rather than magnitude, so pasting the same resume twice changes nothing."
         ],
         "film": true
       },
       {
         "heading": "The result",
         "paragraphs": [
-          "Resume B, the experienced candidate, comes first. Resume A, the keyword resume, comes second even though it says it has no professional analytics experience. Resume C also has three years of experience and comes last, because it describes the work in its own words. Once the common words are removed, the only term it shares with the job is experience.",
-          "The score is doing its job correctly. It measures shared wording, which is not the same as being good at the work. The order stays the same with the common words left in, and without the step that treats analyze and analyzing as one term. This is a small demonstration with made up documents, not a result from the paper.",
-          "The ranking can change without the candidate changing. After three phrases are reworded, the experienced candidate's mean similarity falls below that of the keyword resume, despite retaining the same qualifications."
+          "I tested the scoring step on fictional resumes, so these are new experiments and not results from the paper. The experienced candidate whose wording matched the job came first.",
+          "The surprise was second place. A resume that openly said it had no professional analytics experience ranked above a candidate with three years of it. The second candidate had used different words, and scored __0.003__ out of a possible 1.",
+          "Then I rewrote the winning resume in __32 variations__ without changing a single qualification. On average, three new phrases were enough to lose first place.",
+          "The score did exactly what it was built to do. It measured shared language, which is not the same as ability."
         ],
-        "chart": true
+        "chart": true,
+        "stat": { "number": "3 of 5", "label": "Phrases reworded before an experienced candidate's average score fell below a keyword resume", "lead": true }
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The paper notes that cosine similarity compares words and not their context. Its scores for the entity model come from the training data, so today I would test the model on resumes it has never seen and compare the ranking with the choices of experienced recruiters. I would also try sentence embeddings, which can place two descriptions of the same work close together even when they share few words."
+          "Three fictional resumes can show that this happens, but not how often. The paper notes that cosine similarity compares words and not their context, and its scores for the entity model come from training data.",
+          "Today, I would test that model on resumes it has never seen and compare the ranking with the choices of experienced recruiters. I would also try sentence embeddings, which can place two descriptions of the same work close together even when they share few words."
         ]
       },
       {
         "heading": "My part",
         "paragraphs": [
-          "As fifth author, I worked with my coauthors on this paper."
+          "I built the scoring step, which turns each resume into TF-IDF weights and ranks it against the job by cosine similarity. I also worked on the tables and figures and revised the manuscript. For this page, I went back to that same step and tested what its score really measures."
         ]
       }
     ],
