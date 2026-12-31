@@ -121,13 +121,13 @@
           },
           {
             "slug": "advancing-digital-forensic-intelligence",
-            "line": "**Digital forensic intelligence** covers how edge AI supports real time threat detection while protecting privacy, in a CRC Press book on cyber defence.",
+            "line": "**Digital forensic intelligence** explores how EdgeAI could enable everyday devices to begin analysing forensic evidence locally, in a book chapter published by CRC Press.",
             "domain": "security",
             "venue": "CRC Press"
           },
           {
             "slug": "iot-vulnerability-assessment",
-            "line": "**IoT vulnerability assessment** surveys current strategies and open barriers in securing IoT systems, in a CRC Press book on cyber defence.",
+            "line": "**IoT vulnerability assessment** explores how connected sensors can stay secure within a limited energy budget, in a book chapter published by CRC Press.",
             "domain": "security",
             "venue": "CRC Press"
           }

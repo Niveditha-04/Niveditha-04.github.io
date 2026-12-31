@@ -4,6 +4,7 @@ import GradientCover from "./GradientCover.astro";
 import PaperFilm from "./PaperFilm.astro";
 import SignalFilm from "./SignalFilm.astro";
 import SensorFilm from "./SensorFilm.astro";
+import EdgeFilm from "./EdgeFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
 import AttentionFilm from "./AttentionFilm.astro";
 import MalwareResultsChart from "./MalwareResultsChart.astro";
@@ -78,6 +79,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.film && detail.film && <PaperFilm film={detail.film} />}
         {section.film && detail.signalFilm && <SignalFilm film={detail.signalFilm} />}
         {section.film && detail.sensorFilm && <SensorFilm film={detail.sensorFilm} />}
+        {section.film && detail.edgeFilm && <EdgeFilm film={detail.edgeFilm} />}
         {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
         {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
         {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}

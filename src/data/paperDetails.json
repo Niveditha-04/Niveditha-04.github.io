@@ -603,14 +603,8 @@
       {
         "heading": "What the chapter covers",
         "paragraphs": [
-          "We reviewed IoT vulnerabilities, energy harvesting and the three layer architecture connecting physical sensors to applications.",
-          "__6LoWPAN__ compresses headers and fragments packets to accommodate these small frames, while RPL and CoAP address routing and application communication. The chapter identifies hybrid machine learning and the security of energy harvesting hardware as directions for future research."
+          "We reviewed IoT vulnerabilities, energy harvesting and the three layer architecture connecting physical sensors to applications. Because the __IEEE 802.15.4__ standard limits each frame to just **127 bytes**, protocols such as __6LoWPAN__ compress headers and fragment packets, while RPL and CoAP handle routing and application communication. The chapter identifies hybrid machine learning and the security of energy harvesting hardware as directions for future research."
         ],
-        "stat": {
-          "number": "127 bytes",
-          "label": "Maximum frame size in the __IEEE 802.15.4__ standard",
-          "inline": true
-        },
         "film": true
       },
       {
@@ -622,6 +616,99 @@
     ],
     "authorsVersionLabel": "Chapter",
     "authorsVersionUrl": "/pdf/iot-vulnerability-assessment.pdf",
+    "recheckUrl": null
+  },
+  "advancing-digital-forensic-intelligence": {
+    "heading": "Digital forensics can take its **first look** on the device itself.",
+    "printedTitle": "Advancing Digital Forensic Intelligence: Leveraging EdgeAI Techniques for Real-Time Threat Detection and Privacy Protection",
+    "intro": "Everyday devices hold valuable digital evidence, but the analysis usually happens elsewhere. Our chapter explores how EdgeAI could turn these devices from sources of evidence into active participants in that analysis.",
+    "coverId": "01",
+    "facts": [
+      [
+        "Book",
+        "Big Data and Edge Intelligence for Enhanced Cyber Defense"
+      ],
+      [
+        "Type",
+        "Book chapter"
+      ],
+      [
+        "Publisher",
+        "CRC Press"
+      ],
+      [
+        "Date",
+        "July 2024"
+      ],
+      [
+        "My role",
+        "First author"
+      ]
+    ],
+    "authors": [
+      "**Niveditha S.**",
+      "Shreyanth S.",
+      "Delshi Howsalya Devi R.",
+      "Sarveshwaran R.",
+      "Rajesh P. K."
+    ],
+    "publisherLabel": "View on CRC Press",
+    "edgeFilm": {
+      "title": "Can an alert travel without the evidence?",
+      "steps": [
+        {
+          "name": "Capture.",
+          "text": "Preserve the original digital records.",
+          "about": "An illustrative model of a small device, with an investigator's screen standing apart from it. Four digital records, a chat, a photo, a place and a login, drop into a glass case on the device, and a padlock closes. A copy of each one is laid out in front of the case."
+        },
+        {
+          "name": "Analyse.",
+          "text": "A local model flags an unusual pattern.",
+          "about": "A small AI model on the device checks the four copies one after another. Three have a calm line of activity. The last one jumps sharply and is highlighted. The originals have not moved."
+        },
+        {
+          "name": "Notify.",
+          "text": "An alert travels while the evidence stays local.",
+          "about": "A small card that says alert leaves the highlighted copy and travels to the investigator's screen, which shows that it needs review. All four originals are still locked in the case on the device."
+        }
+      ],
+      "answerName": "Takeaway",
+      "answer": "An alert can guide an investigation without replacing the evidence.",
+      "caption": "Conceptual illustration of local forensic analysis using EdgeAI.",
+      "labels": {
+        "records": "Chat, photo, place and login",
+        "locked": "Originals, locked",
+        "copies": "Copies for analysis",
+        "checks": "Local AI checks each copy",
+        "unusual": "One looks unusual",
+        "stays": "Originals stay here",
+        "screen": "Investigator's screen",
+        "review": "Needs review"
+      }
+    },
+    "sections": [
+      {
+        "heading": "Why move the analysis",
+        "paragraphs": [
+          "Transferring and examining large volumes of digital evidence can delay investigations. __EdgeAI__ brings the initial analysis closer to the source, potentially reducing response times, network traffic and the transfer of sensitive data."
+        ]
+      },
+      {
+        "heading": "What we brought together",
+        "paragraphs": [
+          "We reviewed __seven categories__ of forensic tools, from phone extraction kits to vehicle event recorders, and explored how support vector machines, neural networks and hidden Markov models could support anomaly detection and evidence classification. We examined __five areas__ of forensic practice, alongside the challenges of preserving evidence integrity, privacy and model interpretability within the computational limits of edge devices."
+        ],
+        "film": true
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "As first author, I proposed the topic and wrote the sections on forensic tools, machine learning and deep learning. I prepared both tables and the figure mapping forensic applications, and worked with my coauthors to organise and revise the chapter."
+        ]
+      }
+    ],
+    "authorsVersionLabel": "Chapter",
+    "authorsVersionUrl": "/pdf/advancing-digital-forensic-intelligence.pdf",
     "recheckUrl": null
   }
 }

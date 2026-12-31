@@ -356,6 +356,8 @@ export interface MalwareFilm {
 
 export type SensorFilm = Omit<MalwareFilm, "controlsHelp">; // its camera is fixed, so it has no controls to explain
 
+export type EdgeFilm = SensorFilm & { labels: Record<string, string> };
+
 export interface AttentionFilm extends MalwareFilm {
   spoken: string; // the generated caption, word for word what the audio says
   audio: string;
@@ -389,6 +391,7 @@ export interface PaperDetail {
   film?: PaperFilm;
   signalFilm?: SignalFilm;
   sensorFilm?: SensorFilm;
+  edgeFilm?: EdgeFilm;
   malwareFilm?: MalwareFilm;
   attentionFilm?: AttentionFilm;
   malwareChart?: MalwareChart;

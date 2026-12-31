@@ -1,0 +1,188 @@
+---
+import PaperFilmPlayer from "./PaperFilmPlayer.astro";
+import type { EdgeFilm } from "../lib/types";
+import { withBase } from "../lib/url";
+
+interface Props {
+  film: EdgeFilm;
+}
+
+const { film } = Astro.props;
+const still = (step: number, form: string) => withBase(`/images/papers/edge-film/step-${step + 1}-${form}.webp`);
+---
+
+<figure class="edge-film" data-edge-film>
+  <div class="film-header">
+    <h3 class="film-title">{film.title}</h3>
+    <span class="film-kicker">Film</span>
+  </div>
+  <div class="film-words" data-words aria-live="polite">
+    {film.steps.map((step) => <p>{step.about}</p>)}
+  </div>
+  <div class="film-frame" data-frame>
+    <div class="film-stage" data-stage>
+      {Object.entries(film.labels).map(([name, text]) => <span class="film-label" data-label={name} aria-hidden="true">{text}</span>)}
+    </div>
+  </div>
+  <PaperFilmPlayer steps={film.steps} answer={film.answer} answerName={film.answerName} caption={film.caption} quiet />
+  <!-- One image for each step, loaded only when the model can't be drawn. -->
+  <template data-stills>
+    {film.steps.map((_, i) => (
+      <picture class="film-still" data-still hidden>
+        <source media="(max-width: 599.98px)" srcset={still(i, "narrow")} />
+        <img src={still(i, "wide")} alt="" />
+      </picture>
+    ))}
+  </template>
+</figure>
+
+<script>
+  import { filmSteps } from "../scripts/film-steps.js";
+  import { startStills } from "../scripts/malware-stills.js";
+
+  // The 3D library loads only once the film is about to come into view, and
+  // only where the browser can draw with it.
+  function canDraw() {
+    const context = document.createElement("canvas").getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!context;
+  }
+  document.querySelectorAll<HTMLElement>("[data-edge-film]").forEach((root) => {
+    const steps = filmSteps(root);
+    steps.show(0);
+    steps.reveal(false);
+    if (!canDraw()) {
+      startStills(root, steps);
+      return;
+    }
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { start } = await import("../scripts/edge-scene.js");
+        start(root, steps);
+      } catch {
+        startStills(root, steps);
+      }
+    }, { rootMargin: "900px" });
+    near.observe(root);
+  });
+</script>
+
+<style>
+  .edge-film {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .film-kicker {
+    color: var(--color-muted);
+  }
+
+  /* The whole film in words, for screen readers. */
+  .film-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* One height for the whole film, so nothing below it moves. */
+  .film-frame {
+    position: relative;
+    height: 440px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .film-stage {
+    position: relative;
+    height: 100%;
+  }
+
+  /* Placed by the scene, at one size on every screen. */
+  .film-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--color-text);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .film-stage :global(canvas) {
+    display: block;
+  }
+
+  .no-model .film-stage {
+    display: none;
+  }
+
+  .film-still:not([hidden]) {
+    display: block;
+    height: 100%;
+  }
+
+  .film-still img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  @container (max-width: 479.98px) {
+    .film-frame {
+      height: min(440px, 128cqw);
+    }
+  }
+
+  /* Every caption starts on the same line, also where only some of them wrap. */
+  .edge-film :global(.film-caption) {
+    align-items: start;
+  }
+
+  /* Room for the takeaway is kept from the start. */
+  .edge-film :global(.film-outcome) {
+    grid-template-rows: 1fr;
+  }
+
+  .edge-film :global(.walkthrough-result:not(.is-revealed)) {
+    visibility: hidden;
+  }
+
+  /* Without scripts the text still tells the whole story. */
+  @media (scripting: none) {
+    .film-frame {
+      display: none;
+    }
+  }
+
+  /* A wide drawing needs less height. */
+  @container (min-width: 600px) {
+    .film-frame {
+      height: 385px;
+    }
+  }
+</style>
