@@ -1021,7 +1021,7 @@
     ],
     "wordingChart": {
       "title": "Same candidate, different words",
-      "caption": "One fictional resume in 32 wordings. The line is the average and the band is the full range. These are not results from the paper."
+      "caption": "One fictional resume in 32 wordings. The line is the average and the band is the full range. The exact crossing point depends on the background texts. These are not results from the paper."
     },
     "resumeFilm": {
       "title": "How close is a resume to a job?",
@@ -1054,7 +1054,7 @@
         }
       ],
       "answer": "The score rewards matching words, so it can miss the right person.",
-      "caption": "Three fictional resumes scored against one fictional job with TF-IDF and cosine similarity. Entities are marked by hand, and only the angles to the job are exact."
+      "caption": "Three fictional resumes scored by their full text against one fictional job with TF-IDF and cosine similarity. Scores and angles to the job are exact, and angles between resumes are illustrative. Entities are marked by hand and don't affect the scores."
     },
     "sections": [
       {
@@ -1066,27 +1066,32 @@
       {
         "heading": "The system",
         "paragraphs": [
-          "Our system works in two parts. First, a custom spaCy model, trained on resumes labeled by hand, finds __10 kinds of detail__ such as names, skills, degrees and past employers.",
-          "Then TF-IDF turns the text into numbers, giving more weight to words that few documents share. Cosine similarity compares each resume with the job by direction rather than magnitude, so pasting the same resume twice changes nothing."
+          "Our system first uses a custom spaCy model, trained on resumes labeled by hand, to find __10 kinds of detail__ such as names, skills and degrees. TF-IDF then turns the text into numbers, giving more weight to words that few documents share.",
+          "Cosine similarity compares each resume with the job by direction rather than length, so a longer copy of the same resume earns nothing extra."
+        ],
+        "stats": [
+          { "number": "0%", "label": "Change in score when the same resume is pasted twice", "after": 0 }
         ],
         "film": true
       },
       {
         "heading": "The result",
         "paragraphs": [
-          "I tested the scoring step on fictional resumes, so these are new experiments and not results from the paper. The experienced candidate whose wording matched the job came first.",
-          "The surprise was second place. A resume that openly said it had no professional analytics experience ranked above a candidate with three years of it. The second candidate had used different words, and scored __0.003__ out of a possible 1.",
-          "Then I rewrote the winning resume in __32 variations__ without changing a single qualification. On average, three new phrases were enough to lose first place.",
-          "The score did exactly what it was built to do. It measured shared language, which is not the same as ability."
+          "The paper doesn't test how wording affects the ranking, so I ran new experiments on the full text of fictional resumes. One that openly said it had no professional analytics experience ranked above a candidate with three years of it.",
+          "Then I took the winning resume, which closely matched the job's wording, and scored it in __32 wordings__ that all describe the same qualifications.",
+          "On average, three reworded phrases were enough to lose first place to the resume without experience. Rewording any two pushed the score below __0.5__, which the paper gives as an example cutoff. The score measures shared language, which is not the same as ability."
         ],
-        "chart": true,
-        "stat": { "number": "3 of 5", "label": "Phrases reworded before an experienced candidate's average score fell below a keyword resume", "lead": true }
+        "stats": [
+          { "number": "1 of 23", "label": "Key words from the job found in the experienced candidate's resume, against __15__ in the one without experience", "after": 0 },
+          { "number": "≈ 46%", "label": "Drop in score after rewording five phrases, from __0.586__ to __0.318__", "after": 1 }
+        ],
+        "chart": true
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Three fictional resumes can show that this happens, but not how often. The paper notes that cosine similarity compares words and not their context, and its scores for the entity model come from training data.",
-          "Today, I would test that model on resumes it has never seen and compare the ranking with the choices of experienced recruiters. I would also try sentence embeddings, which can place two descriptions of the same work close together even when they share few words."
+          "Three fictional resumes can show that this happens, but not how often. The paper's scores for the entity model also come from training data, so I would first test it on resumes it has never seen.",
+          "I would then compare the ranking with the choices of experienced recruiters and try sentence embeddings, which can match descriptions that share few words. [Wilson and Caliskan (2024)](https://arxiv.org/abs/2407.20371) found that embedding models can favor some names over others, so I would test for that too."
         ]
       },
       {

@@ -417,6 +417,7 @@ export interface PaperDetail {
     heading: string;
     paragraphs: string[];
     stat?: { number: string; label: string; inline?: boolean; lead?: boolean }; // a big figure under the heading, left column on desktop; inline shows it between the first two paragraphs, lead above the first one
+    stats?: { number: string; label: string; after: number }[]; // several figures in the right column, each shown right after paragraphs[after], styled like an inline stat
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
     film?: boolean; // shows the film after the paragraphs
     chart?: boolean; // shows the page's own chart after the paragraphs

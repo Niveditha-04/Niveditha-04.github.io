@@ -87,6 +87,12 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
                 <span class="stat-label" set:html={rich(section.stat.label)} />
               </p>
             )}
+            {section.stats?.filter((stat) => stat.after === pi).map((stat) => (
+              <p class="section-stat section-stat-inline">
+                <span class="stat-number">{stat.number}</span>
+                <span class="stat-label" set:html={rich(stat.label)} />
+              </p>
+            ))}
           </>
         ))}
         {section.film && detail.film && <PaperFilm film={detail.film} />}

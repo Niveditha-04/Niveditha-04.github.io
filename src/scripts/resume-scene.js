@@ -394,9 +394,11 @@ export async function start(root, steps) {
       beam.position.set(0, line / h, 0);
       beam.scale.set(1, 2 / h, 1);
       const loose = over(t, spot.stacked ? read + 0.7 : 4.3, spot.stacked ? read + 1.2 : 5.3) * (1 - small);
+      // Zoomed in close while turning the finished picture, the small card gives way to the full page, so its words stay readable from every side.
+      const zoomedIn = explore ? clamp((view.zoom - 1.3) / 1.2) : 0;
       layers.forEach(({ name, mesh }) => {
         mesh.position.z = name in MARKS ? loose * (low() ? 3 : 6) : 0;
-        mesh.material.opacity = name === "card" ? shown * small : name in MARKS || name === "slots" ? shown * (1 - small) : words;
+        mesh.material.opacity = name === "card" ? shown * small * (1 - zoomedIn) : name in MARKS || name === "slots" ? shown * (1 - small) : Math.max(words, shown * small * zoomedIn);
       });
     });
     const twice = during(t, 34, 37.2, 0.5), own = sheets.A.group;
@@ -514,7 +516,7 @@ export async function start(root, steps) {
         n.y -= n.half + n.h / 2 - 8;
       }
       n.x = clamp(n.x, n.w / 2 + 2, W - n.w / 2 - 2);
-      n.y += (n.down ? 1 : -1) * (n.half + n.h / 2 + (n.key === "job" && spot.slim ? 10 : 3));
+      n.y += (n.down ? 1 : -1) * (n.half + n.h / 2 + (n.key === "job" && spot.slim ? 18 : 12));
     });
     if (explore) for (let round = 0; round < 12; round++) {
       list.forEach((a, i) => list.slice(i + 1).forEach((b) => {
@@ -576,7 +578,6 @@ export async function start(root, steps) {
     const repeat = during(t, 34, 37.4);
     if (slim) label("Repeat Resume A in full, and only\nits length doubles.", W > 400 ? 4 : W / 2, 24, repeat, W > 400 ? 1 : 0, bold);
     else label("Repeat all of Resume A, and only its length doubles.", 4, edge, repeat, 1, bold);
-    label("Angles between resumes are illustrative", spot.floor[0], spot.floor[1], explore ? 0 : slim ? during(t, 26.2, 33.8) : over(t, 26.2, 26.6), spot.floor[2], "is-note");
     const listed = explore ? 0 : over(t, 38.8, 39.6);
     ranking.style.visibility = listed > 0.01 ? "visible" : "hidden";
     ranking.style.opacity = listed.toFixed(3);
@@ -806,7 +807,6 @@ export async function start(root, steps) {
       cards: range(4, (i) => ({ x: W / 2 + (i - 1.5) * (card + (slim ? 12 : 22)), y: row, w: card })),
       above: low ? 62 : slim ? 92 : 116, ground: H - (low ? 44 : slim ? 116 : 104), columns: range(3, (i) => W / 2 + (i - 1) * wide),
       bar: low ? 22 : slim ? 34 : 46, brief: slim ? "Similarity" : "Cosine similarity",
-      floor: slim ? [2, H - 14, 1] : [8, H - (low ? 10 : 16), 1],
     };
     spot.rise = (spot.ground - spot.above - (low ? 48 : 60)) / (SHOWN[0].idf * 2 + 0.05);
     labels.forEach((l) => { l.w = l.h = 0; });
