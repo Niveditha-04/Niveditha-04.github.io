@@ -1021,7 +1021,7 @@
     ],
     "wordingChart": {
       "title": "Same candidate, different words",
-      "caption": "Cosine similarity across 32 wording variations of one fictional resume. The line shows the mean at each replacement count, and the shaded band shows the full range. These are not results from the paper."
+      "caption": "One fictional resume in 32 wordings. The line is the average and the band is the full range. These are not results from the paper."
     },
     "resumeFilm": {
       "title": "How close is a resume to a job?",
@@ -1035,7 +1035,7 @@
         {
           "name": "Weight.",
           "text": "Rare words count more than common ones.",
-          "about": "The full texts become numbers, one for each of 112 terms. Three are shown for one use of the word. Visualization is in 3 of the 10 texts and weighs 1.20. SQL is in 4 and weighs 0.92. Experience is in 6 and weighs 0.51. Resume A uses visualization and SQL twice, so those two weights double. Then the job's 23 words stand in columns, with a row of bars for each document. Resume A uses 15 of the 23, Resume B uses 19 and Resume C uses 1."
+          "about": "The full texts become numbers, one for each of 112 terms. Three are shown for one use of the word. Visualization is in 3 of the 10 texts and weighs 1.20. SQL is in 4 and weighs 0.92. Experience is in 6 and weighs 0.51. Resume A uses visualization and SQL twice, so those two weights double. Then six of the job's 23 words stand in columns, with a row of bars for each document. Of all 23, Resume A uses 15, Resume B uses 19 and Resume C uses 1."
         },
         {
           "name": "Represent.",
@@ -1049,12 +1049,12 @@
         },
         {
           "name": "Rank.",
-          "text": "Keywords alone outrank real experience in other words.",
+          "text": "Keywords alone beat experience told in other words.",
           "about": "The resumes are ranked by score beside the arrows. Resume B comes first, with three years of experience. Resume A comes second and says it has no professional analytics experience. Resume C comes last, also with three years of experience. The bar under each name is built from the shared words. Choosing a name shows that resume with those words marked."
         }
       ],
-      "answer": "The score rewards matching words, not the right person.",
-      "caption": "Three fictional resumes scored against one fictional job with TF-IDF and cosine similarity. Scores and angles to the job are computed. The entity annotations are manual, and the paper's trained model is not shown. The 3D view keeps each angle to the job, but not the angles between resumes."
+      "answer": "The score rewards matching words, so it can miss the right person.",
+      "caption": "Three fictional resumes scored against one fictional job with TF-IDF and cosine similarity. Entities are marked by hand, and only the angles to the job are exact."
     },
     "sections": [
       {

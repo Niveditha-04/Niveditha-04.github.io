@@ -22,7 +22,7 @@ const ends = [summary[0], summary[summary.length - 1]];
 const alt = [
   `Line chart of ${variations.length} wordings of one resume. Mean cosine similarity by number of phrases reworded is ${summary.map((g) => `${g.mean.toFixed(3)} at ${g.count}`).join(", ")}.`,
   `The keyword resume stays at ${keyword.toFixed(3)}.`,
-  turn && `The mean first falls below it at ${turn.count} phrases.`,
+  turn && `The mean first falls below it at ${turn.count} phrases, where ${turn.below} of ${turn.variations} wordings rank lower.`,
   early && turn && early.count < turn.count && `At ${early.count} phrases, ${early.below} of ${early.variations} wordings are already below it.`,
 ].filter(Boolean).join(" ");
 ---
@@ -32,8 +32,7 @@ const alt = [
 
   <ul class="legend" aria-hidden="true">
     <li><svg viewBox="0 0 26 12"><path class="mean" d="M0 6H26" /><circle class="dot" cx="13" cy="6" r="4" /></svg>Mean similarity</li>
-    <li><svg viewBox="0 0 26 12"><path class="band" d="M0 0H26V12H0Z" /></svg>Min–max range</li>
-    <li><svg viewBox="0 0 26 12"><path class="keyword" d="M0 6H26" /></svg>Keyword resume</li>
+    <li><svg viewBox="0 0 26 12"><path class="band" d="M0 0H26V12H0Z" /></svg>Full range</li>
   </ul>
 
   <div class="plot" role="img" aria-label={alt} data-chart-rows>
@@ -62,7 +61,7 @@ const alt = [
         <svg class="open" x={`${x(turn.count)}%`} y={`${y(turn.mean)}%`}>
           <circle class="ring" r="8.5" />
           <path class="lead" d="M0 9V54" />
-          <text class="value" y="72" text-anchor="middle">Ranking reversal</text>
+          <text class="value" y="72" text-anchor="middle">{turn.below} of {turn.variations} now rank lower</text>
         </svg>
       </svg>
     )}
@@ -76,8 +75,9 @@ const alt = [
 
 <style>
   .wording-chart {
-    --green: #003419;
-    --mint: #04c9a4;
+    /* The colors of the two resumes in Fig. 1. */
+    --experienced: #6fa08f;
+    --keywords: #00a87e;
     margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-text);
@@ -140,18 +140,18 @@ const alt = [
   }
 
   .mean {
-    stroke: var(--green);
-    stroke-width: 2.5;
+    stroke: var(--experienced);
+    stroke-width: 3;
     stroke-linejoin: round;
   }
 
   .band {
-    fill: var(--mint);
-    fill-opacity: 0.45;
+    fill: var(--experienced);
+    fill-opacity: 0.25;
   }
 
   .dot {
-    fill: var(--green);
+    fill: var(--experienced);
     stroke: #fff;
     stroke-width: 1.5;
   }
@@ -167,8 +167,8 @@ const alt = [
   }
 
   .keyword {
-    stroke: #757575;
-    stroke-width: 1.5;
+    stroke: var(--keywords);
+    stroke-width: 2;
     stroke-dasharray: 5 4;
   }
 
@@ -215,7 +215,7 @@ const alt = [
     text-align: center;
   }
 
-  /* Drawn once from left to right. The reversal shows as the line reaches it. */
+  /* Drawn once from left to right. The note shows as the line reaches it. */
   .drawn {
     clip-path: inset(-20px -30px -20px -30px);
   }

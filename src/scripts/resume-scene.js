@@ -22,12 +22,12 @@ const MARKS = { name: "#cfe3d8", skills: "#a9ecd8", designation: "#ffe2a8" };
 const KEYS = ["job", "A", "B", "C"], RESUMES = KEYS.slice(1);
 const TONES = { job: "#00341a", A: "#00a87e", B: "#6fa08f", C: "#a3a9a6" };
 const AROUND = { job: 0, A: -16, B: 196, C: 52 }; // degrees around the job's axis, for clarity only
-const LEARNED = { A: 27, B: 29.2, C: 31 }, SWEEP = 1.6; // when each angle opens, and how long it takes
+const LEARNED = { A: 26.9, B: 28.7, C: 30.5 }, SWEEP = 1.4; // when each angle opens, and how long it takes
 const FOLD = 21.7; // when the rows of bars turn into arrows
 const SHOWN = ["visual", "sql", "experi"].map((term) => data.vocabulary.find((v) => v.term === term));
-// The job's own words. Those that most resumes share come first.
-const has = (v, key) => (v.weights[key] ? 1 : 0);
-const WORDS = data.vocabulary.filter((v) => v.weights.job).sort((a, b) => RESUMES.reduce((n, key) => n + has(b, key) - has(a, key), 0) || (b.weights.A ?? 0) - (a.weights.A ?? 0) || b.weights.job - a.weights.job);
+// Six of the job's words, from one that every resume uses to one that none uses.
+const WORDS = ["experi", "sql", "visual", "dashboard", "forecast", "trend"].map((term) => data.vocabulary.find((v) => v.term === term));
+const WANTED = data.vocabulary.filter((v) => v.weights.job).length;
 const written = (v) => ({ sql: "SQL", python: "Python" }[v.word] ?? v.word);
 const shared = (key) => Object.keys(data.resumes[key].shares).length;
 
@@ -241,7 +241,7 @@ export async function start(root, steps) {
   // ---- The field ----
   // One column for each of the job's words and one row for each document. A
   // bar is that word's weight, and a pale tile is a word the resume never uses.
-  const field = { pose: new Quaternion(), at: new Vector3(), pitch: 1, columns: WORDS, rise: 1, row: 2.3, tall: 1.3 };
+  const field = { pose: new Quaternion(), at: new Vector3(), pitch: 1, rise: 1, row: 1.5, tall: 0.6, font: 0.4, long: 3 };
   const CELLS = KEYS.length * WORDS.length, cells = new InstancedMesh(block, new MeshStandardMaterial({ roughness: 0.4 }), CELLS);
   const tiles = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: "#e9eeec", transparent: true }), CELLS);
   const matrix = new Matrix4(), HIDDEN = new Matrix4().makeScale(0, 0, 0);
@@ -253,34 +253,42 @@ export async function start(root, steps) {
   const ground = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.13, depthWrite: false }));
   ground.receiveShadow = true;
   scene.add(floorWords, ground);
-  const LONG = 8.6; // the room the printed words take, in columns
-  const cell = (row, i, up = 0) => new Vector3((i - (field.columns.length - 1) / 2) * field.pitch, up, (row - 1.5) * field.row * field.pitch).applyQuaternion(field.pose).add(field.at);
+  const cell = (row, i, up = 0) => new Vector3((i - (WORDS.length - 1) / 2) * field.pitch, up, (row - 1.5) * field.row * field.pitch).applyQuaternion(field.pose).add(field.at);
   function lay(turn, tilt, room) {
-    const count = field.columns.length;
+    const count = WORDS.length, pen = print.getContext("2d");
+    pen.font = `600 100px ${face}`;
+    field.long = Math.max(...WORDS.map((v) => pen.measureText(written(v)).width)) / 100 * field.font + 0.2; // the room the printed words take
     field.pose.setFromEuler(new Euler(radians(tilt), radians(turn), 0, "XYZ"));
     // How large the field can be on this stage, words, bars and all.
-    const wide = count / 2 + 0.3, back = -2.1 * field.row, front = 1.9 * field.row + LONG, tall = 3.3 * field.tall;
+    const wide = count / 2 + 0.3, back = -1.5 * field.row - 0.4, front = 1.5 * field.row + 0.4 + field.long, tall = 2.4 * field.tall;
     const box = [[-wide, 0, back], [wide, 0, back], [-wide, 0, front], [wide, 0, front], [-wide, tall, back], [wide, tall, back]].map((p) => new Vector3(...p).applyQuaternion(field.pose));
-    const [x0, x1, y0, y1] = [Math.min(...box.map((p) => p.x)), Math.max(...box.map((p) => p.x)), Math.min(...box.map((p) => p.y)), Math.max(...box.map((p) => p.y))];
-    field.pitch = Math.min((room.right - room.left) / (x1 - x0), (room.bottom - room.top) / (y1 - y0));
+    // Measured as the camera sees it, since the words in front come out larger.
+    const far = H / 2 / Math.tan(FOV * Math.PI / 360);
+    field.pitch = (room.right - room.left) / count;
+    field.at.set(0, 0, 0);
+    for (let round = 0; round < 12; round++) {
+      const drawn = box.map((p) => { const q = p.clone().multiplyScalar(field.pitch).add(field.at), near = far / (far - q.z); return [W / 2 + q.x * near, H / 2 - q.y * near]; });
+      const [xs, ys] = [0, 1].map((n) => drawn.map((p) => p[n])), [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      field.at.x += (room.left + room.right - x0 - x1) / 2;
+      field.at.y -= (room.top + room.bottom - y0 - y1) / 2;
+      field.pitch *= Math.min((room.right - room.left) / (x1 - x0), (room.bottom - room.top) / (y1 - y0));
+    }
     field.rise = field.pitch * field.tall;
-    field.at.set((room.left + room.right - W) / 2 - field.pitch * (x0 + x1) / 2, (H - room.top - room.bottom) / 2 - field.pitch * (y0 + y1) / 2, 0);
     const scale = 5, one = field.pitch * scale;
     print.width = Math.round(count * one);
-    print.height = Math.round(LONG * one);
-    const pen = print.getContext("2d");
+    print.height = Math.round(field.long * one);
     pen.fillStyle = "#0a0a0a";
     pen.textBaseline = "middle";
-    pen.font = `600 ${one * 0.86}px ${face}`;
-    field.columns.forEach((v, i) => {
-      pen.setTransform(0, 1, -1, 0, (i + 0.5) * one, one * 0.35);
+    pen.font = `600 ${one * field.font}px ${face}`;
+    WORDS.forEach((v, i) => {
+      pen.setTransform(0, 1, -1, 0, (i + 0.5) * one, one * 0.1);
       pen.fillText(written(v), 0, 0);
     });
     printed.dispose();
     printed.needsUpdate = true;
-    floorWords.scale.set(count * field.pitch, 1, LONG * field.pitch);
+    floorWords.scale.set(count * field.pitch, 1, field.long * field.pitch);
     floorWords.quaternion.copy(field.pose);
-    floorWords.position.set(0, 0, (1.5 * field.row + 0.75 + LONG / 2) * field.pitch).applyQuaternion(field.pose).add(field.at);
+    floorWords.position.set(0, 0, (1.5 * field.row + 0.4 + field.long / 2) * field.pitch).applyQuaternion(field.pose).add(field.at);
     ground.scale.setScalar(field.pitch * 60);
     ground.quaternion.copy(field.pose);
     ground.position.copy(field.at).add(new Vector3(0, -0.5, 0).applyQuaternion(field.pose));
@@ -402,11 +410,11 @@ export async function start(root, steps) {
     const settle = over(t, 14.7, 16), close = new Quaternion().setFromEuler(new Euler(radians(16), radians(-26), 0));
     bars.forEach(({ group, parts }, i) => {
       const v = SHOWN[i], one = over(t, 10 + i * 0.3, 10.9 + i * 0.3), two = times[i] > 1 ? over(t, 12.7, 13.6) * one : 0;
-      const tall = v.idf * spot.rise, wide = spot.bar, home = cell(1, field.columns.indexOf(v));
+      const tall = v.idf * spot.rise, wide = spot.bar, home = cell(1, WORDS.indexOf(v));
       group.visible = one > 0.01 && settle < 1;
       group.position.set(spot.columns[i] - W / 2, H / 2 - spot.ground, 0).lerp(home, settle);
       group.quaternion.copy(close).slerp(field.pose, settle);
-      group.scale.set(mix(1, field.pitch * 0.68 / wide, settle), mix(1, field.rise / spot.rise, settle), mix(1, field.pitch * 0.68 / wide, settle));
+      group.scale.set(mix(1, field.pitch * 0.5 / wide, settle), mix(1, field.rise / spot.rise, settle), mix(1, field.pitch * 0.5 / wide, settle));
       parts[0].scale.set(wide, Math.max(0.01, tall * one), wide);
       parts[1].visible = two > 0.01;
       parts[1].position.y = tall * one + 3 * (1 - settle);
@@ -421,18 +429,17 @@ export async function start(root, steps) {
     ground.material.opacity = 0.13 * (1 - over(t, FOLD, FOLD + 0.9));
     tiles.material.opacity = floorWords.material.opacity = laid;
     const half = new Vector3(), place = new Vector3(), pose = new Quaternion(), girth = new Vector3();
-    KEYS.forEach((key, row) => WORDS.forEach((v, slot) => {
-      const index = row * WORDS.length + slot, i = field.columns.indexOf(v), weight = v.weights[key] ?? 0;
-      if (i < 0) { cells.setMatrixAt(index, HIDDEN); tiles.setMatrixAt(index, HIDDEN); return; }
+    KEYS.forEach((key, row) => WORDS.forEach((v, i) => {
+      const index = row * WORDS.length + i, weight = v.weights[key] ?? 0;
       const base = cell(row, i);
-      tiles.setMatrixAt(index, matrix.compose(half.copy(base), field.pose, girth.set(field.pitch * 0.72, 1, field.pitch * 0.72)));
-      const mine = key === "A" && SHOWN.includes(v), grown = mine ? (settle < 1 ? 0 : 1) : over(t, ROWS[row] + i * 0.035, ROWS[row] + 0.55 + i * 0.035);
+      tiles.setMatrixAt(index, matrix.compose(half.copy(base), field.pose, girth.set(field.pitch * 0.54, 1, field.pitch * 0.54)));
+      const mine = key === "A" && SHOWN.includes(v), grown = mine ? (settle < 1 ? 0 : 1) : over(t, ROWS[row] + i * 0.1, ROWS[row] + 0.5 + i * 0.1);
       if (!weight || grown < 0.004) { cells.setMatrixAt(index, HIDDEN); return; }
-      const fold = over(t, FOLD + row * 0.4 + i * 0.03, FOLD + 1.2 + row * 0.4 + i * 0.02), gone = over(t, FOLD + 1.6 + row * 0.4, FOLD + 2 + row * 0.4), part = 1 / field.columns.length;
+      const fold = over(t, FOLD + row * 0.4 + i * 0.03, FOLD + 1.2 + row * 0.4 + i * 0.02), gone = over(t, FOLD + 1.6 + row * 0.4, FOLD + 2 + row * 0.4), part = 1 / WORDS.length;
       const target = space.localToWorld(TIP[key].clone().multiplyScalar(i * part * 0.9)), arc = Math.sin(fold * Math.PI) * field.pitch * 4;
       place.copy(base).lerp(target, fold).y += arc;
       pose.copy(field.pose).slerp(arrows[key].group.getWorldQuaternion(half2), fold);
-      const width = mix(field.pitch * 0.68, 7 * spot.pen, fold) * (1 - gone);
+      const width = mix(field.pitch * 0.5, 7 * spot.pen, fold) * (1 - gone);
       cells.setMatrixAt(index, matrix.compose(place, pose, girth.set(width, mix(weight * field.rise * grown, part * space.scale.x, fold), width)));
     }));
     cells.instanceMatrix.needsUpdate = tiles.instanceMatrix.needsUpdate = true;
@@ -455,7 +462,7 @@ export async function start(root, steps) {
       labels.set(id, l);
     }
     l.used = true;
-    if (l.text !== text) { // a number that is still counting
+    if (l.text !== text) {
       l.text = text;
       text.split("\n").forEach((row, i) => { l.p.children[i].textContent = row; });
     }
@@ -489,13 +496,12 @@ export async function start(root, steps) {
     const list = KEYS.flatMap((key, i) => {
       const [x, y] = seen(sheets[key].group.position), half = sheets[key].group.scale.y / 2 * view.zoom, base = seen(space.position);
       const born = explore ? 1 : over(t, FOLD + 2.1 + i * 0.4, FOLD + 2.6 + i * 0.4), ranked = explore || key === "job" ? 0 : over(t, 38.6, 39.1);
-      const full = key === "job" ? 0 : explore ? 1 : Math.min(over(t, LEARNED[key] - 0.1, LEARNED[key] + 0.2), 1 - over(t, 37.6, 38));
+      // A score shows only once its angle has fully opened.
+      const full = key === "job" ? 0 : explore ? 1 : Math.min(over(t, LEARNED[key] + SWEEP, LEARNED[key] + SWEEP + 0.3), 1 - over(t, 37.6, 38));
       const dim = key === "A" ? 1 : 1 - during(t, 33.8, 37.2, 0.4), title = data.documents[key].title, down = y > base[1] - 8;
-      // While an angle opens, the numbers are those of the angle reached so far.
-      const angle = key === "job" ? 0 : ANGLE[key] * (explore ? 1 : over(t, LEARNED[key], LEARNED[key] + SWEEP)), near = angle === ANGLE[key] ? data.resumes[key]?.similarity ?? 1 : Math.cos(radians(angle));
       const rows = [
         [title, born * (1 - Math.max(full, ranked)), `name-${key}`],
-        ...(key === "job" ? [] : [[`${title}\n${spot.brief} ${near.toFixed(3)}\nAngle ${angle.toFixed(1)}°`, full, `full-${key}`], [`${title}\nAngle ${ANGLE[key].toFixed(1)}°`, ranked, `rank-${key}`]]),
+        ...(key === "job" ? [] : [[`${title}\n${spot.brief} ${data.resumes[key].similarity.toFixed(3)}\nAngle ${ANGLE[key].toFixed(1)}°`, full, `full-${key}`], [`${title}\nAngle ${ANGLE[key].toFixed(1)}°`, ranked, `rank-${key}`]]),
       ];
       return rows.map(([text, alpha, id]) => ({ text, id, x, y, half, down, alpha: alpha * dim, key }));
     }).filter((n) => n.alpha > 0.01 && n.x > -20 && n.x < W + 20 && n.y > -20 && n.y < H + 20);
@@ -542,18 +548,18 @@ export async function start(root, steps) {
       label(`in ${v.df} of${W < 310 ? "\n" : " "}${data.texts} texts`, x, W < 310 ? spot.ground + 53 : under, born * (1 - over(t, 12.3, 12.6)), 0, `term-${i}`);
       const often = times[i] === 1 ? "once" : times[i] === 2 ? "twice" : `${times[i]} times`;
       label(slim ? `${often} in\nResume A` : `${often} in Resume A`, x, slim ? spot.ground + 53 : under, born * over(t, 12.6, 12.9), 0, `term-${i}`);
-      const value = v.idf * (times[i] > 1 ? 1 + two : 1);
-      label(value.toFixed(2), x, spot.ground - tall * (times[i] > 1 ? 1 + two : 1) - spot.bar * 0.46 - (low ? 7 : 10), born, 0, "is-value", `value-${i}`);
+      const value = v.idf * (two === 1 ? times[i] : 1), settled = times[i] > 1 ? 1 - during(t, 12.6, 13.9, 0.2) : 1; // no number shows while its bar grows
+      label(value.toFixed(2), x, spot.ground - tall * (times[i] > 1 ? 1 + two : 1) - spot.bar * 0.46 - (low ? 7 : 10), born * settled, 0, "is-value", `value-${i}`);
     });
 
     // The rows of the field, and how many of the job's words each resume uses.
     const laid = during(t, 15.8, FOLD + 0.5);
-    label(field.columns.length < WORDS.length ? `${field.columns.length} of the job's ${WORDS.length} words are shown` : `The job's ${WORDS.length} words, one column each`, W / 2, spot.above2, laid, 0, bold);
+    label(`Six of the job's ${WANTED} words`, W / 2, spot.above2, laid, 0, bold);
     KEYS.forEach((key, i) => {
-      const start = cell(i, -0.5), end = cell(i, field.columns.length - 0.3), shown = laid * over(t, ROWS[i], ROWS[i] + 0.4);
+      const start = cell(i, -0.5), end = cell(i, WORDS.length - 0.3), shown = laid * over(t, ROWS[i], ROWS[i] + 0.4);
       const [x, y] = seen(start), [x2, y2] = seen(end);
       label(slim ? (key === "job" ? "Job" : key) : data.documents[key].title, x - spot.stand - spot.tag / 2 - 9, y, shown, -1, bold, `row-${key}`);
-      if (key !== "job") label(`${shared(key)} of ${WORDS.length}`, x2 + 4, y2, laid * over(t, ROWS[i] + 1, ROWS[i] + 1.4), 1, "is-value", `count-${key}`);
+      if (key !== "job") label(`${shared(key)} of ${WANTED}`, x2 + 4, y2, laid * over(t, ROWS[i] + 1, ROWS[i] + 1.4), 1, "is-value", `count-${key}`);
     });
 
     // 3 and 4. The dome, the angles, and a resume repeated in full.
@@ -790,11 +796,11 @@ export async function start(root, steps) {
       final: slim ? pose(last, 0, 0.5 - Math.max(last + 58, (H - (W < 340 ? 206 : 186)) / 2 + last * 0.3) / H) : pose(last, -0.195, -ground), open: pose(reach * 0.9, 0, -ground),
     };
     const wide = Math.min(W / 3, low ? 170 : 210), tag = low ? 24 : slim ? 28 : 38, stand = tag * 0.7;
-    // A narrow stage shows every other word, so that each one can still be read.
-    field.columns = slim ? WORDS.filter((v, i) => SHOWN.includes(v) || i % 2 === 0).slice(0, 11) : WORDS;
-    field.row = low ? 2.9 : slim ? 4 : 3.4;
-    field.tall = low ? 1.3 : slim ? 2.1 : 2;
-    lay(slim ? 16 : 20, slim ? 46 : 42, { left: slim ? 60 : 168, right: W - (slim ? 58 : 62), top: low ? 26 : 44, bottom: H - (low ? 4 : 8) });
+    // No row stands tall enough to hide the one behind it.
+    field.row = low ? 1.5 : slim ? 2.5 : 1.7;
+    field.tall = field.row * (slim ? 0.32 : 0.27);
+    field.font = low ? 0.5 : slim ? 0.68 : 0.42;
+    lay(slim ? 5 : 14, slim ? 50 : 48, { left: slim ? 60 : 168, right: W - (slim ? 58 : 62), top: low ? 26 : 44, bottom: H - (low ? 4 : 8) });
     spot = {
       slim, low, stacked, note, sheets: placed, tag, stand, keys: slim ? [4, 66, 122] : [4, 78, 146], above2: low ? 11 : 16, off: low ? 15 : slim ? 17 : 23, pen: slim || low ? 0.8 : 1,
       cards: range(4, (i) => ({ x: W / 2 + (i - 1.5) * (card + (slim ? 12 : 22)), y: row, w: card })),
