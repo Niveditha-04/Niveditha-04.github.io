@@ -128,7 +128,6 @@
           {
             "slug": "iot-vulnerability-assessment",
             "line": "**IoT vulnerability assessment** surveys current strategies and open barriers in securing IoT systems, in a CRC Press book on cyber defence.",
-            "href": "https://doi.org/10.1201/9781003215523-1",
             "domain": "security",
             "venue": "CRC Press"
           }

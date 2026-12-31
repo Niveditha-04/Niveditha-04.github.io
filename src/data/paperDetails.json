@@ -331,7 +331,7 @@
     "recheckUrl": null
   },
   "brain-computer-interfaces-elderly-disabled": {
-    "heading": "How brain computer interfaces help **older adults** and people with disabilities.",
+    "heading": "How brain computer interfaces help **older adults and people with disabilities**.",
     "intro": "By 2050 about 2.1 billion people will be aged 60 or over, and many will need support to move, communicate and manage daily life. This chapter reviews how brain computer interfaces record signals such as EEG and fNIRS, decode them with machine learning, and turn them into actions like steering a wheelchair, spelling a word or guiding rehabilitation.",
     "coverId": "06",
     "facts": [
@@ -354,9 +354,9 @@
     ],
     "authors": [
       "Niveditha S",
-      "D. Shobana",
+      "Shobana D",
       "Visudha S",
-      "Yazhini PM"
+      "Yazhini P M"
     ],
     "publisherLabel": "View on Elsevier",
     "signalFilm": {
@@ -529,6 +529,98 @@
         ]
       }
     ],
+    "recheckUrl": null
+  },
+  "iot-vulnerability-assessment": {
+    "heading": "IoT security must fit within a sensor's **energy budget**.",
+    "intro": "Our chapter reviews vulnerability assessment in IoT systems, where security and energy efficiency must be considered together.",
+    "coverId": "iot-chapter",
+    "facts": [
+      [
+        "Book",
+        "Big Data and Edge Intelligence for Enhanced Cyber Defense"
+      ],
+      [
+        "Type",
+        "Book chapter"
+      ],
+      [
+        "Publisher",
+        "CRC Press"
+      ],
+      [
+        "Date",
+        "July 2024"
+      ],
+      [
+        "My role",
+        "Fifth author"
+      ]
+    ],
+    "authors": [
+      "Delshi Howsalya Devi R.",
+      "Chithra G. K.",
+      "Sharmila S.",
+      "Rajesh P. K.",
+      "**Niveditha S.**"
+    ],
+    "publisherLabel": "View on CRC Press",
+    "sensorFilm": {
+      "title": "One battery, three demands",
+      "steps": [
+        {
+          "name": "Sense.",
+          "text": "The probe collects an environmental reading.",
+          "about": "An illustrative model of a small environmental sensor. Its case stands on a post in a piece of earth covered with grass, with a battery on the front, a probe in the ground, an antenna and a small solar panel. Energy runs from the battery to the probe, and the probe takes a reading. The battery is clearly emptier afterwards."
+        },
+        {
+          "name": "Protect.",
+          "text": "Securing the message takes extra computation.",
+          "about": "A small message with the reading comes out of the case. Energy runs from the battery to a chip, and the message is given a lock. The battery is emptier again."
+        },
+        {
+          "name": "Communicate.",
+          "text": "The protected message travels wirelessly.",
+          "about": "Energy runs from the battery to the antenna, and the locked message travels away from the device. The battery is down to about a third."
+        },
+        {
+          "name": "Harvest.",
+          "text": "Sunlight helps replenish the battery.",
+          "about": "Sunlight reaches the solar panel, and the battery fills up again until it is about full."
+        }
+      ],
+      "answerName": "Takeaway",
+      "answer": "A sustainable IoT device must remain both powered and protected.",
+      "caption": "Conceptual illustration of energy and security demands in an IoT sensor."
+    },
+    "sections": [
+      {
+        "heading": "The idea",
+        "paragraphs": [
+          "Connecting sensors to the Internet creates entry points into the wider system, yet conventional security mechanisms can demand more computation, communication and energy than small devices can afford. The chapter argues that security measures for these devices must be __compact and energy efficient__, or the extra computation will drain the battery sooner."
+        ]
+      },
+      {
+        "heading": "What the chapter covers",
+        "paragraphs": [
+          "We reviewed IoT vulnerabilities, energy harvesting and the three layer architecture connecting physical sensors to applications.",
+          "__6LoWPAN__ compresses headers and fragments packets to accommodate these small frames, while RPL and CoAP address routing and application communication. The chapter identifies hybrid machine learning and the security of energy harvesting hardware as directions for future research."
+        ],
+        "stat": {
+          "number": "127 bytes",
+          "label": "Maximum frame size in the __IEEE 802.15.4__ standard",
+          "inline": true
+        },
+        "film": true
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "I contributed the sections on the three layer IoT architecture and its lightweight protocols, and supported the background research for the chapter."
+        ]
+      }
+    ],
+    "authorsVersionUrl": null,
     "recheckUrl": null
   }
 }

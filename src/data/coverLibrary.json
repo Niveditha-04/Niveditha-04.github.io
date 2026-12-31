@@ -12,5 +12,6 @@
   {"id": "11", "name": "Burgundy Coral", "originalFilename": "image(20261225-052632).webp", "src": "/images/cover/library/11-burgundy-coral.png"},
   {"id": "12", "name": "Plum Blush", "originalFilename": "image(20261225-052646).webp", "src": "/images/cover/library/12-plum-blush.png"},
   {"id": "13", "name": "Steel Ocean Blue", "originalFilename": "image(20261225-052706).webp", "src": "/images/cover/library/13-steel-ocean-blue.png"},
-  {"id": "14", "name": "Petrol Blue", "originalFilename": "image(20261225-052754).webp", "src": "/images/cover/library/14-petrol-blue.png"}
+  {"id": "14", "name": "Petrol Blue", "originalFilename": "image(20261225-052754).webp", "src": "/images/cover/library/14-petrol-blue.png"},
+  {"id": "iot-chapter", "name": "IoT chapter", "originalFilename": null, "src": "/images/cover/extra/iot-chapter.png"}
 ]

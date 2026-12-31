@@ -354,6 +354,8 @@ export interface MalwareFilm {
   caption: string;
 }
 
+export type SensorFilm = Omit<MalwareFilm, "controlsHelp">; // its camera is fixed, so it has no controls to explain
+
 export interface AttentionFilm extends MalwareFilm {
   spoken: string; // the generated caption, word for word what the audio says
   audio: string;
@@ -386,12 +388,13 @@ export interface PaperDetail {
   factsLastSpan?: boolean; // the last fact spans two grid columns and moves to the row's far side, instead of sitting beside the one before it
   film?: PaperFilm;
   signalFilm?: SignalFilm;
+  sensorFilm?: SensorFilm;
   malwareFilm?: MalwareFilm;
   attentionFilm?: AttentionFilm;
   malwareChart?: MalwareChart;
   captionComparison?: CaptionComparison;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
-  authors?: string[];
+  authors?: string[]; // the names as printed there, with her own in ** marks when it differs from papers.json
   publisherLabel?: string; // the link to the published version, "View on IEEE" when left out
   sections: {
     heading: string;

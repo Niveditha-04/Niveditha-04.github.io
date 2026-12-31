@@ -3,6 +3,7 @@ import Arrow from "./Arrow.astro";
 import GradientCover from "./GradientCover.astro";
 import PaperFilm from "./PaperFilm.astro";
 import SignalFilm from "./SignalFilm.astro";
+import SensorFilm from "./SensorFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
 import AttentionFilm from "./AttentionFilm.astro";
 import MalwareResultsChart from "./MalwareResultsChart.astro";
@@ -38,7 +39,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     </div>
     <div>
       <p class="split-lede" set:html={rich(detail.intro)} />
-      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book", "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
+      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
         {detail.facts.map(([name, value]) => (
           <div>
             <dt>{name}</dt>
@@ -76,6 +77,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         ))}
         {section.film && detail.film && <PaperFilm film={detail.film} />}
         {section.film && detail.signalFilm && <SignalFilm film={detail.signalFilm} />}
+        {section.film && detail.sensorFilm && <SensorFilm film={detail.sensorFilm} />}
         {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
         {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
         {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}
@@ -138,6 +140,15 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     .paper-facts {
       grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem 1.5rem;
+    }
+
+    /* A long book title takes two places in the first row. */
+    .paper-facts.has-book-type {
+      grid-template-columns: 1.35fr 1fr 1fr;
+    }
+
+    .paper-facts.has-book-type > :first-child {
+      grid-column: span 2;
     }
 
     .paper-facts.has-span-first {

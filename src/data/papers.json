@@ -214,7 +214,7 @@
   },
   {
     "slug": "brain-computer-interfaces-elderly-disabled",
-    "title": "Brain Computer Interfaces for elderly and disabled person",
+    "title": "Brain Computer Interfaces for Elderly and Disabled Persons",
     "authors": [
       "Niveditha S",
       "Shobana D",
@@ -235,7 +235,7 @@
     "role": null,
     "award": null,
     "citation": null,
-    "bibtex": "@incollection{s2025brain,\n  author = {Niveditha S and Shobana D and Visudha S and Yazhini P M},\n  title = {Brain Computer Interfaces for elderly and disabled person},\n  booktitle = {Machine Learning Models and Architectures for Biomedical Signal Processing},\n  publisher = {Elsevier},\n  year = {2025}\n}",
+    "bibtex": "@incollection{s2025brain,\n  author = {Niveditha S and Shobana D and Visudha S and Yazhini P M},\n  title = {Brain Computer Interfaces for Elderly and Disabled Persons},\n  booktitle = {Machine Learning Models and Architectures for Biomedical Signal Processing},\n  publisher = {Elsevier},\n  year = {2025}\n}",
     "abstract": null,
     "figure": "/images/papers/brain-computer-interfaces-gait-rehabilitation.webp",
     "reproducibility": null,
@@ -260,7 +260,7 @@
     "selected": false,
     "order": null,
     "doi": "10.1201/9781003215523-1",
-    "paperUrl": "https://www.researchgate.net/publication/382138384_Challenges_Existing_Strategies_and_New_Barriers_in_IoT_Vulnerability_Assessment_for_Sustainable_Computing",
+    "paperUrl": "https://www.taylorfrancis.com/chapters/edit/10.1201/9781003215523-1/challenges-existing-strategies-new-barriers-iot-vulnerability-assessment-sustainable-computing-delshi-howsalya-devi-chithra-sharmila-rajesh-niveditha",
     "codeUrl": null,
     "finding": null,
     "role": null,
