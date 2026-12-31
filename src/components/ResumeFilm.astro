@@ -1,0 +1,574 @@
+---
+import PaperFilmPlayer from "./PaperFilmPlayer.astro";
+import type { MalwareFilm } from "../lib/types";
+import { withBase } from "../lib/url";
+import { documents, resumes, vocabulary } from "../data/resumeExperiment.json";
+
+interface Props {
+  film: MalwareFilm;
+}
+
+const { film } = Astro.props;
+const still = (name: string) => withBase(`/images/papers/resume-film/${name}.webp`);
+const says = { A: "No professional analytics experience", B: "Three years of experience", C: "Three years of experience" };
+const ranked = (["A", "B", "C"] as const).toSorted((a, b) => resumes[a].rank - resumes[b].rank);
+const wanted = vocabulary.filter((v) => "job" in v.weights).length;
+// One block for each shared word, as wide as its part of the score.
+const blocks = (key: "A" | "B" | "C") => {
+  let x = 0;
+  return Object.values(resumes[key].shares).map((part) => {
+    const width = (part / resumes[ranked[0]].similarity) * 100;
+    x += width;
+    return { x: x - width, width: Math.max(width - 0.5, 0.4) };
+  });
+};
+const split = (key: "A" | "B" | "C") => documents[key].text.split("\n").map((row) => row.split(/([A-Za-z]+)/).map((piece) => ({ piece, hit: (resumes[key].sharedWords as string[]).includes(piece.toLowerCase()) })));
+---
+
+<figure class="resume-film" data-resume-film>
+  <div class="film-header">
+    <h3 class="film-title">{film.title}</h3>
+    <span class="film-kicker">Film</span>
+  </div>
+  <div class="film-words" data-words aria-live="polite">
+    {film.steps.map((step) => <p>{step.about}</p>)}
+  </div>
+  <div class="film-frame" data-frame>
+    <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
+      <div data-labels aria-hidden="true"></div>
+      <!-- The order and the blocks come from the computed scores, and the lines under the names from the resumes. -->
+      <ol class="ranking" data-ranking>
+        {ranked.map((key) => (
+          <li>
+            <button type="button" data-key={key} aria-expanded="false" title="See the shared words">
+              <span class="rank-name"><u>{documents[key].title}</u><b>{resumes[key].similarity.toFixed(3)}</b></span>
+              <svg class="rank-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><g data-growth>{blocks(key).map((b) => <rect x={b.x} y="0" width={b.width} height="6" />)}</g></svg>
+              <span class="rank-says">{says[key]}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {ranked.map((key) => (
+        <article class="reader" data-reader={key} hidden>
+          <h4>{documents[key].title}</h4>
+          <p class="reader-count"><b>{Object.keys(resumes[key].shares).length}</b> of the job's {wanted} words</p>
+          {split(key).map((row) => <p>{row.map(({ piece, hit }) => (hit ? <mark>{piece}</mark> : piece))}</p>)}
+          <button type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" /></svg></button>
+        </article>
+      ))}
+    </div>
+    <div class="film-corner" role="group" aria-label="Camera">
+      <button type="button" data-reset aria-label="Reset the view" title="Reset the view" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
+      <button type="button" data-cube aria-pressed="false" aria-label="Turn and zoom the vectors in 3D" title="Turn and zoom the vectors in 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20.3 6.6L12 11.2L3.7 6.6ZM2.9 8.2L11.2 12.8V22L2.9 17.4ZM21.1 8.2V17.4L12.8 22V12.8Z" /></svg></button>
+    </div>
+  </div>
+  <PaperFilmPlayer steps={film.steps} answer={film.answer} caption={film.caption} quiet />
+  <!-- One image for each step, loaded only when the film can't be drawn. -->
+  <template data-stills>
+    {film.steps.map((_, i) => (
+      <picture class="film-still" data-still hidden>
+        <source media="(max-width: 660px) and (min-height: 500.02px)" srcset={still(`step-${i + 1}-narrow`)} />
+        <img src={still(`step-${i + 1}-wide`)} alt="" />
+      </picture>
+    ))}
+  </template>
+</figure>
+
+<script>
+  import { filmSteps } from "../scripts/film-steps.js";
+  import { startStills } from "../scripts/malware-stills.js";
+
+  // The 3D library loads only once the film is about to come into view, and
+  // only where the browser can draw with it.
+  function canDraw() {
+    const context = document.createElement("canvas").getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!context;
+  }
+  document.querySelectorAll<HTMLElement>("[data-resume-film]").forEach((root) => {
+    const steps = filmSteps(root);
+    steps.show(0);
+    steps.reveal(false);
+    if (!canDraw()) {
+      startStills(root, steps);
+      return;
+    }
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { start } = await import("../scripts/resume-scene.js");
+        await start(root, steps);
+      } catch {
+        startStills(root, steps);
+      }
+    }, { rootMargin: "900px" });
+    near.observe(root);
+  });
+</script>
+
+<style>
+  .resume-film {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .film-kicker {
+    color: var(--color-muted);
+  }
+
+  /* The whole film in words, for screen readers. */
+  .film-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .film-frame {
+    position: relative;
+  }
+
+  .film-stage {
+    position: relative;
+    height: 460px;
+    overflow: hidden;
+    background: #fff;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .film-stage.is-open {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .film-stage.is-open:active {
+    cursor: grabbing;
+  }
+
+  .film-stage:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+  }
+
+  .film-stage :global(canvas) {
+    display: block;
+  }
+
+  .film-stage :global(.scene-label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    visibility: hidden;
+    text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff;
+    color: var(--color-text);
+    font: 500 1rem/1.3 var(--font-ui);
+    text-align: center;
+    white-space: pre;
+    pointer-events: none;
+  }
+
+  .film-stage :global(.is-strong) {
+    font-weight: 700;
+  }
+
+  .film-stage :global(.scene-label span) {
+    display: block;
+  }
+
+  .film-stage :global(.is-name span:first-child) {
+    font-weight: 700;
+  }
+
+  .film-stage :global(.is-note) {
+    color: var(--color-muted);
+    font-size: max(14px, 0.875rem);
+  }
+
+  .film-stage :global(.is-value) {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .film-stage :global(.is-scale) {
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .film-stage :global(.is-name) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .film-stage :global(.is-key) {
+    padding: 0 0.45em;
+    border-radius: 2px;
+    background: #cfe3d8;
+    font-size: max(14px, 0.875rem);
+    text-shadow: none;
+  }
+
+  .film-stage :global(.key-skill) {
+    background: #a9ecd8;
+  }
+
+  .film-stage :global(.key-title) {
+    background: #ffe2a8;
+  }
+
+  .ranking {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: min(37%, 236px);
+    margin: 0;
+    padding: 0;
+    visibility: hidden;
+    list-style: none;
+    font: 500 1rem/1.35 var(--font-ui);
+    transform: translateY(-50%);
+  }
+
+  .ranking button {
+    display: block;
+    width: 100%;
+    padding: 0.7rem 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ranking button:focus-visible,
+  .reader button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .rank-name {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rank-bar {
+    display: block;
+    width: 100%;
+    height: 14px;
+    margin: 0.3rem 0;
+    overflow: visible;
+    fill: #a3a9a6;
+  }
+
+  .rank-bar g {
+    transform-origin: 0 0;
+  }
+
+  .ranking [data-key="A"] .rank-bar {
+    fill: #00a87e;
+  }
+
+  .ranking [data-key="B"] .rank-bar {
+    fill: #6fa08f;
+  }
+
+  .rank-says {
+    display: block;
+    color: var(--color-muted);
+    font-size: max(14px, 0.875rem);
+    line-height: 1.3;
+  }
+
+  .rank-name u {
+    text-decoration: underline 1px #9aa5a0;
+    text-underline-offset: 4px;
+  }
+
+  .ranking button:is(:hover, [aria-expanded="true"]) u {
+    text-decoration-color: currentColor;
+  }
+
+  .ranking.is-below {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: calc(100% - var(--touch-target) - 4px);
+    font-size: 0.9375rem;
+    transform: none;
+  }
+
+  .ranking.is-below button {
+    padding: 0.25rem 0;
+  }
+
+  .ranking.is-below .rank-bar {
+    height: 9px;
+    margin: 0.15rem 0;
+  }
+
+  .ranking.is-below .rank-says {
+    white-space: nowrap;
+  }
+
+  /* A resume's text, with the words it shares with the job marked. */
+  .reader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(60%, 400px);
+    max-height: 100%;
+    padding: 1rem 1.1rem;
+    overflow-y: auto;
+    border: 1px solid #c9cfcc;
+    background: #fff;
+    box-shadow: 0 10px 30px rgb(0 40 25 / 0.12);
+    font: 450 0.9375rem/1.55 var(--font-ui);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .reader[hidden] {
+    display: none;
+  }
+
+  .reader h4 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .reader p {
+    margin: 0.4rem 0 0;
+    color: var(--color-text);
+  }
+
+  .reader .reader-count {
+    margin: 0 0 0.6rem;
+    color: var(--color-muted);
+  }
+
+  .reader mark {
+    padding: 0.05em 0.15em;
+    background: #a9ecd8;
+    color: inherit;
+  }
+
+  .reader button {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .reader svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 2;
+  }
+
+  /* On a small stage the page covers the drawing. */
+  @container (max-width: 599.98px) {
+    .reader {
+      z-index: 1;
+      width: 100%;
+    }
+  }
+
+  .film-corner {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+  }
+
+  .film-corner button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .film-corner button[hidden] {
+    display: none;
+  }
+
+  .film-corner button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+  }
+
+  .film-corner svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  @container (max-width: 599.98px) {
+    .film-stage {
+      height: clamp(380px, 100svh - 340px, 440px);
+    }
+
+    .film-stage :global(.scene-label) {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* The drawing and its text fit under the page header together. */
+  @media (min-height: 500.02px) and (max-height: 800px) {
+    @container (min-width: 600px) {
+      .film-stage {
+        height: clamp(380px, 100svh - 290px, 460px);
+      }
+    }
+  }
+
+  @media (max-height: 500px) {
+    .film-stage {
+      height: max(240px, calc(100vh - 13.5rem));
+    }
+
+    .film-stage :global(.scene-label),
+    .ranking {
+      font-size: 0.875rem;
+    }
+
+    .ranking {
+      right: var(--touch-target);
+    }
+
+    .ranking button {
+      padding: 0.2rem 0;
+    }
+
+    .reader {
+      z-index: 1;
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Captions and the answer share one place, two lines tall, so nothing below moves. */
+  .resume-film :global(.film-panel) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(1rem, 4vh, 2rem);
+  }
+
+  .resume-film :global(:is(.film-caption, .film-outcome)) {
+    grid-area: 1 / 1;
+    align-items: end;
+    min-height: 2lh;
+    margin-top: 0.75rem;
+  }
+
+  .resume-film :global(.film-outcome) {
+    grid-template-rows: 1fr;
+  }
+
+  .resume-film :global(.walkthrough-result) {
+    margin: 0;
+  }
+
+  .resume-film :global(.film-panel:has(.is-revealed) .film-caption),
+  .resume-film :global(.film-panel:not(:has(.is-revealed)) .film-outcome) {
+    visibility: hidden;
+  }
+
+  /* On small screens the text and play bar stay in view. */
+  @media (scripting: enabled) and (max-width: 767.98px) and (min-height: 500.02px), (scripting: enabled) and (min-height: 500.02px) and (max-height: 800px) {
+    .resume-film :global(.film-panel) {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--color-bg);
+    }
+
+    .resume-film :global(.film-panel p) {
+      line-height: 1.45;
+    }
+  }
+
+  .no-model :is(.film-stage, .film-corner) {
+    display: none;
+  }
+
+  .film-still:not([hidden]) {
+    display: block;
+  }
+
+  .film-still img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-height: 500px) {
+    .film-still img {
+      height: 320px;
+      object-fit: contain;
+    }
+
+    .resume-film.no-model :global(.film-panel) {
+      position: static;
+    }
+  }
+
+  /* Without scripts the words tell the story. */
+  @media (scripting: none) {
+    .film-frame {
+      display: none;
+    }
+
+    .film-words {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      color: var(--color-muted);
+    }
+
+    .film-words p {
+      margin: 0 0 0.5rem;
+    }
+  }
+</style>

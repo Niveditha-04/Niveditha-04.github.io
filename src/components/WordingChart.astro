@@ -1,0 +1,247 @@
+---
+// Fig. 2, one resume in 32 wordings. Every value is read from the file that
+// tools/resume_experiment.py writes. Positions are percentages of the plot, so
+// the text keeps its size at any width.
+import { firstMeanBelow, firstVariationBelow, keyword, replacements, summary, variations } from "../data/wordingExperiment.json";
+import { withBase } from "../lib/url";
+
+interface Props {
+  chart: { title: string; caption: string };
+}
+
+const { chart } = Astro.props;
+const x = (count: number) => 4 + (count / replacements.length) * 92;
+const y = (score: number) => (1 - score) * 100;
+const path = (points: number[][]) => points.map((p) => p.map((v) => v.toFixed(3)).join(" ")).join("L");
+const line = `M${path(summary.map((g) => [x(g.count), y(g.mean)]))}`;
+const band = `M${path([...summary.map((g) => [x(g.count), y(g.max)]), ...summary.toReversed().map((g) => [x(g.count), y(g.min)])])}Z`;
+const turn = summary.find((g) => g.count === firstMeanBelow);
+const early = summary.find((g) => g.count === firstVariationBelow);
+const ends = [summary[0], summary[summary.length - 1]];
+
+const alt = [
+  `Line chart of ${variations.length} wordings of one resume. Mean cosine similarity by number of phrases reworded is ${summary.map((g) => `${g.mean.toFixed(3)} at ${g.count}`).join(", ")}.`,
+  `The keyword resume stays at ${keyword.toFixed(3)}.`,
+  turn && `The mean first falls below it at ${turn.count} phrases.`,
+  early && turn && early.count < turn.count && `At ${early.count} phrases, ${early.below} of ${early.variations} wordings are already below it.`,
+].filter(Boolean).join(" ");
+---
+
+<figure class="wording-chart" data-result-chart>
+  <h3 class="chart-title">{chart.title}</h3>
+
+  <ul class="legend" aria-hidden="true">
+    <li><svg viewBox="0 0 26 12"><path class="mean" d="M0 6H26" /><circle class="dot" cx="13" cy="6" r="4" /></svg>Mean similarity</li>
+    <li><svg viewBox="0 0 26 12"><path class="band" d="M0 0H26V12H0Z" /></svg>Min–max range</li>
+    <li><svg viewBox="0 0 26 12"><path class="keyword" d="M0 6H26" /></svg>Keyword resume</li>
+  </ul>
+
+  <div class="plot" role="img" aria-label={alt} data-chart-rows>
+    <p class="axis-name">Cosine similarity</p>
+    <svg class="layer" aria-hidden="true">
+      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => (
+        <>
+          <line class:list={["grid", { base: v === 0 }]} x1="0" x2="100%" y1={`${y(v)}%`} y2={`${y(v)}%`} />
+          <text x="-10" y={`${y(v)}%`} dy="0.35em" text-anchor="end">{v.toFixed(1)}</text>
+        </>
+      ))}
+      {summary.map((g) => <text x={`${x(g.count)}%`} y="100%" dy="1.6em" text-anchor="middle">{g.count}</text>)}
+      <line class="keyword" x1="0" x2="100%" y1={`${y(keyword)}%`} y2={`${y(keyword)}%`} />
+      <text class="quiet" x="6" y={`${y(keyword)}%`} dy="1.35em">Keyword resume</text>
+    </svg>
+    <svg class="layer drawn" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+        <path class="band" d={band} />
+        <path class="mean" d={line} />
+      </svg>
+      {summary.map((g) => <circle class="dot" cx={`${x(g.count)}%`} cy={`${y(g.mean)}%`} r="4.5" />)}
+      {ends.map((g, i) => <text class="value" x={`${x(g.count)}%`} y={`${y(g.mean)}%`} dx={i ? 8 : -6} dy={i ? "1.7em" : "-0.9em"} text-anchor={i ? "end" : "start"}>{g.mean.toFixed(3)}</text>)}
+    </svg>
+    {turn && (
+      <svg class="layer note" aria-hidden="true">
+        <svg class="open" x={`${x(turn.count)}%`} y={`${y(turn.mean)}%`}>
+          <circle class="ring" r="8.5" />
+          <path class="lead" d="M0 9V54" />
+          <text class="value" y="72" text-anchor="middle">Ranking reversal</text>
+        </svg>
+      </svg>
+    )}
+    <p class="count-name">Phrases reworded</p>
+  </div>
+
+  <figcaption><span class="figure-number">Fig. 2</span> {chart.caption}</figcaption>
+</figure>
+
+<script is:inline src={withBase("/malware-chart.js")}></script>
+
+<style>
+  .wording-chart {
+    --green: #003419;
+    --mint: #04c9a4;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .chart-title {
+    margin: 0 0 1rem;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: max(14px, var(--text-small));
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .legend svg {
+    width: 26px;
+    height: 12px;
+  }
+
+  .plot {
+    position: relative;
+    height: clamp(300px, 240px + 8vw, 360px);
+    margin: 3.2rem 0 4.4rem 2.2rem;
+    font-size: max(14px, var(--text-small));
+    line-height: 1.3;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .open {
+    overflow: visible;
+  }
+
+  .mean,
+  .keyword,
+  .lead,
+  .ring {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .mean {
+    stroke: var(--green);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+
+  .band {
+    fill: var(--mint);
+    fill-opacity: 0.45;
+  }
+
+  .dot {
+    fill: var(--green);
+    stroke: #fff;
+    stroke-width: 1.5;
+  }
+
+  .ring {
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+
+  .lead {
+    stroke: var(--color-text);
+    stroke-width: 1;
+  }
+
+  .keyword {
+    stroke: #757575;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+
+  .grid {
+    stroke: #f0f0f0;
+  }
+
+  .base {
+    stroke: var(--color-text);
+  }
+
+  text {
+    fill: var(--color-text);
+    font-size: max(14px, var(--text-small));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quiet {
+    fill: var(--color-muted);
+  }
+
+  .value {
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 5px;
+  }
+
+  .axis-name,
+  .count-name {
+    position: absolute;
+    margin: 0;
+  }
+
+  .axis-name {
+    bottom: calc(100% + 0.9rem);
+    left: -2.2rem;
+  }
+
+  .count-name {
+    top: calc(100% + 2.1rem);
+    right: 0;
+    left: 0;
+    text-align: center;
+  }
+
+  /* Drawn once from left to right. The reversal shows as the line reaches it. */
+  .drawn {
+    clip-path: inset(-20px -30px -20px -30px);
+  }
+
+  .is-priming .drawn {
+    clip-path: inset(-20px 100% -20px -30px);
+  }
+
+  .is-priming .note {
+    opacity: 0;
+  }
+
+  .is-revealed .drawn {
+    transition: clip-path 2s linear;
+  }
+
+  .is-revealed .note {
+    transition: opacity 300ms ease-out 1250ms;
+  }
+
+  figcaption {
+    color: var(--color-muted);
+  }
+
+  .figure-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+</style>

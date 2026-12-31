@@ -405,8 +405,10 @@ export interface PaperDetail {
   speechFilm?: MalwareFilm;
   overlapChart?: { title: string; caption: string } | null; // Fig. 2 on the brain tumor page, its values come from boundaryExperiment.json
   brainFilm?: MalwareFilm;
+  resumeFilm?: MalwareFilm;
   malwareChart?: MalwareChart;
   noiseChart?: NoiseChart;
+  wordingChart?: { title: string; caption: string };
   captionComparison?: CaptionComparison;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[]; // the names as printed there, with her own in ** marks when it differs from papers.json

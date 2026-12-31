@@ -996,5 +996,106 @@
       "title": "High overlap can hide a distant mistake",
       "caption": "Dice and boundary distance (HD95) for altered copies of the reference mask in Fig. 1. These are not results from the paper. The Dice axis starts at 0.4. The three stray regions of 1% share one marker at 0 mm."
     }
+  },
+  "nlp-resume-screening": {
+    "heading": "Resume screening can reward the right words over the **right experience**.",
+    "intro": "Our 2024 Springer paper finds names, skills and job titles in resumes, then ranks each resume by how closely its words match the job description. The film below shows how that score works, and what it leaves out.",
+    "coverId": "10",
+    "facts": [
+      [
+        "Venue",
+        "ICICT 2024"
+      ],
+      [
+        "Publisher",
+        "Springer"
+      ],
+      [
+        "Date",
+        "August 2024"
+      ],
+      [
+        "My role",
+        "Fifth author"
+      ]
+    ],
+    "wordingChart": {
+      "title": "Same candidate, different words",
+      "caption": "Cosine similarity across 32 wording variations of one fictional resume. The line shows the mean at each replacement count, and the shaded band shows the full range. These are not results from the paper."
+    },
+    "resumeFilm": {
+      "title": "How close is a resume to a job?",
+      "controlsHelp": "3D view of the job description and three resumes as directions from one point. Press the cube button, then drag or use the arrow keys to turn it, and plus or minus to zoom.",
+      "steps": [
+        {
+          "name": "Extract.",
+          "text": "Names, skills and job titles are picked out.",
+          "about": "A made up job description and three made up resumes are shown. Names, skills and job titles are highlighted in the resumes. The highlights were made by hand, not by a model."
+        },
+        {
+          "name": "Weight.",
+          "text": "Rare words count more than common ones.",
+          "about": "The full texts become numbers, one for each of 112 terms. Three are shown for one use of the word. Visualization is in 3 of the 10 texts and weighs 1.20. SQL is in 4 and weighs 0.92. Experience is in 6 and weighs 0.51. Resume A uses visualization and SQL twice, so those two weights double. Then the job's 23 words stand in columns, with a row of bars for each document. Resume A uses 15 of the 23, Resume B uses 19 and Resume C uses 1."
+        },
+        {
+          "name": "Represent.",
+          "text": "Each document becomes a direction in space.",
+          "about": "The job description becomes an arrow that points straight up. Each resume becomes an arrow from the same point, tilted away from the job by its own angle. The arrows stand in a glass dome with lines at each angle, and the view turns around it once."
+        },
+        {
+          "name": "Measure.",
+          "text": "A smaller angle means more shared wording.",
+          "about": "The angle between the job and each resume is measured. Resume A stands at 65.5 degrees with a cosine similarity of 0.415. Resume B stands at 54.1 degrees with 0.586. Resume C stands at 89.8 degrees with 0.003. When the whole text of Resume A is repeated, its arrow becomes twice as long, and its angle and score stay the same."
+        },
+        {
+          "name": "Rank.",
+          "text": "Keywords alone outrank real experience in other words.",
+          "about": "The resumes are ranked by score beside the arrows. Resume B comes first, with three years of experience. Resume A comes second and says it has no professional analytics experience. Resume C comes last, also with three years of experience. The bar under each name is built from the shared words. Choosing a name shows that resume with those words marked."
+        }
+      ],
+      "answer": "The score rewards matching words, not the right person.",
+      "caption": "Three fictional resumes scored against one fictional job with TF-IDF and cosine similarity. Scores and angles to the job are computed. The entity annotations are manual, and the paper's trained model is not shown. The 3D view keeps each angle to the job, but not the angles between resumes."
+    },
+    "sections": [
+      {
+        "heading": "The problem",
+        "paragraphs": [
+          "Every resume is laid out and worded in its own way. Before a tool can compare people with a job, it has to find the same facts in each document and turn them into something it can measure."
+        ]
+      },
+      {
+        "heading": "The system",
+        "paragraphs": [
+          "We train a custom spaCy model on resumes labeled by hand. It marks __10__ kinds of detail, including names, skills, job titles, degrees and past employers.",
+          "The text is then cleaned, split into words and turned into numbers with TF‑IDF. A word gets more weight when one resume uses it often and few others use it at all. Cosine similarity compares each resume with the job description, and that score sets the order."
+        ],
+        "film": true
+      },
+      {
+        "heading": "The result",
+        "paragraphs": [
+          "Resume B, the experienced candidate, comes first. Resume A, the keyword resume, comes second even though it says it has no professional analytics experience. Resume C also has three years of experience and comes last, because it describes the work in its own words. Once the common words are removed, the only term it shares with the job is experience.",
+          "The score is doing its job correctly. It measures shared wording, which is not the same as being good at the work. The order stays the same with the common words left in, and without the step that treats analyze and analyzing as one term. This is a small demonstration with made up documents, not a result from the paper.",
+          "The ranking can change without the candidate changing. After three phrases are reworded, the experienced candidate's mean similarity falls below that of the keyword resume, despite retaining the same qualifications."
+        ],
+        "chart": true
+      },
+      {
+        "heading": "Its limits",
+        "paragraphs": [
+          "The paper notes that cosine similarity compares words and not their context. Its scores for the entity model come from the training data, so today I would test the model on resumes it has never seen and compare the ranking with the choices of experienced recruiters. I would also try sentence embeddings, which can place two descriptions of the same work close together even when they share few words."
+        ]
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "As fifth author, I worked with my coauthors on this paper."
+        ]
+      }
+    ],
+    "publisherLabel": "View on Springer",
+    "authorsVersionUrl": null,
+    "certificateUrl": null,
+    "recheckUrl": null
   }
 }

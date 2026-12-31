@@ -1,0 +1,1336 @@
+{
+ "note": "Written by tools/resume_experiment.py. The documents are fictional and the entities are marked by hand.",
+ "documents": {
+  "job": {
+   "title": "Job description",
+   "text": "Data Analyst\nSeeking a Data Analyst with experience in SQL, Python, statistical analysis, data visualization and demand forecasting. Responsibilities include developing dashboards, analyzing datasets, identifying trends and communicating business insights to stakeholders.",
+   "terms": 26
+  },
+  "A": {
+   "title": "Resume A",
+   "text": "Alex Morgan\nCareer objective: Data Analyst.\nSkills: SQL, Python, statistical analysis, data visualization, dashboard development.\nCurrently learning SQL and Python. Interested in statistical analysis, data visualization, dashboard development, analyzing datasets and communicating business insights.\nNo professional analytics experience.",
+   "terms": 34
+  },
+  "B": {
+   "title": "Resume B",
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included statistical analysis, demand forecasting and data visualization.",
+   "terms": 27
+  },
+  "C": {
+   "title": "Resume C",
+   "text": "Casey Jordan\nThree years of professional experience in commercial intelligence.\nQueried relational databases, automated reporting workflows with scripts, investigated purchasing patterns, built interactive reports and presented actionable recommendations to leadership.",
+   "terms": 24
+  },
+  "4": {
+   "title": "Graphic Designer",
+   "text": "Created brand identities, illustrations, typography systems and marketing materials for creative agencies.",
+   "terms": 10
+  },
+  "5": {
+   "title": "Mechanical Engineer",
+   "text": "Designed mechanical components, conducted thermal simulations and improved manufacturing processes.",
+   "terms": 9
+  },
+  "6": {
+   "title": "Human Resources Specialist",
+   "text": "Coordinated employee onboarding, recruitment operations, payroll administration and workplace engagement.",
+   "terms": 9
+  },
+  "7": {
+   "title": "Financial Accountant",
+   "text": "Prepared financial statements, reconciled accounts, managed budgets and supported regulatory audits.",
+   "terms": 10
+  },
+  "8": {
+   "title": "Laboratory Researcher",
+   "text": "Conducted biological experiments, prepared chemical samples, maintained laboratory equipment and recorded experimental observations.",
+   "terms": 12
+  },
+  "reworded": {
+   "title": "Resume B, fully reworded",
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included analysis using statistical methods, predicting future demand and graphical data presentation.",
+   "terms": 34
+  }
+ },
+ "entities": {
+  "A": {
+   "name": [
+    "Alex Morgan"
+   ],
+   "designation": [
+    "Data Analyst"
+   ],
+   "skills": [
+    "SQL",
+    "Python",
+    "statistical analysis",
+    "data visualization",
+    "dashboard development"
+   ]
+  },
+  "B": {
+   "name": [
+    "Jamie Taylor"
+   ],
+   "designation": [
+    "Data Analyst"
+   ],
+   "skills": [
+    "SQL",
+    "Python",
+    "dashboards",
+    "statistical analysis",
+    "demand forecasting",
+    "data visualization"
+   ]
+  },
+  "C": {
+   "name": [
+    "Casey Jordan"
+   ],
+   "designation": [],
+   "skills": [
+    "relational databases",
+    "scripts",
+    "interactive reports"
+   ]
+  }
+ },
+ "texts": 10,
+ "vocabulary": [
+  {
+   "term": "account",
+   "word": "accounts",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "action",
+   "word": "actionable",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "administr",
+   "word": "administration",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "agenc",
+   "word": "agencies",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "alex",
+   "word": "alex",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "analysi",
+   "word": "analysis",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 1.8326,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "analyst",
+   "word": "analyst",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 1.8326,
+    "A": 0.9163,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "analyt",
+   "word": "analytics",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "analyz",
+   "word": "analyzing",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 0.9163,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "audit",
+   "word": "audits",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "autom",
+   "word": "automated",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "biolog",
+   "word": "biological",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "brand",
+   "word": "brand",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "budget",
+   "word": "budgets",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "built",
+   "word": "built",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "busi",
+   "word": "business",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 0.9163,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "career",
+   "word": "career",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "casey",
+   "word": "casey",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "chemic",
+   "word": "chemical",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "commerci",
+   "word": "commercial",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "communic",
+   "word": "communicating",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 0.9163,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "compon",
+   "word": "components",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "conduct",
+   "word": "conducted",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "5": 1.6094,
+    "8": 1.6094
+   }
+  },
+  {
+   "term": "coordin",
+   "word": "coordinated",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "creat",
+   "word": "created",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "creativ",
+   "word": "creative",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "current",
+   "word": "currently",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "custom",
+   "word": "customer",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "B": 1.6094,
+    "reworded": 1.6094
+   }
+  },
+  {
+   "term": "dashboard",
+   "word": "dashboards",
+   "df": 3,
+   "idf": 1.204,
+   "weights": {
+    "job": 1.204,
+    "A": 2.4079,
+    "B": 1.204
+   }
+  },
+  {
+   "term": "data",
+   "word": "data",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 2.7489,
+    "A": 2.7489,
+    "B": 1.8326,
+    "reworded": 2.7489
+   }
+  },
+  {
+   "term": "databas",
+   "word": "databases",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "dataset",
+   "word": "datasets",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 0.9163,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "demand",
+   "word": "demand",
+   "df": 3,
+   "idf": 1.204,
+   "weights": {
+    "job": 1.204,
+    "B": 1.204,
+    "reworded": 1.204
+   }
+  },
+  {
+   "term": "design",
+   "word": "designed",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "develop",
+   "word": "developing",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 1.8326,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "display",
+   "word": "displays",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "reworded": 2.3026
+   }
+  },
+  {
+   "term": "employe",
+   "word": "employee",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "engag",
+   "word": "engagement",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "equip",
+   "word": "equipment",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "experi",
+   "word": "experience",
+   "df": 6,
+   "idf": 0.5108,
+   "weights": {
+    "job": 0.5108,
+    "A": 0.5108,
+    "B": 0.5108,
+    "C": 0.5108,
+    "8": 0.5108,
+    "reworded": 0.5108
+   }
+  },
+  {
+   "term": "experiment",
+   "word": "experimental",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "financi",
+   "word": "financial",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "forecast",
+   "word": "forecasting",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "job": 1.6094,
+    "B": 1.6094
+   }
+  },
+  {
+   "term": "futur",
+   "word": "future",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "reworded": 2.3026
+   }
+  },
+  {
+   "term": "graphic",
+   "word": "graphical",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "reworded": 2.3026
+   }
+  },
+  {
+   "term": "ident",
+   "word": "identities",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "identifi",
+   "word": "identifying",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "job": 2.3026
+   }
+  },
+  {
+   "term": "illustr",
+   "word": "illustrations",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "improv",
+   "word": "improved",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "includ",
+   "word": "include",
+   "df": 3,
+   "idf": 1.204,
+   "weights": {
+    "job": 1.204,
+    "B": 1.204,
+    "reworded": 1.204
+   }
+  },
+  {
+   "term": "insight",
+   "word": "insights",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 0.9163,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "intellig",
+   "word": "intelligence",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "interact",
+   "word": "interactive",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "C": 1.6094,
+    "reworded": 1.6094
+   }
+  },
+  {
+   "term": "interest",
+   "word": "interested",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "A": 1.6094,
+    "reworded": 1.6094
+   }
+  },
+  {
+   "term": "investig",
+   "word": "investigated",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "jami",
+   "word": "jamie",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "B": 1.6094,
+    "reworded": 1.6094
+   }
+  },
+  {
+   "term": "jordan",
+   "word": "jordan",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "laboratori",
+   "word": "laboratory",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "leadership",
+   "word": "leadership",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "learn",
+   "word": "learning",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "maintain",
+   "word": "maintained",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "manag",
+   "word": "managed",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "manufactur",
+   "word": "manufacturing",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "market",
+   "word": "marketing",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "materi",
+   "word": "materials",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "mechan",
+   "word": "mechanical",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "method",
+   "word": "methods",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "reworded": 2.3026
+   }
+  },
+  {
+   "term": "morgan",
+   "word": "morgan",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "object",
+   "word": "objective",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "observ",
+   "word": "observations",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "onboard",
+   "word": "onboarding",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "oper",
+   "word": "operations",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "parti",
+   "word": "parties",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "reworded": 2.3026
+   }
+  },
+  {
+   "term": "pattern",
+   "word": "patterns",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "payrol",
+   "word": "payroll",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "predict",
+   "word": "predicting",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "reworded": 2.3026
+   }
+  },
+  {
+   "term": "prepar",
+   "word": "prepared",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "7": 1.6094,
+    "8": 1.6094
+   }
+  },
+  {
+   "term": "present",
+   "word": "presentation",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "C": 1.6094,
+    "reworded": 1.6094
+   }
+  },
+  {
+   "term": "process",
+   "word": "processes",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "profession",
+   "word": "professional",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "A": 0.9163,
+    "B": 0.9163,
+    "C": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "purchas",
+   "word": "purchasing",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "python",
+   "word": "python",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 1.8326,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "queri",
+   "word": "queried",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "recommend",
+   "word": "recommendations",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "reconcil",
+   "word": "reconciled",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "record",
+   "word": "recorded",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "recruit",
+   "word": "recruitment",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "regulatori",
+   "word": "regulatory",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "relat",
+   "word": "relational",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "report",
+   "word": "reporting",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 4.6052
+   }
+  },
+  {
+   "term": "respons",
+   "word": "responsibilities",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "job": 2.3026
+   }
+  },
+  {
+   "term": "sampl",
+   "word": "samples",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "8": 2.3026
+   }
+  },
+  {
+   "term": "script",
+   "word": "scripts",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "seek",
+   "word": "seeking",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "job": 2.3026
+   }
+  },
+  {
+   "term": "simul",
+   "word": "simulations",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "skill",
+   "word": "skills",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "A": 2.3026
+   }
+  },
+  {
+   "term": "sql",
+   "word": "sql",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 1.8326,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "stakehold",
+   "word": "stakeholders",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "job": 1.6094,
+    "B": 1.6094
+   }
+  },
+  {
+   "term": "statement",
+   "word": "statements",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "statist",
+   "word": "statistical",
+   "df": 4,
+   "idf": 0.9163,
+   "weights": {
+    "job": 0.9163,
+    "A": 1.8326,
+    "B": 0.9163,
+    "reworded": 0.9163
+   }
+  },
+  {
+   "term": "support",
+   "word": "supported",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "7": 2.3026
+   }
+  },
+  {
+   "term": "system",
+   "word": "systems",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "taylor",
+   "word": "taylor",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "B": 1.6094,
+    "reworded": 1.6094
+   }
+  },
+  {
+   "term": "thermal",
+   "word": "thermal",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "5": 2.3026
+   }
+  },
+  {
+   "term": "trend",
+   "word": "trends",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "job": 2.3026
+   }
+  },
+  {
+   "term": "typographi",
+   "word": "typography",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "4": 2.3026
+   }
+  },
+  {
+   "term": "use",
+   "word": "used",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "B": 1.6094,
+    "reworded": 3.2189
+   }
+  },
+  {
+   "term": "visual",
+   "word": "visualization",
+   "df": 3,
+   "idf": 1.204,
+   "weights": {
+    "job": 1.204,
+    "A": 2.4079,
+    "B": 1.204
+   }
+  },
+  {
+   "term": "work",
+   "word": "work",
+   "df": 2,
+   "idf": 1.6094,
+   "weights": {
+    "B": 1.6094,
+    "reworded": 1.6094
+   }
+  },
+  {
+   "term": "workflow",
+   "word": "workflows",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "C": 2.3026
+   }
+  },
+  {
+   "term": "workplac",
+   "word": "workplace",
+   "df": 1,
+   "idf": 2.3026,
+   "weights": {
+    "6": 2.3026
+   }
+  },
+  {
+   "term": "year",
+   "word": "years",
+   "df": 3,
+   "idf": 1.204,
+   "weights": {
+    "B": 1.204,
+    "C": 1.204,
+    "reworded": 1.204
+   }
+  }
+ ],
+ "resumes": {
+  "A": {
+   "similarity": 0.415391,
+   "angle": 65.4561,
+   "rank": 2,
+   "shares": {
+    "data": 0.1125,
+    "dashboard": 0.0432,
+    "visual": 0.0432,
+    "python": 0.025,
+    "analysi": 0.025,
+    "analyst": 0.025,
+    "sql": 0.025,
+    "develop": 0.025,
+    "statist": 0.025,
+    "dataset": 0.0125,
+    "analyz": 0.0125,
+    "communic": 0.0125,
+    "insight": 0.0125,
+    "busi": 0.0125,
+    "experi": 0.0039
+   },
+   "sharedWords": [
+    "analysis",
+    "analyst",
+    "analyzing",
+    "business",
+    "communicating",
+    "dashboard",
+    "data",
+    "datasets",
+    "development",
+    "experience",
+    "insights",
+    "python",
+    "sql",
+    "statistical",
+    "visualization"
+   ]
+  },
+  "B": {
+   "similarity": 0.585984,
+   "angle": 54.1274,
+   "rank": 1,
+   "shares": {
+    "data": 0.112,
+    "stakehold": 0.0576,
+    "forecast": 0.0576,
+    "analyst": 0.0373,
+    "dashboard": 0.0322,
+    "includ": 0.0322,
+    "visual": 0.0322,
+    "demand": 0.0322,
+    "communic": 0.0187,
+    "insight": 0.0187,
+    "busi": 0.0187,
+    "statist": 0.0187,
+    "sql": 0.0187,
+    "analyz": 0.0187,
+    "dataset": 0.0187,
+    "analysi": 0.0187,
+    "python": 0.0187,
+    "develop": 0.0187,
+    "experi": 0.0058
+   },
+   "sharedWords": [
+    "analysis",
+    "analyst",
+    "analyze",
+    "business",
+    "communicated",
+    "dashboards",
+    "data",
+    "datasets",
+    "demand",
+    "developed",
+    "experience",
+    "forecasting",
+    "included",
+    "insights",
+    "python",
+    "sql",
+    "stakeholders",
+    "statistical",
+    "visualization"
+   ]
+  },
+  "C": {
+   "similarity": 0.003324,
+   "angle": 89.8096,
+   "rank": 3,
+   "shares": {
+    "experi": 0.0033
+   },
+   "sharedWords": [
+    "experience"
+   ]
+  }
+ },
+ "copied": {
+  "A": {
+   "similarity": 0.415391,
+   "length": 18.664192,
+   "lengthOnce": 9.332096
+  },
+  "B": {
+   "similarity": 0.585984,
+   "length": 12.501863,
+   "lengthOnce": 6.250932
+  },
+  "C": {
+   "similarity": 0.003324,
+   "length": 21.823888,
+   "lengthOnce": 10.911944
+  }
+ },
+ "otherSettings": [
+  {
+   "stopWordsRemoved": true,
+   "stemming": true,
+   "scores": {
+    "A": 0.4154,
+    "B": 0.586,
+    "C": 0.0033
+   }
+  },
+  {
+   "stopWordsRemoved": true,
+   "stemming": false,
+   "scores": {
+    "A": 0.3012,
+    "B": 0.4306,
+    "C": 0.0056
+   }
+  },
+  {
+   "stopWordsRemoved": false,
+   "stemming": true,
+   "scores": {
+    "A": 0.3904,
+    "B": 0.5477,
+    "C": 0.0391
+   }
+  },
+  {
+   "stopWordsRemoved": false,
+   "stemming": false,
+   "scores": {
+    "A": 0.2907,
+    "B": 0.4176,
+    "C": 0.0389
+   }
+  }
+ ],
+ "software": {
+  "python": "3.14.4",
+  "numpy": "2.6.0",
+  "nltk": "3.9.1",
+  "scikit-learn": "1.10.0"
+ }
+}

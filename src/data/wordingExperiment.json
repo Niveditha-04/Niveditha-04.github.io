@@ -1,0 +1,561 @@
+{
+ "note": "Written by tools/resume_experiment.py. One fictional resume in 32 wordings, scored with the model of Fig. 1.",
+ "keyword": 0.4153909688987523,
+ "original": 0.5859843133970152,
+ "firstMeanBelow": 3,
+ "firstVariationBelow": 2,
+ "summary": [
+  {
+   "count": 0,
+   "variations": 1,
+   "mean": 0.5859843133970152,
+   "min": 0.5859843133970152,
+   "max": 0.5859843133970152,
+   "above": 1,
+   "below": 0,
+   "tied": 0
+  },
+  {
+   "count": 1,
+   "variations": 5,
+   "mean": 0.5076073997522039,
+   "min": 0.4813288614360034,
+   "max": 0.540581429272792,
+   "above": 5,
+   "below": 0,
+   "tied": 0
+  },
+  {
+   "count": 2,
+   "variations": 10,
+   "mean": 0.44617266511003795,
+   "min": 0.406580078807092,
+   "max": 0.4817410636063734,
+   "above": 9,
+   "below": 1,
+   "tied": 0
+  },
+  {
+   "count": 3,
+   "variations": 10,
+   "mean": 0.3961193816962155,
+   "min": 0.3574040814463673,
+   "max": 0.4338798111130312,
+   "above": 2,
+   "below": 8,
+   "tied": 0
+  },
+  {
+   "count": 4,
+   "variations": 5,
+   "mean": 0.35412789639653647,
+   "min": 0.3232865171202872,
+   "max": 0.37645788048633694,
+   "above": 0,
+   "below": 5,
+   "tied": 0
+  },
+  {
+   "count": 5,
+   "variations": 1,
+   "mean": 0.31808919508426,
+   "min": 0.31808919508426,
+   "max": 0.31808919508426,
+   "above": 0,
+   "below": 1,
+   "tied": 0
+  }
+ ],
+ "replacements": [
+  [
+   "data visualization",
+   "graphical data presentation"
+  ],
+  [
+   "statistical analysis",
+   "analysis using statistical methods"
+  ],
+  [
+   "dashboards",
+   "interactive data displays"
+  ],
+  [
+   "demand forecasting",
+   "predicting future demand"
+  ],
+  [
+   "stakeholders",
+   "interested parties"
+  ]
+ ],
+ "variations": [
+  {
+   "replaced": [],
+   "count": 0,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included statistical analysis, demand forecasting and data visualization.",
+   "similarity": 0.5859843133970152,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    0
+   ],
+   "count": 1,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included statistical analysis, demand forecasting and graphical data presentation.",
+   "similarity": 0.5130666070020776,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    1
+   ],
+   "count": 1,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included analysis using statistical methods, demand forecasting and data visualization.",
+   "similarity": 0.5072434270806184,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    2
+   ],
+   "count": 1,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included statistical analysis, demand forecasting and data visualization.",
+   "similarity": 0.540581429272792,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    3
+   ],
+   "count": 1,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included statistical analysis, predicting future demand and data visualization.",
+   "similarity": 0.4813288614360034,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    4
+   ],
+   "count": 1,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included statistical analysis, demand forecasting and data visualization.",
+   "similarity": 0.49581667396952844,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    0,
+    1
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included analysis using statistical methods, demand forecasting and graphical data presentation.",
+   "similarity": 0.4522196632152611,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    0,
+    2
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included statistical analysis, demand forecasting and graphical data presentation.",
+   "similarity": 0.4817410636063734,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    0,
+    3
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included statistical analysis, predicting future demand and graphical data presentation.",
+   "similarity": 0.4238965876043542,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    0,
+    4
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included statistical analysis, demand forecasting and graphical data presentation.",
+   "similarity": 0.43505886093483737,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    1,
+    2
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included analysis using statistical methods, demand forecasting and data visualization.",
+   "similarity": 0.4810243602366276,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    1,
+    3
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included analysis using statistical methods, predicting future demand and data visualization.",
+   "similarity": 0.42583366074176493,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    1,
+    4
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included analysis using statistical methods, demand forecasting and data visualization.",
+   "similarity": 0.4357675533626042,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    2,
+    3
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included statistical analysis, predicting future demand and data visualization.",
+   "similarity": 0.45427229622202103,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    2,
+    4
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included statistical analysis, demand forecasting and data visualization.",
+   "similarity": 0.46533252636944333,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    3,
+    4
+   ],
+   "count": 2,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included statistical analysis, predicting future demand and data visualization.",
+   "similarity": 0.406580078807092,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    1,
+    2
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included analysis using statistical methods, demand forecasting and graphical data presentation.",
+   "similarity": 0.4338798111130312,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    0,
+    1,
+    3
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included analysis using statistical methods, predicting future demand and graphical data presentation.",
+   "similarity": 0.380025404966311,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    1,
+    4
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included analysis using statistical methods, demand forecasting and graphical data presentation.",
+   "similarity": 0.3880059109947018,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    2,
+    3
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included statistical analysis, predicting future demand and graphical data presentation.",
+   "similarity": 0.4057129847839504,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    2,
+    4
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included statistical analysis, demand forecasting and graphical data presentation.",
+   "similarity": 0.41456649446479393,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    3,
+    4
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included statistical analysis, predicting future demand and graphical data presentation.",
+   "similarity": 0.3574040814463673,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    1,
+    2,
+    3
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included analysis using statistical methods, predicting future demand and data visualization.",
+   "similarity": 0.41019530263251164,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    1,
+    2,
+    4
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included analysis using statistical methods, demand forecasting and data visualization.",
+   "similarity": 0.4182834188706135,
+   "against": "above"
+  },
+  {
+   "replaced": [
+    1,
+    3,
+    4
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included analysis using statistical methods, predicting future demand and data visualization.",
+   "similarity": 0.3637246518570404,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    2,
+    3,
+    4
+   ],
+   "count": 3,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included statistical analysis, predicting future demand and data visualization.",
+   "similarity": 0.38939575583283453,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "count": 4,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to stakeholders. Work included analysis using statistical methods, predicting future demand and graphical data presentation.",
+   "similarity": 0.3697911465047119,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "count": 4,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included analysis using statistical methods, demand forecasting and graphical data presentation.",
+   "similarity": 0.37645788048633694,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "count": 4,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to interested parties. Work included analysis using statistical methods, predicting future demand and graphical data presentation.",
+   "similarity": 0.3232865171202872,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "count": 4,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included statistical analysis, predicting future demand and graphical data presentation.",
+   "similarity": 0.3467276001754741,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "count": 4,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included analysis using statistical methods, predicting future demand and data visualization.",
+   "similarity": 0.3543763376958721,
+   "against": "below"
+  },
+  {
+   "replaced": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "count": 5,
+   "text": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included analysis using statistical methods, predicting future demand and graphical data presentation.",
+   "similarity": 0.31808919508426,
+   "against": "below"
+  }
+ ],
+ "corpus": {
+  "job": "Data Analyst\nSeeking a Data Analyst with experience in SQL, Python, statistical analysis, data visualization and demand forecasting. Responsibilities include developing dashboards, analyzing datasets, identifying trends and communicating business insights to stakeholders.",
+  "A": "Alex Morgan\nCareer objective: Data Analyst.\nSkills: SQL, Python, statistical analysis, data visualization, dashboard development.\nCurrently learning SQL and Python. Interested in statistical analysis, data visualization, dashboard development, analyzing datasets and communicating business insights.\nNo professional analytics experience.",
+  "B": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed dashboards and communicated business insights to stakeholders. Work included statistical analysis, demand forecasting and data visualization.",
+  "C": "Casey Jordan\nThree years of professional experience in commercial intelligence.\nQueried relational databases, automated reporting workflows with scripts, investigated purchasing patterns, built interactive reports and presented actionable recommendations to leadership.",
+  "4": "Created brand identities, illustrations, typography systems and marketing materials for creative agencies.",
+  "5": "Designed mechanical components, conducted thermal simulations and improved manufacturing processes.",
+  "6": "Coordinated employee onboarding, recruitment operations, payroll administration and workplace engagement.",
+  "7": "Prepared financial statements, reconciled accounts, managed budgets and supported regulatory audits.",
+  "8": "Conducted biological experiments, prepared chemical samples, maintained laboratory equipment and recorded experimental observations.",
+  "reworded": "Jamie Taylor\nData Analyst with three years of professional experience.\nUsed SQL and Python to analyze customer datasets, developed interactive data displays and communicated business insights to interested parties. Work included analysis using statistical methods, predicting future demand and graphical data presentation."
+ },
+ "preprocessing": "lowercase, punctuation removed, words, scikit-learn English stop words removed, Snowball English stemmer",
+ "idf": {
+  "account": 2.302585092994046,
+  "action": 2.302585092994046,
+  "administr": 2.302585092994046,
+  "agenc": 2.302585092994046,
+  "alex": 2.302585092994046,
+  "analysi": 0.9162907318741551,
+  "analyst": 0.9162907318741551,
+  "analyt": 2.302585092994046,
+  "analyz": 0.9162907318741551,
+  "audit": 2.302585092994046,
+  "autom": 2.302585092994046,
+  "biolog": 2.302585092994046,
+  "brand": 2.302585092994046,
+  "budget": 2.302585092994046,
+  "built": 2.302585092994046,
+  "busi": 0.9162907318741551,
+  "career": 2.302585092994046,
+  "casey": 2.302585092994046,
+  "chemic": 2.302585092994046,
+  "commerci": 2.302585092994046,
+  "communic": 0.9162907318741551,
+  "compon": 2.302585092994046,
+  "conduct": 1.6094379124341003,
+  "coordin": 2.302585092994046,
+  "creat": 2.302585092994046,
+  "creativ": 2.302585092994046,
+  "current": 2.302585092994046,
+  "custom": 1.6094379124341003,
+  "dashboard": 1.2039728043259361,
+  "data": 0.9162907318741551,
+  "databas": 2.302585092994046,
+  "dataset": 0.9162907318741551,
+  "demand": 1.2039728043259361,
+  "design": 2.302585092994046,
+  "develop": 0.9162907318741551,
+  "display": 2.302585092994046,
+  "employe": 2.302585092994046,
+  "engag": 2.302585092994046,
+  "equip": 2.302585092994046,
+  "experi": 0.5108256237659907,
+  "experiment": 2.302585092994046,
+  "financi": 2.302585092994046,
+  "forecast": 1.6094379124341003,
+  "futur": 2.302585092994046,
+  "graphic": 2.302585092994046,
+  "ident": 2.302585092994046,
+  "identifi": 2.302585092994046,
+  "illustr": 2.302585092994046,
+  "improv": 2.302585092994046,
+  "includ": 1.2039728043259361,
+  "insight": 0.9162907318741551,
+  "intellig": 2.302585092994046,
+  "interact": 1.6094379124341003,
+  "interest": 1.6094379124341003,
+  "investig": 2.302585092994046,
+  "jami": 1.6094379124341003,
+  "jordan": 2.302585092994046,
+  "laboratori": 2.302585092994046,
+  "leadership": 2.302585092994046,
+  "learn": 2.302585092994046,
+  "maintain": 2.302585092994046,
+  "manag": 2.302585092994046,
+  "manufactur": 2.302585092994046,
+  "market": 2.302585092994046,
+  "materi": 2.302585092994046,
+  "mechan": 2.302585092994046,
+  "method": 2.302585092994046,
+  "morgan": 2.302585092994046,
+  "object": 2.302585092994046,
+  "observ": 2.302585092994046,
+  "onboard": 2.302585092994046,
+  "oper": 2.302585092994046,
+  "parti": 2.302585092994046,
+  "pattern": 2.302585092994046,
+  "payrol": 2.302585092994046,
+  "predict": 2.302585092994046,
+  "prepar": 1.6094379124341003,
+  "present": 1.6094379124341003,
+  "process": 2.302585092994046,
+  "profession": 0.9162907318741551,
+  "purchas": 2.302585092994046,
+  "python": 0.9162907318741551,
+  "queri": 2.302585092994046,
+  "recommend": 2.302585092994046,
+  "reconcil": 2.302585092994046,
+  "record": 2.302585092994046,
+  "recruit": 2.302585092994046,
+  "regulatori": 2.302585092994046,
+  "relat": 2.302585092994046,
+  "report": 2.302585092994046,
+  "respons": 2.302585092994046,
+  "sampl": 2.302585092994046,
+  "script": 2.302585092994046,
+  "seek": 2.302585092994046,
+  "simul": 2.302585092994046,
+  "skill": 2.302585092994046,
+  "sql": 0.9162907318741551,
+  "stakehold": 1.6094379124341003,
+  "statement": 2.302585092994046,
+  "statist": 0.9162907318741551,
+  "support": 2.302585092994046,
+  "system": 2.302585092994046,
+  "taylor": 1.6094379124341003,
+  "thermal": 2.302585092994046,
+  "trend": 2.302585092994046,
+  "typographi": 2.302585092994046,
+  "use": 1.6094379124341003,
+  "visual": 1.2039728043259361,
+  "work": 1.6094379124341003,
+  "workflow": 2.302585092994046,
+  "workplac": 2.302585092994046,
+  "year": 1.2039728043259361
+ },
+ "software": {
+  "python": "3.14.4",
+  "numpy": "2.6.0",
+  "nltk": "3.9.1",
+  "scikit-learn": "1.10.0"
+ }
+}
