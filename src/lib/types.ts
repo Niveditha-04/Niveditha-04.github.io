@@ -421,4 +421,5 @@ export interface PaperDetail {
   authorsVersionLabel?: string; // the link to that file, "Paper" when left out
   authorsVersionUrl: string | null; // a file on this site, her own manuscript and not the publisher's copy
   recheckUrl: string | null; // code of a later recheck
+  certificateUrl?: string; // a certificate for the paper, a file on this site
 }
