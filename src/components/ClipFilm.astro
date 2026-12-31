@@ -1,0 +1,102 @@
+---
+import PaperFilmPlayer from "./PaperFilmPlayer.astro";
+import { withBase } from "../lib/url";
+
+const steps = [
+  { name: "Read.", text: "Three timestamp ranges." },
+  { name: "Render.", text: "Cut and watermark in the background." },
+  { name: "Pack.", text: "Collect the finished clips." },
+];
+const description = "A recording is shown as one long timeline with a small CSV with three rows of start and end times. Each row marks its own part of the timeline. The three parts leave the timeline and become separate clips. In the background a progress bar fills under each clip, one after another, and a small logo appears as a watermark in the bottom right corner of every finished clip. The clips then drop into one ZIP, which closes. The times are illustrative.";
+---
+
+<figure class="clip-film" data-clip-film>
+  <div class="film-header">
+    <h3 class="film-title">What happens between the CSV and the ZIP?</h3>
+    <span class="film-kicker">Film</span>
+  </div>
+  <div class="film-stage" data-stage>
+    <svg data-drawing role="img" aria-label={description}></svg>
+  </div>
+  <PaperFilmPlayer steps={steps} answerName="Ready" answer="Every selected clip in one download." caption="Illustrative workflow for video segmentation and background processing." />
+</figure>
+
+<script is:inline src={withBase("/clip-film.js")}></script>
+
+<style>
+  .clip-film {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+
+  .film-kicker {
+    color: var(--color-muted);
+  }
+
+  /* As tall as the tallest step, so nothing below it moves. */
+  .film-stage {
+    height: 264px;
+    margin-bottom: 2.5rem;
+    background: #fff;
+  }
+
+  .film-stage svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-ui);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @container (max-width: 479.98px) {
+    .film-stage {
+      height: 391px;
+    }
+  }
+
+  /* All the lines share one cell, which keeps room for the longest caption and
+     for the closing line, so the play bar and Fig. 1 stay where they are. */
+  .clip-film :global(.film-panel) {
+    display: grid;
+  }
+
+  .clip-film :global(:is(.film-caption, .film-outcome, .film-outcome > div)) {
+    display: contents;
+  }
+
+  .clip-film :global(:is(.walkthrough-caption, .walkthrough-result)) {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
+
+  .clip-film :global(.walkthrough-result) {
+    margin-top: calc(1lh + 0.4rem);
+  }
+
+  .clip-film :global(.walkthrough-result:not(.is-revealed)) {
+    visibility: hidden;
+  }
+
+  /* Without scripts the text still tells the whole story. */
+  @media (scripting: none) {
+    .film-stage {
+      display: none;
+    }
+  }
+</style>

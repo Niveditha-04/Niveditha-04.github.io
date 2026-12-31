@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import GradientCover from "../../components/GradientCover.astro";
+import ClipFilm from "../../components/ClipFilm.astro";
 import { withBase } from "../../lib/url";
 import { bold, withSourceLink, stripMarkup } from "../../lib/richtext";
 import site from "../../data/site.json";
@@ -58,8 +59,13 @@ const body = "The application combines Flask, MoviePy and FFmpeg to extract segm
 
     <GradientCover id="04" />
 
-    <h2 class="split-subheading">{sectionHeading}</h2>
-    <p class="copyright-body" set:html={withSourceLink(body)} />
+    <div class="split-row film-row">
+      <div><h2 class="split-subheading">{sectionHeading}</h2></div>
+      <div>
+        <p class="copyright-body" set:html={withSourceLink(body)} />
+        <ClipFilm />
+      </div>
+    </div>
   </div>
 </BaseLayout>
 
@@ -71,14 +77,35 @@ const body = "The application combines Flask, MoviePy and FFmpeg to extract segm
     color: var(--color-muted);
   }
 
+  .film-row {
+    margin-top: var(--section-gap);
+  }
+
   .copyright-body {
-    margin: 0.85rem 0 0;
+    margin: 0;
     color: var(--color-muted);
     overflow-wrap: break-word;
   }
 
-  .copyright-body :global(strong) {
-    color: var(--color-text);
+  .copyright-body :global(.arrow-icon) {
+    margin-right: 0;
+  }
+
+  /* Keeps the full stop off the arrow of a link that ends the text. */
+  .copyright-body :global(.external-link:last-child .arrow-icon) {
+    margin-right: 0.15em;
+  }
+
+  .copyright-page {
+    padding-bottom: clamp(2.5rem, 2rem + 2.5vw, 5rem);
+  }
+
+  @media (min-width: 1024px) {
+    .film-row > :first-child {
+      position: sticky;
+      top: calc(var(--nav-height) + 1rem);
+      align-self: start;
+    }
   }
 
   .copyright-facts {
