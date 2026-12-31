@@ -3,6 +3,7 @@
 // are read from the file that tools/boundary_experiment.py writes. Positions
 // are percentages of the plot, so the text keeps its size at any width.
 import { copies, labeled } from "../data/boundaryExperiment.json";
+import { withSourceLink } from "../lib/richtext";
 
 interface Props {
   chart: { title: string; caption: string };
@@ -63,7 +64,7 @@ const summary = `Scatter plot of ${copies.length} altered copies of one tumor ma
     <p class="distance-name">Boundary distance, HD95 (mm)</p>
   </div>
 
-  <figcaption><span class="figure-number">Fig. 2</span> {chart.caption}</figcaption>
+  <figcaption><span class="figure-number">Fig. 2</span> <Fragment set:html={withSourceLink(chart.caption)} /></figcaption>
 </figure>
 
 <style>

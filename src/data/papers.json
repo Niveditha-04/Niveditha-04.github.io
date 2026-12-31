@@ -26,7 +26,7 @@
     "figure": "/images/papers/brain-tumor-segmentation-predictions.webp",
     "reproducibility": null,
     "figureCaption": "Four predicted severity levels with the segmented tumor region, from Shreyanth, Niveditha & Kathiroli, IEEE CSNT 2023.",
-    "oneLiner": "**Brain tumor segmentation** combines a global context network, multitask learning and model fusion to segment tumors across imaging types, at IEEE CSNT."
+    "oneLiner": "**Brain tumor segmentation** revisits our IEEE CSNT paper to examine what pixel accuracy overlooks when a tumor occupies only about 1.25% of an image."
   },
   {
     "slug": "malware-classification-cuckoo",
@@ -59,7 +59,7 @@
     "figure": "/images/papers/malware-classification-knn-boruta.webp",
     "reproducibility": null,
     "figureCaption": "KNN-Boruta performance across malware families, from Niveditha S et al., Procedia Computer Science 2024.",
-    "oneLiner": "**Malware classification** shows that not every API call matters, with feature selection raising mean F1 from __82.3% to 84.8%__, published in Elsevier's Procedia Computer Science."
+    "oneLiner": "**Malware classification** shows that not every API call matters, with feature selection raising mean F1 from 82.3% to 84.8%, published in Elsevier's Procedia Computer Science."
   },
   {
     "slug": "kernelized-speech-segmentation",
@@ -90,7 +90,7 @@
     "figure": "/images/papers/speech-segmentation-diarization-pipeline.webp",
     "reproducibility": null,
     "figureCaption": "The speaker diarization pipeline, from Niveditha, Shreyanth, Kathiroli, Agarwal & Ram Abishek, IEEE CSNT 2023.",
-    "oneLiner": "**Speech segmentation** treats sound boundaries as a question of similarity, using kernelized networks and spectral clustering to achieve F measures of __0.919 and 0.87__ on two speech corpora, published at IEEE CSNT."
+    "oneLiner": "**Speech segmentation** treats sound boundaries as a question of similarity, with kernelized networks and spectral clustering achieving F measures of 0.919 and 0.87 across two speech corpora, published at IEEE CSNT."
   },
   {
     "slug": "cerebrovascular-accident-prognosis",
@@ -147,10 +147,10 @@
     "citation": "Sarveshwaran R., Karthikeyan S., Cruz M.V., Shreyanth S., Niveditha S., Rajesh P.K. (2024). NLP-Based AI-Driven Resume Screening Solution for Efficient Candidate Selection. In: Yang, XS. et al. (eds) Proceedings of Ninth International Congress on Information and Communication Technology. ICICT 2024. Lecture Notes in Networks and Systems, vol 1012. Springer, Singapore. https://doi.org/10.1007/978-981-97-3556-3_29",
     "bibtex": "@inproceedings{r2024nlpbased,\n  author = {Sarveshwaran R and Karthikeyan S and Meenalosini V Cruz and Shreyanth S and Niveditha S and Rajesh PK},\n  title = {NLP-Based AI-Driven Resume Screening Solution for Efficient Candidate Selection},\n  booktitle = {Proceedings of Ninth International Congress on Information and Communication Technology (ICICT 2024)},\n  series = {Lecture Notes in Networks and Systems},\n  volume = {1012},\n  publisher = {Springer},\n  address = {Singapore},\n  year = {2024},\n  doi = {10.1007/978-981-97-3556-3_29}\n}",
     "abstract": "This study presents an AI-driven resume screening system based on NLP using a proprietary spaCy NER library to extract key data from resumes including names, organizations, job titles, skills, and education. The system employs data preprocessing techniques including tokenization, NER-based scoring, and ranked candidate listing. Results showed the NLP-driven solution surpassed traditional approaches in accuracy, efficiency, and fairness, reducing time and effort required for resume screening.",
-    "figure": "/images/papers/resume-screening-vectors.webp",
+    "figure": "/images/papers/resume-screening-key-solution.webp",
     "reproducibility": null,
     "figureCaption": "The key solution, features and differentiator for the ranking system, from Sarveshwaran et al., ICICT 2024.",
-    "oneLiner": "**Resume screening** extracts names, skills, job titles and education with a custom spaCy entity model and ranks candidates for a role, at ICICT with Springer."
+    "oneLiner": "**Resume screening** asks whether matching words means matching qualifications, with a follow up to our Springer paper at ICICT showing a fictional resume losing 46% of its score through rewording alone."
   },
   {
     "slug": "ml-vlsi-circuit-design",

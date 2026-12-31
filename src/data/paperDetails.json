@@ -919,27 +919,27 @@
         },
         {
           "name": "Zoom.",
-          "text": "Voxels outside the tumor can share its brightness.",
-          "about": "A frame marks a small part of the tumor's rim, and the view closes in on it until single voxels are visible. One voxel inside the tumor is colored plum. Then every voxel in the brain within 5% of its brightness is colored. Plum marks the 2,152 voxels inside the tumor and pink marks the 4,100 outside it."
+          "text": "Voxels outside the tumor core can share its brightness.",
+          "about": "A frame marks a small part of the tumor core's rim, and the view closes in on it until single voxels are visible. One voxel inside the tumor core is colored plum. Then every voxel in the brain within 5% of its brightness is colored. Plum marks the 2,152 voxels inside the tumor core and pink marks the 4,100 outside it."
         },
         {
           "name": "Combine.",
           "text": "Two patches look alike until you see where they sit.",
-          "about": "Two patches of 13 by 13 voxels, A and B, are shown with the same display settings, and both have a bright band down the middle. The question is which one is tumor. The slice then returns with both places marked. A is on the rim of the tumor and B is near the midline of the brain, outside the tumor."
+          "about": "Two patches of 13 by 13 voxels, A and B, are shown with the same display settings, and both have a bright band down the middle. The question is which one is tumor core. The slice then returns with both places marked. A is on the rim of the tumor core and B is near the midline of the brain, outside the tumor core."
         },
         {
           "name": "Outline.",
-          "text": "The reference mask traces the tumor slice by slice.",
-          "about": "The tumor's edge is traced on one slice, following the dataset's reference mask. The view tilts, one slice moves down through the brain, and an outline stays behind on every slice."
+          "text": "The reference mask traces the tumor core slice by slice.",
+          "about": "The tumor core's edge is traced on one slice, following the dataset's reference mask. The view tilts, one slice moves down through the brain, and an outline stays behind on every slice."
         },
         {
           "name": "Reveal.",
           "text": "The stacked slices form one 3D surface.",
-          "about": "The outlines become one plum surface, the whole tumor in its true place, inside a brain that is shown see through."
+          "about": "The outlines become one plum surface, the tumor core in its true place, inside a brain that is shown see through."
         }
       ],
       "answer": "Fine detail shows the edge, and the wider view shows what it belongs to.",
-      "caption": "One public scan from [UPenn-GBM](https://doi.org/10.1038/s41597-022-01560-7) (CC BY) with its reference mask. It illustrates the idea, and our trained network is not shown."
+      "caption": "One public scan from [UPenn-GBM](https://doi.org/10.1038/s41597-022-01560-7) (CC BY) with its reference mask for the tumor core, which leaves out the surrounding swelling. It illustrates the idea, and our trained network is not shown."
     },
     "sections": [
       {
@@ -964,28 +964,36 @@
       },
       {
         "heading": "The result",
-        "stat": {
-          "number": "≈ 99%",
-          "label": "Accuracy an empty mask would score on the paper's mild example, measured from Fig. 10",
-          "lead": true
-        },
         "paragraphs": [
-          "The paper reports a segmentation accuracy of __97.3%__. That number needs context, because the mild tumor in Fig. 10 fills only about __1.25%__ of the image. If every pixel counts equally, a mask that finds nothing would still score higher. Dice and intersection over union are more informative, because they measure how closely the predicted and annotated regions overlap.",
-          "Overlap has a blind spot too. In Fig. 2, a small stray region far from the tumor, with __5%__ of its volume, barely changes Dice but greatly increases the boundary distance, so we need both measures to judge an outline. Even together they can miss a mistake. A stray region of only __1%__ leaves the boundary distance at zero, because HD95 ignores the farthest 5% of surface points."
+          "The paper reports a segmentation accuracy of __97.3%__, but the predicted tumors in its Fig. 10 fill only about __1% to 7%__ of each image.",
+          "Accuracy alone therefore cannot show that a tumor was found. Dice and intersection over union measure how closely two regions overlap, and the paper defines both but does not report their values. Even high overlap can hide a distant mistake, like the small specks in two of the paper's Fig. 10 masks.",
+          "That region has 5% of the tumor core's volume. One with only 1% leaves the distance at zero, because HD95 ignores the farthest 5% of surface points. Scoring each separate region on its own, as the BraTS challenge has done since 2023, makes mistakes like these count."
+        ],
+        "stats": [
+          {
+            "number": "93 to 99%",
+            "label": "Accuracy from a mask that finds nothing, if those predicted outlines were right",
+            "after": 0
+          },
+          {
+            "number": "57.6 mm",
+            "label": "Boundary distance (HD95) after adding one stray region in Fig. 2 below, while Dice stays at __0.976__",
+            "after": 1
+          }
         ],
         "chart": true
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Today, I would evaluate the architecture on a public MRI dataset with separate patients for training and testing, and report spatial overlap and boundary distances alongside classification performance.",
-          "I would also test the global and local branches separately, then together, to measure what each contributes to segmentation and whether learning related tasks improves the result."
+          "The paper does not name its dataset, and its classification results need care because the validation accuracy is 96.7% in the text but 100% in Table I.",
+          "Today, I would use a named public MRI dataset, keep each patient entirely in training or testing, and report Dice, intersection over union and boundary distance. I would also test the global branch, the local branch and the related tasks separately, to see what each one adds."
         ]
       },
       {
         "heading": "My part",
         "paragraphs": [
-          "The first author proposed the idea, and I worked on it from the raw scans through to the results. I prepared the MRI data by resampling, normalizing and augmenting the scans, then worked on building and training the models. I also ran the evaluation, comparing FusionNet with six other networks, reviewed the literature, and made figures and tables for the paper."
+          "The first author proposed the idea, and I worked on it from data preparation through to the results. I resampled, normalized and augmented the MRI scans, then worked on building and training the models. I also ran the evaluation, comparing FusionNet with six other networks, reviewed the literature, and made figures and tables for the paper."
         ]
       }
     ],
@@ -994,7 +1002,7 @@
     "recheckUrl": null,
     "overlapChart": {
       "title": "High overlap can hide a distant mistake",
-      "caption": "Dice and boundary distance (HD95) for altered copies of the reference mask in Fig. 1. These are not results from the paper. The Dice axis starts at 0.4. The three stray regions of 1% share one marker at 0 mm."
+      "caption": "Dice and boundary distance (HD95) for altered copies of the tumor core mask in Fig. 1. These are not results from the paper. The Dice axis starts at 0.4. The three stray regions of 1% share one marker at 0 mm. [Reinke et al. (2024)](https://doi.org/10.1038/s41592-023-02150-0) review metric pitfalls like these."
     }
   },
   "nlp-resume-screening": {

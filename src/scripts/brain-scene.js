@@ -343,23 +343,23 @@ export async function start(root, steps) {
     // 1. What is on the screen.
     label("One real MRI scan", W / 2, top, during(t, 0.3, 3.2), 0, bold);
     label("Cut open at one level", W / 2, top, during(t, 3.4, 5.9), 0, bold);
-    if (t < 7) say("The tumor", spot.first, edge(brim, (p) => (slim ? p[1] : p[0])), during(t, 4, 5.95, 0.3), slim ? 0 : -1);
+    if (t < 7) say("The tumor core", spot.first, edge(brim, (p) => (slim ? p[1] : p[0])), during(t, 4, 5.95, 0.3), slim ? 0 : -1);
 
     // 2. Where the view closes in, one voxel, and every voxel as bright.
     const framed = during(t, 7.3, 9.9, 0.3), wide = W * size / views.voxel.size, tall = H * size / views.voxel.size;
     if (framed > 0.01) marks += `<rect x="${(one[0] - wide / 2).toFixed(1)}" y="${(one[1] - tall / 2).toFixed(1)}" width="${wide.toFixed(1)}" height="${tall.toFixed(1)}" opacity="${framed.toFixed(3)}" class="edge"/>`;
     if (t < 10) say("Look closely here", [spot.near[0], spot.near[1]], [one[0] - wide / 2, one[1] - tall / 2], during(t, 7.3, 8.7, 0.3), slim ? 0 : -1);
-    if (t > 9 && t < 13) say("One voxel inside the tumor", [one[0] + spot.reach, one[1] - spot.lift], [one[0] + voxel, one[1] - voxel], during(t, 10.1, 12.1, 0.25), slim ? 0 : 1, "is-plain");
+    if (t > 9 && t < 13) say("One voxel inside the tumor core", [one[0] + spot.reach, one[1] - spot.lift], [one[0] + voxel, one[1] - voxel], during(t, 10.1, 12.1, 0.25), slim ? 0 : 1, "is-plain");
     const both = during(t, 13.6, 15.4, 0.25);
     if (both > 0.01) {
       say("Equally bright,\noutside the tumor", [two[0] - 34, Math.max(two[1] + 8, 28)], [two[0] - size, two[1]], both, -1, "is-plain");
       const left = edge(brim, (p) => p[0]);
-      if (low) say("Equally bright,\ninside the tumor", [left[0] - 34, left[1]], left, both, -1, "is-plain");
-      else label("Equally bright,\ninside the tumor", ...seen(CORE), both, 0, "is-plain");
+      if (low) say("Equally bright,\ninside the tumor core", [left[0] - 34, left[1]], left, both, -1, "is-plain");
+      else label("Equally bright,\ninside the tumor core", ...seen(CORE), both, 0, "is-plain");
     }
     const counted = during(t, 15.8, 17.1, 0.25);
     label("The same brightness, everywhere it occurs", W / 2, top, slim ? 0 : counted, 0, bold);
-    label("2,152 voxels inside the tumor", low && !slim ? W * 0.18 : W / 2, slim ? top : H - (low ? 32 : 40), counted, 0, "key-in");
+    label("2,152 voxels inside the tumor core", low && !slim ? W * 0.18 : W / 2, slim ? top : H - (low ? 32 : 40), counted, 0, "key-in");
     label("4,100 voxels outside it", low && !slim ? W * 0.18 : W / 2, slim ? top + 24 : H - (low ? 12 : 15), counted, 0, "key-out");
 
     // 3. Two patches first, then the places they come from.
@@ -373,7 +373,7 @@ export async function start(root, steps) {
       canvas.style.transform = `translate(${p.x}px, ${p.y}px)`;
       const x = p.x + p.size / 2, y = p.y + p.size + (low ? 13 : 18);
       label(i ? "B" : "A", x, y, during(t, 17.6, 20.9, 0.3), 0, bold);
-      label(i ? "Outside the tumor" : "Inside the tumor", x, y, sited, 0, bold);
+      label(i ? "Outside the\ntumor core" : "Inside the\ntumor core", x, y, sited, 0, bold);
       if (sited > 0.01) {
         marks += `<rect x="${p.x}" y="${p.y}" width="${p.size}" height="${p.size}" opacity="${sited.toFixed(3)}" class="${tone}"/>`;
         marks += `<rect x="${(from[0] - half).toFixed(1)}" y="${(from[1] - half).toFixed(1)}" width="${half * 2}" height="${half * 2}" opacity="${sited.toFixed(3)}" class="${tone}"/>`;
@@ -383,8 +383,8 @@ export async function start(root, steps) {
     });
 
     // 4. One outline, then one on every slice.
-    label("The tumor's edge on one slice", W / 2, top, slim ? during(t, 26.1, 28, 0.3) : 0, 0, bold);
-    if (t > 25 && t < 29) say("The tumor's edge\non one slice", spot.side, edge(brim, (p) => p[0]), slim ? 0 : during(t, 26.1, 28, 0.3), -1);
+    label("The core's edge on one slice", W / 2, top, slim ? during(t, 26.1, 28, 0.3) : 0, 0, bold);
+    if (t > 25 && t < 29) say("The core's edge\non one slice", spot.side, edge(brim, (p) => p[0]), slim ? 0 : during(t, 26.1, 28, 0.3), -1);
     const stacked = during(t, 28.9, 32.2, 0.35);
     label("One outline on every slice", W / 2, top, stacked, 0, bold);
     if (stacked > 0.01) say("Reference mask", spot.mask, edge(rim, (p) => p[0]), stacked, slim ? 0 : -1);
@@ -393,7 +393,7 @@ export async function start(root, steps) {
     const done = explore ? 0 : over(t, 34.6, 35.2);
     if (done > 0.01) {
       const face = corner(surface.getAttribute("position").array).filter((_, i) => i % 40 === 0);
-      say("The whole tumor", spot.whole, edge(face, (p) => (slim ? p[1] : p[0])), done, slim ? 0 : -1);
+      say("The tumor core", spot.whole, edge(face, (p) => (slim ? p[1] : p[0])), done, slim ? 0 : -1);
       label(slim ? "Brain, shown see through" : "Brain, shown\nsee through", ...spot.foot, done);
     }
     labels.forEach((l) => { if (!l.used) l.p.style.visibility = "hidden"; });

@@ -16,7 +16,7 @@
           },
           {
             "slug": "kernelized-speech-segmentation",
-            "line": "**Speech segmentation** treats sound boundaries as a question of similarity, using kernelized networks and spectral clustering to achieve F measures of __0.919 and 0.87__ on two speech corpora, published at IEEE CSNT.",
+            "line": "**Speech segmentation** treats sound boundaries as a question of similarity, with kernelized networks and spectral clustering achieving F measures of 0.919 and 0.87 across two speech corpora, published at IEEE CSNT.",
             "domain": "language",
             "venue": "IEEE CSNT",
             "date": "2023-04"
@@ -30,14 +30,14 @@
           },
           {
             "slug": "brain-tumor-globalnet-fusionnet",
-            "line": "**Brain tumor segmentation** combines a global context network, multitask learning and model fusion to segment tumors across imaging types, at IEEE CSNT.",
+            "line": "**Brain tumor segmentation** revisits our IEEE CSNT paper to examine what pixel accuracy overlooks when a tumor occupies only about 1.25% of an image.",
             "domain": "medicine",
             "venue": "IEEE CSNT",
             "date": "2023-04"
           },
           {
             "slug": "nlp-resume-screening",
-            "line": "**Resume screening** extracts names, skills, job titles and education with a custom spaCy entity model and ranks candidates for a role, at ICICT with Springer.",
+            "line": "**Resume screening** asks whether matching words means matching qualifications, with a follow up to our Springer paper at ICICT showing a fictional resume losing 46% of its score through rewording alone.",
             "domain": "language",
             "venue": "ICICT",
             "date": "2024-08"
