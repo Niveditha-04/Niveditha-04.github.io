@@ -7,6 +7,7 @@ import { bold, withSourceLink, stripMarkup } from "../../lib/richtext";
 import site from "../../data/site.json";
 
 const heading = "Seven views define our **robotic arm design** for endoscopy.";
+const printedTitle = "Robotic arm to operate endoscope motion";
 const intro = "We designed a robotic arm intended to control endoscope motion and registered its design with the UK Intellectual Property Office in 2023.";
 const facts = [
   [["Authority", "UK Intellectual Property Office"], ["Type", "UK Registered Design"]],
@@ -28,6 +29,7 @@ const proprietors = bold(
       <div>
         <p class="eyebrow"><a href={withBase("/papers")}>{site.paperDetail.eyebrow}</a></p>
         <h1 class="split-heading" set:html={bold(heading)} />
+        <p class="printed-title"><cite>{printedTitle}</cite></p>
       </div>
       <div>
         <p class="split-lede" set:html={bold(intro)} />
@@ -60,6 +62,13 @@ const proprietors = bold(
 </BaseLayout>
 
 <style>
+  .printed-title {
+    margin: 0.75rem 0 0;
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-muted);
+  }
+
   .film-row {
     margin-top: var(--section-gap);
   }
