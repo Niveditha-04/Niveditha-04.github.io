@@ -1,0 +1,157 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import GradientCover from "../../components/GradientCover.astro";
+import { withBase } from "../../lib/url";
+import { bold, withSourceLink, stripMarkup } from "../../lib/richtext";
+import site from "../../data/site.json";
+
+const heading = "Seven views define our robotic arm design for endoscopy.";
+const intro = "We designed a robotic arm intended to control endoscope motion and registered its design with the UK Intellectual Property Office in 2023.";
+const facts = {
+  type: ["Type", "UK Registered Design"],
+  designNumber: ["Design number", "6291782"],
+  authority: ["Authority", "UK Intellectual Property Office"],
+  registration: ["Registration", "21 June 2023"],
+  granted: ["Granted", "9 August 2023"],
+  role: ["My role", "One of seven proprietors"],
+} as const;
+const sectionHeading = "The design";
+const body = "The [registration certificate](/copyrights/UK%20Design%206291782%20certificate.pdf) documents the arm's external geometry from seven viewpoints, and the design is publicly listed on the [UK designs register](https://www.registered-design.service.gov.uk/find/6291782). It covers the arm's appearance rather than its functionality, and the visualisation reconstructs the registered design rather than demonstrating a clinically tested device.";
+const proprietorsHeading = "Registered proprietors";
+const proprietors = bold(
+  ["Shreyanth Srikanth", "Renangi Sandeep", "Dr. Jayachandran Shanmuga Sundaram", "Rajesh Perinkulam Krishnan", "Niveditha Srikanth", "Manpreet Singh", "Dr. Ashok Kumar Katta"]
+    .map((name) => (name === "Niveditha Srikanth" ? `**${name}**` : name))
+    .join(", ")
+);
+---
+
+<BaseLayout pageName="Nano robotic arm design copyright" description={stripMarkup(intro)}>
+  <div class="index-column page-pad copyright-page">
+    <div class="split-row hero-row">
+      <div>
+        <p class="eyebrow"><a href={withBase("/papers")}>{site.paperDetail.eyebrow}</a></p>
+        <h1 class="split-heading" set:html={bold(heading)} />
+      </div>
+      <div>
+        <p class="split-lede" set:html={bold(intro)} />
+
+        <dl class="copyright-facts facts-narrow">
+          <div class="fact-row">
+            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
+            <div><dt>{facts.designNumber[0]}</dt><dd>{facts.designNumber[1]}</dd></div>
+            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
+          </div>
+          <div class="fact-row">
+            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
+            <div><dt>{facts.granted[0]}</dt><dd>{facts.granted[1]}</dd></div>
+            <div><dt>{facts.role[0]}</dt><dd>{facts.role[1]}</dd></div>
+          </div>
+        </dl>
+
+        <dl class="copyright-facts facts-wide">
+          <div class="fact-row fact-row-triple">
+            <div><dt>{facts.type[0]}</dt><dd>{facts.type[1]}</dd></div>
+            <div><dt>{facts.designNumber[0]}</dt><dd>{facts.designNumber[1]}</dd></div>
+            <div><dt>{facts.authority[0]}</dt><dd>{facts.authority[1]}</dd></div>
+          </div>
+          <div class="fact-row fact-row-triple">
+            <div><dt>{facts.registration[0]}</dt><dd>{facts.registration[1]}</dd></div>
+            <div><dt>{facts.granted[0]}</dt><dd>{facts.granted[1]}</dd></div>
+            <div><dt>{facts.role[0]}</dt><dd>{facts.role[1]}</dd></div>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <GradientCover id="07" />
+
+    <h2 class="split-subheading">{sectionHeading}</h2>
+    <p class="copyright-body" set:html={withSourceLink(body)} />
+
+    <h2 class="split-subheading proprietors-heading">{proprietorsHeading}</h2>
+    <p class="copyright-body" set:html={proprietors} />
+  </div>
+</BaseLayout>
+
+<style>
+  .copyright-body {
+    margin: 0.85rem 0 0;
+    color: var(--color-muted);
+    overflow-wrap: break-word;
+  }
+
+  .copyright-body :global(strong) {
+    color: var(--color-text);
+  }
+
+  .proprietors-heading {
+    margin-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+
+  .copyright-facts {
+    margin: 3.5rem 0 0;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  /* Narrow screens and laptops and up both keep three facts a row, then
+     three underneath; the two versions are built separately and swapped by
+     width because the bottom row becomes a grid once there is room. */
+  .facts-wide {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .facts-narrow {
+      display: none;
+    }
+
+    .facts-wide {
+      display: block;
+    }
+  }
+
+  .fact-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .fact-row + .fact-row {
+    margin-top: 1.25rem;
+  }
+
+  /* Equal fixed-width columns, so a long value wraps within its own column
+     instead of pushing the next fact onto a line of its own. */
+  .fact-row-triple {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .copyright-facts dt,
+  .copyright-facts dd {
+    line-height: 1.4;
+  }
+
+  .copyright-facts dt {
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    color: var(--color-muted);
+    margin: 0;
+  }
+
+  .copyright-facts dd {
+    margin: 0;
+    font-weight: 400;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+
+  @media (max-width: 1023.98px) {
+    .copyright-facts {
+      margin-top: 2.1rem;
+    }
+  }
+</style>
