@@ -445,7 +445,7 @@ export async function start(root, steps) {
     label("One frame becomes one point", foot, (t) => during(t, 9.4, 10.9)),
     label(`${N} frames, one point each`, foot, (t) => during(t, 11, 14.6)),
     label(() => (W < 300 ? "Among its closest matches" : "Among its closest matches, so a link"), foot, (t) => during(t, 14.9, 18.2)),
-    label("Height sums up the 25 values", () => (place.note ? flat(place.left - 6, mix(place.panel.low, place.small.y - place.small.tall, over(clock(time), 17.8, 18.5)) - 4, 1, 1) : "beside"), (t) => during(t, 10.2, 21), "is-quiet"),
+    label(() => `Height shows the${W < 300 || (place.low && W < 600) ? "<br>" : " "}first principal component`, () => (place.note ? flat(place.left - 6, mix(place.panel.low, place.small.y - place.small.tall, over(clock(time), 17.8, 18.5)) - 4, 1, 1) : "beside"), (t) => during(t, 10.2, 21), "is-quiet"),
     label(`${data.links.length} of ${data.ties.toLocaleString("en")} links shown`, foot, (t) => during(t, 18.8, 21.3)),
     label((t) => `Lanczos iteration <b>${Math.round(iteration(t))}</b>`, foot, (t) => during(t, 22, 32.9), "is-count"),
     label((t) => residual(iteration(t)), () => "corner", (t) => during(t, 22.4, W < 300 ? 30.4 : 32.9), "is-side is-error"),
@@ -453,7 +453,7 @@ export async function start(root, steps) {
     label(() => `Frame ${self + 1}${W < 300 ? "" : " and its matches"}`, () => "start", (t) => during(t, 22.2, 30.2), "is-side is-first"),
     ...range(3, (g) => label(() => `Group ${g + 1}${place.slim || place.low ? "" : `<small>${raw.filter((v) => v === g).length} frames</small>`}`, () => crown(g), (t) => during(t, 30.5, 32.9), "is-strong")),
     label(range(3, (g) => `<span class="tone-${g}">Group ${g + 1}</span>`).join(""), foot, (t) => over(t, 34, 34.4), "is-side is-key"),
-    label(`${words[strays.length]} stray frames join their neighbours`, () => flat(0, H / 2 - 1, 0, 1), (t) => during(t, 35.2, 37.3), "is-side"),
+    label(`${words[strays.length]} stray frames join their neighbors`, () => flat(0, H / 2 - 1, 0, 1), (t) => during(t, 35.2, 37.3), "is-side"),
     label(`New group at ${(cutAt(proof) * data.seconds).toFixed(2)} s, no pause`, () => flat(across(cutAt(proof)), place.top, 0, -1), (t) => during(t, 39.2, 41), "is-strong"),
     label(`${words[turns.length]} candidate boundaries`, () => flat(0, H / 2 - 1, 0, 1), (t) => over(t, 42.7, 43.1), "is-strong"),
   ];
@@ -701,7 +701,7 @@ export async function start(root, steps) {
     const panelTop = under - room * 0.05 - 20, panelTall = room * (low ? 0.26 : 0.29), gap = slim ? 12 : 26;
     const panel = { x: left, wide: wide * (slim ? 0.27 : 0.29), top: panelTop, low: panelTop - panelTall };
     const step = (wide - panel.wide - gap * 2) / ROWS, rest = panel.low - floor, whole = under - floor;
-    const pose = POSES[W / H < 1.1 ? "tall" : "wide"], lanes = low ? 9 : 13, note = low || W >= 600 ? 0 : 22;
+    const pose = POSES[W / H < 1.1 ? "tall" : "wide"], lanes = low ? 9 : 13, note = low || W >= 600 ? 0 : W < 300 ? 40 : 22;
     place = {
       slim, low, note, floor: floor + 6, left, wide, panel, pose, box: pose.box, loud,
       clean: range(3, (n) => top - n * third - 22 - loud), small,

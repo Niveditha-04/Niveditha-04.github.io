@@ -320,10 +320,10 @@
         fade(seg(t, 5.9, 6.3), () => {
           const names = top + room2 * 0.76;
           path([[from, names - 4], [from + 22, names - 4]], OXY, 2.2);
-          text("oxygenated haemoglobin, HbO", from + 28, names, { room: room - 28 });
+          text("oxygenated hemoglobin, HbO", from + 28, names, { room: room - 28 });
           const next = names + (narrow ? 36 : 21);
           path([[from, next - 4], [from + 22, next - 4]], DEOXY, 2.2, [6, 4]);
-          text("deoxygenated haemoglobin, HbR", from + 28, next, { room: room - 28 });
+          text("deoxygenated hemoglobin, HbR", from + 28, next, { room: room - 28 });
         });
       });
       fade(seg(t, 6.6, 7), () => text(narrow ? "ECoG and implanted electrodes are invasive." : "The chapter also covers invasive methods, such as ECoG and electrodes inside the brain.", 0, H - 6, { color: MUTED, size: W < 330 ? 13 : 0 }));
@@ -335,7 +335,7 @@
       const out = (i) => seg(t, 10.9 + i * 0.6, 11.5 + i * 0.6);
       const now = t < 9.7 ? 0 : t < 10.85 ? 1 : 2;
       const w = narrow ? W : W * 0.54;
-      const names = ["Filtering", narrow ? "Artefacts" : "Artefact reduction", narrow ? "Features" : "Feature extraction"];
+      const names = ["Filtering", narrow ? "Artifacts" : "Artifact reduction", narrow ? "Features" : "Feature extraction"];
       let x = 0;
       names.forEach((name, i) => {
         text(name, x, 14, { bold: true, color: i <= now ? INK : "#8c939a" });
@@ -343,7 +343,7 @@
         if (i < 2) { path([[x, 9.5], [x + 14, 9.5]], "#8c939a", 1.2); head(x + 15, 9.5, 0, "#8c939a"); }
         x += 28;
       });
-      text(["Keeps the useful frequencies and drops others", "Reduces blink and movement artefacts", "Sums up each signal in a few values"][now], 0, 34, { color: MUTED });
+      text(["Keeps the useful frequencies and drops others", "Reduces blink and movement artifacts", "Sums up each signal in a few values"][now], 0, 34, { color: MUTED });
       const cleaned = (u) => [u < passes[0] ? 0 : 1, u < passes[1] ? 0.14 : 1];
       const tall = narrow ? 0.5 : 1;
       const rows = [0, 1].map((i) => rowTop(i) + (i ? 12 : 26));

@@ -1,14 +1,6 @@
 [
   {
     "type": "award",
-    "title": "Best Paper and Presentation Award",
-    "venue": "IEEE CSNT 2023",
-    "year": "2023",
-    "context": "Kernelized Deep Networks for Speech Signal Segmentation Using Clustering and Artificial Intelligence in Neural Networks",
-    "home": true
-  },
-  {
-    "type": "award",
     "title": "Best Presentation Award",
     "venue": "IEEE WCONF 2023",
     "year": "2023",

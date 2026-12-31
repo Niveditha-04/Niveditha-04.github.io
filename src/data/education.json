@@ -32,7 +32,7 @@
     "wesGpa": null,
     "coursework": [
       {
-        "group": "CS / DS / Maths",
+        "group": "CS / DS / Math",
         "items": [
           { "code": "MA19153", "title": "Applied Calculus" },
           { "code": "MA19251", "title": "Differential Equations & Vector Calculus" },

@@ -21,7 +21,7 @@
   "now": [
     { "text": "Working as an Analyst, Pricing at PayPal.", "href": null },
     { "text": "An Mclust gene expression manuscript is under review.", "href": "/papers/mclust-gene-expression-clustering-immune-checkpoint" },
-    { "text": "Kernelized deep networks for speech segmentation won Best Paper at IEEE CSNT 2023.", "href": "/papers/kernelized-speech-segmentation" },
+    { "text": "Our paper on kernelized deep networks for speech segmentation was presented at IEEE CSNT 2023.", "href": "/papers/kernelized-speech-segmentation" },
     { "text": "Open to research collaborations in machine learning for biology and health.", "href": null }
   ]
 }

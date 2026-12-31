@@ -422,7 +422,7 @@ const expBestPct = experiment ? experiment.best.score * 100 : 0;
 const expPhases = experiment
   ? [
       { label: "Transaction features" },
-      { label: "Neighbourhood aggregation" },
+      { label: "Neighborhood aggregation" },
       { label: "Learned representation" },
       { label: "Experimental result" },
     ]
@@ -1110,7 +1110,7 @@ const expPhases = experiment
                 viewBox={`0 0 ${EXP_VB.w} ${EXP_VB.h}`}
                 preserveAspectRatio="xMidYMid meet"
                 role="img"
-                aria-label="The target transaction and its branching neighbourhood of connected transactions. The connections are undirected, since GraphSAGE aggregates both incoming and outgoing neighbours. Two selected neighbours carry their own small feature strip, fed in turn by their own further connections, before every direct neighbour sends a signal to the target; a second round of signals, now carrying what the selected neighbours gathered, follows, and the target grows at each round as its representation updates, representing two rounds of neighbourhood aggregation."
+                aria-label="The target transaction and its branching neighborhood of connected transactions. The connections are undirected, since GraphSAGE aggregates both incoming and outgoing neighbors. Two selected neighbors carry their own small feature strip, fed in turn by their own further connections, before every direct neighbor sends a signal to the target; a second round of signals, now carrying what the selected neighbors gathered, follows, and the target grows at each round as its representation updates, representing two rounds of neighborhood aggregation."
               >
                 <g data-experiment-card transform={`translate(${EXP_OFF_CARD.x} ${EXP_OFF_CARD.y})`}>
                   <rect class="experiment-card-border" x="1.5" y="1.5" width={EXP_CARD_VB.w - 3} height={EXP_CARD_VB.h - 3} />
@@ -1279,7 +1279,7 @@ const expPhases = experiment
                 Transaction features
                 <span class="experiment-stage-label-detail">93 local + 72 aggregated = {experiment.inputFeatures}</span>
               </p>
-              <p class="experiment-stage-label" style={styleAttr(`--exp-share:${EXP_SHARE.network}`)}>Neighbourhood aggregation</p>
+              <p class="experiment-stage-label" style={styleAttr(`--exp-share:${EXP_SHARE.network}`)}>Neighborhood aggregation</p>
               <p class="experiment-stage-label" style={styleAttr(`--exp-share:${EXP_SHARE.repr}`)}>
                 Learned representation
                 <span class="experiment-stage-label-detail">Learned embedding, then Illicit score</span>

@@ -254,7 +254,7 @@
         {
           "name": "Count.",
           "text": "Every API call becomes a number.",
-          "about": "The API calls are counted, so the file and four labelled samples become rows of numbers, and 248 GB of reports becomes 2.2 MB."
+          "about": "The API calls are counted, so the file and four labeled samples become rows of numbers, and 248 GB of reports becomes 2.2 MB."
         },
         {
           "name": "Select.",
@@ -263,7 +263,7 @@
         },
         {
           "name": "Classify.",
-          "text": "Five neighbours vote, and Trojan horse wins 4 to 1.",
+          "text": "Five neighbors vote, and Trojan horse wins 4 to 1.",
           "about": "The three kept features form a 3D space. The five nearest samples are four Trojan horse and one spyware, so the file is predicted to be a Trojan horse."
         },
         {
@@ -294,14 +294,14 @@
       {
         "heading": "The idea",
         "paragraphs": [
-          "Malware can change its code without changing what it does, making file signatures alone unreliable. We chose kNN to classify runtime behaviour because samples in the same category tend to act alike, and we added Boruta because irrelevant features can distort the distances kNN relies on."
+          "Malware can change its code without changing what it does, making file signatures alone unreliable. We chose kNN to classify runtime behavior because samples in the same category tend to act alike, and we added Boruta because irrelevant features can distort the distances kNN relies on."
         ]
       },
       {
         "heading": "The system",
         "stat": { "number": ">110,000×", "label": "Smaller feature dataset, from __248 GB__ of raw reports to __2.2 MB__", "inline": true },
         "paragraphs": [
-          "We built a standalone Windows application that analyses unknown executables and predicts their threat category.",
+          "We built a standalone Windows application that analyzes unknown executables and predicts their threat category.",
           "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages."
         ],
         "film": true
@@ -361,7 +361,7 @@
     "publisherLabel": "View on Elsevier",
     "signalFilm": {
       "title": "From brain signals to everyday independence",
-      "description": "A drawing in five stages. An older woman with a stick, a wheelchair user and a man with a prosthetic leg are shown first. EEG electrodes then record fast electrical waves. After that, fNIRS light sources and detectors record slow changes in oxygenated and deoxygenated haemoglobin. Filtering and artefact reduction make both recordings cleaner but not perfect, and features are taken from each. A support vector machine, a random forest and a convolutional neural network are shown one by one as alternative ways to tell an imagined left hand movement, a right hand movement and rest apart. In a made up example, a confident result turns a wheelchair left and an uncertain one sends no command. Mobility, communication and cognitive support follow as uses of brain computer interfaces. A cochlear implant and sleep monitoring are shown apart from them as related neurotechnologies. In the last picture the three people return, all wearing EEG caps. The woman says yes through a screen, the wheelchair moves forward, and the man turns on a lamp. The path from signals to processing, decoding and action runs above them, and feedback runs from them back to the signals.",
+      "description": "A drawing in five stages. An older woman with a stick, a wheelchair user and a man with a prosthetic leg are shown first. EEG electrodes then record fast electrical waves. After that, fNIRS light sources and detectors record slow changes in oxygenated and deoxygenated hemoglobin. Filtering and artifact reduction make both recordings cleaner but not perfect, and features are taken from each. A support vector machine, a random forest and a convolutional neural network are shown one by one as alternative ways to tell an imagined left hand movement, a right hand movement and rest apart. In a made up example, a confident result turns a wheelchair left and an uncertain one sends no command. Mobility, communication and cognitive support follow as uses of brain computer interfaces. A cochlear implant and sleep monitoring are shown apart from them as related neurotechnologies. In the last picture the three people return, all wearing EEG caps. The woman says yes through a screen, the wheelchair moves forward, and the man turns on a lamp. The path from signals to processing, decoding and action runs above them, and feedback runs from them back to the signals.",
       "steps": [
         {
           "name": "Record.",
@@ -393,7 +393,7 @@
         "heading": "What the chapter covers",
         "paragraphs": [
           "This chapter in an Elsevier [book](https://www.sciencedirect.com/book/edited-volume/9780443221583/machine-learning-models-and-architectures-for-biomedical-signal-processing) brings together __62__ sources on how brain computer interfaces can serve older adults and people with disabilities. In the studies it reviews, support vector machines reached __82.22%__ accuracy in telling left hand from right hand motor imagery, ahead of 75.52% for linear discriminant analysis and 71.64% for naive Bayes. In a separate study, a CNN reached __94.8% to 97.2%__ on raw motor imagery signals without any hand built features.",
-          "The chapter also points to a gap that matters most for this group. Grey matter shrinks with age, which widens the space between the skull and the brain and weakens EEG signals, yet little research has produced interfaces personalised to each older or disabled user. It suggests combining several sensors as one way to recognise what a user intends more accurately."
+          "The chapter also points to a gap that matters most for this group. Gray matter shrinks with age, which widens the space between the skull and the brain and weakens EEG signals, yet little research has produced interfaces personalized to each older or disabled user. It suggests combining several sensors as one way to recognize what a user intends more accurately."
         ],
         "film": true
       },
@@ -451,12 +451,12 @@
         {
           "name": "Attend.",
           "text": "Before each word, all 64 regions are weighed.",
-          "about": "An arrow leads from the LSTM decoder, holding its previous hidden state, to the 64 vectors. Each vector gets a score against that state, and a softmax turns the scores into 64 weights that sum to one. The example is for the word person, and the places around the figure turn orchid in the photograph and in the rows. A legend gives one colour scale from 0% to 20% for every word. The weighted vectors then move together into a single context vector of 2,048 values, which feeds the decoder. The weights are illustrative."
+          "about": "An arrow leads from the LSTM decoder, holding its previous hidden state, to the 64 vectors. Each vector gets a score against that state, and a softmax turns the scores into 64 weights that sum to one. The example is for the word person, and the places around the figure turn orchid in the photograph and in the rows. A legend gives one color scale from 0% to 20% for every word. The weighted vectors then move together into a single context vector of 2,048 values, which feeds the decoder. The weights are illustrative."
         },
         {
           "name": "Write.",
           "text": "The caption grows one word at a time.",
-          "about": "The decoder, still labelled and connected, moves beside the photograph. The first input is the start token. For every word, an arrow carries the previous hidden state from the decoder back to the photograph, where new weights light up on the same scale. They give a new context vector, which enters the decoder. The decoder then gives every word in its vocabulary a probability. The three most likely words and the rest are listed, and the first one is written and becomes the next input. The words are a person is standing on a snowy landscape, and then the end token. Person and standing gather on the figure, on gathers on the rock below, and a, snowy and landscape spread widely. The weights and probabilities are illustrative."
+          "about": "The decoder, still labeled and connected, moves beside the photograph. The first input is the start token. For every word, an arrow carries the previous hidden state from the decoder back to the photograph, where new weights light up on the same scale. They give a new context vector, which enters the decoder. The decoder then gives every word in its vocabulary a probability. The three most likely words and the rest are listed, and the first one is written and becomes the next input. The words are a person is standing on a snowy landscape, and then the end token. Person and standing gather on the figure, on gathers on the rock below, and a, snowy and landscape spread widely. The weights and probabilities are illustrative."
         },
         {
           "name": "Speak.",
@@ -571,7 +571,7 @@
         {
           "name": "Sense.",
           "text": "The probe collects an environmental reading.",
-          "about": "An illustrative model of a small environmental sensor. Its case stands on a post in a piece of earth covered with grass, with a battery on the front, a probe in the ground, an antenna and a small solar panel. Energy runs from the battery to the probe, and the probe takes a reading. The battery is clearly emptier afterwards."
+          "about": "An illustrative model of a small environmental sensor. Its case stands on a post in a piece of earth covered with grass, with a battery on the front, a probe in the ground, an antenna and a small solar panel. Energy runs from the battery to the probe, and the probe takes a reading. The battery is clearly emptier afterward."
         },
         {
           "name": "Protect.",
@@ -662,7 +662,7 @@
           "about": "An illustrative model of a small device, with an investigator's screen standing apart from it. Four digital records, a chat, a photo, a place and a login, drop into a glass case on the device, and a padlock closes. A copy of each one is laid out in front of the case."
         },
         {
-          "name": "Analyse.",
+          "name": "Analyze.",
           "text": "A local model flags an unusual pattern.",
           "about": "A small AI model on the device checks the four copies one after another. Three have a calm line of activity. The last one jumps sharply and is highlighted. The originals have not moved."
         },
@@ -703,7 +703,7 @@
       {
         "heading": "My part",
         "paragraphs": [
-          "As first author, I proposed the topic and wrote the sections on forensic tools, machine learning and deep learning. I prepared both tables and the figure mapping forensic applications, and worked with my coauthors to organise and revise the chapter."
+          "As first author, I proposed the topic and wrote the sections on forensic tools, machine learning and deep learning. I prepared both tables and the figure mapping forensic applications, and worked with my coauthors to organize and revise the chapter."
         ]
       }
     ],
@@ -713,7 +713,7 @@
   },
   "kernelized-speech-segmentation": {
     "heading": "Speech carries **its own clues** to where one sound ends and the next begins.",
-    "intro": "A waveform shows how speech changes over time, but the boundaries within it are not marked. Our 2023 IEEE paper combines kernelised deep networks with spectral clustering to find them.",
+    "intro": "A waveform shows how speech changes over time, but the boundaries within it are not marked. Our 2023 IEEE paper combines kernelized deep networks with spectral clustering to find them.",
     "coverId": "05",
     "facts": [
       [
@@ -745,7 +745,7 @@
         {
           "name": "Describe.",
           "text": "Each short frame becomes MFCC and LPC values.",
-          "about": "One 25 ms frame is boxed on the wave and enlarged. Its 13 MFCC and 12 LPC values are drawn as bars and move together into one point. The same is then done for all 273 frames, and the height of each point sums up its 25 values."
+          "about": "One 25 ms frame is boxed on the wave and enlarged. Its 13 MFCC and 12 LPC values are drawn as bars and move together into one point. The same is then done for all 273 frames, and the height of each point is the first principal component of its 25 values, a visual summary only."
         },
         {
           "name": "Connect.",
@@ -760,11 +760,11 @@
         {
           "name": "Return.",
           "text": "A new group marks a boundary.",
-          "about": "The points return to their place in time and colour the wave by group. The view closes in on one boundary, where one frame is in group 3 and the next is in group 2 with no pause between them. Then all nine candidate boundaries appear."
+          "about": "The points return to their place in time and color the wave by group. The view closes in on one boundary, where one frame is in group 3 and the next is in group 2 with no pause between them. Then all nine candidate boundaries appear."
         }
       ],
       "answer": "A boundary falls where the group changes, even without a pause.",
-      "caption": "The clustering idea at work on a synthetic clip built from three sounds. All nine boundaries fall within 22 ms of the true ones. The paper's trained network is not shown."
+      "caption": "A controlled demonstration using three artificial sound types. All nine detected boundaries fall within 22 ms of their known positions. The paper's trained network is not shown."
     },
     "noiseChart": {
       "title": "Adaptive filtering holds up best in heavy noise",
@@ -814,13 +814,13 @@
         "from": "Spectral subtraction",
         "to": "Adaptive Wiener filter"
       },
-      "caption": "Error percentage as reported in Table I of the paper, at five noise levels. Lower is better."
+      "caption": "Reported error percentage for three speech enhancement methods at five noise levels, from Table I of the paper. Lower is better."
     },
     "sections": [
       {
         "heading": "The problem",
         "paragraphs": [
-          "Speech flows continuously, but the sounds and words within it are separate units. Neighbouring sounds often run into each other, which leaves no clear point to cut."
+          "Speech flows continuously, but the sounds and words within it are separate units. Neighboring sounds often run into each other, which leaves no clear point to cut."
         ]
       },
       {
@@ -833,7 +833,7 @@
         "heading": "The system",
         "paragraphs": [
           "We first reduce noise with spectral subtraction, wavelet denoising and Wiener filtering, and then describe the cleaned speech in two complementary ways. Mel frequency cepstral coefficients (__MFCC__) capture its spectral shape, while linear predictive coding (__LPC__) describes how each sample relates to the ones before it.",
-          "The deep network mixes fully connected and kernelised layers, which allows it to model nonlinear patterns in these features. For spectral clustering, a __Gaussian kernel__ measures how similar two frames are, and the eigenvectors of the graph Laplacian place similar frames close together so that they can be grouped.",
+          "The deep network mixes fully connected and kernelized layers, which allows it to model nonlinear patterns in these features. For spectral clustering, a __Gaussian kernel__ measures how similar two frames are, and the eigenvectors of the graph Laplacian place similar frames close together so that they can be grouped.",
           "Lanczos iterations and the implicitly restarted Arnoldi method use __Krylov subspaces__ to approximate only the eigenvectors we need, which avoids a full eigendecomposition."
         ],
         "film": true
@@ -858,14 +858,14 @@
           "lead": true
         },
         "paragraphs": [
-          "The method performed similarly on [TIMIT](https://catalog.ldc.upenn.edu/LDC93S1), a corpus of phonetically annotated speech, and [BURN](https://catalog.ldc.upenn.edu/LDC96S36), a corpus of professionally read radio news. The F measure was 0.919 on TIMIT and 0.87 on BURN, while normalised mutual information was 0.81 and 0.78. The small gaps suggest that the performance was not confined to a single dataset.",
-          "Segmentation accuracy improved as the number of clusters increased, then levelled off at __around 40 clusters__."
+          "The method performed similarly on [TIMIT](https://catalog.ldc.upenn.edu/LDC93S1), a corpus of phonetically annotated speech, and [BURN](https://catalog.ldc.upenn.edu/LDC96S36), a corpus of professionally read radio news. The F measure was 0.919 on TIMIT and 0.87 on BURN, while normalized mutual information was 0.81 and 0.78. The small gaps suggest that the performance was not confined to a single dataset.",
+          "Segmentation accuracy improved as the number of clusters increased, then leveled off at __around 40 clusters__."
         ]
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The aggregate scores show how well the method performed overall, but not how far each detected boundary falls from its annotated position. Both corpora also contain __read speech__, which is more regular than everyday conversation. Today, I would measure the distance between detected and annotated boundaries, test what the kernelised network adds to segmentation, and evaluate the method on spontaneous speech."
+          "The aggregate scores show how well the method performed overall, but not how far each detected boundary falls from its annotated position. Both corpora also contain __read speech__, which is more regular than everyday conversation. Today, I would measure the distance between detected and annotated boundaries, test what the kernelized network adds to segmentation, and evaluate the method on spontaneous speech. I would also rework the kernel derivation so that it keeps the nonlinear feature mapping."
         ]
       },
       {
@@ -875,7 +875,7 @@
         ]
       }
     ],
-    "authorsVersionUrl": null,
+    "authorsVersionUrl": "/pdf/kernelized-speech-segmentation.pdf",
     "certificateUrl": "/pdf/csnt-2023-certificate.pdf",
     "recheckUrl": null,
     "authors": [

@@ -144,7 +144,7 @@
 
   // ---- Two, published studies and the chapter that reviews them ----
   // What the chapter says about each kind of study.
-  const STUDIES = [["EEG", "SVM", "Motor imagery", "Kernel choice matters"], ["EEG", "Random forest", "Motor imagery", "Many trees to compute"], ["EEG", "CNN", "P300 detection", "Needs training data"], ["EEG", "Neural network", "Neurofeedback", "Varies between people"], ["fNIRS", "Statistics and ML", "Cognitive load", "Motion artefacts"]];
+  const STUDIES = [["EEG", "SVM", "Motor imagery", "Kernel choice matters"], ["EEG", "Random forest", "Motor imagery", "Many trees to compute"], ["EEG", "CNN", "P300 detection", "Needs training data"], ["EEG", "Neural network", "Neurofeedback", "Varies between people"], ["fNIRS", "Statistics and ML", "Cognitive load", "Motion artifacts"]];
   const ASPECTS = ["Signal", "Method", "Used for", "Limit"];
   // EEG as three electrodes over one second, with a 10 Hz rhythm. fNIRS as the slow
   // rise in oxygenated blood and the smaller fall in deoxygenated blood.

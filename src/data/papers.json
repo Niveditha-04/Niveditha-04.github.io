@@ -83,14 +83,14 @@
     "codeUrl": null,
     "finding": null,
     "role": null,
-    "award": "Best Paper and Presentation Award",
+    "award": null,
     "citation": "S. Niveditha, S. Shreyanth, V. Kathiroli, P. Agarwal and S. Ram Abishek, \"Kernelized Deep Networks for Speech Signal Segmentation Using Clustering and Artificial Intelligence in Neural Networks,\" 2023 IEEE 12th International Conference on Communication Systems and Network Technologies (CSNT), Bhopal, India, 2023, pp. 667-674, doi: 10.1109/CSNT57126.2023.10134609.",
     "bibtex": "@inproceedings{s2023kernelized,\n  author = {Niveditha S and Shreyanth S and Kathiroli V and Agarwal P and Ram Abishek S},\n  title = {Kernelized Deep Networks for Speech Signal Segmentation Using Clustering and Artificial Intelligence in Neural Networks},\n  booktitle = {2023 IEEE 12th International Conference on Communication Systems and Network Technologies (CSNT)},\n  year = {2023},\n  pages = {667--674},\n  address = {Bhopal, India},\n  doi = {10.1109/CSNT57126.2023.10134609}\n}",
     "abstract": "Speech signal segmentation is a key component of speech processing tasks including speaker recognition and emotion recognition. We propose a novel approach using kernelized deep networks with MFCC and LPC for feature extraction, spectral subtraction and Wiener filtering as preprocessing, PCA and LDA for dimensionality reduction, and spectral clustering using the graph Laplacian. Results on TIMIT and BURN corpus demonstrate superior segmentation accuracy with reduced computational complexity.",
-    "figure": "/images/cover/library/05-emerald-lime.png",
+    "figure": "/images/papers/speech-segmentation-diarization-pipeline.webp",
     "reproducibility": null,
     "figureCaption": "The speaker diarization pipeline, from Niveditha, Shreyanth, Kathiroli, Agarwal & Ram Abishek, IEEE CSNT 2023.",
-    "oneLiner": "**Speech segmentation** splits speech with kernelized deep networks and spectral clustering on the TIMIT and BURN corpora, and __won the Best Presentation and Paper Award__ at IEEE CSNT."
+    "oneLiner": "**Speech segmentation** treats sound boundaries as a question of similarity, using kernelized networks and spectral clustering to achieve F measures of __0.919 and 0.87__ on two speech corpora, published at IEEE CSNT."
   },
   {
     "slug": "cerebrovascular-accident-prognosis",

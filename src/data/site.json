@@ -62,7 +62,7 @@
     "papers": {
       "eyebrow": "Publications",
       "heading": "How do you find **structure** when labels run out?",
-      "intro": "Today a model that flags fraud or disease learns from labels a person wrote by hand, and it misses the new patterns no one has labelled yet. I want models to find that structure in unlabelled data first, and to earn trust only after beating a simple baseline. My **papers** come from earlier work on brain tumor segmentation, malware classification, speech segmentation and stroke risk prediction.",
+      "intro": "Today a model that flags fraud or disease learns from labels a person wrote by hand, and it misses the new patterns no one has labeled yet. I want models to find that structure in unlabeled data first, and to earn trust only after beating a simple baseline. My **papers** come from earlier work on brain tumor segmentation, malware classification, speech segmentation and stroke risk prediction.",
       "allPublicationsTemplate": "All {n} publications",
       "researchStatementLink": "Research Statement"
     }
@@ -253,8 +253,8 @@
   },
   "mclustExplorer": {
     "heading": "Explore the Mclust PCA clusters",
-    "hint": "PCA projection of the gene-expression samples from the Mclust project, colored by cluster assignment. Hub genes are outlined and labelled. Toggle clusters below to show or hide them, or hover/tap a point for details.",
-    "canvasAlt": "Scatter plot of PCA-projected gene expression samples, colored by Mclust cluster assignment, with hub genes outlined and labelled",
+    "hint": "PCA projection of the gene-expression samples from the Mclust project, colored by cluster assignment. Hub genes are outlined and labeled. Toggle clusters below to show or hide them, or hover/tap a point for details.",
+    "canvasAlt": "Scatter plot of PCA-projected gene expression samples, colored by Mclust cluster assignment, with hub genes outlined and labeled",
     "hubGenesButton": "Hub genes",
     "source": "<em>Data from GEO GSE57329, clustered with PCA and Mclust (VVV, G=9).</em>"
   }

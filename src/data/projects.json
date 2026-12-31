@@ -200,7 +200,7 @@
   {
     "slug": "scientific-paper-clustering",
     "title": "Scientific Paper Clustering for Similarity Discovery",
-    "description": "Grouped arXiv abstracts by semantic similarity using NLP embeddings with topic modelling per cluster and preprocessing strategy comparisons across vectorisation and language handling variants.",
+    "description": "Grouped arXiv abstracts by semantic similarity using NLP embeddings with topic modeling per cluster and preprocessing strategy comparisons across vectorization and language handling variants.",
     "image": null,
     "metrics": [
       "10K+ research papers clustered",
@@ -215,7 +215,7 @@
       "t-SNE",
       "UMAP",
       "NLP",
-      "topic modelling"
+      "topic modeling"
     ],
     "domain": "nlp",
     "codeUrl": "https://github.com/Niveditha-04/Scientific-Paper-Clustering-for-similarity",
@@ -255,7 +255,7 @@
     "image": "/images/projects/bayesian-marketing-spend-optimization.webp",
     "metrics": [
       "900 multi-channel ad records",
-      "5 marketing channels modelled over 6 months",
+      "5 marketing channels modeled over 6 months",
       "10–15% budget shift from low-ROI channels identified"
     ],
     "tags": [

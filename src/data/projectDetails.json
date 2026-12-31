@@ -9,7 +9,7 @@
     ],
     "status": "Public project",
     "year": "2026",
-    "idea": "Bitcoin crime often hides in the links between transactions, not only in each transaction alone. So I made the model learn from each transaction and its neighbours. I trained it on time steps 1 to 34, tuned it on 35 to 39, and tested it on 40 to 49, so it never saw the future.",
+    "idea": "Bitcoin crime often hides in the links between transactions, not only in each transaction alone. So I made the model learn from each transaction and its neighbors. I trained it on time steps 1 to 34, tuned it on 35 to 39, and tested it on 40 to 49, so it never saw the future.",
     "walkthroughHeading": null,
     "film": null,
     "hybridFilm": null,
@@ -25,9 +25,9 @@
         { "label": "Testing", "stepRange": "Time steps 40\u201349", "steps": 10 }
       ]
     },
-    "figureCaption": "GraphSAGE scores a transaction using its neighbours.",
+    "figureCaption": "GraphSAGE scores a transaction using its neighbors.",
     "designedIn": "I trained GraphSAGE and GAT on two real datasets, 203,769 transactions in Elliptic and 822,942 wallets in [Elliptic++](https://github.com/git-disl/EllipticPlusPlus), then built a five-step agent to review each flagged case. Three AI personas, an AML analyst, a compliance officer and a skeptic, give their verdict, the agent checks FATF and FinCEN guidance, and it writes a memo. I also built a dashboard that shows ten saved cases, each with its own graph view, and found and fixed a time leak in Elliptic++, where edges let test-period wallets inform training. Fixing it dropped GraphSAGE from 0.428 to 0.276.",
-    "howFarItGoes": "Even with the 72 neighbour-summary features removed, Random Forest still scored 0.661 on transactions, above GraphSAGE, so those features are not why the trees won. On wallets, the graph models are unstable across seeds, with GraphSAGE varying by 0.043. My panel never sees the graph itself, and ten cases is too few to judge it. One case it cleared automatically was actually illicit, because the score it was given was near zero, so the panel can only be as good as the score it starts from.",
+    "howFarItGoes": "Even with the 72 neighbor-summary features removed, Random Forest still scored 0.661 on transactions, above GraphSAGE, so those features are not why the trees won. On wallets, the graph models are unstable across seeds, with GraphSAGE varying by 0.043. My panel never sees the graph itself, and ten cases is too few to judge it. One case it cleared automatically was actually illicit, because the score it was given was near zero, so the panel can only be as good as the score it starts from.",
     "whyHeading": "What the graph adds",
     "why": null,
     "resultsTable": {
@@ -160,8 +160,8 @@
     "compressionFilm": null,
     "experimentFilm": null,
     "figureCaption": "TicketGraph answers a question from the graph and the tickets together.",
-    "designedIn": "I modelled 91 customers, 830 orders, 77 products and 200 synthetic tickets as a Neo4j graph of 1,198 nodes. For each question, one LLM call picks the route. The LLM also writes the graph queries, and my code checks that each one is read-only, by blocking write keywords and capping the results, before it reaches Neo4j. The answer is written only from the evidence found, and it says so when that isn't enough. It runs on claude-sonnet-4-5 behind a FastAPI endpoint, and an answer takes about 6 to 9 seconds over 9 test runs, mostly waiting on the LLM.",
-    "howFarItGoes": "I wrote and scored the 23 questions myself, matching text rather than meaning, so they are too few for statistical claims. The tickets are synthetic, and the graph only knows the four relationships I modelled. Write protection lives in my code, not in Neo4j, and most of the wait is the LLM, so this is a research prototype. The one wrong answer came from a question with 14 valid customers, where the evidence was right but the written answer matched none of the accepted names.",
+    "designedIn": "I modeled 91 customers, 830 orders, 77 products and 200 synthetic tickets as a Neo4j graph of 1,198 nodes. For each question, one LLM call picks the route. The LLM also writes the graph queries, and my code checks that each one is read-only, by blocking write keywords and capping the results, before it reaches Neo4j. The answer is written only from the evidence found, and it says so when that isn't enough. It runs on claude-sonnet-4-5 behind a FastAPI endpoint, and an answer takes about 6 to 9 seconds over 9 test runs, mostly waiting on the LLM.",
+    "howFarItGoes": "I wrote and scored the 23 questions myself, matching text rather than meaning, so they are too few for statistical claims. The tickets are synthetic, and the graph only knows the four relationships I modeled. Write protection lives in my code, not in Neo4j, and most of the wait is the LLM, so this is a research prototype. The one wrong answer came from a question with 14 valid customers, where the evidence was right but the written answer matched none of the accepted names.",
     "whyHeading": "What it answers",
     "why": null,
     "resultsTable": {

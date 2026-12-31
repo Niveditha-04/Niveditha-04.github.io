@@ -13,7 +13,7 @@
   },
   {
     "group": "Deep Learning & NLP",
-    "items": ["PyTorch", "PyTorch Geometric", "TensorFlow", "CNN", "MDRNN", "GraphSAGE / GAT", "NLP", "TF-IDF", "Topic Modelling", "CLIP"]
+    "items": ["PyTorch", "PyTorch Geometric", "TensorFlow", "CNN", "MDRNN", "GraphSAGE / GAT", "NLP", "TF-IDF", "Topic Modeling", "CLIP"]
   },
   {
     "group": "Agentic & LLM Systems",
