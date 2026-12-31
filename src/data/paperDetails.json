@@ -710,5 +710,179 @@
     "authorsVersionLabel": "Chapter",
     "authorsVersionUrl": "/pdf/advancing-digital-forensic-intelligence.pdf",
     "recheckUrl": null
+  },
+  "kernelized-speech-segmentation": {
+    "heading": "Speech carries **its own clues** to where one sound ends and the next begins.",
+    "intro": "A waveform shows how speech changes over time, but the boundaries within it are not marked. Our 2023 IEEE paper combines kernelised deep networks with spectral clustering to find them.",
+    "coverId": "05",
+    "facts": [
+      [
+        "Venue",
+        "IEEE CSNT 2023"
+      ],
+      [
+        "Date",
+        "April 2023"
+      ],
+      [
+        "Publisher",
+        "IEEE"
+      ],
+      [
+        "My role",
+        "First author"
+      ]
+    ],
+    "speechFilm": {
+      "title": "What gives a boundary away?",
+      "controlsHelp": "3D view of the frames. Press the cube button, then drag or use the arrow keys to turn it, and plus or minus to zoom.",
+      "steps": [
+        {
+          "name": "Clean.",
+          "text": "Filtering lifts the speech out of the noise.",
+          "about": "A noisy recording is split by a Wiener filter into the speech that is kept and the noise that is removed, one above the other."
+        },
+        {
+          "name": "Describe.",
+          "text": "Each short frame becomes MFCC and LPC values.",
+          "about": "One 25 ms frame is boxed on the wave and enlarged. Its 13 MFCC and 12 LPC values are drawn as bars and move together into one point. The same is then done for all 273 frames, and the height of each point sums up its 25 values."
+        },
+        {
+          "name": "Connect.",
+          "text": "Frames that sound alike are linked.",
+          "about": "Frame 8 is compared with three frames far away in time. Each one is among its closest matches, so it is linked to it. Then 90 of the 2,298 links in the full similarity graph are drawn."
+        },
+        {
+          "name": "Separate.",
+          "text": "The links pull the frames into three groups.",
+          "about": "The same 273 points move into a space whose three axes are eigenvectors. Lanczos iterations 4 to 40 bring the error of those eigenvectors down to zero, and the points settle into three groups."
+        },
+        {
+          "name": "Return.",
+          "text": "A new group marks a boundary.",
+          "about": "The points return to their place in time and colour the wave by group. The view closes in on one boundary, where one frame is in group 3 and the next is in group 2 with no pause between them. Then all nine candidate boundaries appear."
+        }
+      ],
+      "answer": "A boundary falls where the group changes, even without a pause.",
+      "caption": "A 2026 demonstration computed from a short clip of synthetic speech. The paper's trained network is not shown."
+    },
+    "noiseChart": {
+      "title": "Adaptive filtering holds up best in heavy noise",
+      "levels": [
+        20,
+        10,
+        0,
+        -10,
+        -20
+      ],
+      "lines": [
+        {
+          "name": "Spectral subtraction",
+          "tone": "rose",
+          "values": [
+            0,
+            0,
+            2.93,
+            11.24,
+            20.64
+          ]
+        },
+        {
+          "name": "Wiener filter",
+          "tone": "sage",
+          "values": [
+            0,
+            0,
+            1.75,
+            8.72,
+            18.31
+          ]
+        },
+        {
+          "name": "Adaptive Wiener filter",
+          "tone": "green",
+          "values": [
+            0,
+            0,
+            0,
+            6.93,
+            11.78
+          ]
+        }
+      ],
+      "gap": {
+        "from": "Spectral subtraction",
+        "to": "Adaptive Wiener filter"
+      },
+      "caption": "Error percentage at five noise levels, from Table I of the paper. Lower is better."
+    },
+    "sections": [
+      {
+        "heading": "The problem",
+        "paragraphs": [
+          "Speech flows continuously, but the sounds and words within it are separate units. Neighbouring sounds often run into each other, which leaves no clear point to cut."
+        ]
+      },
+      {
+        "heading": "The idea",
+        "paragraphs": [
+          "We treat segmentation as a question of similarity. Moments that sound alike belong together, even when they are far apart in time, so a change of group suggests a boundary."
+        ]
+      },
+      {
+        "heading": "The system",
+        "paragraphs": [
+          "We first reduce noise with spectral subtraction, wavelet denoising and Wiener filtering, and then describe the cleaned speech in two complementary ways. Mel frequency cepstral coefficients (__MFCC__) capture its spectral shape, while linear predictive coding (__LPC__) describes how each sample relates to the ones before it.",
+          "The deep network mixes fully connected and kernelised layers, which allows it to model nonlinear patterns in these features. For spectral clustering, a __Gaussian kernel__ measures how similar two frames are, and the eigenvectors of the graph Laplacian place similar frames close together so that they can be grouped.",
+          "Lanczos iterations and the implicitly restarted Arnoldi method use __Krylov subspaces__ to approximate only the eigenvectors we need, which avoids a full eigendecomposition."
+        ],
+        "film": true
+      },
+      {
+        "heading": "The comparison",
+        "stat": {
+          "number": "≈ 43%",
+          "label": "Lower error percentage with adaptive Wiener filtering than with spectral subtraction at −20 dB",
+          "lead": true
+        },
+        "paragraphs": [
+          "The choice of filter began to matter only when noise was as strong as the speech. All three methods recorded zero error at 20 and 10 dB, but at __0 dB__ only adaptive Wiener filtering stayed at zero. It also had the lowest error at −10 and −20 dB, which supports its use under heavier noise."
+        ],
+        "chart": true
+      },
+      {
+        "heading": "The result",
+        "stat": {
+          "number": "< 0.05",
+          "label": "Gap between TIMIT and BURN on both metrics",
+          "lead": true
+        },
+        "paragraphs": [
+          "The method performed similarly on [TIMIT](https://catalog.ldc.upenn.edu/LDC93S1), a corpus of phonetically annotated speech, and [BURN](https://catalog.ldc.upenn.edu/LDC96S36), a corpus of professionally read radio news. The F measure was 0.919 on TIMIT and 0.87 on BURN, while normalised mutual information was 0.81 and 0.78. The small gaps suggest that the performance was not confined to a single dataset.",
+          "Segmentation accuracy improved as the number of clusters increased, then levelled off at __around 40 clusters__."
+        ]
+      },
+      {
+        "heading": "Its limits",
+        "paragraphs": [
+          "The aggregate scores show how well the method performed overall, but not how far each detected boundary falls from its annotated position. Both corpora also contain __read speech__, which is more regular than everyday conversation. Today, I would measure the distance between detected and annotated boundaries, test what the kernelised network adds to segmentation, and evaluate the method on spontaneous speech."
+        ]
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "I led the study from the research question through to the experimental evaluation, bringing together speech enhancement, acoustic features and kernel based spectral clustering. I also developed the mathematical framework, interpreted the findings and prepared the manuscript with my coauthors."
+        ]
+      }
+    ],
+    "authorsVersionUrl": "/pdf/kernelized-speech-segmentation.pdf",
+    "recheckUrl": null,
+    "authors": [
+      "Niveditha S",
+      "Shreyanth S",
+      "Kathiroli V",
+      "Priyanka Agarwal",
+      "Ram Abishek S"
+    ]
   }
 }

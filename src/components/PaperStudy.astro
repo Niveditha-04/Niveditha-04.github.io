@@ -7,6 +7,8 @@ import SensorFilm from "./SensorFilm.astro";
 import EdgeFilm from "./EdgeFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
 import AttentionFilm from "./AttentionFilm.astro";
+import SpeechFilm from "./SpeechFilm.astro";
+import NoiseChart from "./NoiseChart.astro";
 import MalwareResultsChart from "./MalwareResultsChart.astro";
 import CaptionComparisonFigure from "./CaptionComparisonFigure.astro";
 import { withBase } from "../lib/url";
@@ -40,7 +42,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     </div>
     <div>
       <p class="split-lede" set:html={rich(detail.intro)} />
-      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
+      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-role-below": detail.facts.length === 4 && detail.facts[2][0] === "Publisher", "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
         {detail.facts.map(([name, value]) => (
           <div>
             <dt>{name}</dt>
@@ -57,7 +59,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     <div class="split-row">
       <div>
         <h2 class="split-subheading">{section.heading}</h2>
-        {section.stat && !section.stat.inline && (
+        {section.stat && !section.stat.inline && !section.stat.lead && (
           <p class="section-stat">
             <span class="stat-number">{section.stat.number}</span>
             <span class="stat-label" set:html={rich(section.stat.label)} />
@@ -65,6 +67,12 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         )}
       </div>
       <div>
+        {section.stat?.lead && (
+          <p class="section-stat section-stat-inline section-stat-lead">
+            <span class="stat-number">{section.stat.number}</span>
+            <span class="stat-label" set:html={rich(section.stat.label)} />
+          </p>
+        )}
         {section.paragraphs.map((text, pi) => (
           <>
             <p class="body-text" set:html={rich(text)} />
@@ -82,6 +90,8 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.film && detail.edgeFilm && <EdgeFilm film={detail.edgeFilm} />}
         {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
         {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
+        {section.film && detail.speechFilm && <SpeechFilm film={detail.speechFilm} />}
+        {section.chart && detail.noiseChart && <NoiseChart chart={detail.noiseChart} />}
         {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}
         {section.figure && detail.captionComparison && <CaptionComparisonFigure figure={detail.captionComparison} />}
         {section.table && (
@@ -138,6 +148,13 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     text-wrap: balance;
   }
 
+  /* Venue, date and publisher share the first row at every width, with the role below. */
+  .paper-facts.has-role-below {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    column-gap: 0.75rem;
+  }
+
   @media (min-width: 560px) {
     .paper-facts {
       grid-template-columns: repeat(2, 1fr);
@@ -151,6 +168,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
 
     .paper-facts.has-book-type > :first-child {
       grid-column: span 2;
+    }
+
+    .paper-facts.has-role-below {
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .paper-facts.has-span-first {
@@ -210,6 +231,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
 
   .section-stat-inline {
     margin: 1.5rem 0;
+  }
+
+  .section-stat-lead {
+    margin-top: 0;
   }
 
   .section-stat-inline .stat-number {

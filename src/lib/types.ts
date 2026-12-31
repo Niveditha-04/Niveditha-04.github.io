@@ -372,6 +372,14 @@ export interface MalwareChart {
   caption: string;
 }
 
+export interface NoiseChart {
+  title: string;
+  levels: number[]; // signal to noise ratio in dB, from quiet to loud noise
+  lines: { name: string; tone: "green" | "rose" | "sage"; values: number[] }[];
+  gap: { from: string; to: string }; // the two methods compared at the last level
+  caption: string;
+}
+
 export interface CaptionComparison {
   title: string;
   reference: string; // the human reference caption, shown whole
@@ -394,7 +402,9 @@ export interface PaperDetail {
   edgeFilm?: EdgeFilm;
   malwareFilm?: MalwareFilm;
   attentionFilm?: AttentionFilm;
+  speechFilm?: MalwareFilm;
   malwareChart?: MalwareChart;
+  noiseChart?: NoiseChart;
   captionComparison?: CaptionComparison;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[]; // the names as printed there, with her own in ** marks when it differs from papers.json
@@ -402,10 +412,10 @@ export interface PaperDetail {
   sections: {
     heading: string;
     paragraphs: string[];
-    stat?: { number: string; label: string; inline?: boolean }; // a big figure under the heading, left column on desktop; inline shows it between the first two paragraphs instead
+    stat?: { number: string; label: string; inline?: boolean; lead?: boolean }; // a big figure under the heading, left column on desktop; inline shows it between the first two paragraphs, lead above the first one
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
     film?: boolean; // shows the film after the paragraphs
-    chart?: boolean; // shows the malware results chart after the paragraphs
+    chart?: boolean; // shows the page's own chart after the paragraphs
     figure?: boolean; // shows the caption comparison figure after the paragraphs
   }[];
   authorsVersionLabel?: string; // the link to that file, "Paper" when left out
