@@ -755,7 +755,7 @@
         {
           "name": "Separate.",
           "text": "The links pull the frames into three groups.",
-          "about": "The same 273 points move into a space whose three axes are eigenvectors. Lanczos iterations 4 to 40 bring the error of those eigenvectors down to zero, and the points settle into three groups."
+          "about": "The same 273 points move into a space whose three axes are eigenvectors. Lanczos iterations 4 to 40 bring the residuals of those eigenvectors close to zero, and the points settle into three groups."
         },
         {
           "name": "Return.",
@@ -764,7 +764,7 @@
         }
       ],
       "answer": "A boundary falls where the group changes, even without a pause.",
-      "caption": "A 2026 demonstration computed from a short clip of synthetic speech. The paper's trained network is not shown."
+      "caption": "The clustering idea at work on a synthetic clip built from three sounds. All nine boundaries fall within 22 ms of the true ones. The paper's trained network is not shown."
     },
     "noiseChart": {
       "title": "Adaptive filtering holds up best in heavy noise",
@@ -814,7 +814,7 @@
         "from": "Spectral subtraction",
         "to": "Adaptive Wiener filter"
       },
-      "caption": "Error percentage at five noise levels, from Table I of the paper. Lower is better."
+      "caption": "Error percentage as reported in Table I of the paper, at five noise levels. Lower is better."
     },
     "sections": [
       {

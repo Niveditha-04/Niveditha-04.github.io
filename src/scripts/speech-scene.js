@@ -426,11 +426,11 @@ export async function start(root, steps) {
     return place.low ? flat(x, top - tall * (0.33 + n * 0.48), 1, 0) : flat(x, top - (tall * n) / 2 + 1, 1, 1);
   };
   const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-  const error = (m) => {
+  const residual = (m) => {
     const top = Math.max(...data.errors.slice(FIRST - 1)), at = (n) => [4 + ((n - FIRST) / (LAST - FIRST)) * 112, 36 - (data.errors[n - 1] / top) * 32];
     const line = range(LAST - FIRST + 1, (n) => at(n + FIRST).map((v) => v.toFixed(1)).join(" ")), low = Math.floor(m), next = Math.min(low + 1, LAST);
     const [x, y] = [0, 1].map((c) => mix(at(low)[c], at(next)[c], m - low).toFixed(1));
-    return `<svg viewBox="0 0 120 40" width="120" height="40"><path class="error-base" d="M4 36H116"/><path class="error-line" d="M${line.join("L")}"/><circle cx="${x}" cy="${y}" r="4"/></svg><span>Eigenvector error</span>`;
+    return `<svg viewBox="0 0 120 40" width="120" height="40"><path class="error-base" d="M4 36H116"/><path class="error-line" d="M${line.join("L")}"/><circle cx="${x}" cy="${y}" r="4"/></svg><span>Eigenvector residual</span>`;
   };
   const labels = [
     ...["Speech with noise", "Speech kept", "Noise removed"].map((name, n) => label(name, above2d(() => place.left - 6, () => (n ? place.clean[n] + place.loud : mix(H / 2 - 26, place.clean[0] + place.loud, over(clock(time), 1.1, 1.8)))), (t) => (n ? during(t, 2.1, 5.6) : 1 - over(t, 5.2, 5.6)), "is-strong")),
@@ -448,7 +448,7 @@ export async function start(root, steps) {
     label("Height sums up the 25 values", () => (place.note ? flat(place.left - 6, mix(place.panel.low, place.small.y - place.small.tall, over(clock(time), 17.8, 18.5)) - 4, 1, 1) : "beside"), (t) => during(t, 10.2, 21), "is-quiet"),
     label(`${data.links.length} of ${data.ties.toLocaleString("en")} links shown`, foot, (t) => during(t, 18.8, 21.3)),
     label((t) => `Lanczos iteration <b>${Math.round(iteration(t))}</b>`, foot, (t) => during(t, 22, 32.9), "is-count"),
-    label((t) => error(iteration(t)), () => "corner", (t) => during(t, 22.4, W < 300 ? 30.4 : 32.9), "is-side is-error"),
+    label((t) => residual(iteration(t)), () => "corner", (t) => during(t, 22.4, W < 300 ? 30.4 : 32.9), "is-side is-error"),
     ...range(3, (k) => label(`Eigenvector ${k + 2}`, () => beside(k), (t) => during(t, 22.2, 32.9), "is-side")),
     label(() => `Frame ${self + 1}${W < 300 ? "" : " and its matches"}`, () => "start", (t) => during(t, 22.2, 30.2), "is-side is-first"),
     ...range(3, (g) => label(() => `Group ${g + 1}${place.slim || place.low ? "" : `<small>${raw.filter((v) => v === g).length} frames</small>`}`, () => crown(g), (t) => during(t, 30.5, 32.9), "is-strong")),

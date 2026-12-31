@@ -25,6 +25,7 @@ export const figureAlt: Record<string, string> = {
     "Grouped bar chart of KNN-Boruta accuracy, precision, recall, specificity and F1-score across six malware families: ransomware, trojan horse, phishing, botnets, spyware and adware.",
   "brain-computer-interfaces-elderly-disabled":
     "Diagram of gait rehabilitation with a brain computer interface, linking the application and the EEG, EMG and motion capture signals to its users, companies and related examples such as wearable insoles and robotic exoskeletons.",
+  "kernelized-speech-segmentation": "", // a cover, not a figure
   "brain-tumor-globalnet-fusionnet":
     "Four brain MRI scans with predicted tumor severity (absence, mild, moderate, critical) and the segmented tumor region size for each.",
 };
