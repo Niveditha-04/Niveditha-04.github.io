@@ -328,7 +328,6 @@ export interface WritingItem {
 export interface PaperFilm {
   title: string;
   description: string;
-  controlsHelp: string;
   test: { records: number; strokes: number; models: { name: string; wrong: number }[] };
   setup: { records: number; strokes: number; folds: number; found: [string, number][] }; // the data of the follow up, and the strokes each model found
   steps: { name: string; text: string }[];
@@ -406,9 +405,11 @@ export interface PaperDetail {
   overlapChart?: { title: string; caption: string } | null; // Fig. 2 on the brain tumor page, its values come from boundaryExperiment.json
   brainFilm?: MalwareFilm;
   resumeFilm?: MalwareFilm;
+  wristFilm?: MalwareFilm;
   malwareChart?: MalwareChart;
   noiseChart?: NoiseChart;
   wordingChart?: { title: string; caption: string };
+  gestureChart?: { title: string; finding: string; caption: string }; // Fig. 2 on the smart wearables page, its values come from gestureExperiment.json
   captionComparison?: CaptionComparison;
   printedTitle?: string; // the title and authors as printed, when papers.json writes them another way
   authors?: string[]; // the names as printed there, with her own in ** marks when it differs from papers.json

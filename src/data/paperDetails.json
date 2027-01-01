@@ -30,7 +30,6 @@
     "film": {
       "title": "What happens when the models are tested again?",
       "description": "A film in four steps. Step one shows the balanced test set of the 2023 paper as 1,945 squares, 970 with a stroke and 975 without. Step two shows the 2023 results. Random Forest had 11 false alarms, XGBoost 40 and Decision Tree 48, and each model found 970 of 970 strokes. Step three shows the 2026 data as 5,110 squares, 249 with a stroke, split into five folds. Only the four training folds are then balanced, and the test fold stays at 4.9% strokes. Step four shows the 249 strokes as one row for each model, with the strokes found in coral. Random Forest found 10, XGBoost 41, Decision Tree 36 and logistic regression 195.",
-      "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
       "test": {
         "records": 1945,
         "strokes": 970,
@@ -1137,6 +1136,7 @@
       },
       {
         "heading": "The system",
+        "film": true,
         "paragraphs": [
           "An accelerometer measures acceleration, including gravity, while a gyroscope measures how fast the wrist turns. Together they give __six channels__ of movement over time.",
           "We explore two networks that pair convolutional layers with bidirectional LSTM or GRU layers. The convolutions pick out short patterns, and the recurrent layers read each window forward and backward, so the start and end of a movement can inform each other. The classroom design closely resembles earlier work by [Liang et al. (2019)](https://doi.org/10.3390/s19153260)."
@@ -1148,7 +1148,8 @@
         "paragraphs": [
           "The paper describes a class of __20 students__ who use gestures to ask a question, request help or say that a task is finished."
         ],
-        "stat": { "number": "14 labels", "label": "10 classroom responses, 3 everyday actions and 1 for no gesture", "inline": true }
+        "stat": { "number": "14 labels", "label": "10 classroom responses, 3 everyday actions and 1 for no gesture", "inline": true },
+        "chart": true
       },
       {
         "heading": "Its limits",
@@ -1164,6 +1165,25 @@
         ]
       }
     ],
+    "wristFilm": {
+      "title": "Can a smartwatch tell a gesture from an ordinary movement?",
+      "steps": [
+        { "name": "Ask.", "text": "A student can answer by drawing in the air, without speaking.", "about": "Step 1, Ask. A classroom screen asks a yes or no question, do plants need light. A circle means yes and a cross means no. A student with a smartwatch lifts an arm from the desk and draws a circle in the air." },
+        { "name": "Sense.", "text": "One sensor in the watch feels movement, the other feels turning.", "about": "Step 2, Sense. The watch screen lifts off and shows two sensors, an accelerometer and a gyroscope. They are drawn larger than real ones. When the wrist slides, the accelerometer reacts. When the wrist turns, the gyroscope reacts. Each one measures three directions, x along the arm, y out of the screen and z across the wrist, which makes six signals." },
+        { "name": "Record.", "text": "One circle becomes six signals over time.", "about": "Step 3, Record. The student draws the circle again at half speed, and six traces are written at the same moment. The numbers 1, 2 and 3 mark the same three moments on the circle and in the traces. The traces are calculated from the animated wrist, with gravity included." },
+        { "name": "Read.", "text": "The network looks for change, reads both ways and picks one gesture.", "about": "Step 4, Read. A window of two seconds is marked around the movement. A narrow filter slides over all six traces and leaves tiles, darker and thicker where a signal changes more. The tiles are read from start to end and then from end to start. Out of a circle, a cross, four arrows and no gesture, the circle lights up as the closest match. This illustrates the kinds of layers and is not the output of a trained network." },
+        { "name": "Answer.", "text": "The circle reaches the teacher as the student's answer.", "about": "Step 5, Answer. The circle flies to the classroom screen and lands on yes. The watch shows that the answer was sent and buzzes to confirm." },
+        { "name": "Ignore.", "text": "Reaching for a pen moves the watch too, but it should send nothing.", "about": "Step 6, Ignore. The same student reaches for a pen on a notebook and lifts it. All six traces move again, with the earlier circle behind them in gray. This time no gesture lights up, and the classroom screen stays without an answer. This shows how the system is meant to behave, not a measured result." }
+      ],
+      "answer": "The challenge is not sensing movement, but recognizing when movement carries meaning.",
+      "caption": "From wrist motion to a classroom response. The sensor traces are calculated from the animated movement. The paper's trained networks are not shown.",
+      "controlsHelp": "A student's arm with a smartwatch in 3D. The film plays on while the cube is on. Then drag or use the arrow keys to turn it, scroll or pinch to zoom, hold Shift or use two fingers to move it, and press Escape to go back."
+    },
+    "gestureChart": {
+      "title": "How much movement does a watch need to see?",
+      "finding": "Most of the recognition came from the first second. Half a second more added at most 0.02.",
+      "caption": "Gesture recognition from the first part of each movement, on 1,599 public [OpenWatch](https://huggingface.co/datasets/pietrobonazzi/openwatch) recordings. A fixed rule detects where each movement starts, and the bands show one standard deviation across 10 repeats. The gestures differ from the classroom ones, and these are not results from the paper."
+    },
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": "/pdf/smart-wearable-technology.pdf",
     "recheckUrl": null

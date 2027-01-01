@@ -9,28 +9,28 @@
         "items": [
           {
             "slug": "malware-classification-cuckoo",
-            "line": "**Malware classification** turns what a program does in a sandbox into API call counts to tell six kinds of threat apart, published in Elsevier's Procedia Computer Science.",
+            "line": "**Malware classification** challenges the need to retain every API call, with feature selection improving reported F1 by 2 to 4 percentage points across all six malware categories, published in Elsevier's Procedia Computer Science.",
             "domain": "security",
             "venue": "Procedia Computer Science",
             "date": "2024-05"
           },
           {
             "slug": "kernelized-speech-segmentation",
-            "line": "**Speech segmentation** treats sound boundaries as a question of similarity, with kernelized networks and spectral clustering achieving F measures of 0.919 and 0.87 across two speech corpora, published at IEEE CSNT.",
+            "line": "**Speech segmentation** approaches sound boundaries through acoustic similarity, with kernelized networks and spectral clustering achieving F measures of 0.919 and 0.87 across two speech corpora, at IEEE CSNT.",
             "domain": "language",
             "venue": "IEEE CSNT",
             "date": "2023-04"
           },
           {
             "slug": "cerebrovascular-accident-prognosis",
-            "line": "**Stroke prognosis** compares three models at IEEE WCONF, and a 2026 follow up finds that a simpler model catches more strokes at the cost of more false alarms.",
+            "line": "**Stroke prognosis** questions whether accuracy identifies the best model when strokes are rare, with a follow up to our IEEE WCONF paper showing logistic regression achieving a higher ROC AUC than Random Forest in all 20 repeats.",
             "domain": "medicine",
             "venue": "IEEE WCONF",
             "date": "2023-07"
           },
           {
             "slug": "brain-tumor-globalnet-fusionnet",
-            "line": "**Brain tumor segmentation** revisits our IEEE CSNT paper to examine what pixel accuracy overlooks when tumors fill only about 1% to 7% of an image.",
+            "line": "**Brain tumor segmentation** examines whether overlap captures boundary accuracy, with a controlled experiment following our IEEE CSNT paper showing a Dice score of 0.976 despite a 57.6 mm boundary distance.",
             "domain": "medicine",
             "venue": "IEEE CSNT",
             "date": "2023-04"

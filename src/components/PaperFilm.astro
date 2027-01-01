@@ -20,7 +20,7 @@ const { setup } = film;
   </div>
 
   <div class="film-frame">
-    <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
+    <div class="film-stage" data-stage>
       <canvas data-canvas role="img" aria-label={film.description}></canvas>
       <div aria-hidden="true">
         <p class="film-label is-line" data-label="records"><b>{count(records)} test records</b>{" "}<span class="is-pair"><b><i></i>{strokes} stroke</b>{" "}<b><i class="is-clear"></i>{records - strokes} none</b></span></p>{" "}
@@ -42,10 +42,6 @@ const { setup } = film;
           <p class="film-label is-row" data-label={`row-${i}`}><b>{name}</b>{" "}<span><span data-count="found">{found}</span> of {setup.strokes}</span></p>
         ))}
       </div>
-    </div>
-    <div class="film-camera" role="group" aria-label="Camera">
-      <button type="button" class="film-button" data-reset aria-label="Put the drawing back" title="Put the drawing back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
-      <button type="button" class="film-button" data-cube aria-pressed="false" aria-label="Turn the drawing" title="Turn the drawing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20.3 6.6L12 11.2L3.7 6.6ZM2.9 8.2L11.2 12.8V22L2.9 17.4ZM21.1 8.2V17.4L12.8 22V12.8Z" /></svg></button>
     </div>
   </div>
 
@@ -89,26 +85,6 @@ const { setup } = film;
     height: 540px;
     overflow: hidden;
     background: #fff;
-  }
-
-  /* An up or down swipe still scrolls the page, until the view is close. */
-  .film-stage.is-live {
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .film-stage.is-near {
-    touch-action: none;
-  }
-
-  .film-stage.is-held {
-    cursor: grabbing;
-  }
-
-  .film-stage:focus-visible {
-    outline-offset: -2px;
   }
 
   canvas {
@@ -189,41 +165,6 @@ const { setup } = film;
 
   i.is-found {
     background: #f97660;
-  }
-
-  .film-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--touch-target);
-    height: var(--touch-target);
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--color-text);
-    cursor: pointer;
-  }
-
-  .film-button[hidden] {
-    display: none;
-  }
-
-  .film-button svg {
-    width: 22px;
-    height: 22px;
-    fill: currentColor;
-  }
-
-  .film-camera {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    display: flex;
-  }
-
-  .film-button:focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: 2px;
   }
 
   @container (max-width: 599.98px) {

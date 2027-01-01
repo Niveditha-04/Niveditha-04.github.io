@@ -39,7 +39,7 @@
     const canvas = find("canvas");
     const context = canvas.getContext("2d");
     const sheet = document.createElement("canvas"); // holds one drawing while the next fades in
-    const [toggle, cube, reset, position] = ["toggle", "cube", "reset", "position"].map(find);
+    const [toggle, position] = ["toggle", "position"].map(find);
     const ticks = all("tick");
     const answer = find("answer");
     const labels = Object.fromEntries(all("label").map((e) => [e.dataset.label, { e, h: 0 }]));
@@ -57,22 +57,17 @@
     const folds = range(setup.folds, (i) => ({ records: share(setup.records, i), strokes: share(setup.strokes, i) }));
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const HOME = { yaw: 0, tilt: 0, zoom: 1, panX: 0, panY: 0 };
-    let view = { ...HOME };
-    let glide = null;
     let width = 1;
     let height = 1;
     let density = 1;
     let L = null;
     let time = 0;
     let playing = false;
-    let live = false;
     let visible = false;
     let started = false;
     let step = -1;
     let frame = null;
     let last = 0;
-    const pointers = new Map();
 
     // ---- Layout. Plates have their own area of the stage, and labels have
     // areas that no plate can enter. ----
@@ -85,7 +80,7 @@
       canvas.style.width = width + "px";
       canvas.style.height = height + "px";
       const wide = width >= 700;
-      const [W, H] = [width, height - (wide ? 0 : 46)]; // a narrow stage keeps a strip for the buttons
+      const [W, H] = [width, height - (wide ? 0 : 46)]; // a narrow stage keeps an empty strip below
       const spread = Math.min(W / 3, 380);
       const third = (i) => W / 2 + spread * (i - 1);
       range(3, (i) => { labels["model-" + i].e.style.maxWidth = spread - 6 + "px"; });
@@ -166,17 +161,15 @@
 
     function draw() {
       const turn = filmed(time);
-      const yaw = turn.yaw + view.yaw;
-      const tilt = clamp(turn.tilt + view.tilt, 0.3, 1.5);
+      const { yaw } = turn;
+      const tilt = clamp(turn.tilt, 0.3, 1.5);
       let c, s, st, ct;
       const aim = (turned, tilted) => { [c, s, st, ct] = [Math.cos(turned), Math.sin(turned), Math.sin(tilted), Math.cos(tilted)]; };
       aim(yaw, tilt);
-      const { zoom } = view;
       const middle = [width / 2, height / 2];
-      const shift = [middle[0] + view.panX, middle[1] + view.panY];
       // A place on the stage, in the flat coordinates that the whole drawing shares.
       const ground = (x, y) => { const [a, b] = [x - middle[0], (y - middle[1]) / st]; return [a * c + b * s, b * c - a * s]; };
-      const at = (x, y, z = 0) => [shift[0] + zoom * (x * c - y * s), shift[1] + zoom * ((x * s + y * c) * st - z * ct)];
+      const at = (x, y, z = 0) => [middle[0] + x * c - y * s, middle[1] + (x * s + y * c) * st - z * ct];
       // The largest square that keeps a turned plate inside its area.
       const fit = ([w, d], margin, area, lift = 0) => {
         const across = (w + margin) * Math.abs(c) + (d + margin) * Math.abs(s);
@@ -202,7 +195,7 @@
         context.fill();
         if (!line) return;
         context.strokeStyle = line;
-        context.lineWidth = thin * zoom;
+        context.lineWidth = thin;
         context.stroke();
       };
       const block = (x0, y0, x1, y1, z0, z1, sides, top, line, thin) => {
@@ -217,7 +210,7 @@
         block(x0, y0, x1, y1, -thick, 0, ["#e4e4e7", "#cfcfd4"], "#f8f8f9");
       };
       // Squares lie flat, so one change of axes draws them all.
-      const lay = () => { const f = density * zoom; context.setTransform(f * c, f * st * s, -f * s, f * st * c, density * shift[0], density * shift[1]); };
+      const lay = () => { const f = density; context.setTransform(f * c, f * st * s, -f * s, f * st * c, f * middle[0], f * middle[1]); };
       const across = ([from, to], x0, x1) => {
         const gradient = context.createLinearGradient(x0, 0, x1, 0);
         gradient.addColorStop(0, from);
@@ -344,7 +337,7 @@
         const { e } = labels[name];
         const [x, y, side] = L.labels[name];
         e.style.opacity = opacity;
-        e.style.transform = "translate(" + ((x - middle[0]) * zoom + shift[0]).toFixed(1) + "px," + ((y - middle[1]) * zoom + shift[1]).toFixed(1) + "px) translateX(" + -side * 100 + "%)";
+        e.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translateX(" + -side * 100 + "%)";
       };
       const during = (from, to) => seg(time, from, from + 0.5) * (1 - seg(time, to, to + 0.3));
       show("records", during(2.2, 4.5));
@@ -399,13 +392,8 @@
         time = Math.min(TOTAL - 0.001, time + delta);
         if (ended()) setPlaying(false);
       }
-      if (glide) {
-        glide.progress = Math.min(1, glide.progress + delta / glide.seconds);
-        Object.keys(HOME).forEach((n) => { view[n] = lerp(glide.from[n], glide.to[n], ease(glide.progress)); });
-        if (glide.progress === 1) glide = null;
-      }
       draw();
-      if (visible && (playing || glide) && frame === null) frame = requestAnimationFrame(tick);
+      if (visible && playing && frame === null) frame = requestAnimationFrame(tick);
     }
     const ended = () => time >= TOTAL - 0.01;
     function setPlaying(on) {
@@ -429,115 +417,6 @@
       setPlaying(!playing);
     });
 
-    // ---- The visitor's camera, opened with the cube ----
-    const target = () => (glide ? glide.to : view);
-    const near = () => target().zoom > 1.15;
-    function look(change, seconds) {
-      const to = { ...target(), ...change };
-      to.tilt = clamp(to.tilt, -0.65, 0.5);
-      // Some part of the drawing always stays on the stage.
-      const reach = (size) => (Math.max(1, to.zoom) * size) / 2 - (to.zoom > 1 ? size * 0.2 : size * 0.3);
-      to.panX = clamp(to.panX, -reach(width), reach(width));
-      to.panY = clamp(to.panY, -reach(height), reach(height));
-      if (still || !seconds) {
-        glide = null;
-        view = to;
-      } else glide = { from: { ...view }, to, progress: 0, seconds };
-      stage.classList.toggle("is-near", live && to.zoom > 1.15);
-      wake();
-    }
-    // Zooms around one point, so what is under it stays put.
-    function zoomBy(factor, x, y, seconds) {
-      const from = target();
-      const zoom = clamp(from.zoom * factor, 0.6, 6);
-      const f = zoom / from.zoom;
-      look({ zoom, panX: (x - width / 2) * (1 - f) + from.panX * f, panY: (y - height / 2) * (1 - f) + from.panY * f }, seconds);
-    }
-    function setLive(on) {
-      if (live === on) return;
-      live = on;
-      stage.classList.toggle("is-live", on);
-      stage.classList.remove("is-held");
-      stage.tabIndex = on ? 0 : -1;
-      cube.setAttribute("aria-pressed", String(on));
-      if (!on && document.activeElement === reset) cube.focus({ preventScroll: true });
-      reset.hidden = !on;
-      pointers.clear();
-      if (on) {
-        // At the end of the film one slow turn shows what the cube does.
-        if (!still && ended()) look({ yaw: view.yaw + Math.PI * 2 }, 14);
-        return;
-      }
-      view.yaw = Math.atan2(Math.sin(view.yaw), Math.cos(view.yaw));
-      glide = null;
-      look(HOME, 0.7);
-    }
-    cube.addEventListener("click", () => setLive(!live));
-    reset.addEventListener("click", () => setLive(false));
-    document.addEventListener("pointerdown", (e) => { if (!film.contains(e.target)) setLive(false); });
-
-    film.addEventListener("keydown", (e) => {
-      if (!live || e.ctrlKey || e.metaKey || e.altKey) return;
-      const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-      const from = glide && glide.seconds > 1 ? view : target();
-      if (arrow && e.shiftKey) look({ panX: from.panX + arrow[0] * 40, panY: from.panY + arrow[1] * 40, yaw: from.yaw }, 0.2);
-      else if (arrow) look({ yaw: from.yaw - arrow[0] * 0.26, tilt: from.tilt - arrow[1] * 0.12 }, 0.2);
-      else if (e.key === "+" || e.key === "=") zoomBy(1.35, width / 2, height / 2, 0.25);
-      else if (e.key === "-") zoomBy(1 / 1.35, width / 2, height / 2, 0.25);
-      else if (e.key === "0" || e.key === "Escape") setLive(false);
-      else return;
-      e.preventDefault();
-    });
-
-    // A drag turns the plates, and close up a mouse drag moves them. Shift or the
-    // right button does the other one. One finger turns, and two fingers move.
-    stage.addEventListener("pointerdown", (e) => {
-      if (!live) return;
-      glide = null;
-      pointers.set(e.pointerId, [e.clientX, e.clientY]);
-      stage.setPointerCapture(e.pointerId);
-      stage.classList.add("is-held");
-    });
-    stage.addEventListener("pointermove", (e) => {
-      const from = pointers.get(e.pointerId);
-      if (!from) return;
-      const [dx, dy] = [e.clientX - from[0], e.clientY - from[1]];
-      const gap = () => { const [a, b] = pointers.values(); return Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])); };
-      const before = pointers.size > 1 ? gap() : 0;
-      pointers.set(e.pointerId, [e.clientX, e.clientY]);
-      const other = e.shiftKey || e.buttons === 2 || e.buttons === 4;
-      if (before) {
-        const [a, b] = pointers.values();
-        const box = stage.getBoundingClientRect();
-        zoomBy(gap() / before, (a[0] + b[0]) / 2 - box.left, (a[1] + b[1]) / 2 - box.top, 0);
-        look({ panX: view.panX + dx / 2, panY: view.panY + dy / 2 }, 0);
-      } else if ((e.pointerType !== "touch" && near()) !== other) look({ panX: view.panX + dx, panY: view.panY + dy }, 0);
-      else look({ yaw: view.yaw - dx * 0.0095, tilt: view.tilt + dy * 0.006 }, 0);
-    });
-    ["pointerup", "pointercancel"].forEach((name) => stage.addEventListener(name, (e) => {
-      pointers.delete(e.pointerId);
-      if (!pointers.size) stage.classList.remove("is-held");
-    }));
-    stage.addEventListener("contextmenu", (e) => { if (live) e.preventDefault(); });
-    stage.addEventListener("touchmove", (e) => { if (live && e.touches.length > 1) e.preventDefault(); }, { passive: false });
-    // The wheel zooms, and at either limit the page scrolls again. A sideways
-    // swipe close up moves the drawing until the swipe ends.
-    let swiped = 0;
-    stage.addEventListener("wheel", (e) => {
-      if (!live) return;
-      const { zoom } = target();
-      const sideways = !e.ctrlKey && (e.shiftKey || (near() && (e.timeStamp - swiped < 180 || Math.abs(e.deltaX) > Math.abs(e.deltaY))));
-      if (!e.ctrlKey && !sideways && ((e.deltaY > 0 && zoom <= 0.6) || (e.deltaY < 0 && zoom >= 6))) return;
-      e.preventDefault();
-      glide = null;
-      if (sideways) {
-        swiped = e.timeStamp;
-        return look(e.shiftKey ? { panX: view.panX - (e.deltaX || e.deltaY) } : { panX: view.panX - e.deltaX, panY: view.panY - e.deltaY }, 0);
-      }
-      const box = stage.getBoundingClientRect();
-      zoomBy(Math.exp(-clamp(e.deltaY, -60, 60) * (e.ctrlKey ? 0.008 : 0.003)), e.clientX - box.left, e.clientY - box.top, 0);
-    }, { passive: false });
-
     // ---- Start ----
     layout();
     if (still) time = STARTS[1] - 0.001;
@@ -555,7 +434,6 @@
         setPlaying(true);
       }
       if (visible) wake();
-      else setLive(false);
     }, { threshold: [0, 0.2] }).observe(film);
   });
 })();

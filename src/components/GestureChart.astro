@@ -1,0 +1,329 @@
+---
+// Fig. 2, how well a gesture is recognized from its first moments. Every value
+// is read from the file that tools/gesture_experiment.py writes. Positions are
+// percentages of the plot, so the text keeps its size at any width.
+import { chance, lines, runs } from "../data/gestureExperiment.json";
+import { withSourceLink } from "../lib/richtext";
+import { withBase } from "../lib/url";
+
+interface Props {
+  chart: { title: string; finding: string; caption: string };
+}
+
+const { chart } = Astro.props;
+const MODELS = [
+  { key: "lstm", name: "CNN + BiLSTM", mark: "M-5 0A5 5 0 1 0 5 0A5 5 0 1 0 -5 0Z" },
+  { key: "gru", name: "CNN + BiGRU", mark: "M0 -6.5L6.5 0L0 6.5L-6.5 0Z" },
+  { key: "regression", name: "Logistic regression", mark: "M-4.6 -4.6H4.6V4.6H-4.6Z" },
+] as const;
+const times = lines.lstm.map((point) => point.seconds);
+const repeats = runs.length / times.length / MODELS.length;
+const x = (seconds: number) => (seconds / 1.6) * 100;
+const y = (score: number) => (1 - score) * 100;
+const path = (points: number[][]) => points.map((p) => p.map((v) => v.toFixed(3)).join(" ")).join("L");
+const drawn = MODELS.toReversed().map(({ key, mark }) => ({
+  key, mark, points: lines[key],
+  line: `M${path(lines[key].map((p) => [x(p.seconds), y(p.mean)]))}`,
+  band: `M${path([...lines[key].map((p) => [x(p.seconds), y(p.mean + p.sd)]), ...lines[key].toReversed().map((p) => [x(p.seconds), y(p.mean - p.sd)])])}Z`,
+}));
+const seconds = (t: number) => `${t} ${t === 1 ? "second" : "seconds"}`;
+const alt = `Line chart of macro F1 by observation duration, averaged over ${repeats} repeats. ${MODELS.map(({ key, name }) => `${name} scores ${lines[key].map((p) => `${p.mean.toFixed(2)} at ${seconds(p.seconds)}`).join(", ")}.`).join(" ")} Random chance is ${chance.toFixed(2)}.`;
+---
+
+<figure class="gesture-chart" data-result-chart>
+  <h3 class="chart-title">{chart.title}</h3>
+
+  <ul class="legend" aria-hidden="true">
+    {MODELS.map(({ key, name, mark }) => <li class={key}><svg viewBox="-15 -7 30 14"><path class="line" d="M-15 0H15" /><path class="mark" d={mark} /></svg>{name}</li>)}
+    <li><svg viewBox="-15 -7 30 14"><path class="chance" d="M-15 0H15" /></svg>Random chance</li>
+  </ul>
+
+  <div class="plot" data-chart-rows>
+    <p class="axis-name" aria-hidden="true">Macro F1</p>
+    <div class="drawing" role="img" aria-label={alt}>
+      <svg class="layer" aria-hidden="true">
+        {[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => (
+          <>
+            <line class:list={["grid", { base: v === 0 }]} x1="0" x2="100%" y1={`${y(v)}%`} y2={`${y(v)}%`} />
+            <text x="-10" y={`${y(v)}%`} dy="0.35em" text-anchor="end">{v.toFixed(1)}</text>
+          </>
+        ))}
+        {times.map((t) => <text x={`${x(t)}%`} y="100%" dy="1.6em" text-anchor="middle">{t}</text>)}
+        <line class="chance" x1="0" x2="100%" y1={`${y(chance)}%`} y2={`${y(chance)}%`} />
+      </svg>
+      <svg class="layer drawn" aria-hidden="true">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">
+          {drawn.map(({ key, band }) => <path class:list={["band", key]} d={band} />)}
+          {drawn.map(({ key, line }) => <path class:list={["line", key]} d={line} />)}
+        </svg>
+        {drawn.map(({ key, mark, points }) => points.map((p) => <svg class="open" x={`${x(p.seconds)}%`} y={`${y(p.mean)}%`}><path class:list={["mark", key]} d={mark} /></svg>))}
+      </svg>
+    </div>
+    <!-- One stop for each duration, by mouse, touch or keyboard. -->
+    {times.map((t, i) => (
+      <div class={`stop stop-${i}`}>
+        <button type="button" aria-describedby={`gesture-tip-${i}`} aria-label={seconds(t)}></button>
+        <div class="tip" role="tooltip" id={`gesture-tip-${i}`}>
+          <p>{seconds(t)}</p>
+          <dl>
+            {MODELS.map(({ key, name, mark }) => (
+              <div class={key}>
+                <dt><svg viewBox="-7 -7 14 14" aria-hidden="true"><path class="mark" d={mark} /></svg>{name}</dt>
+                <dd>{lines[key][i].mean.toFixed(2)} <span>± {lines[key][i].sd.toFixed(2)}</span></dd>
+              </div>
+            ))}
+            <div><dt>Random chance</dt><dd>{chance.toFixed(2)}</dd></div>
+          </dl>
+        </div>
+      </div>
+    ))}
+    <p class="count-name" aria-hidden="true">Observation duration (seconds)</p>
+  </div>
+
+  <p class="finding">{chart.finding}</p>
+  <figcaption><span class="figure-number">Fig. 2</span> <Fragment set:html={withSourceLink(chart.caption)} /></figcaption>
+</figure>
+
+<script is:inline src={withBase("/malware-chart.js")}></script>
+<script is:inline src={withBase("/gesture-chart.js")}></script>
+
+<style>
+  .gesture-chart {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  /* The colors of Fig. 1. */
+  .lstm { --tone: #4b7a5f; }
+  .gru { --tone: #8176b3; }
+  .regression { --tone: #5d6770; }
+
+  .chart-title {
+    margin: 0 0 1rem;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: max(14px, var(--text-small));
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .legend svg {
+    width: 30px;
+    height: 14px;
+  }
+
+  .plot {
+    position: relative;
+    height: clamp(320px, 260px + 8vw, 380px);
+    margin: 3.2rem 0 4.4rem 2.2rem;
+    font-size: max(14px, var(--text-small));
+    line-height: 1.3;
+  }
+
+  .drawing,
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .open {
+    overflow: visible;
+  }
+
+  .line,
+  .chance {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .line {
+    stroke: var(--tone);
+  }
+
+  .chance {
+    stroke: #a9afb4;
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+
+  .band {
+    fill: var(--tone);
+    fill-opacity: 0.14;
+  }
+
+  .mark {
+    fill: var(--tone);
+    stroke: #fff;
+    stroke-width: 1.5;
+  }
+
+  .grid {
+    stroke: #f0f0f0;
+  }
+
+  .base {
+    stroke: var(--color-text);
+  }
+
+  text {
+    fill: var(--color-text);
+    font-size: max(14px, var(--text-small));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .axis-name,
+  .count-name {
+    position: absolute;
+    margin: 0;
+  }
+
+  .axis-name {
+    bottom: calc(100% + 0.9rem);
+    left: -2.2rem;
+  }
+
+  .count-name {
+    top: calc(100% + 2.1rem);
+    right: 0;
+    left: 0;
+    text-align: center;
+  }
+
+  /* Each stop is as wide as the room around its duration. */
+  .stop {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .stop-0 { left: 8%; width: 15.4%; }
+  .stop-1 { left: 23.4%; width: 23.5%; }
+  .stop-2 { left: 46.9%; width: 31.2%; }
+  .stop-3 { left: 78.1%; width: 21.9%; }
+
+  .stop button {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: default;
+  }
+
+  .stop button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+  }
+
+  .tip {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    width: max-content;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-rule);
+    background: #fff;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .stop-0 .tip { left: 0; }
+  .stop-1 .tip { left: 0; }
+  .stop-2 .tip,
+  .stop-3 .tip { right: 0; }
+
+  /* On a narrow chart the box starts at the edge of the plot. */
+  @container (max-width: 479.98px) {
+    .stop-0 .tip { left: -51.9%; }
+    .stop-1 .tip { left: -99.5%; }
+    .stop-2 .tip { right: auto; left: -150.3%; }
+    .tip { padding-inline: 0.55rem; }
+    .tip dl div { gap: 0.6rem; }
+  }
+
+  .stop:is(:hover, :focus-within):not(.is-closed) .tip {
+    visibility: visible;
+  }
+
+  .tip p {
+    margin: 0 0 0.3rem;
+    font-weight: 600;
+  }
+
+  .tip dl {
+    margin: 0;
+  }
+
+  .tip dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .tip dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .tip dt svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .tip dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tip span {
+    color: var(--color-muted);
+  }
+
+  /* Drawn once from left to right. */
+  .drawn {
+    clip-path: inset(-20px -30px -20px -30px);
+  }
+
+  .is-priming .drawn {
+    clip-path: inset(-20px 100% -20px -30px);
+  }
+
+  .is-revealed .drawn {
+    transition: clip-path 2s linear;
+  }
+
+  .finding {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+  }
+
+  figcaption {
+    color: var(--color-muted);
+  }
+
+  .figure-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+</style>

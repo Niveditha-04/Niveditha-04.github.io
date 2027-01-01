@@ -1,0 +1,1101 @@
+{
+ "dataset": {
+  "name": "OpenWatch",
+  "version": "abfe39f0cba1cab09940c34511777851a80ee045",
+  "license": "CC BY 4.0",
+  "clips": 2361,
+  "usable": 1646,
+  "recordings": 1599,
+  "groups": 43,
+  "gestures": 27
+ },
+ "versions": {
+  "python": "3.11.15",
+  "torch": "2.9.1",
+  "scikit-learn": "1.7.2",
+  "numpy": "2.3.5"
+ },
+ "lines": {
+  "lstm": [
+   {
+    "seconds": 0.25,
+    "mean": 0.20500799290201743,
+    "sd": 0.030904993626631874
+   },
+   {
+    "seconds": 0.5,
+    "mean": 0.3061693033359132,
+    "sd": 0.03964313348523775
+   },
+   {
+    "seconds": 1,
+    "mean": 0.37157837541273864,
+    "sd": 0.04349811509820096
+   },
+   {
+    "seconds": 1.5,
+    "mean": 0.3910231893929864,
+    "sd": 0.04338134425641245
+   }
+  ],
+  "gru": [
+   {
+    "seconds": 0.25,
+    "mean": 0.2317990626079141,
+    "sd": 0.02304150074113491
+   },
+   {
+    "seconds": 0.5,
+    "mean": 0.3279596914887841,
+    "sd": 0.036487104601222294
+   },
+   {
+    "seconds": 1,
+    "mean": 0.3902901262064022,
+    "sd": 0.04191981833169721
+   },
+   {
+    "seconds": 1.5,
+    "mean": 0.4035917626868598,
+    "sd": 0.045216739466036895
+   }
+  ],
+  "regression": [
+   {
+    "seconds": 0.25,
+    "mean": 0.23530564483811717,
+    "sd": 0.02608510271559677
+   },
+   {
+    "seconds": 0.5,
+    "mean": 0.36024053455775545,
+    "sd": 0.04006767297252896
+   },
+   {
+    "seconds": 1,
+    "mean": 0.44388101461508833,
+    "sd": 0.04270280914794572
+   },
+   {
+    "seconds": 1.5,
+    "mean": 0.4510217266141495,
+    "sd": 0.04889708088191344
+   }
+  ]
+ },
+ "chance": 0.037037037037037035,
+ "splitSizes": [
+  [
+   868,
+   324,
+   407
+  ],
+  [
+   827,
+   399,
+   373
+  ],
+  [
+   922,
+   316,
+   361
+  ],
+  [
+   869,
+   380,
+   350
+  ],
+  [
+   929,
+   423,
+   247
+  ],
+  [
+   943,
+   296,
+   360
+  ],
+  [
+   1041,
+   307,
+   251
+  ],
+  [
+   879,
+   333,
+   387
+  ],
+  [
+   1164,
+   283,
+   152
+  ],
+  [
+   844,
+   393,
+   362
+  ]
+ ],
+ "runs": [
+  {
+   "repeat": 0,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.17044388254612136,
+   "validation": 0.24743802203781365,
+   "epoch": 17
+  },
+  {
+   "repeat": 1,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.19419513144028203,
+   "validation": 0.21128693477150107,
+   "epoch": 27
+  },
+  {
+   "repeat": 2,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.2604335205393056,
+   "validation": 0.1974616759726229,
+   "epoch": 43
+  },
+  {
+   "repeat": 3,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.19542348206541732,
+   "validation": 0.24313095718893454,
+   "epoch": 38
+  },
+  {
+   "repeat": 4,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.23252402296663274,
+   "validation": 0.22398335206025555,
+   "epoch": 27
+  },
+  {
+   "repeat": 5,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.2183170032476081,
+   "validation": 0.22325440154354131,
+   "epoch": 44
+  },
+  {
+   "repeat": 6,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.2336166637364894,
+   "validation": 0.2595998155518178,
+   "epoch": 13
+  },
+  {
+   "repeat": 7,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.18801491059166184,
+   "validation": 0.19326763867154234,
+   "epoch": 30
+  },
+  {
+   "repeat": 8,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.19699047623884225,
+   "validation": 0.21486471262966655,
+   "epoch": 17
+  },
+  {
+   "repeat": 9,
+   "duration": 0.25,
+   "model": "lstm",
+   "f1": 0.16012083564781346,
+   "validation": 0.1765810910263607,
+   "epoch": 21
+  },
+  {
+   "repeat": 0,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.2933744944402971,
+   "validation": 0.3377345965003687,
+   "epoch": 52
+  },
+  {
+   "repeat": 1,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.3144436267610215,
+   "validation": 0.286993021476693,
+   "epoch": 28
+  },
+  {
+   "repeat": 2,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.35891754943551035,
+   "validation": 0.3265708618349738,
+   "epoch": 33
+  },
+  {
+   "repeat": 3,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.29768171106043156,
+   "validation": 0.32419933266576345,
+   "epoch": 56
+  },
+  {
+   "repeat": 4,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.2729139125429688,
+   "validation": 0.3235716587671049,
+   "epoch": 15
+  },
+  {
+   "repeat": 5,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.35407156263998596,
+   "validation": 0.3163340879919876,
+   "epoch": 49
+  },
+  {
+   "repeat": 6,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.29954193782920546,
+   "validation": 0.3355209661037173,
+   "epoch": 56
+  },
+  {
+   "repeat": 7,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.23957428791565175,
+   "validation": 0.2861903675103063,
+   "epoch": 22
+  },
+  {
+   "repeat": 8,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.35432238185861376,
+   "validation": 0.28613011343678946,
+   "epoch": 31
+  },
+  {
+   "repeat": 9,
+   "duration": 0.5,
+   "model": "lstm",
+   "f1": 0.2768515688754456,
+   "validation": 0.24984263934808254,
+   "epoch": 35
+  },
+  {
+   "repeat": 0,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.34121477780582443,
+   "validation": 0.4144783987145483,
+   "epoch": 60
+  },
+  {
+   "repeat": 1,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.3803173860917231,
+   "validation": 0.35872775420859876,
+   "epoch": 58
+  },
+  {
+   "repeat": 2,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.40115136599683804,
+   "validation": 0.38818969966782,
+   "epoch": 53
+  },
+  {
+   "repeat": 3,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.36925133584008,
+   "validation": 0.39845683153544026,
+   "epoch": 33
+  },
+  {
+   "repeat": 4,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.3414435451767791,
+   "validation": 0.41110834891145215,
+   "epoch": 55
+  },
+  {
+   "repeat": 5,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.38097937973449636,
+   "validation": 0.32610478473994786,
+   "epoch": 40
+  },
+  {
+   "repeat": 6,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.3953421796387052,
+   "validation": 0.40123179930127106,
+   "epoch": 56
+  },
+  {
+   "repeat": 7,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.31195156503698446,
+   "validation": 0.34769290336690634,
+   "epoch": 43
+  },
+  {
+   "repeat": 8,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.4631519170734857,
+   "validation": 0.38161043876004763,
+   "epoch": 70
+  },
+  {
+   "repeat": 9,
+   "duration": 1,
+   "model": "lstm",
+   "f1": 0.33098030173247045,
+   "validation": 0.3049662817545954,
+   "epoch": 34
+  },
+  {
+   "repeat": 0,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.3485704906692128,
+   "validation": 0.371007109177549,
+   "epoch": 55
+  },
+  {
+   "repeat": 1,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.3777010457154753,
+   "validation": 0.372518963110279,
+   "epoch": 80
+  },
+  {
+   "repeat": 2,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.44714469690853287,
+   "validation": 0.41143322780647035,
+   "epoch": 79
+  },
+  {
+   "repeat": 3,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.36098625477806423,
+   "validation": 0.40178932067047973,
+   "epoch": 70
+  },
+  {
+   "repeat": 4,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.3917843928917215,
+   "validation": 0.42369592117029786,
+   "epoch": 80
+  },
+  {
+   "repeat": 5,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.3654297142897735,
+   "validation": 0.37433508692669687,
+   "epoch": 74
+  },
+  {
+   "repeat": 6,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.42231502858079406,
+   "validation": 0.42978790829892366,
+   "epoch": 67
+  },
+  {
+   "repeat": 7,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.36772260345810615,
+   "validation": 0.3599333520655144,
+   "epoch": 70
+  },
+  {
+   "repeat": 8,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.47611776990861965,
+   "validation": 0.39630986216999275,
+   "epoch": 65
+  },
+  {
+   "repeat": 9,
+   "duration": 1.5,
+   "model": "lstm",
+   "f1": 0.35245989672956446,
+   "validation": 0.3039868852463191,
+   "epoch": 52
+  },
+  {
+   "repeat": 0,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.20904077582837444,
+   "validation": 0.2781556486270527,
+   "epoch": 38
+  },
+  {
+   "repeat": 1,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.2526088539214398,
+   "validation": 0.25386846937342356,
+   "epoch": 30
+  },
+  {
+   "repeat": 2,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.24849957584852744,
+   "validation": 0.24401663217377909,
+   "epoch": 26
+  },
+  {
+   "repeat": 3,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.22461638941770326,
+   "validation": 0.2463180793578264,
+   "epoch": 26
+  },
+  {
+   "repeat": 4,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.20580556217006607,
+   "validation": 0.23821013117266662,
+   "epoch": 23
+  },
+  {
+   "repeat": 5,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.19557136022736207,
+   "validation": 0.22450526944871735,
+   "epoch": 23
+  },
+  {
+   "repeat": 6,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.26425090122200545,
+   "validation": 0.2785239866746943,
+   "epoch": 26
+  },
+  {
+   "repeat": 7,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.23923885051797225,
+   "validation": 0.20596467084374176,
+   "epoch": 52
+  },
+  {
+   "repeat": 8,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.25124563736534844,
+   "validation": 0.2503145442891647,
+   "epoch": 54
+  },
+  {
+   "repeat": 9,
+   "duration": 0.25,
+   "model": "gru",
+   "f1": 0.22711271956034157,
+   "validation": 0.19266356313584618,
+   "epoch": 32
+  },
+  {
+   "repeat": 0,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.2722836838315217,
+   "validation": 0.37212702912703793,
+   "epoch": 60
+  },
+  {
+   "repeat": 1,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.3195857932841988,
+   "validation": 0.3044971835767185,
+   "epoch": 39
+  },
+  {
+   "repeat": 2,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.37608542144622287,
+   "validation": 0.3420339496553433,
+   "epoch": 26
+  },
+  {
+   "repeat": 3,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.29975134249910373,
+   "validation": 0.33426692170183114,
+   "epoch": 23
+  },
+  {
+   "repeat": 4,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.3017123030571741,
+   "validation": 0.3496190693477465,
+   "epoch": 34
+  },
+  {
+   "repeat": 5,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.34170554392210356,
+   "validation": 0.3098617071614473,
+   "epoch": 19
+  },
+  {
+   "repeat": 6,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.36381872499893464,
+   "validation": 0.36832134323474397,
+   "epoch": 53
+  },
+  {
+   "repeat": 7,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.30070985786751264,
+   "validation": 0.3111833972625621,
+   "epoch": 37
+  },
+  {
+   "repeat": 8,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.38061257564181544,
+   "validation": 0.29226154319377573,
+   "epoch": 38
+  },
+  {
+   "repeat": 9,
+   "duration": 0.5,
+   "model": "gru",
+   "f1": 0.32333166833925364,
+   "validation": 0.2796681194011133,
+   "epoch": 33
+  },
+  {
+   "repeat": 0,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.37280273350112086,
+   "validation": 0.4314828723331092,
+   "epoch": 43
+  },
+  {
+   "repeat": 1,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.37037214409264496,
+   "validation": 0.3670218925736914,
+   "epoch": 59
+  },
+  {
+   "repeat": 2,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.4490594135489851,
+   "validation": 0.4142540081431302,
+   "epoch": 28
+  },
+  {
+   "repeat": 3,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.4123437912158992,
+   "validation": 0.4214349911482709,
+   "epoch": 49
+  },
+  {
+   "repeat": 4,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.3472792450477499,
+   "validation": 0.3818981588953343,
+   "epoch": 51
+  },
+  {
+   "repeat": 5,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.390965195900408,
+   "validation": 0.3868946082085567,
+   "epoch": 34
+  },
+  {
+   "repeat": 6,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.40891854874520417,
+   "validation": 0.4287006125968195,
+   "epoch": 23
+  },
+  {
+   "repeat": 7,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.36445555508516747,
+   "validation": 0.3386302506022693,
+   "epoch": 43
+  },
+  {
+   "repeat": 8,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.4577305882207843,
+   "validation": 0.3817635873120385,
+   "epoch": 29
+  },
+  {
+   "repeat": 9,
+   "duration": 1,
+   "model": "gru",
+   "f1": 0.3289740467060579,
+   "validation": 0.32682738713369563,
+   "epoch": 33
+  },
+  {
+   "repeat": 0,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.3782325959755583,
+   "validation": 0.41403844185119737,
+   "epoch": 43
+  },
+  {
+   "repeat": 1,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.4092349963882763,
+   "validation": 0.3980266835225893,
+   "epoch": 41
+  },
+  {
+   "repeat": 2,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.43685852530047903,
+   "validation": 0.43391182031379494,
+   "epoch": 54
+  },
+  {
+   "repeat": 3,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.3843466156226096,
+   "validation": 0.43412659792338554,
+   "epoch": 47
+  },
+  {
+   "repeat": 4,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.3718200358293238,
+   "validation": 0.3755907243770858,
+   "epoch": 28
+  },
+  {
+   "repeat": 5,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.36886911535605943,
+   "validation": 0.36883126752309264,
+   "epoch": 32
+  },
+  {
+   "repeat": 6,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.42336932177442094,
+   "validation": 0.4153431820453065,
+   "epoch": 30
+  },
+  {
+   "repeat": 7,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.394583602232936,
+   "validation": 0.3897080360206555,
+   "epoch": 47
+  },
+  {
+   "repeat": 8,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.5107063393613102,
+   "validation": 0.40422242139177783,
+   "epoch": 47
+  },
+  {
+   "repeat": 9,
+   "duration": 1.5,
+   "model": "gru",
+   "f1": 0.3578964790276253,
+   "validation": 0.32689941366632813,
+   "epoch": 27
+  },
+  {
+   "repeat": 0,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.19766717217539126,
+   "validation": 0.28635972600630627,
+   "C": 0.1
+  },
+  {
+   "repeat": 1,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.19823687070446835,
+   "validation": 0.24278946663803994,
+   "C": 0.1
+  },
+  {
+   "repeat": 2,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.2658271839654641,
+   "validation": 0.2146522666043881,
+   "C": 0.1
+  },
+  {
+   "repeat": 3,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.2171110817855961,
+   "validation": 0.2615586830960406,
+   "C": 10
+  },
+  {
+   "repeat": 4,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.2431479466369813,
+   "validation": 0.23255032166193074,
+   "C": 0.1
+  },
+  {
+   "repeat": 5,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.25676805620561943,
+   "validation": 0.2247857214548198,
+   "C": 0.1
+  },
+  {
+   "repeat": 6,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.268623387583768,
+   "validation": 0.3008937815211482,
+   "C": 1
+  },
+  {
+   "repeat": 7,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.22818838064685196,
+   "validation": 0.1648694180999818,
+   "C": 1
+  },
+  {
+   "repeat": 8,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.25223467335086963,
+   "validation": 0.22166924027284823,
+   "C": 1
+  },
+  {
+   "repeat": 9,
+   "duration": 0.25,
+   "model": "regression",
+   "f1": 0.22525169532616157,
+   "validation": 0.22030714670509113,
+   "C": 10
+  },
+  {
+   "repeat": 0,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.36479985733053816,
+   "validation": 0.3630729930266318,
+   "C": 1
+  },
+  {
+   "repeat": 1,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.31888857031065904,
+   "validation": 0.33321992694770086,
+   "C": 10
+  },
+  {
+   "repeat": 2,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.43057635446228937,
+   "validation": 0.34320463680913943,
+   "C": 1
+  },
+  {
+   "repeat": 3,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.3808903599805581,
+   "validation": 0.33096853373634866,
+   "C": 0.1
+  },
+  {
+   "repeat": 4,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.3211119548114788,
+   "validation": 0.3476434261967156,
+   "C": 1
+  },
+  {
+   "repeat": 5,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.3604234210432509,
+   "validation": 0.3186629948236889,
+   "C": 0.1
+  },
+  {
+   "repeat": 6,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.39612190273046377,
+   "validation": 0.3799816803418494,
+   "C": 0.1
+  },
+  {
+   "repeat": 7,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.3174047533635819,
+   "validation": 0.3071407193455973,
+   "C": 10
+  },
+  {
+   "repeat": 8,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.39253999450077875,
+   "validation": 0.28805386320484766,
+   "C": 10
+  },
+  {
+   "repeat": 9,
+   "duration": 0.5,
+   "model": "regression",
+   "f1": 0.31964817704395604,
+   "validation": 0.26530403390320845,
+   "C": 1
+  },
+  {
+   "repeat": 0,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.42893790409713844,
+   "validation": 0.43006509856740954,
+   "C": 0.1
+  },
+  {
+   "repeat": 1,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.4332402885675797,
+   "validation": 0.4088686484062843,
+   "C": 1
+  },
+  {
+   "repeat": 2,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.5256899928795581,
+   "validation": 0.4551678647550293,
+   "C": 1
+  },
+  {
+   "repeat": 3,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.44673272628366484,
+   "validation": 0.3926934737951331,
+   "C": 0.1
+  },
+  {
+   "repeat": 4,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.3989468812325935,
+   "validation": 0.4122223926476255,
+   "C": 0.1
+  },
+  {
+   "repeat": 5,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.41433109178091426,
+   "validation": 0.4372728623656669,
+   "C": 1
+  },
+  {
+   "repeat": 6,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.4886824409272705,
+   "validation": 0.45783554797239895,
+   "C": 0.1
+  },
+  {
+   "repeat": 7,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.3896251978547603,
+   "validation": 0.40403362655707076,
+   "C": 0.1
+  },
+  {
+   "repeat": 8,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.4810324630586069,
+   "validation": 0.4135308183687889,
+   "C": 10
+  },
+  {
+   "repeat": 9,
+   "duration": 1,
+   "model": "regression",
+   "f1": 0.43159115946879656,
+   "validation": 0.3601429336832889,
+   "C": 1
+  },
+  {
+   "repeat": 0,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.4115666894092759,
+   "validation": 0.44805772299842805,
+   "C": 10
+  },
+  {
+   "repeat": 1,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.44200451091194454,
+   "validation": 0.413375329344777,
+   "C": 1
+  },
+  {
+   "repeat": 2,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.5450556268911616,
+   "validation": 0.48946700279286026,
+   "C": 1
+  },
+  {
+   "repeat": 3,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.4783230346972332,
+   "validation": 0.45626004220145056,
+   "C": 1
+  },
+  {
+   "repeat": 4,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.37701573024855656,
+   "validation": 0.43571921364221244,
+   "C": 1
+  },
+  {
+   "repeat": 5,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.4410885190990261,
+   "validation": 0.4394351994350498,
+   "C": 1
+  },
+  {
+   "repeat": 6,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.4612736102034796,
+   "validation": 0.45230604410992287,
+   "C": 10
+  },
+  {
+   "repeat": 7,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.4511223411734171,
+   "validation": 0.4171486717054367,
+   "C": 1
+  },
+  {
+   "repeat": 8,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.4994025847056762,
+   "validation": 0.412199821359122,
+   "C": 10
+  },
+  {
+   "repeat": 9,
+   "duration": 1.5,
+   "model": "regression",
+   "f1": 0.4033646188017247,
+   "validation": 0.351531161909904,
+   "C": 1
+  }
+ ]
+}

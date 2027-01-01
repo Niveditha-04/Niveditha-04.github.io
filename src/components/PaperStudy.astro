@@ -10,9 +10,11 @@ import AttentionFilm from "./AttentionFilm.astro";
 import SpeechFilm from "./SpeechFilm.astro";
 import BrainFilm from "./BrainFilm.astro";
 import ResumeFilm from "./ResumeFilm.astro";
+import WristFilm from "./WristFilm.astro";
 import NoiseChart from "./NoiseChart.astro";
 import OverlapChart from "./OverlapChart.astro";
 import WordingChart from "./WordingChart.astro";
+import GestureChart from "./GestureChart.astro";
 import MalwareResultsChart from "./MalwareResultsChart.astro";
 import CaptionComparisonFigure from "./CaptionComparisonFigure.astro";
 import { withBase } from "../lib/url";
@@ -104,8 +106,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
         {section.film && detail.speechFilm && <SpeechFilm film={detail.speechFilm} />}
         {section.film && detail.brainFilm && <BrainFilm film={detail.brainFilm} />}
         {section.film && detail.resumeFilm && <ResumeFilm film={detail.resumeFilm} />}
+        {section.film && detail.wristFilm && <WristFilm film={detail.wristFilm} />}
         {section.chart && detail.noiseChart && <NoiseChart chart={detail.noiseChart} />}
         {section.chart && detail.wordingChart && <WordingChart chart={detail.wordingChart} />}
+        {section.chart && detail.gestureChart && <GestureChart chart={detail.gestureChart} />}
         {section.chart && detail.overlapChart && <OverlapChart chart={detail.overlapChart} />}
         {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}
         {section.figure && detail.captionComparison && <CaptionComparisonFigure figure={detail.captionComparison} />}
