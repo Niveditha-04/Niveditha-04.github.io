@@ -110,7 +110,7 @@
         "heading": "The comparison",
         "paragraphs": [
           "We trained Random Forest, XGBoost and a decision tree using 10 clinical features and evaluated them on a balanced test set of __1,945__ records. All three models identified every stroke.",
-          "Random Forest misclassified only __11__ of the 1,945 test records. Balancing preceded splitting, so stroke records appeared in both training and testing. These scores therefore do not establish performance on unseen patients."
+          "Random Forest misclassified __11__ of the 1,945 test records. Balancing preceded splitting, so stroke records appeared in both training and testing. These scores therefore do not establish performance on unseen patients."
         ],
         "stat": {
           "number": "≈ 4×",
@@ -304,7 +304,7 @@
         "stat": { "number": ">110,000×", "source": "From the paper", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
         "paragraphs": [
           "We built a standalone Windows application that analyzes unknown executables and predicts their threat category.",
-          "The paper describes a collection of 10,000 malware samples, with Table 1 summarizing 2,810 samples. Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages."
+          "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages. The paper describes a collection of 10,000 malware samples, with Table 1 summarizing 2,810 samples."
         ],
         "film": true
       },
@@ -975,7 +975,7 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper reports a segmentation accuracy of __97.3%__. When accuracy is measured per pixel, most pixels belong to the surrounding tissue rather than the tumor. In a new experiment, I looked at two measures that focus on the tumor itself. I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
+          "The paper reports a segmentation accuracy of __97.3%__. When accuracy is measured per pixel, it mostly reflects the area outside the tumor. In a new experiment, I looked at two measures that focus on the tumor itself. I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
           "That region has 5% of the tumor core's volume. One with only 1% leaves the distance at zero, because HD95 ignores the farthest 5% of surface points. Scoring each separate region on its own, as the BraTS challenge has done since 2023, makes mistakes like these count."
         ],
         "stats": [
@@ -1150,7 +1150,7 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper describes a class of __20 students__ who use gestures to ask a question, request help or say that a task is finished.",
+          "The paper describes gestures for asking a question, requesting help, or saying that a task is finished.",
           "As a next step, I compared two network types with a simple baseline on public smartwatch recordings. With 1.5 seconds of movement, logistic regression reached a macro F1 of 0.45, against 0.40 for CNN + BiGRU and 0.39 for CNN + BiLSTM."
         ],
         "stat": { "number": "14 labels", "label": "10 classroom responses, 3 everyday actions and 1 for no gesture", "inline": true },
