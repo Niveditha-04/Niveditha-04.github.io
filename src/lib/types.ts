@@ -430,4 +430,5 @@ export interface PaperDetail {
   authorsVersionUrl: string | null; // a file on this site, her own manuscript and not the publisher's copy
   recheckUrl: string | null; // code of a later recheck
   certificateUrl?: string; // a certificate for the paper, a file on this site
+  sourceCredit?: string; // a verified, approved credit for a figure or table source, shown in small text beneath Authors
 }

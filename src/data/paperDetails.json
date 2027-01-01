@@ -110,7 +110,7 @@
         "heading": "The comparison",
         "paragraphs": [
           "We trained Random Forest, XGBoost and a decision tree using 10 clinical features and evaluated them on a balanced test set of __1,945__ records. All three models identified every stroke.",
-          "Calculated from the confusion matrix, Random Forest achieved __99.43%__ accuracy, compared with **99.93%** reported in the paper."
+          "Random Forest reached __99.43%__ accuracy, calculated from its confusion matrix."
         ],
         "stat": {
           "number": "≈ 4×",
@@ -123,7 +123,7 @@
       {
         "heading": "The retest",
         "paragraphs": [
-          "In 2026, I used __5,110__ public records rather than reusing the paper's balanced test set. The public code for the original study balanced the records before splitting them, so copies of the same patient could appear in both training and testing. This time I split the data first and used random oversampling only on the training folds, which kept the observed stroke prevalence during testing.",
+          "In 2026, I extended the study to __5,110__ public records. The original study balanced the records before splitting them. This time, I split first and balanced only the training folds, so no test record was seen in training and each test fold kept the observed stroke rate.",
           "I introduced logistic regression as a simpler alternative and an always negative classifier as a reference for interpreting accuracy."
         ],
         "stat": {
@@ -135,14 +135,13 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "Random Forest kept the highest accuracy among the trained models at 94.3%. At the **0.5 cutoff**, however, logistic regression found __195 of 249__ strokes against 10 for Random Forest, at the cost of 1,266 false alarms against 53.",
-          "Logistic regression also achieved a higher ROC AUC than Random Forest in all __20 repeats__, indicating that the difference extended beyond the choice of cutoff.",
-          "At cutoffs targeting **80%** recall, selected through inner cross validation on the training folds only, logistic regression generated 1,310 false alarms and Random Forest generated 1,420 in the first repeat. Their ranges overlapped across repeats. The fitted decision tree produced only scores of 0 or 1, so it could meet this target only by flagging every record."
+          "Random Forest had the highest accuracy of the trained models, yet at the **0.5 cutoff** it found only __10 of 249__ strokes. Logistic regression found __195__, with more false alarms, 1,266 against 53.",
+          "At thresholds targeting 80% recall, selected through inner cross validation on the training folds only, logistic regression generated 1,310 false alarms and Random Forest generated 1,420 in the first repeat. Their ranges overlapped across repeats."
         ],
         "stat": {
-          "number": "\u2248 32%",
+          "number": "20 of 20",
           "source": "New experiment",
-          "label": "Higher average precision with logistic regression than Random Forest in the first of 20 repeats",
+          "label": "Repeats in which logistic regression achieved a higher ROC AUC than Random Forest",
           "inline": true
         },
         "table": {
@@ -203,7 +202,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The 2026 evaluation extends our original work rather than reproducing it. Both analyses examine recorded stroke occurrence, not recovery after stroke. Today, I would evaluate the models on an independent clinical cohort and assess probability calibration before considering their clinical utility."
+          "Today, I would test the models on an independent clinical cohort and assess how well their predicted risks are calibrated."
         ]
       },
       {
@@ -487,7 +486,7 @@
       ],
       "bleu": "BLEU 1 19.5/100 · BLEU 2 to 4 ≈ 0",
       "bleuSource": "New calculation",
-      "caption": "The paper's Fig. 9 example, compared with its human reference. BLEU scores apply to this example only."
+      "caption": "The paper's Fig. 9 example, compared with its human reference. BLEU scores apply to this example only. The word comparison was added for this page."
     },
     "sections": [
       {
@@ -518,14 +517,14 @@
         },
         "paragraphs": [
           "Training and test loss fell together to approximately **0.45**, with both still declining at the final epoch. The split was made by caption, so almost every test photo also appeared in training, and the test loss cannot show how the model handles new photos.",
-          "Lower prediction loss does not necessarily translate into more faithful descriptions. In Fig. 2, the model captures the person and the snow but describes climbing as standing and omits the shoreline. Without an overall test set BLEU score, this remains a qualitative observation."
+          "Lower prediction loss does not necessarily translate into more faithful descriptions. In Fig. 2, the model captures the person and the snow but describes climbing as standing and omits the shoreline."
         ],
         "figure": true
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Our evaluation focused on caption generation rather than on how spoken descriptions are experienced by people with visual impairments. Today, I would split the data by photo, compare greedy and beam search, and report BLEU, METEOR and CIDEr across the full Flickr8K test split. I would also extend the evaluation to [VizWiz](https://arxiv.org/abs/2002.08565), a captioning dataset of photographs taken by blind people, and involve visually impaired listeners in assessing the usefulness of spoken descriptions."
+          "Today, I would split the data by photo, report BLEU, METEOR, and CIDEr on the full test set, and involve visually impaired listeners in the evaluation."
         ]
       },
       {
@@ -771,7 +770,7 @@
         }
       ],
       "answer": "A boundary falls where the group changes, even without a pause.",
-      "caption": "A controlled demonstration using three artificial sound types. All nine detected boundaries fall within 22 ms of their known positions. The paper's trained network is not shown."
+      "caption": "A controlled demonstration using three artificial sound types. All nine detected boundaries fall within 22 ms of their known positions."
     },
     "noiseChart": {
       "title": "Adaptive filtering holds up best in heavy noise",
@@ -875,7 +874,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Both corpora contain read speech, so spontaneous conversation and boundary timing are natural extensions of the study."
+          "Today, I would report boundary detection performance using a fixed timing tolerance and test the method on spontaneous conversation."
         ]
       },
       {
@@ -950,7 +949,7 @@
         }
       ],
       "answer": "Fine detail shows the edge, and the wider view shows what it belongs to.",
-      "caption": "One public scan from [UPenn-GBM](https://doi.org/10.1038/s41597-022-01560-7) (CC BY) with its reference mask for the tumor core, which leaves out the surrounding swelling. It illustrates the idea, and our trained network is not shown."
+      "caption": "One public scan from [UPenn-GBM](https://doi.org/10.1038/s41597-022-01560-7) (CC BY) with its reference mask for the tumor core, which leaves out the surrounding swelling. It illustrates the idea."
     },
     "sections": [
       {
@@ -976,22 +975,15 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper reports a segmentation accuracy of __97.3%__. The predicted tumors in its Fig. 10 fill only about __1% to 7%__ of each image, illustrating how background pixels can dominate accuracy when every pixel is weighted equally.",
-          "Segmentation quality depends on both how much two regions overlap and how closely their boundaries match. In a new experiment, I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
+          "The paper reports a segmentation accuracy of __97.3%__. In a new experiment, I looked at two measures that focus on the tumor itself. I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
           "That region has 5% of the tumor core's volume. One with only 1% leaves the distance at zero, because HD95 ignores the farthest 5% of surface points. Scoring each separate region on its own, as the BraTS challenge has done since 2023, makes mistakes like these count."
         ],
         "stats": [
           {
-            "number": "93 to 99%",
-            "source": "New calculation",
-            "label": "Estimated accuracy from a mask that finds nothing, measured from the outlines as drawn in the paper's Fig. 10",
-            "after": 0
-          },
-          {
             "number": "57.6 mm",
             "source": "New experiment",
             "label": "Boundary distance (HD95) after adding one stray region in Fig. 2 below, while Dice stays at __0.976__",
-            "after": 1
+            "after": 0
           }
         ],
         "chart": true
@@ -999,8 +991,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The paper's classification results need care, because the validation accuracy is 96.7% in the text but 100% in Table I.",
-          "Today, I would keep each patient entirely in training or testing, and report Dice, intersection over union and boundary distance. I would also test the global branch, the local branch and the related tasks separately, to see what each one adds."
+          "Today, I would separate patients between training and testing and report Dice, intersection over union, and boundary distance."
         ]
       },
       {
@@ -1015,7 +1006,7 @@
     "recheckUrl": null,
     "overlapChart": {
       "title": "High overlap can hide a distant mistake",
-      "caption": "Dice and boundary distance (HD95) for altered copies of the tumor core mask in Fig. 1. These are not results from the paper. The Dice axis starts at 0.4. The three stray regions of 1% share one marker at 0 mm. [Reinke et al. (2024)](https://doi.org/10.1038/s41592-023-02150-0) review metric pitfalls like these."
+      "caption": "Dice and boundary distance (HD95) for altered copies of the tumor core mask in Fig. 1. The Dice axis starts at 0.4. The three stray regions of 1% share one marker at 0 mm. [Reinke et al. (2024)](https://doi.org/10.1038/s41592-023-02150-0) review metric pitfalls like these."
     }
   },
   "nlp-resume-screening": {
@@ -1043,7 +1034,7 @@
     ],
     "wordingChart": {
       "title": "Same candidate, different words",
-      "caption": "One fictional resume in 32 wordings. The line is the average and the band is the full range. The exact crossing point depends on the background texts. These are not results from the paper."
+      "caption": "One fictional resume in 32 wordings. The line is the average and the band is the full range. The exact crossing point depends on the background texts."
     },
     "resumeFilm": {
       "title": "How close is a resume to a job?",
@@ -1099,7 +1090,7 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper doesn't test how wording affects the ranking, so I ran new experiments on the full text of fictional resumes. One that openly said it had no professional analytics experience ranked above a candidate with three years in commercial intelligence.",
+          "To see how wording affects the ranking, I ran new experiments on the full text of fictional resumes. One that openly said it had no professional analytics experience ranked above a candidate with three years in commercial intelligence.",
           "Then I took the winning resume, which closely matched the job's wording, and swapped five of its phrases for others with the same meaning. Trying every combination gave __32 wordings__ of the same qualifications.",
           "On average, three reworded phrases were enough to lose first place to the resume without experience. Rewording any two pushed the score below __0.5__, which the paper gives as an example cutoff. The score measures shared language, which is not the same as ability."
         ],
@@ -1125,7 +1116,8 @@
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": "/pdf/nlp-resume-screening.pdf",
     "certificateUrl": null,
-    "recheckUrl": null
+    "recheckUrl": null,
+    "sourceCredit": "Table 1 of the paper draws on Naseer et al. (2021)."
   },
   "smart-wearable-tech-specially-abled": {
     "sources": { "film": ["Illustration"], "chart": ["New experiment"] },
@@ -1159,7 +1151,8 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper describes a class of __20 students__ who use gestures to ask a question, request help or say that a task is finished."
+          "The paper describes a class of __20 students__ who use gestures to ask a question, request help or say that a task is finished.",
+          "As a next step, I compared two network types with a simple baseline on public smartwatch recordings. With 1.5 seconds of movement, logistic regression reached a macro F1 of 0.45, against 0.40 for CNN + BiGRU and 0.39 for CNN + BiLSTM."
         ],
         "stat": { "number": "14 labels", "label": "10 classroom responses, 3 everyday actions and 1 for no gesture", "inline": true },
         "chart": true
@@ -1167,8 +1160,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Many F1 scores in Table 1 are inconsistent with their corresponding precision and recall. Today, I would recompute these metrics from the original predictions and evaluate the networks on students whose movements they have never encountered.",
-          "Students with different motor abilities may make the same gesture in very different ways, so I would also measure how well the system adapts to each person and how long each response takes."
+          "The follow-up experiment evaluates general hand gestures. Today, I would test the system with the students it is designed for and measure how well it adapts to each individual."
         ]
       },
       {
@@ -1189,13 +1181,13 @@
         { "name": "Ignore.", "text": "Reaching for a pen moves the watch too, but it should send nothing.", "about": "Step 6, Ignore. The same student reaches for a pen on a notebook and lifts it. All six traces move again, with the earlier circle behind them in gray. This time no gesture lights up, and the classroom screen stays without an answer. This shows how the system is meant to behave, not a measured result." }
       ],
       "answer": "The challenge is not sensing movement, but recognizing when movement carries meaning.",
-      "caption": "From wrist motion to a classroom response. The sensor traces are calculated from the animated movement. The paper's trained networks are not shown.",
+      "caption": "From wrist motion to a classroom response. The sensor traces are calculated from the animated movement.",
       "controlsHelp": "A student's arm with a smartwatch in 3D. The film plays on while the cube is on. Then drag or use the arrow keys to turn it, scroll or pinch to zoom, hold Shift or use two fingers to move it, and press Escape to go back."
     },
     "gestureChart": {
       "title": "How much movement does a watch need to see?",
       "finding": "Most of the recognition came from the first second. Half a second more added at most 0.02.",
-      "caption": "Gesture recognition from the first part of each movement, on 1,599 public [OpenWatch](https://huggingface.co/datasets/pietrobonazzi/openwatch) recordings. A fixed rule detects where each movement starts, and the bands show one standard deviation across 10 repeats. The gestures differ from the classroom ones, and these are not results from the paper."
+      "caption": "Gesture recognition from the first part of each movement, on 1,599 public [OpenWatch](https://huggingface.co/datasets/pietrobonazzi/openwatch) recordings. A fixed rule detects where each movement starts, and the bands show one standard deviation across 10 repeats. The gestures differ from the classroom ones."
     },
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": "/pdf/smart-wearable-technology.pdf",

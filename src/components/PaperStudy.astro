@@ -153,6 +153,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
           <a class="all-link" href={href} target="_blank" rel="noopener noreferrer">{label} <Arrow /></a>
         ))}
       </p>
+      {detail.sourceCredit && <p class="source-credit" set:html={rich(detail.sourceCredit)} />}
     </div>
   </div>
 </div>
@@ -471,6 +472,13 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   .study-links .all-link {
     gap: 0.25rem;
     margin-top: 0;
+  }
+
+  .source-credit {
+    margin: 1rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-muted);
   }
 
   .study-links :global(.arrow-icon) {
