@@ -112,8 +112,8 @@
           "Calculated from the confusion matrix, Random Forest achieved __99.43%__ accuracy, compared with **99.93%** reported in the paper."
         ],
         "stat": {
-          "number": "72.5 to 77.1%",
-          "label": "Fewer false alarms with Random Forest than XGBoost and the decision tree, respectively",
+          "number": "≈ 4×",
+          "label": "As many false alarms from XGBoost or the decision tree as from Random Forest",
           "inline": true
         },
         "film": true
@@ -833,7 +833,7 @@
         "heading": "The system",
         "paragraphs": [
           "We first reduce noise with spectral subtraction, wavelet denoising and Wiener filtering, and then describe the cleaned speech in two complementary ways. Mel frequency cepstral coefficients (__MFCC__) capture its spectral shape, while linear predictive coding (__LPC__) describes how each sample relates to the ones before it.",
-          "The deep network mixes fully connected and kernelized layers, which allows it to model nonlinear patterns in these features. For spectral clustering, a __Gaussian kernel__ measures how similar two frames are, and the eigenvectors of the graph Laplacian place similar frames close together so that they can be grouped.",
+          "The deep network combines fully connected and kernelized layers to learn from these features. For spectral clustering, a __Gaussian kernel__ measures how similar two frames are, and the eigenvectors of the graph Laplacian place similar frames close together so that they can be grouped.",
           "Lanczos iterations and the implicitly restarted Arnoldi method use __Krylov subspaces__ to approximate only the eigenvectors we need, which avoids a full eigendecomposition."
         ],
         "film": true
@@ -866,7 +866,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The paper does not define how close a detected boundary must be to count as correct, so its scores show overall performance but not how far each boundary falls from its annotated position. Both corpora also contain __read speech__, which is more regular than everyday conversation. Today, I would measure the distance between detected and annotated boundaries, test what the kernelized network adds to segmentation, and evaluate the method on spontaneous speech. I would also rework the kernel derivation so that it keeps the nonlinear feature mapping."
+          "Both corpora contain read speech, so spontaneous conversation and boundary timing are natural extensions of the study."
         ]
       },
       {
@@ -966,8 +966,8 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper reports a segmentation accuracy of __97.3%__, but the predicted tumors in its Fig. 10 fill only about __1% to 7%__ of each image.",
-          "Accuracy alone therefore cannot show that a tumor was found. Dice and intersection over union measure how closely two regions overlap, and the paper defines both but does not report their values. Even high overlap can hide a distant mistake, like the small specks in two of the paper's Fig. 10 masks.",
+          "The paper reports a segmentation accuracy of __97.3%__. The predicted tumors in its Fig. 10 fill only about __1% to 7%__ of each image, illustrating how background pixels can dominate accuracy when every pixel is weighted equally.",
+          "Segmentation quality depends on both how much two regions overlap and how closely their boundaries match. In a new experiment, I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
           "That region has 5% of the tumor core's volume. One with only 1% leaves the distance at zero, because HD95 ignores the farthest 5% of surface points. Scoring each separate region on its own, as the BraTS challenge has done since 2023, makes mistakes like these count."
         ],
         "stats": [
@@ -994,7 +994,7 @@
       {
         "heading": "My part",
         "paragraphs": [
-          "The first author proposed the idea, and I worked on it from data preparation through to the results. I resampled, normalized and augmented the MRI scans, then worked on building and training the models. I also ran the evaluation, reviewed the literature and helped prepare the manuscript."
+          "The first author proposed the idea, and I worked on it from data preparation through to the results. I resampled, normalized and augmented the MRI scans, then worked on building and training the models. I also evaluated our own models, reviewed the literature and helped prepare the manuscript."
         ]
       }
     ],
@@ -1099,8 +1099,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Three fictional resumes can show that this happens, but not how often. Today, I would evaluate entity recognition on an independent set of resumes.",
-          "I would then compare the ranking with the choices of experienced recruiters and try sentence embeddings, which can match descriptions that share few words. [Wilson and Caliskan (2024)](https://arxiv.org/abs/2407.20371) found that embedding models can favor some names over others, so I would test for that too."
+          "The experiment uses one job and three fictional resumes, so it shows how TF-IDF scoring behaves, not how often this happens in real hiring."
         ]
       },
       {
@@ -1139,7 +1138,7 @@
         "film": true,
         "paragraphs": [
           "An accelerometer measures acceleration, including gravity, while a gyroscope measures how fast the wrist turns. Together they give __six channels__ of movement over time.",
-          "We explore two networks that pair convolutional layers with bidirectional LSTM or GRU layers. The convolutions pick out short patterns, and the recurrent layers read each window forward and backward, so the start and end of a movement can inform each other. The classroom design closely resembles earlier work by [Liang et al. (2019)](https://doi.org/10.3390/s19153260)."
+          "We explore two networks that pair convolutional layers with bidirectional LSTM or GRU layers. The convolutions pick out short patterns, and the recurrent layers read each window forward and backward, so the start and end of a movement can inform each other. The gestures, setup, and classroom procedure closely match earlier work by [Liang et al. (2019)](https://doi.org/10.3390/s19153260)."
         ],
         "stat": { "number": "2 seconds", "label": "Of wrist motion captured in each window", "inline": true }
       },
