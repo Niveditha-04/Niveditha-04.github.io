@@ -180,7 +180,7 @@
     "image": "/images/projects/cerebrovascular-accident-prognosis.webp",
     "metrics": [
       "Random Forest, XGBoost, and Decision Tree compared",
-      "43,400 patient records trained & tested",
+      "5,110 public patient records in the follow-up evaluation",
       "Evaluated on AUC-ROC, precision, recall, and F1"
     ],
     "tags": [

@@ -110,7 +110,7 @@
         "heading": "The comparison",
         "paragraphs": [
           "We trained Random Forest, XGBoost and a decision tree using 10 clinical features and evaluated them on a balanced test set of __1,945__ records. All three models identified every stroke.",
-          "Random Forest reached __99.43%__ accuracy, calculated from its confusion matrix."
+          "Random Forest misclassified only __11__ of the 1,945 test records. Balancing preceded splitting, so stroke records appeared in both training and testing. These scores therefore do not establish performance on unseen patients."
         ],
         "stat": {
           "number": "≈ 4×",
@@ -123,7 +123,7 @@
       {
         "heading": "The retest",
         "paragraphs": [
-          "In 2026, I extended the study to __5,110__ public records. The original study balanced the records before splitting them. This time, I split first and balanced only the training folds, so no test record was seen in training and each test fold kept the observed stroke rate.",
+          "In 2026, I extended the study to __5,110__ public records. This time, I split first and balanced only the training folds, so each test fold kept the observed stroke rate.",
           "I introduced logistic regression as a simpler alternative and an always negative classifier as a reference for interpreting accuracy."
         ],
         "stat": {
@@ -304,7 +304,7 @@
         "stat": { "number": ">110,000×", "source": "From the paper", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
         "paragraphs": [
           "We built a standalone Windows application that analyzes unknown executables and predicts their threat category.",
-          "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages."
+          "The paper describes a collection of 10,000 malware samples, with Table 1 summarizing 2,810 samples. Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages."
         ],
         "film": true
       },
@@ -975,7 +975,7 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper reports a segmentation accuracy of __97.3%__. In a new experiment, I looked at two measures that focus on the tumor itself. I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
+          "The paper reports a segmentation accuracy of __97.3%__. When accuracy is measured per pixel, most pixels belong to the surrounding tissue rather than the tumor. In a new experiment, I looked at two measures that focus on the tumor itself. I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
           "That region has 5% of the tumor core's volume. One with only 1% leaves the distance at zero, because HD95 ignores the farthest 5% of surface points. Scoring each separate region on its own, as the BraTS challenge has done since 2023, makes mistakes like these count."
         ],
         "stats": [
@@ -1116,8 +1116,7 @@
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": "/pdf/nlp-resume-screening.pdf",
     "certificateUrl": null,
-    "recheckUrl": null,
-    "sourceCredit": "Table 1 of the paper draws on Naseer et al. (2021)."
+    "recheckUrl": null
   },
   "smart-wearable-tech-specially-abled": {
     "sources": { "film": ["Illustration"], "chart": ["New experiment"] },
@@ -1144,7 +1143,7 @@
         "film": true,
         "paragraphs": [
           "An accelerometer measures acceleration, including gravity, while a gyroscope measures how fast the wrist turns. Together they give __six channels__ of movement over time.",
-          "We explore two networks that pair convolutional layers with bidirectional LSTM or GRU layers. The convolutions pick out short patterns, and the recurrent layers read each window forward and backward, so the start and end of a movement can inform each other. The gestures, setup, and classroom procedure closely match earlier work by [Liang et al. (2019)](https://doi.org/10.3390/s19153260)."
+          "We explore two networks that pair convolutional layers with bidirectional LSTM or GRU layers. The convolutions pick out short patterns, and the recurrent layers read each window forward and backward, so the start and end of a movement can inform each other. The gestures and classroom procedure closely match earlier work by [Liang et al. (2019)](https://doi.org/10.3390/s19153260)."
         ],
         "stat": { "number": "2 seconds", "label": "Of wrist motion captured in each window", "inline": true }
       },
@@ -1190,7 +1189,7 @@
       "caption": "Gesture recognition from the first part of each movement, on 1,599 public [OpenWatch](https://huggingface.co/datasets/pietrobonazzi/openwatch) recordings. A fixed rule detects where each movement starts, and the bands show one standard deviation across 10 repeats. The gestures differ from the classroom ones."
     },
     "publisherLabel": "View on Springer",
-    "authorsVersionUrl": "/pdf/smart-wearable-technology.pdf",
+    "authorsVersionUrl": null,
     "recheckUrl": null
   }
 }
