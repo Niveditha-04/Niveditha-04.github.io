@@ -1,5 +1,6 @@
 ---
 import Arrow from "./Arrow.astro";
+import SourceLabel from "./SourceLabel.astro";
 import GradientCover from "./GradientCover.astro";
 import PaperFilm from "./PaperFilm.astro";
 import SignalFilm from "./SignalFilm.astro";
@@ -78,6 +79,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
           <p class="section-stat section-stat-inline section-stat-lead">
             <span class="stat-number">{section.stat.number}</span>
             <span class="stat-label" set:html={rich(section.stat.label)} />
+            {section.stat.source && <span class="stat-source">{section.stat.source}</span>}
           </p>
         )}
         {section.paragraphs.map((text, pi) => (
@@ -87,34 +89,37 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
               <p class="section-stat section-stat-inline">
                 <span class="stat-number">{section.stat.number}</span>
                 <span class="stat-label" set:html={rich(section.stat.label)} />
+                {section.stat.source && <span class="stat-source">{section.stat.source}</span>}
               </p>
             )}
             {section.stats?.filter((stat) => stat.after === pi).map((stat) => (
               <p class="section-stat section-stat-inline">
                 <span class="stat-number">{stat.number}</span>
                 <span class="stat-label" set:html={rich(stat.label)} />
+                {stat.source && <span class="stat-source">{stat.source}</span>}
               </p>
             ))}
           </>
         ))}
-        {section.film && detail.film && <PaperFilm film={detail.film} />}
+        {section.film && detail.film && <PaperFilm film={detail.film}>{detail.sources?.film && <SourceLabel lines={detail.sources.film} />}</PaperFilm>}
         {section.film && detail.signalFilm && <SignalFilm film={detail.signalFilm} />}
         {section.film && detail.sensorFilm && <SensorFilm film={detail.sensorFilm} />}
         {section.film && detail.edgeFilm && <EdgeFilm film={detail.edgeFilm} />}
-        {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
-        {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
-        {section.film && detail.speechFilm && <SpeechFilm film={detail.speechFilm} />}
-        {section.film && detail.brainFilm && <BrainFilm film={detail.brainFilm} />}
-        {section.film && detail.resumeFilm && <ResumeFilm film={detail.resumeFilm} />}
-        {section.film && detail.wristFilm && <WristFilm film={detail.wristFilm} />}
-        {section.chart && detail.noiseChart && <NoiseChart chart={detail.noiseChart} />}
-        {section.chart && detail.wordingChart && <WordingChart chart={detail.wordingChart} />}
-        {section.chart && detail.gestureChart && <GestureChart chart={detail.gestureChart} />}
-        {section.chart && detail.overlapChart && <OverlapChart chart={detail.overlapChart} />}
-        {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart} />}
-        {section.figure && detail.captionComparison && <CaptionComparisonFigure figure={detail.captionComparison} />}
+        {section.film && detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm}>{detail.sources?.film && <SourceLabel lines={detail.sources.film} />}</MalwareScene3D>}
+        {section.film && detail.attentionFilm && <AttentionFilm film={detail.attentionFilm}>{detail.sources?.film && <SourceLabel lines={detail.sources.film} />}</AttentionFilm>}
+        {section.film && detail.speechFilm && <SpeechFilm film={detail.speechFilm}>{detail.sources?.film && <SourceLabel lines={detail.sources.film} />}</SpeechFilm>}
+        {section.film && detail.brainFilm && <BrainFilm film={detail.brainFilm}>{detail.sources?.film && <SourceLabel lines={detail.sources.film} />}</BrainFilm>}
+        {section.film && detail.resumeFilm && <ResumeFilm film={detail.resumeFilm}>{detail.sources?.film && <SourceLabel lines={detail.sources.film} />}</ResumeFilm>}
+        {section.film && detail.wristFilm && <WristFilm film={detail.wristFilm}>{detail.sources?.film && <SourceLabel lines={detail.sources.film} />}</WristFilm>}
+        {section.chart && detail.noiseChart && <NoiseChart chart={detail.noiseChart}>{detail.sources?.chart && <SourceLabel lines={detail.sources.chart} />}</NoiseChart>}
+        {section.chart && detail.wordingChart && <WordingChart chart={detail.wordingChart}>{detail.sources?.chart && <SourceLabel lines={detail.sources.chart} />}</WordingChart>}
+        {section.chart && detail.gestureChart && <GestureChart chart={detail.gestureChart}>{detail.sources?.chart && <SourceLabel lines={detail.sources.chart} />}</GestureChart>}
+        {section.chart && detail.overlapChart && <OverlapChart chart={detail.overlapChart}>{detail.sources?.chart && <SourceLabel lines={detail.sources.chart} />}</OverlapChart>}
+        {section.chart && detail.malwareChart && <MalwareResultsChart chart={detail.malwareChart}>{detail.sources?.chart && <SourceLabel lines={detail.sources.chart} />}</MalwareResultsChart>}
+        {section.figure && detail.captionComparison && <CaptionComparisonFigure figure={detail.captionComparison}>{detail.sources?.chart && <SourceLabel lines={detail.sources.chart} />}</CaptionComparisonFigure>}
         {section.table && (
           <figure class="paper-table">
+            {detail.sources?.table && <SourceLabel lines={detail.sources.table} />}
             {section.table.rows.flat().some((cell) => cell.includes(" (")) && <><input type="checkbox" class="range-switch" id={`ranges-${i}`} /><label class="range-label" for={`ranges-${i}`}>{labels.showRanges}</label></>}
             <table aria-describedby={`table-caption-${i}`}>
               <thead>
@@ -252,6 +257,24 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
     margin: 1.5rem 0;
   }
 
+  /* Where the number comes from, on the number's own line. */
+  .section-stat:has(.stat-source) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 0.75rem;
+  }
+
+  .section-stat:has(.stat-source) .stat-label {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+
+  .stat-source {
+    grid-area: 1 / 2;
+    font-size: 0.8125rem;
+    color: var(--color-muted);
+  }
+
   .section-stat-lead {
     margin-top: 0;
   }
@@ -295,6 +318,10 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
   .paper-table {
     container-type: inline-size;
     margin: 1.75rem 0 0;
+  }
+
+  .paper-table :global(.source-label) {
+    margin-bottom: 0;
   }
 
   .paper-table table {

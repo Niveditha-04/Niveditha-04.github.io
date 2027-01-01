@@ -14,6 +14,7 @@ const { figure } = Astro.props;
 
 <figure class="caption-comparison" data-caption-comparison>
   <h3 class="comparison-title">{figure.title}</h3>
+  <slot />
 
   <div class="comparison-captions">
     <p class="comparison-caption-line">
@@ -48,7 +49,7 @@ const { figure } = Astro.props;
     </tbody>
   </table>
 
-  <p class="comparison-bleu">{figure.bleu}</p>
+  <p class="comparison-bleu"><span>{figure.bleu}</span>{" "}<span class="bleu-source">{figure.bleuSource}</span></p>
 
   <figcaption><span class="figure-number">Fig. 2</span> {figure.caption}</figcaption>
 </figure>
@@ -158,10 +159,20 @@ const { figure } = Astro.props;
   }
 
   .comparison-bleu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
     margin: 1.25rem 0 0;
     color: var(--color-neutral-dark);
     font-size: 0.95rem;
     font-weight: 700;
+  }
+
+  .bleu-source {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-muted);
   }
 
   figcaption {

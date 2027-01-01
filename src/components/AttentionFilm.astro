@@ -19,6 +19,7 @@ const PITCH = 4;
     <h3 class="film-title">{film.title}</h3>
     <span class="film-kicker">Film</span>
   </div>
+  <slot />
   <div class="film-words" data-words aria-live="polite">
     {film.steps.map((step) => <p>{step.about}</p>)}
   </div>

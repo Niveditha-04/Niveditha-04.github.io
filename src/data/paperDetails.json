@@ -1,5 +1,6 @@
 {
   "cerebrovascular-accident-prognosis": {
+    "sources": { "film": ["From the paper for steps 1 and 2", "New experiment for steps 3 and 4"], "table": ["New experiment"] },
     "heading": "A simpler model **found more strokes** when I tested again.",
     "intro": "The effectiveness of stroke prediction models depends on how they are evaluated. Our 2023 IEEE paper compared three machine learning models for stroke classification on a balanced test set, where Random Forest performed best. Three years later, I revisited the method to see whether the same ranking would hold on records kept apart from training.",
     "coverId": "11",
@@ -113,6 +114,7 @@
         ],
         "stat": {
           "number": "≈ 4×",
+          "source": "From the paper",
           "label": "As many false alarms from XGBoost or the decision tree as from Random Forest",
           "inline": true
         },
@@ -139,6 +141,7 @@
         ],
         "stat": {
           "number": "\u2248 32%",
+          "source": "New experiment",
           "label": "Higher average precision with logistic regression than Random Forest in the first of 20 repeats",
           "inline": true
         },
@@ -214,6 +217,7 @@
     "recheckUrl": "https://github.com/Niveditha-04/StrokeSignal/tree/main/recheck_2026"
   },
   "malware-classification-cuckoo": {
+    "sources": { "film": ["Illustration", "From the paper for reported scores"], "chart": ["From the paper"] },
     "heading": "Can a program's behavior reveal **what kind of threat** it is?",
     "intro": "A sandbox records what a program does, but not every recorded action helps distinguish between threats. We tested whether keeping only informative API call features improves malware classification.",
     "coverId": "06",
@@ -298,7 +302,7 @@
       },
       {
         "heading": "The system",
-        "stat": { "number": ">110,000×", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
+        "stat": { "number": ">110,000×", "source": "From the paper", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
         "paragraphs": [
           "We built a standalone Windows application that analyzes unknown executables and predicts their threat category.",
           "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages."
@@ -410,6 +414,7 @@
     "printedTitle": "Brain Computer Interfaces for Elderly and Disabled Persons"
   },
   "neural-image-caption-generation": {
+    "sources": { "film": ["Illustration"], "chart": ["From the paper"] },
     "heading": "To turn an image into speech, our model weighs **64 regions** for every word.",
     "intro": "We trained a captioning model on [Flickr8K](https://doi.org/10.1613/jair.3994), a dataset of 8,000 images with five human descriptions each, and used gTTS to read its captions aloud.",
     "coverId": "08",
@@ -481,6 +486,7 @@
         { "label": "Specific details", "reference": "Rocks, shoreline", "model": "–", "match": "Missing", "outcome": "omit" }
       ],
       "bleu": "BLEU 1 19.5/100 · BLEU 2 to 4 ≈ 0",
+      "bleuSource": "New calculation",
       "caption": "The paper's Fig. 9 example, compared with its human reference. BLEU scores apply to this example only."
     },
     "sections": [
@@ -712,6 +718,7 @@
     "recheckUrl": null
   },
   "kernelized-speech-segmentation": {
+    "sources": { "film": ["Illustration"], "chart": ["From the paper"] },
     "heading": "Speech carries **its own clues** to where one sound ends and the next begins.",
     "intro": "A waveform shows how speech changes over time, but the boundaries within it are not marked. Our 2023 IEEE paper combines kernelized deep networks with spectral clustering to find them.",
     "coverId": "05",
@@ -842,6 +849,7 @@
         "heading": "The comparison",
         "stat": {
           "number": "≈ 43%",
+          "source": "From the paper",
           "label": "Lower reported noise filtering error with adaptive Wiener filtering than with spectral subtraction at −20 dB",
           "lead": true
         },
@@ -858,6 +866,7 @@
         "stats": [
           {
             "number": "≈ 40",
+            "source": "From the paper",
             "label": "Number of clusters where segmentation accuracy leveled off",
             "after": 0
           }
@@ -888,6 +897,7 @@
     ]
   },
   "brain-tumor-globalnet-fusionnet": {
+    "sources": { "film": ["Illustration"], "chart": ["New experiment"] },
     "heading": "Finding a tumor is not the same as finding its **boundaries**.",
     "intro": "Two regions of a brain MRI can look remarkably similar, yet only one may belong to a tumor. Our 2023 IEEE paper explores how combining local tissue features with wider anatomical context can help a network tell them apart and outline the tumor.",
     "coverId": "12",
@@ -973,11 +983,13 @@
         "stats": [
           {
             "number": "93 to 99%",
+            "source": "New calculation",
             "label": "Estimated accuracy from a mask that finds nothing, measured from the outlines as drawn in the paper's Fig. 10",
             "after": 0
           },
           {
             "number": "57.6 mm",
+            "source": "New experiment",
             "label": "Boundary distance (HD95) after adding one stray region in Fig. 2 below, while Dice stays at __0.976__",
             "after": 1
           }
@@ -1007,6 +1019,7 @@
     }
   },
   "nlp-resume-screening": {
+    "sources": { "film": ["New experiment"], "chart": ["New experiment"] },
     "heading": "A qualified candidate can lose to **someone with better keywords**.",
     "intro": "If two people have done the same work but describe it differently, will a screening system treat them the same? Our 2024 Springer paper ranks resumes by how closely they match a job, and the new experiments below ask what that score really measures.",
     "coverId": "10",
@@ -1079,7 +1092,7 @@
           "Cosine similarity compares each resume with the job by direction rather than length, so a longer copy of the same resume earns nothing extra."
         ],
         "stats": [
-          { "number": "0%", "label": "Change in score when the same resume is pasted twice", "after": 0 }
+          { "number": "0%", "source": "New experiment", "label": "Change in score when the same resume is pasted twice", "after": 0 }
         ],
         "film": true
       },
@@ -1091,8 +1104,8 @@
           "On average, three reworded phrases were enough to lose first place to the resume without experience. Rewording any two pushed the score below __0.5__, which the paper gives as an example cutoff. The score measures shared language, which is not the same as ability."
         ],
         "stats": [
-          { "number": "1 of 23", "label": "Key words from the job found in the experienced candidate's resume, against __15__ in the one without experience", "after": 0 },
-          { "number": "≈ 46%", "label": "Drop in score after rewording five phrases, from __0.586__ to __0.318__", "after": 1 }
+          { "number": "1 of 23", "source": "New experiment", "label": "Key words from the job found in the experienced candidate's resume, against __15__ in the one without experience", "after": 0 },
+          { "number": "≈ 46%", "source": "New experiment", "label": "Drop in score after rewording five phrases, from __0.586__ to __0.318__", "after": 1 }
         ],
         "chart": true
       },
@@ -1115,6 +1128,7 @@
     "recheckUrl": null
   },
   "smart-wearable-tech-specially-abled": {
+    "sources": { "film": ["Illustration"], "chart": ["New experiment"] },
     "heading": "A smartwatch senses motion, but can it recognize **a student's answer**?",
     "printedTitle": "Design and Development of Smart Wearable Technology Enhanced Learning for Specially Abled Students",
     "intro": "A student should be able to respond in class without having to speak. Our 2024 Springer paper explores how a watch's motion sensors and recurrent neural networks could turn wrist movements into classroom responses.",

@@ -25,6 +25,7 @@ const middle = chart.lines.find((line) => ![chart.gap.from, chart.gap.to].includ
 
 <figure class="noise-chart" data-result-chart>
   <h3 class="chart-title">{chart.title}</h3>
+  <slot />
 
   <div class="plot" data-chart-rows aria-hidden="true">
     <p class="axis-name">Error percentage (%)</p>

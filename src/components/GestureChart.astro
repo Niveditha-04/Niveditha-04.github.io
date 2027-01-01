@@ -32,6 +32,7 @@ const alt = `Line chart of macro F1 by observation duration, averaged over ${rep
 
 <figure class="gesture-chart" data-result-chart>
   <h3 class="chart-title">{chart.title}</h3>
+  <slot />
 
   <ul class="legend" aria-hidden="true">
     {MODELS.map(({ key, name, mark }) => <li class={key}><svg viewBox="-15 -7 30 14"><path class="line" d="M-15 0H15" /><path class="mark" d={mark} /></svg>{name}</li>)}
