@@ -1003,6 +1003,7 @@
     "authorsVersionUrl": "/pdf/accurate-brain-tumor-segmentation.pdf",
     "certificateUrl": "/pdf/csnt-2023-brain-tumor-certificate.pdf",
     "recheckUrl": null,
+    "sourceCredit": "The EfficientNetV2B1, EfficientNetB7, and ResNet50 results in Table I come from [Filatov and Yar (2022)](https://arxiv.org/abs/2208.00768).",
     "overlapChart": {
       "title": "High overlap can hide a distant mistake",
       "caption": "Dice and boundary distance (HD95) for altered copies of the tumor core mask in Fig. 1. The Dice axis starts at 0.4. The three stray regions of 1% share one marker at 0 mm. [Reinke et al. (2024)](https://doi.org/10.1038/s41592-023-02150-0) review metric pitfalls like these."
@@ -1187,6 +1188,104 @@
       "finding": "Most of the recognition came from the first second. Half a second more added at most 0.02.",
       "caption": "Gesture recognition from the first part of each movement, on 1,599 public [OpenWatch](https://huggingface.co/datasets/pietrobonazzi/openwatch) recordings. A fixed rule detects where each movement starts, and the bands show one standard deviation across 10 repeats. The gestures differ from the classroom ones."
     },
+    "publisherLabel": "View on Springer",
+    "authorsVersionUrl": null,
+    "recheckUrl": null
+  },
+  "ml-vlsi-circuit-design": {
+    "heading": "Can machine learning tell a chip designer **where to look**?",
+    "printedTitle": "Implementation of Machine Learning in VLSI Integrated Circuit Design",
+    "intro": "A modern chip has too many places for something to go wrong for engineers to check each one in full detail. Our 2023 Springer paper follows machine learning through **eight areas** of chip design, and the work below asks where a learned prediction could help most.",
+    "coverId": "09",
+    "facts": [
+      [
+        "Venue",
+        "SN Computer Science"
+      ],
+      [
+        "Publisher",
+        "Springer"
+      ],
+      [
+        "Date",
+        "January 2023"
+      ],
+      [
+        "My role",
+        "Third author"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "The problem",
+        "paragraphs": [
+          "Checking a chip design in full detail is accurate but slow, and a change to the layout can mean checking it again."
+        ]
+      },
+      {
+        "heading": "The idea",
+        "paragraphs": [
+          "A model trained on earlier designs can flag likely trouble first, so the detailed checks go where they matter most.",
+          "Signals on neighboring wires disturb each other, and a model can estimate the resulting delay without running the full signal integrity analysis."
+        ],
+        "stats": [
+          {
+            "number": "≈ 1/7",
+            "source": "From the paper",
+            "label": "Less estimated wire length in a layout example from [Ward et al. (2012)](https://www.cerc.utexas.edu/utda/publications/C135.pdf), with 524 units against 612 for FastPlace 3.",
+            "after": 0
+          },
+          {
+            "number": "8.2 trillionths of a second",
+            "source": "From the paper",
+            "label": "Largest path delay error reported by [Kahng et al. (2015)](https://vlsicad.ucsd.edu/Publications/Conferences/325/c325.pdf), about the time light takes to travel 2.5 mm.",
+            "after": 1
+          }
+        ]
+      },
+      {
+        "heading": "The system",
+        "paragraphs": [
+          "The paper also describes how a chip can test itself. One register generates test patterns, and another folds the circuit's responses into a short signature, which is compared with the one a healthy chip would give.",
+          "The stuck wire changes the output on only about 1 in 5 patterns, so a short test could miss it."
+        ],
+        "stats": [
+          {
+            "number": "7.75×",
+            "source": "New calculation",
+            "label": "Smaller, after folding 62 output bits into a signature of 8 bits.",
+            "after": 0
+          }
+        ]
+      },
+      {
+        "heading": "The result",
+        "paragraphs": [
+          "Would more patterns catch the faults that slip through? I tested that on c2670, a public benchmark circuit with 1,269 gates in the netlist used.",
+          "That left roughly 1 in 6 faults undetected. Some may be impossible to detect, while others need patterns chosen with more care, which [Fagot et al. (1997)](https://ieeexplore.ieee.org/document/639635) explored with machine learning."
+        ],
+        "stats": [
+          {
+            "number": "10×",
+            "source": "New experiment",
+            "label": "More random patterns, from 1,000 to 10,000, caught only about 7 more of 3,004 modeled faults, averaged across three runs.",
+            "after": 0
+          }
+        ]
+      },
+      {
+        "heading": "Its limits",
+        "paragraphs": [
+          "This test uses one circuit. Today, I would compare learned patterns with conventional testing aimed at specific faults on larger circuits. I am also designing an experiment on [CircuitNet](https://circuitnet.github.io/) that asks how well a small neural network can predict routing congestion, a topic the paper discusses through [RouteNet](https://doi.org/10.1145/3240765.3240843)."
+        ]
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "As third author, I contributed to the literature review, methodology and manuscript. For this page, I returned to built in self test and examined where random patterns stop helping."
+        ]
+      }
+    ],
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": null,
     "recheckUrl": null
