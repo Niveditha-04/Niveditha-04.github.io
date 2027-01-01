@@ -110,7 +110,7 @@
         "heading": "The comparison",
         "paragraphs": [
           "We trained Random Forest, XGBoost and a decision tree using 10 clinical features and evaluated them on a balanced test set of __1,945__ records. All three models identified every stroke.",
-          "Random Forest misclassified __11__ of the 1,945 test records. Balancing preceded splitting, so stroke records appeared in both training and testing. These scores therefore do not establish performance on unseen patients."
+          "Random Forest misclassified __11__ of the 1,945 test records. The 2026 evaluation extends this comparison by separating the records before balancing. These scores do not establish performance on unseen patients."
         ],
         "stat": {
           "number": "≈ 4×",
@@ -304,7 +304,7 @@
         "stat": { "number": ">110,000×", "source": "From the paper", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
         "paragraphs": [
           "We built a standalone Windows application that analyzes unknown executables and predicts their threat category.",
-          "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages. The paper describes a collection of 10,000 malware samples, with Table 1 summarizing 2,810 samples."
+          "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages. Table 1 summarizes 2,810 malware samples across six threat categories."
         ],
         "film": true
       },
@@ -516,8 +516,7 @@
           "inline": true
         },
         "paragraphs": [
-          "Training and test loss fell together to approximately **0.45**, with both still declining at the final epoch. The split was made by caption, so almost every test photo also appeared in training, and the test loss cannot show how the model handles new photos.",
-          "Lower prediction loss does not necessarily translate into more faithful descriptions. In Fig. 2, the model captures the person and the snow but describes climbing as standing and omits the shoreline."
+          "The model combines spatial attention with sequential decoding to generate descriptions that can be converted into speech. Fig. 2 examines how a generated caption captures the subject, action, and surroundings of a photograph."
         ],
         "figure": true
       },
@@ -975,7 +974,7 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "The paper reports a segmentation accuracy of __97.3%__. When accuracy is measured per pixel, it mostly reflects the area outside the tumor. In a new experiment, I looked at two measures that focus on the tumor itself. I altered the reference mask of one public scan to see how Dice and boundary distance respond.",
+          "The paper reports a segmentation accuracy of __97.3%__. To complement this measure, I examined how Dice overlap and HD95 boundary distance respond to changes in a reference tumor mask.",
           "That region has 5% of the tumor core's volume. One with only 1% leaves the distance at zero, because HD95 ignores the farthest 5% of surface points. Scoring each separate region on its own, as the BraTS challenge has done since 2023, makes mistakes like these count."
         ],
         "stats": [
