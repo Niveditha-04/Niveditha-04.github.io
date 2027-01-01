@@ -91,7 +91,7 @@
     ...grid(0.1, 1.36, [0.21, 0.29, 0.36, 0.5, 0.5, 0.36, 0.28], 0.2, [HEAD, ...PEOPLE.map((row) => row.map((t) => (t ? t : { t: "blank", fill: pale })))], 0.07)]);
   // The same five people. The missing BMI is filled in and words become codes.
   const [TABLE_W, TABLE_H] = [3.7, 1.95];
-  const tablePanel = () => kept((p) => panel(TABLE_W, TABLE_H, [title("Prepared stroke data", 0.14, 1.7, 0.13, 2.4), note("Some of the 12 clinical features", 0.14, 1.52, 0.075, 1.9, MOSS_TEXT), note("Target", 3.12, 1.52, 0.075, 0.5, MOSS_TEXT),
+  const tablePanel = () => kept((p) => panel(TABLE_W, TABLE_H, [title("Prepared stroke data", 0.14, 1.7, 0.13, 2.4), note("Some of the 10 clinical features", 0.14, 1.52, 0.075, 1.9, MOSS_TEXT), note("Target", 3.12, 1.52, 0.075, 0.5, MOSS_TEXT),
     ...grid(0.14, 1.47, [0.3, 0.34, 0.44, 0.66, 0.68, 0.54, 0.44], 0.2, [HEAD, ...PEOPLE.map((row, i) => row.map((t, c) => {
       const o = seg(p, i * 0.08, i * 0.08 + 0.2);
       if (!t) return { t: p > 0.6 ? "27.6" : "", fill: mist, o };

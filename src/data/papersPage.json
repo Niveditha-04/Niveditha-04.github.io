@@ -9,7 +9,7 @@
         "items": [
           {
             "slug": "malware-classification-cuckoo",
-            "line": "**Malware classification** shows that not every API call matters, with feature selection raising mean F1 from 82.3% to 84.8%, published in Elsevier's Procedia Computer Science.",
+            "line": "**Malware classification** turns what a program does in a sandbox into API call counts to tell six kinds of threat apart, published in Elsevier's Procedia Computer Science.",
             "domain": "security",
             "venue": "Procedia Computer Science",
             "date": "2024-05"
@@ -23,14 +23,14 @@
           },
           {
             "slug": "cerebrovascular-accident-prognosis",
-            "line": "**Stroke prognosis** compares three models at IEEE WCONF, and a 2026 follow up shows their ranking changes when only 4.9% of records are strokes.",
+            "line": "**Stroke prognosis** compares three models at IEEE WCONF, and a 2026 follow up finds that a simpler model catches more strokes at the cost of more false alarms.",
             "domain": "medicine",
             "venue": "IEEE WCONF",
             "date": "2023-07"
           },
           {
             "slug": "brain-tumor-globalnet-fusionnet",
-            "line": "**Brain tumor segmentation** revisits our IEEE CSNT paper to examine what pixel accuracy overlooks when a tumor occupies only about 1.25% of an image.",
+            "line": "**Brain tumor segmentation** revisits our IEEE CSNT paper to examine what pixel accuracy overlooks when tumors fill only about 1% to 7% of an image.",
             "domain": "medicine",
             "venue": "IEEE CSNT",
             "date": "2023-04"
@@ -44,7 +44,7 @@
           },
           {
             "slug": "smart-wearable-tech-specially-abled",
-            "line": "**Smart wearables for learning** designs wearable technology to support learning for specially abled students, at ICON BITS with Springer.",
+            "line": "**Smart wearables for learning** explores how a watch's motion sensors could turn a student's wrist movements into classroom responses, at ICON BITS with Springer.",
             "domain": "accessibility",
             "venue": "ICON BITS",
             "date": "2024-10"

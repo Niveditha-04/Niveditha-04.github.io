@@ -446,8 +446,8 @@ export async function start(root, steps) {
     say(label((p, m) => {
       if (form === "wide") return m(p.text.state, p.text.stateLater, "follow");
       return [p.text.state[0].clone().sub(p.state).add(decoder.position), ...p.text.state.slice(1)];
-    }, (t) => Math.min(over(t, 16.6, 17), form === "wide" ? later(t) : 1 - over(t, 31.1, 31.35))), fixed("LSTM decoder")),
-    say(label((p) => p.text.stateLater, (t) => (form === "wide" ? 0 : Math.min(over(t, 31.05, 31.3), later(t)))), fixed("LSTM decoder")),
+    }, (t) => Math.min(over(t, 16.6, 17), form === "wide" ? later(t) : 1 - over(t, 31.1, 31.35))), fixed("Caption decoder")),
+    say(label((p) => p.text.stateLater, (t) => (form === "wide" ? 0 : Math.min(over(t, 31.05, 31.3), later(t)))), fixed("Caption decoder")),
     say(label((p) => p.text.score, (t) => during(t, 17.2, 20.6), "is-math"), fixed("e<sub>i</sub> = score(v<sub>i</sub>, h<sub>t−1</sub>)")),
     say(label((p) => p.text.score, (t) => during(t, 20.6, 24), "is-math"), fixed("α = softmax(e)")),
     say(label((p) => p.text.sum, (t) => during(t, 24.6, 29.4), "is-math"), fixed("c = Σ α<sub>i</sub>v<sub>i</sub>")),

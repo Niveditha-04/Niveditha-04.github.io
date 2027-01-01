@@ -26,7 +26,7 @@
     "figure": "/images/papers/brain-tumor-segmentation-predictions.webp",
     "reproducibility": null,
     "figureCaption": "Four predicted severity levels with the segmented tumor region, from Shreyanth, Niveditha & Kathiroli, IEEE CSNT 2023.",
-    "oneLiner": "**Brain tumor segmentation** revisits our IEEE CSNT paper to examine what pixel accuracy overlooks when a tumor occupies only about 1.25% of an image."
+    "oneLiner": "**Brain tumor segmentation** revisits our IEEE CSNT paper to examine what pixel accuracy overlooks when tumors fill only about 1% to 7% of an image."
   },
   {
     "slug": "malware-classification-cuckoo",
@@ -59,7 +59,7 @@
     "figure": "/images/papers/malware-classification-knn-boruta.webp",
     "reproducibility": null,
     "figureCaption": "KNN-Boruta performance across malware families, from Niveditha S et al., Procedia Computer Science 2024.",
-    "oneLiner": "**Malware classification** shows that not every API call matters, with feature selection raising mean F1 from 82.3% to 84.8%, published in Elsevier's Procedia Computer Science."
+    "oneLiner": "**Malware classification** turns what a program does in a sandbox into API call counts to tell six kinds of threat apart, published in Elsevier's Procedia Computer Science."
   },
   {
     "slug": "kernelized-speech-segmentation",
@@ -118,7 +118,7 @@
     "figure": "/images/papers/cerebrovascular-confusion-matrices.webp",
     "reproducibility": null,
     "figureCaption": "Confusion matrices for Random Forest, Decision Tree and XGBoost, from Sethuraman & Niveditha, IEEE WCONF 2023.",
-    "oneLiner": "**Stroke prognosis** compares three models at IEEE WCONF, and a 2026 follow up shows their ranking changes when only 4.9% of records are strokes."
+    "oneLiner": "**Stroke prognosis** compares three models at IEEE WCONF, and a 2026 follow up finds that a simpler model catches more strokes at the cost of more false alarms."
   },
   {
     "slug": "nlp-resume-screening",
@@ -302,7 +302,7 @@
     "figure": "/images/papers/smart-wearable-learning-architecture.webp",
     "reproducibility": null,
     "figureCaption": "The smart watch to smart mobile learning pipeline, from Shreyanth et al., Springer 2024.",
-    "oneLiner": "**Smart wearable technology** supports learning for specially abled students, a chapter in Perspective and Strategies on Newage Education and Creative Learning."
+    "oneLiner": "**Smart wearables for learning** explores how a watch's motion sensors could turn a student's wrist movements into classroom responses, at ICON BITS with Springer."
   },
   {
     "slug": "bacterial-exopolysaccharides-nanomaterials-biofilm",
