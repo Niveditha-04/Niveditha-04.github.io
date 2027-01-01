@@ -319,7 +319,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The collection is described as __10,000 samples__, while the Cuckoo score analysis covers __2,810__. The precision, recall and specificity values in Table 2 also do not all fit one set of samples, so I would recompute them from the raw predictions. Counting API calls also loses the order in which they happen.",
+          "Counting API calls loses the order in which they happen.",
           "Today, I would fit feature scaling and Boruta within each training fold, report variation across folds and evaluate the model on an independent dataset split by collection date."
         ]
       },
@@ -524,7 +524,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Today, I would split the data by photo, report BLEU, METEOR, and CIDEr on the full test set, and involve visually impaired listeners in the evaluation."
+          "Today, I would split the data by photo and report BLEU, METEOR, and CIDEr across the full test set. I would then evaluate the descriptions with visually impaired listeners using [VizWiz](https://arxiv.org/abs/2002.08565), a dataset of photographs taken by blind people."
         ]
       },
       {
@@ -874,7 +874,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "Today, I would report boundary detection performance using a fixed timing tolerance and test the method on spontaneous conversation."
+          "Comparing every pair of frames becomes computationally expensive because the work grows with the square of the number of frames. Today, I would score boundaries within a fixed timing tolerance and compare our MFCC and LPC features with learned representations from [wav2vec 2.0](https://arxiv.org/abs/2006.11477), using the same clustering method on spontaneous conversation."
         ]
       },
       {
@@ -1103,7 +1103,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The experiment uses one job and three fictional resumes, so it shows how TF-IDF scoring behaves, not how often this happens in real hiring."
+          "The experiment isolates how shared wording affects the ranking. Today, I would compare TF-IDF with sentence embeddings and a cross-encoder that reads each resume and job together, using recruiter judgments as the reference."
         ]
       },
       {
@@ -1160,7 +1160,7 @@
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The follow-up experiment evaluates general hand gestures. Today, I would test the system with the students it is designed for and measure how well it adapts to each individual."
+          "Today, I would measure how often ordinary movement triggers a gesture by mistake and how well the system adapts to students with different motor abilities."
         ]
       },
       {
@@ -1176,12 +1176,12 @@
         { "name": "Ask.", "text": "A student can answer by drawing in the air, without speaking.", "about": "Step 1, Ask. A classroom screen asks a yes or no question, do plants need light. A circle means yes and a cross means no. A student with a smartwatch lifts an arm from the desk and draws a circle in the air." },
         { "name": "Sense.", "text": "One sensor in the watch feels movement, the other feels turning.", "about": "Step 2, Sense. The watch screen lifts off and shows two sensors, an accelerometer and a gyroscope. They are drawn larger than real ones. When the wrist slides, the accelerometer reacts. When the wrist turns, the gyroscope reacts. Each one measures three directions, x along the arm, y out of the screen and z across the wrist, which makes six signals." },
         { "name": "Record.", "text": "One circle becomes six signals over time.", "about": "Step 3, Record. The student draws the circle again at half speed, and six traces are written at the same moment. The numbers 1, 2 and 3 mark the same three moments on the circle and in the traces. The traces are calculated from the animated wrist, with gravity included." },
-        { "name": "Read.", "text": "The network looks for change, reads both ways and picks one gesture.", "about": "Step 4, Read. A window of two seconds is marked around the movement. A narrow filter slides over all six traces and leaves tiles, darker and thicker where a signal changes more. The tiles are read from start to end and then from end to start. Out of a circle, a cross, four arrows and no gesture, the circle lights up as the closest match. This illustrates the kinds of layers and is not the output of a trained network." },
+        { "name": "Read.", "text": "The network looks for change, reads both ways and picks one gesture.", "about": "Step 4, Read. A window of two seconds is marked around the movement. A narrow filter slides over all six traces and leaves tiles, darker and thicker where a signal changes more. The tiles are read from start to end and then from end to start. Out of a circle, a cross, four arrows and no gesture, the circle lights up as the closest match." },
         { "name": "Answer.", "text": "The circle reaches the teacher as the student's answer.", "about": "Step 5, Answer. The circle flies to the classroom screen and lands on yes. The watch shows that the answer was sent and buzzes to confirm." },
-        { "name": "Ignore.", "text": "Reaching for a pen moves the watch too, but it should send nothing.", "about": "Step 6, Ignore. The same student reaches for a pen on a notebook and lifts it. All six traces move again, with the earlier circle behind them in gray. This time no gesture lights up, and the classroom screen stays without an answer. This shows how the system is meant to behave, not a measured result." }
+        { "name": "Ignore.", "text": "Reaching for a pen moves the watch too, but it should send nothing.", "about": "Step 6, Ignore. The same student reaches for a pen on a notebook and lifts it. All six traces move again, with the earlier circle behind them in gray. This time no gesture lights up, and the classroom screen stays without an answer." }
       ],
       "answer": "The challenge is not sensing movement, but recognizing when movement carries meaning.",
-      "caption": "From wrist motion to a classroom response. The sensor traces are calculated from the animated movement.",
+      "caption": "From wrist motion to a classroom response. The sensor traces are calculated from the animated movement, and the network's response is illustrative.",
       "controlsHelp": "A student's arm with a smartwatch in 3D. The film plays on while the cube is on. Then drag or use the arrow keys to turn it, scroll or pinch to zoom, hold Shift or use two fingers to move it, and press Escape to go back."
     },
     "gestureChart": {
