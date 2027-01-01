@@ -62,9 +62,10 @@ const middle = chart.lines.find((line) => ![chart.gap.from, chart.gap.to].includ
     <div class="ends">
       <svg class="layer">
         <text class="value" x="12" y={y(from)} dy="0.35em">{from.toFixed(2)}%</text>
-        <text class="one-line" x="12" y={y(middle.values[last])} dy="0.35em">{middle.name}</text>
+        <text class="value" x="12" y={y(middle.values[last])} dy="0.35em">{middle.values[last].toFixed(2)}%</text>
+        <text class="one-line" x="12" y={y(middle.values[last])} dy="1.6em">{middle.name}</text>
         <g class="two-lines">
-          {middle.name.split(" ").map((word, i) => <text x="12" y={y(middle.values[last])} dy={`${0.35 + i * 1.15}em`}>{word}</text>)}
+          {middle.name.split(" ").map((word, i) => <text x="12" y={y(middle.values[last])} dy={`${1.6 + i * 1.15}em`}>{word}</text>)}
         </g>
         <text class="value" x="12" y={y(to)} dy="0.35em">{to.toFixed(2)}%</text>
       </svg>
@@ -228,7 +229,7 @@ const middle = chart.lines.find((line) => ![chart.gap.from, chart.gap.to].includ
   }
 
   .names text,
-  .value {
+  .ends text {
     font-weight: 600;
   }
 
