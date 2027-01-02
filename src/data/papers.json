@@ -175,11 +175,11 @@
     "award": null,
     "citation": "Shreyanth, S., Harshitha, D.S. & Niveditha, S. Implementation of Machine Learning in VLSI Integrated Circuit Design. SN COMPUT. SCI. 4, 137 (2023).",
     "bibtex": "@article{s2023implementation,\n  author = {Shreyanth S and Harshitha D S and Niveditha S},\n  title = {Implementation of Machine Learning in VLSI Integrated Circuit Design},\n  journal = {SN Computer Science},\n  volume = {4},\n  pages = {137},\n  year = {2023}\n}",
-    "abstract": "Machine learning has made an impact in the microchip area and will eventually supplant current VLSI design concepts. Design creation has been automated by substituting time-consuming traditional concepts developed by experts. Several major firms including IBM and Intel have their own CAD division for design automation. This article discusses the importance of ML application in VLSI chip design and development and how ML-oriented BIST was implemented.",
-    "figure": "/images/papers/vlsi-mask-bias-design.webp",
+    "abstract": "Machine learning has made an impact in the microchip area and will eventually supplant current VLSI design concepts. Design creation has been automated by substituting time-consuming traditional concepts developed by experts. Several major firms including IBM and Intel have their own CAD division for design automation. The article discusses where machine learning can be applied in VLSI chip design and development, and describes built in self test.",
+    "figure": "/images/papers/bist-film/step-5-wide.webp",
     "reproducibility": null,
-    "figureCaption": "The mask bias model trained on fragment and arrangement parameterizations, from Shreyanth, Harshitha & Niveditha, SN Computer Science 2023.",
-    "oneLiner": "**VLSI circuit design** is automated with machine learning and an ML-oriented BIST implementation, in SN Computer Science."
+    "figureCaption": "A chip testing itself, from the page's Fig. 1.",
+    "oneLiner": "**Machine learning in VLSI design** explores where learned predictions can help across eight areas of chip design, in SN Computer Science."
   },
   {
     "slug": "advancing-digital-forensic-intelligence",

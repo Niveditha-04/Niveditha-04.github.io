@@ -426,7 +426,7 @@ export interface PaperDetail {
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
     film?: boolean; // shows the film after the paragraphs
     chart?: boolean; // shows the page's own chart after the paragraphs
-    afterChart?: string; // one more paragraph, under the chart
+    afterChart?: string | string[]; // more text under the chart, one paragraph each
     figure?: boolean; // shows the caption comparison figure after the paragraphs
   }[];
   authorsVersionLabel?: string; // the link to that file, "Paper" when left out

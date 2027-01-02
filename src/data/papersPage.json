@@ -51,7 +51,7 @@
           },
           {
             "slug": "ml-vlsi-circuit-design",
-            "line": "**Machine learning in VLSI design** shows how machine learning can automate slow, expert led chip design steps, including a built in self test, in SN Computer Science.",
+            "line": "**Machine learning in VLSI design** explores where learned predictions can help across eight areas of chip design, in SN Computer Science.",
             "domain": "systems",
             "venue": "SN Computer Science",
             "date": "2023-01"

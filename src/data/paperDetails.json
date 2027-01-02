@@ -1287,7 +1287,7 @@
         "paragraphs": [
           "Would more patterns catch the faults that slip through? I tested that on c2670, a public benchmark circuit with 1,269 gates in the netlist used.",
           "That left roughly 1 in 6 faults undetected. Some may be impossible to detect, while others need patterns chosen with more care, which [Fagot et al. (1997)](https://ieeexplore.ieee.org/document/639635) explored with machine learning.",
-          "The paper also discusses [RouteNet](https://doi.org/10.1145/3240765.3240843), which predicts routing problems from placement alone. To look at that idea on a small scale, a neural network was trained on two chip designs from the public [CircuitNet](https://circuitnet.github.io/) data and tested once on two others."
+          "Wiring raises the same question of where to look. The paper discusses [RouteNet](https://doi.org/10.1145/3240765.3240843), which predicts routing problems before the wires are drawn. In a new experiment for this page, a small neural network was trained on two chip designs from the public [CircuitNet](https://circuitnet.github.io/) data and tested once on two others."
         ],
         "stats": [
           {
@@ -1297,18 +1297,21 @@
           }
         ],
         "chart": true,
-        "afterChart": "The network also sees where the large blocks and the pins are, so the gain may come from that extra information. Its scores are still low. On OpenC910 it finds about **1 in 5** crowded tiles, while RUDY finds most of them, yet 93% of the tiles it flags are not crowded."
+        "afterChart": [
+          "The network also sees where the large blocks and pins are, so the gain may come from that extra information. Its scores are still low. On OpenC910 it finds about **1 in 5** crowded tiles, and about a third of the tiles it flags are crowded. RUDY finds **92%** of them, but only **7%** of the tiles it flags are crowded.",
+          "RUDY has the lower average error on zero-riscy, but predicting no crowding anywhere beats both methods on that measure. Crowded tiles are so rare that average error says little about finding them."
+        ]
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The fault coverage experiment uses one circuit. Today, I would extend the experiment to larger circuits and compare learned test patterns with conventional testing aimed at specific faults."
+          "The fault coverage experiment uses one circuit, and the congestion test covers two designs. Today, I would extend both and give the network only RUDY's input, to see how much of its gain comes from the extra information."
         ]
       },
       {
         "heading": "My part",
         "paragraphs": [
-          "As third author, I contributed to the literature review, methodology and manuscript. For this page, I returned to built in self test and examined where random patterns stop helping."
+          "As third author, I contributed to the literature review, methodology and manuscript. For this page, I returned to built in self test and routability prediction, examining where random patterns stop helping and directing the congestion experiment."
         ]
       }
     ],
