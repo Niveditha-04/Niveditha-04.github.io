@@ -1309,6 +1309,7 @@
     ],
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": "/pdf/ml-vlsi-circuit-design.pdf",
+    "recheckLabel": "GitHub",
     "recheckUrl": "https://github.com/Niveditha-04/vlsi-ml-experiments"
   },
   "fintech-crisis-marketing": {
@@ -1342,7 +1343,7 @@
         }
       ],
       "answer": "Customers with identical RFM scores can have very different payment behavior.",
-      "caption": "Two customers with the same RFM score and different payment behavior. All customers are simulated. The 40/30/30 split comes from the paper, with entropy recomputed."
+      "caption": "Two customers with the same RFM score and different payment behavior. All customers are simulated. The 40/30/30 split comes from the paper."
     },
     "paymentsChart": {
       "title": "How did payments change during lockdown?",
@@ -1407,24 +1408,25 @@
             "after": 0
           }
         ],
-        "afterChart": "Bill payments were already growing quickly, so their rise alone does not show what lockdown changed. The mix does. Merchant payments fell by 21.6% while bills kept growing, and when total payments recovered the next quarter, the share for bills dropped back to 10.7%."
+        "afterChart": "Bill payments were already growing quickly, so their rise alone does not show what lockdown changed. The mix does. Merchant payments fell by 21.6% while bills kept growing. Across the three payment categories, national entropy rose from 1.36 to 1.46 bits, showing a more varied payment mix. When total payments recovered the next quarter, the share for bills dropped back to 10.7%."
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "State totals show what changed, but not which customers changed. I would extend this analysis to individual transaction histories and test whether entropy adds useful information to RFM when modeling customer retention over time."
+          "The PhonePe data describes payments at an aggregate level. Today, I would extend this analysis to individual transaction histories and test whether entropy adds useful information to RFM when modeling customer retention over time."
         ]
       },
       {
         "heading": "My part",
         "paragraphs": [
-          "As fourth author, I contributed to our study of customer analytics and retention strategies in fintech. For this page, I directed the follow up analysis, examining differences in payment behavior between customers with identical RFM scores and tracing changes in PhonePe transactions across 36 states and territories."
+          "As fourth author, I contributed to our study of customer analytics and retention strategies in fintech. For this page, I directed the follow up analysis, comparing customers with identical RFM scores and examining changes in PhonePe payment behavior across 36 states and territories."
         ]
       }
     ],
     "publisherLabel": "View on Atlantis Press",
     "authorsVersionUrl": "/pdf/fintech-crisis-marketing.pdf",
-    "recheckUrl": null,
+    "recheckLabel": "GitHub",
+    "recheckUrl": "https://github.com/Niveditha-04/fintech-retention-analysis",
     "authors": [
       "Shreyanth S",
       "Suwetha P T",
