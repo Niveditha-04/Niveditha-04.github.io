@@ -19,6 +19,21 @@
   visibility: hidden;
 }
 
+/* One plain sentence at a time, above the drawing. */
+.film-say {
+  min-height: 1.5em;
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+@container (max-width: 559.98px) {
+  .film-say {
+    min-height: 3em;
+  }
+}
+
 .film-narration {
   display: flex;
   align-items: baseline;

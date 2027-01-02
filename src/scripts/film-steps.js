@@ -5,6 +5,7 @@ export function filmSteps(root) {
   const [name, text, position, toggle, answer, words] = ["name", "text", "position", "toggle", "answer", "words"].map(find);
   const ticks = [...root.querySelectorAll("[data-tick]")];
   const about = [...words.children].map((p) => p.textContent);
+  const line = find("say"); // only in some films
   let step = -1;
 
   return {
@@ -21,6 +22,12 @@ export function filmSteps(root) {
         if (i === now) tick.setAttribute("aria-current", "step");
         else tick.removeAttribute("aria-current");
       });
+    },
+    // One plain sentence at a time above the drawing. lines holds [from, sentence] in order.
+    say(lines, t) {
+      const i = lines.findLastIndex(([from]) => t >= from), [from, words] = lines[i] ?? [0, ""], next = lines[i + 1]?.[0] ?? Infinity;
+      if (line.textContent !== words) line.textContent = words;
+      line.style.opacity = Math.min(1, (t - from) / 0.25, (next - t) / 0.2);
     },
     reveal(on) { answer.classList.toggle("is-revealed", on); },
     button(state) {

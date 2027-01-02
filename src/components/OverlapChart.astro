@@ -28,7 +28,6 @@ const summary = `Scatter plot of ${copies.length} altered copies of one tumor ma
 
 <figure class="overlap-chart">
   <h3 class="chart-title">{chart.title}</h3>
-  <slot />
 
   <ul class="legend" aria-hidden="true">
     {kinds.map((kind) => <li><svg viewBox="-8 -8 16 16"><path class:list={{ stray: kind === "Stray region" }} d={shapes[kind]} /></svg>{kind}</li>)}

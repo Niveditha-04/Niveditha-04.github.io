@@ -384,13 +384,11 @@ export interface CaptionComparison {
   reference: string; // the human reference caption, shown whole
   model: string; // the model's generated caption, shown whole
   rows: { label: string; reference: string; model: string; match: string; outcome: "agree" | "differ" | "omit" }[];
-  bleuSource: string; // small gray note beside the scores
   bleu: string; // dark grey line, the example's own per n-gram BLEU scores
   caption: string; // figcaption text after the "Fig. N" label
 }
 
 export interface PaperDetail {
-  sources?: { film?: string[]; chart?: string[]; table?: string[] }; // where each figure's content comes from, in small gray text under its title
   heading: string;
   intro: string;
   coverId: string; // a coverLibrary.json id, e.g. "11"
@@ -408,6 +406,10 @@ export interface PaperDetail {
   brainFilm?: MalwareFilm;
   resumeFilm?: MalwareFilm;
   wristFilm?: MalwareFilm;
+  bistFilm?: MalwareFilm;
+  rfmFilm?: MalwareFilm;
+  paymentsChart?: { title: string; finding: string; caption: string }; // Fig. 2 on the fintech page, its values come from pulse-lockdown.json
+  congestionChart?: { title: string; finding: string; caption: string; tableCaption: string }; // Fig. 2 on the VLSI page, its values come from congestionExperiment.json
   malwareChart?: MalwareChart;
   noiseChart?: NoiseChart;
   wordingChart?: { title: string; caption: string };
@@ -419,11 +421,12 @@ export interface PaperDetail {
   sections: {
     heading: string;
     paragraphs: string[];
-    stat?: { number: string; label: string; source?: string; inline?: boolean; lead?: boolean }; // a big figure under the heading, left column on desktop; inline shows it between the first two paragraphs, lead above the first one
-    stats?: { number: string; label: string; source?: string; after: number }[]; // several figures in the right column, each shown right after paragraphs[after], styled like an inline stat
+    stat?: { number: string; label: string; inline?: boolean; lead?: boolean }; // a big figure under the heading, left column on desktop; inline shows it between the first two paragraphs, lead above the first one
+    stats?: { number: string; label: string; after: number }[]; // several figures in the right column, each shown right after paragraphs[after], styled like an inline stat
     table?: { label: string; caption: string; columns: string[]; rows: string[][] }; // a cell can end in a range in brackets
     film?: boolean; // shows the film after the paragraphs
     chart?: boolean; // shows the page's own chart after the paragraphs
+    afterChart?: string; // one more paragraph, under the chart
     figure?: boolean; // shows the caption comparison figure after the paragraphs
   }[];
   authorsVersionLabel?: string; // the link to that file, "Paper" when left out

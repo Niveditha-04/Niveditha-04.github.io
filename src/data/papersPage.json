@@ -58,7 +58,7 @@
           },
           {
             "slug": "fintech-crisis-marketing",
-            "line": "**Fintech customer retention** uses RFM analysis and entropy weighted customer lifetime value to decide which customers to keep during a crisis, at ICETBM.",
+            "line": "**Fintech customer retention** examines how RFM and entropy can describe customers during a crisis, with case studies of CRED and PhonePe, at ICETBM.",
             "domain": "data-science",
             "venue": "ICETBM",
             "date": "2023-05"

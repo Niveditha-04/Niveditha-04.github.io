@@ -447,13 +447,13 @@
     "finding": null,
     "role": null,
     "award": null,
-    "citation": "Shreyanth S., Suwetha P.T., Kathiroli V., Niveditha S., Jayaprakash H. (2023). Fintech, Crisis, and Marketing: How Technology-Driven Financial Firms Adapt Their Approach to Retain Customers. In: Proceedings of the International Congress on Economics, Trade and Business Management (ICETBM 2023). Advances in Economics, Business and Management Research, vol 242. Atlantis Press, 309-321. https://doi.org/10.2991/978-94-6463-162-3_28",
-    "bibtex": "@inproceedings{shreyanth2023fintech,\n  author = {Shreyanth S and P. T. Suwetha and V. Kathiroli and Niveditha S and Harshitha Jayaprakash},\n  title = {Fintech, Crisis, and Marketing: How Technology-Driven Financial Firms Adapt Their Approach to Retain Customers},\n  booktitle = {Proceedings of the International Congress on Economics, Trade and Business Management (ICETBM 2023)},\n  series = {Advances in Economics, Business and Management Research},\n  volume = {242},\n  publisher = {Atlantis Press},\n  pages = {309--321},\n  year = {2023},\n  doi = {10.2991/978-94-6463-162-3_28}\n}",
+    "citation": "Shreyanth S., Suwetha P.T., Kathiroli V., Niveditha S., Jayaprakash H. (2023). Fintech, Crisis, and Marketing: How Technology-Driven Financial Firms Adapt Their Approach to Retain Customers. In: Proceedings of the International Conference on Emerging Trends in Business & Management (ICETBM 2023). Advances in Economics, Business and Management Research, vol 242. Atlantis Press, 309-321. https://doi.org/10.2991/978-94-6463-162-3_28",
+    "bibtex": "@inproceedings{shreyanth2023fintech,\n  author = {Shreyanth S and P. T. Suwetha and V. Kathiroli and Niveditha S and Harshitha Jayaprakash},\n  title = {Fintech, Crisis, and Marketing: How Technology-Driven Financial Firms Adapt Their Approach to Retain Customers},\n  booktitle = {Proceedings of the International Conference on Emerging Trends in Business \\& Management (ICETBM 2023)},\n  series = {Advances in Economics, Business and Management Research},\n  volume = {242},\n  publisher = {Atlantis Press},\n  pages = {309--321},\n  year = {2023},\n  doi = {10.2991/978-94-6463-162-3_28}\n}",
     "abstract": "Examines how technology-driven fintech firms adapt marketing and retention strategies during financial crises, using the CNBV model, entropy-weighted customer lifetime value, RFM analysis, and digital marketing channels to keep customers loyal.",
     "figure": "/images/papers/fintech-retention-strategy.webp",
     "reproducibility": null,
     "figureCaption": "Promotions, rewards and retention strategy, from Shreyanth et al., ICETBM 2023.",
-    "oneLiner": "**Fintech customer retention** applies entropy-weighted CLV and RFM analysis to keep customers loyal through a financial crisis, at ICETBM."
+    "oneLiner": "**Fintech customer retention** examines how RFM and entropy can describe customers during a crisis, with case studies of CRED and PhonePe, at ICETBM."
   },
   {
     "slug": "cluster-grid-computing-wireless-routing",

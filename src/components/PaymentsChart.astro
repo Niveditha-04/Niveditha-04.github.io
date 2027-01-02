@@ -1,0 +1,408 @@
+---
+// Fig. 2, how the number of payments changed in every state. Positions across
+// are percentages of the plot, so the text keeps its size at any width.
+import data from "../data/pulse-lockdown.json";
+import { ROWS, TICKS, across, percent, spread, stateName } from "../scripts/payments-plot.js";
+import { checkPayments } from "../../tools/fintech_check.mjs";
+import ValuesTable from "./ValuesTable.astro";
+import { withSourceLink } from "../lib/richtext";
+import { withBase } from "../lib/url";
+
+interface Props {
+  chart: { title: string; finding: string; caption: string };
+}
+type Row = "bills" | "person" | "shops";
+
+// The page isn't built when a value of the data is not the expected one.
+checkPayments();
+
+const { chart } = Astro.props;
+const NAMES = { bills: "Bills and recharges", person: "Person to person", shops: "Merchants" };
+const states = data.states.map((s) => ({ ...s, name: stateName(s.state) }));
+const at = (v: number) => `${(across(v) * 100).toFixed(4)}%`;
+const PITCH = 172, MIDDLE = 74, FOOT = PITCH * ROWS.length;
+const rows = (ROWS as Row[]).map((key, i) => {
+  const marks = [{ year: 2020, v: data.national[key] }, { year: 2019, v: data.national2019[key] }].sort((a, b) => a.v - b.v);
+  const changes = states.map((s) => s[key]);
+  return { key, top: i * PITCH, marks, rose: changes.filter((v) => v > 0).length, ys: spread(changes, 250, 7) };
+});
+const label = (name: string) => states.find((s) => s.name === name)!;
+const alt = `Dot plot with three rows of ${states.length} dots, one for each state and territory. ${rows.map(({ key, rose }) => `${NAMES[key]} rose in ${rose} of ${states.length}, with a national change of ${percent(data.national[key])} in 2020 against ${percent(data.national2019[key])} in 2019.`).join(" ")} Bills and recharges fell only in Delhi and Chandigarh. Jammu and Kashmir rose most in every row. Use the arrow keys to go through the states.`;
+---
+
+<figure class="payments-chart" data-result-chart data-payments-chart>
+  <h3 class="chart-title">{chart.title}</h3>
+
+  <div class="choice">
+    <label for="payments-state">State or territory</label>
+    <select id="payments-state" data-select>
+      <option value="-1">All of India, 2020</option>
+      {states.map((s, i) => <option value={i}>{s.name}</option>)}
+    </select>
+  </div>
+  <dl class="values" aria-live="polite">
+    {rows.map(({ key }) => <div class={key}><dt>{NAMES[key]}</dt><dd data-value>{percent(data.national[key])}</dd></div>)}
+  </dl>
+
+  <ul class="legend" aria-hidden="true">
+    <li><svg viewBox="0 0 14 16"><circle class="key-dot" cx="7" cy="8" r="4.5" /></svg>One state or territory</li>
+    <li><svg viewBox="0 0 14 16"><path class="solid" d="M7 0V16" /></svg>All of India, 2020</li>
+    <li><svg viewBox="0 0 14 16"><rect class="hollow" x="3.75" y="0.75" width="6.5" height="14.5" /></svg>All of India, 2019</li>
+  </ul>
+
+  <div class="plot" data-plot data-chart-rows tabindex="0" role="group" aria-label={alt}>
+    <svg class="drawing" aria-hidden="true">
+      {TICKS.map((v) => (
+        <>
+          {rows.map(({ top }) => <line class:list={["grid", { zero: v === 0 }]} x1={at(v)} x2={at(v)} y1={top + 26} y2={top + 126} />)}
+          <line class="tick" x1={at(v)} x2={at(v)} y1={FOOT} y2={FOOT + 5} />
+          <text class="quiet" x={at(v)} y={FOOT + 22} text-anchor="middle">{v === 0 ? "0" : `${v > 0 ? "+" : "\u2212"}${Math.abs(v)}%`}</text>
+        </>
+      ))}
+      <line class="tick" x1="0" x2="100%" y1={FOOT} y2={FOOT} />
+      {rows.map(({ key, top, marks, ys }) => (
+        <g class={key} transform={`translate(0 ${top})`}>
+          <text class="row-name" x="-9.6" y="14">{NAMES[key]}</text>
+          {marks.map(({ year, v }, side) => (
+            <>
+              {year === 2020
+                ? <line class="solid" x1={at(v)} x2={at(v)} y1="28" y2="124" />
+                : <svg class="open" x={at(v)}><rect class="hollow" x="-3.25" y="28" width="6.5" height="96" /></svg>}
+              <text class="wide" x={at(v)} y="138" dx={side ? -2 : 2} text-anchor={side ? "start" : "end"}>{year} <tspan class="strong">{percent(v)}</tspan></text>
+              <svg class="open small" x={at(v)}><text text-anchor={side ? "start" : "end"}><tspan x={side} y="138">{year}</tspan><tspan class="strong" x={side} y="154">{percent(v)}</tspan></text></svg>
+            </>
+          ))}
+          <g class="dots" data-dots={key} transform={`translate(0 ${MIDDLE})`}>
+            {states.map((s, i) => <circle cx={at(s[key])} cy={ys[i].toFixed(2)} r="3.5" data-change={s[key]} />)}
+          </g>
+          {key === "bills" && (
+            <>
+              <text class="note" data-state="Delhi" x={at(label("Delhi").bills)} y={MIDDLE} dx="-8" dy="0.35em" text-anchor="end">Delhi</text>
+              <text class="note" data-state="Chandigarh" x={at(label("Chandigarh").bills)} y={MIDDLE - 24} dx="5" text-anchor="end">Chandigarh</text>
+              <line class="lead" x1={at(label("Chandigarh").bills)} x2={at(label("Chandigarh").bills)} y1={MIDDLE - 20} y2={MIDDLE - 7} />
+            </>
+          )}
+          <svg class="open" x={at(label("Jammu and Kashmir")[key])}>
+            <text class="note" data-state="Jammu and Kashmir" text-anchor="end"><tspan x="14" y={MIDDLE - 28}>Jammu and</tspan><tspan x="14" y={MIDDLE - 12}>Kashmir</tspan></text>
+          </svg>
+        </g>
+      ))}
+    </svg>
+    <p class="axis-name" aria-hidden="true">Change in number of payments (ratio scale)</p>
+  </div>
+
+  <p class="finding">{chart.finding}</p>
+  <figcaption><span class="figure-number">Fig. 2</span> <Fragment set:html={withSourceLink(chart.caption)} /></figcaption>
+
+  <ValuesTable>
+    <table>
+      <caption>Change in the number of PhonePe payments, January to March against April to June</caption>
+      <thead>
+        <tr><th scope="col">State or territory</th>{rows.map(({ key }) => <th scope="col">{NAMES[key]}</th>)}</tr>
+      </thead>
+      <tbody>
+        {[{ name: "All of India, 2020", ...data.national }, { name: "All of India, 2019", ...data.national2019 }, ...states].map((s) => (
+          <tr><th scope="row">{s.name}</th>{rows.map(({ key }) => <td>{percent(s[key])}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </ValuesTable>
+</figure>
+
+<script is:inline src={withBase("/malware-chart.js")}></script>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-payments-chart]").forEach(async (root) => {
+    const { startPayments } = await import("../scripts/payments-chart.js");
+    startPayments(root);
+  });
+</script>
+
+<style>
+  .payments-chart {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The colors of Fig. 1. */
+  .bills { --tone: #137990; }
+  .shops { --tone: #34456b; }
+  .person { --tone: #7f9a80; }
+
+  .chart-title {
+    margin: 0 0 1rem;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    font-size: max(14px, var(--text-small));
+  }
+
+  .choice label {
+    color: var(--color-muted);
+  }
+
+  .choice select {
+    flex: 0 1 20rem;
+    min-width: 0;
+    min-height: var(--touch-target);
+    padding: 0 0.6rem;
+    border: 1px solid var(--color-text);
+    border-radius: 0;
+    background: #fff;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .choice select:focus-visible,
+  .plot:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 4px;
+  }
+
+  .values {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem 1rem;
+    margin: 1rem 0 1.25rem;
+    font-size: max(14px, var(--text-small));
+    line-height: 1.3;
+  }
+
+  .values div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 0.5rem;
+    border-top: 3px solid var(--tone);
+  }
+
+  .values dt {
+    color: var(--color-muted);
+  }
+
+  .values dd {
+    margin: 0.15rem 0 0;
+    font-size: var(--text-section);
+    font-weight: 700;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.4rem;
+    margin: 0 0 1.75rem;
+    padding: 0;
+    list-style: none;
+    font-size: max(14px, var(--text-small));
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .legend svg {
+    width: 14px;
+    height: 16px;
+  }
+
+  .key-dot {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.25;
+  }
+
+  .plot {
+    position: relative;
+    padding-top: 548px;
+    margin: 0 0.6rem 1.5rem;
+    touch-action: manipulation;
+  }
+
+  .drawing {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 548px;
+    overflow: visible;
+  }
+
+  .open {
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: #ededed;
+  }
+
+  .zero {
+    stroke: #8b9296;
+    stroke-width: 1.5;
+  }
+
+  .tick,
+  .lead {
+    stroke: #8b9296;
+  }
+
+  .solid {
+    stroke: var(--color-text);
+    stroke-width: 3.5;
+  }
+
+  .hollow {
+    fill: #fff;
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+
+  text {
+    fill: var(--color-text);
+    font-size: 14px;
+  }
+
+  .drawing text:not(.quiet) {
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .quiet {
+    fill: var(--color-muted);
+  }
+
+  .row-name,
+  .strong {
+    font-weight: 600;
+  }
+
+  circle[data-change] {
+    fill: var(--tone);
+    transition: opacity 0.15s;
+  }
+
+  .has-choice circle[data-change] {
+    opacity: 0.2;
+  }
+
+  .has-choice .is-chosen.is-chosen {
+    opacity: 1;
+  }
+
+  .has-choice circle.is-chosen {
+    stroke: var(--color-text);
+    stroke-width: 3px;
+    paint-order: stroke;
+  }
+
+  .has-choice .note {
+    opacity: 0.25;
+  }
+
+  .small {
+    display: none;
+  }
+
+  @container (max-width: 519.98px) {
+    .wide {
+      display: none;
+    }
+
+    .small {
+      display: inline;
+    }
+
+    .legend {
+      flex-direction: column;
+    }
+  }
+
+  .axis-name {
+    margin: 0;
+    text-wrap: balance;
+    font-size: max(14px, var(--text-small));
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  @container (max-width: 329.98px) {
+    .quiet {
+      font-size: 12px;
+    }
+  }
+
+  /* The dots fade in once. */
+  .is-priming .dots {
+    opacity: 0;
+  }
+
+  .is-revealed .dots {
+    transition: opacity 1s ease-out;
+  }
+
+  .finding {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+  }
+
+  figcaption :global(.arrow-icon) {
+    margin-right: 0.15em;
+  }
+
+  figcaption {
+    color: var(--color-muted);
+  }
+
+  .figure-number {
+    margin-right: 0.35rem;
+    color: var(--color-text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  caption {
+    padding-bottom: 0.6rem;
+    color: var(--color-muted);
+    text-align: left;
+  }
+
+  :is(th, td) {
+    padding: 0.5rem 0 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--color-rule);
+    font-weight: 400;
+    text-align: right;
+    vertical-align: bottom;
+    overflow-wrap: anywhere;
+  }
+
+  thead th {
+    color: var(--color-muted);
+    overflow-wrap: normal;
+  }
+
+  tr > :first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  @media (scripting: none) {
+    .choice {
+      display: none;
+    }
+  }
+</style>

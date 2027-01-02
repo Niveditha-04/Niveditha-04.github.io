@@ -1,0 +1,241 @@
+{
+  "national": {
+    "shops": -21.6,
+    "person": -9.1,
+    "bills": 36.8
+  },
+  "national2019": {
+    "shops": 42.9,
+    "person": -4.9,
+    "bills": 11.0
+  },
+  "total": -10.6,
+  "shareQ1": {
+    "person": 42.5,
+    "shops": 47.7,
+    "bills": 9.8
+  },
+  "shareQ2": {
+    "person": 43.2,
+    "shops": 41.8,
+    "bills": 15.0
+  },
+  "states": [
+    {
+      "state": "andaman-&-nicobar-islands",
+      "shops": 85.8,
+      "person": 19.2,
+      "bills": 95.3
+    },
+    {
+      "state": "andhra-pradesh",
+      "shops": 0.7,
+      "person": 10.0,
+      "bills": 55.6
+    },
+    {
+      "state": "arunachal-pradesh",
+      "shops": 43.0,
+      "person": 20.2,
+      "bills": 74.9
+    },
+    {
+      "state": "assam",
+      "shops": 34.2,
+      "person": -0.8,
+      "bills": 78.8
+    },
+    {
+      "state": "bihar",
+      "shops": 12.3,
+      "person": 19.4,
+      "bills": 65.4
+    },
+    {
+      "state": "chandigarh",
+      "shops": -43.7,
+      "person": -39.9,
+      "bills": -3.6
+    },
+    {
+      "state": "chhattisgarh",
+      "shops": 0.2,
+      "person": 8.5,
+      "bills": 45.8
+    },
+    {
+      "state": "dadra-&-nagar-haveli-&-daman-&-diu",
+      "shops": 5.1,
+      "person": -4.9,
+      "bills": 45.6
+    },
+    {
+      "state": "delhi",
+      "shops": -22.3,
+      "person": -16.2,
+      "bills": -15.6
+    },
+    {
+      "state": "goa",
+      "shops": -17.1,
+      "person": -42.5,
+      "bills": 19.0
+    },
+    {
+      "state": "gujarat",
+      "shops": -4.8,
+      "person": -17.8,
+      "bills": 32.9
+    },
+    {
+      "state": "haryana",
+      "shops": -17.0,
+      "person": -6.2,
+      "bills": 13.8
+    },
+    {
+      "state": "himachal-pradesh",
+      "shops": 12.2,
+      "person": -3.7,
+      "bills": 60.1
+    },
+    {
+      "state": "jammu-&-kashmir",
+      "shops": 191.3,
+      "person": 183.5,
+      "bills": 206.2
+    },
+    {
+      "state": "jharkhand",
+      "shops": -2.6,
+      "person": 3.3,
+      "bills": 62.3
+    },
+    {
+      "state": "karnataka",
+      "shops": -31.7,
+      "person": -20.7,
+      "bills": 29.0
+    },
+    {
+      "state": "kerala",
+      "shops": 7.1,
+      "person": -23.1,
+      "bills": 57.9
+    },
+    {
+      "state": "ladakh",
+      "shops": 23.8,
+      "person": 29.3,
+      "bills": 51.4
+    },
+    {
+      "state": "lakshadweep",
+      "shops": 55.9,
+      "person": -1.5,
+      "bills": 73.5
+    },
+    {
+      "state": "madhya-pradesh",
+      "shops": -22.1,
+      "person": -2.9,
+      "bills": 52.9
+    },
+    {
+      "state": "maharashtra",
+      "shops": -36.1,
+      "person": -16.3,
+      "bills": 23.8
+    },
+    {
+      "state": "manipur",
+      "shops": 43.2,
+      "person": 28.7,
+      "bills": 94.1
+    },
+    {
+      "state": "meghalaya",
+      "shops": 53.1,
+      "person": 6.4,
+      "bills": 90.8
+    },
+    {
+      "state": "mizoram",
+      "shops": 31.5,
+      "person": 2.1,
+      "bills": 70.0
+    },
+    {
+      "state": "nagaland",
+      "shops": 29.6,
+      "person": 19.8,
+      "bills": 72.3
+    },
+    {
+      "state": "odisha",
+      "shops": -16.6,
+      "person": -11.4,
+      "bills": 53.0
+    },
+    {
+      "state": "puducherry",
+      "shops": -21.7,
+      "person": -30.2,
+      "bills": 39.6
+    },
+    {
+      "state": "punjab",
+      "shops": -16.6,
+      "person": -14.7,
+      "bills": 31.8
+    },
+    {
+      "state": "rajasthan",
+      "shops": -12.3,
+      "person": -0.4,
+      "bills": 34.1
+    },
+    {
+      "state": "sikkim",
+      "shops": 23.0,
+      "person": 1.9,
+      "bills": 53.9
+    },
+    {
+      "state": "tamil-nadu",
+      "shops": -26.4,
+      "person": -32.2,
+      "bills": 42.8
+    },
+    {
+      "state": "telangana",
+      "shops": -35.2,
+      "person": -16.8,
+      "bills": 29.3
+    },
+    {
+      "state": "tripura",
+      "shops": 15.0,
+      "person": -8.8,
+      "bills": 54.8
+    },
+    {
+      "state": "uttar-pradesh",
+      "shops": -7.4,
+      "person": -1.3,
+      "bills": 52.9
+    },
+    {
+      "state": "uttarakhand",
+      "shops": -12.8,
+      "person": -11.8,
+      "bills": 43.4
+    },
+    {
+      "state": "west-bengal",
+      "shops": -20.3,
+      "person": -8.2,
+      "bills": 41.1
+    }
+  ]
+}

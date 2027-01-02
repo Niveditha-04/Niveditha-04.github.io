@@ -1,6 +1,5 @@
 {
   "cerebrovascular-accident-prognosis": {
-    "sources": { "film": ["From the paper for steps 1 and 2", "New experiment for steps 3 and 4"], "table": ["New experiment"] },
     "heading": "A simpler model **found more strokes** when I tested again.",
     "intro": "The effectiveness of stroke prediction models depends on how they are evaluated. Our 2023 IEEE paper compared three machine learning models for stroke classification on a balanced test set, where Random Forest performed best. Three years later, I revisited the method to see whether the same ranking would hold on records kept apart from training.",
     "coverId": "11",
@@ -114,7 +113,6 @@
         ],
         "stat": {
           "number": "≈ 4×",
-          "source": "From the paper",
           "label": "As many false alarms from XGBoost or the decision tree as from Random Forest",
           "inline": true
         },
@@ -140,7 +138,6 @@
         ],
         "stat": {
           "number": "20 of 20",
-          "source": "New experiment",
           "label": "Repeats in which logistic regression achieved a higher ROC AUC than Random Forest",
           "inline": true
         },
@@ -216,7 +213,6 @@
     "recheckUrl": "https://github.com/Niveditha-04/StrokeSignal/tree/main/recheck_2026"
   },
   "malware-classification-cuckoo": {
-    "sources": { "film": ["Illustration", "From the paper for reported scores"], "chart": ["From the paper"] },
     "heading": "Can a program's behavior reveal **what kind of threat** it is?",
     "intro": "A sandbox records what a program does, but not every recorded action helps distinguish between threats. We tested whether keeping only informative API call features improves malware classification.",
     "coverId": "06",
@@ -301,7 +297,7 @@
       },
       {
         "heading": "The system",
-        "stat": { "number": ">110,000×", "source": "From the paper", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
+        "stat": { "number": ">110,000×", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
         "paragraphs": [
           "We built a standalone Windows application that analyzes unknown executables and predicts their threat category.",
           "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages. Table 1 summarizes 2,810 malware samples across six threat categories."
@@ -413,7 +409,6 @@
     "printedTitle": "Brain Computer Interfaces for Elderly and Disabled Persons"
   },
   "neural-image-caption-generation": {
-    "sources": { "film": ["Illustration"], "chart": ["From the paper"] },
     "heading": "To turn an image into speech, our model weighs **64 regions** for every word.",
     "intro": "We trained a captioning model on [Flickr8K](https://doi.org/10.1613/jair.3994), a dataset of 8,000 images with five human descriptions each, and used gTTS to read its captions aloud.",
     "coverId": "08",
@@ -485,7 +480,6 @@
         { "label": "Specific details", "reference": "Rocks, shoreline", "model": "–", "match": "Missing", "outcome": "omit" }
       ],
       "bleu": "BLEU 1 19.5/100 · BLEU 2 to 4 ≈ 0",
-      "bleuSource": "New calculation",
       "caption": "The paper's Fig. 9 example, compared with its human reference. BLEU scores apply to this example only. The word comparison was added for this page."
     },
     "sections": [
@@ -716,7 +710,6 @@
     "recheckUrl": null
   },
   "kernelized-speech-segmentation": {
-    "sources": { "film": ["Illustration"], "chart": ["From the paper"] },
     "heading": "Speech carries **its own clues** to where one sound ends and the next begins.",
     "intro": "A waveform shows how speech changes over time, but the boundaries within it are not marked. Our 2023 IEEE paper combines kernelized deep networks with spectral clustering to find them.",
     "coverId": "05",
@@ -847,7 +840,6 @@
         "heading": "The comparison",
         "stat": {
           "number": "≈ 43%",
-          "source": "From the paper",
           "label": "Lower reported noise filtering error with adaptive Wiener filtering than with spectral subtraction at −20 dB",
           "lead": true
         },
@@ -864,7 +856,6 @@
         "stats": [
           {
             "number": "≈ 40",
-            "source": "From the paper",
             "label": "Number of clusters where segmentation accuracy leveled off",
             "after": 0
           }
@@ -895,7 +886,6 @@
     ]
   },
   "brain-tumor-globalnet-fusionnet": {
-    "sources": { "film": ["Illustration"], "chart": ["New experiment"] },
     "heading": "Finding a tumor is not the same as finding its **boundaries**.",
     "intro": "Two regions of a brain MRI can look remarkably similar, yet only one may belong to a tumor. Our 2023 IEEE paper explores how combining local tissue features with wider anatomical context can help a network tell them apart and outline the tumor.",
     "coverId": "12",
@@ -980,7 +970,6 @@
         "stats": [
           {
             "number": "57.6 mm",
-            "source": "New experiment",
             "label": "Boundary distance (HD95) after adding one stray region in Fig. 2 below, while Dice stays at __0.976__",
             "after": 0
           }
@@ -1010,7 +999,6 @@
     }
   },
   "nlp-resume-screening": {
-    "sources": { "film": ["New experiment"], "chart": ["New experiment"] },
     "heading": "A qualified candidate can lose to **someone with better keywords**.",
     "intro": "If two people have done the same work but describe it differently, will a screening system treat them the same? Our 2024 Springer paper ranks resumes by how closely they match a job, and the new experiments below ask what that score really measures.",
     "coverId": "10",
@@ -1083,7 +1071,7 @@
           "Cosine similarity compares each resume with the job by direction rather than length, so a longer copy of the same resume earns nothing extra."
         ],
         "stats": [
-          { "number": "0%", "source": "New experiment", "label": "Change in score when the same resume is pasted twice", "after": 0 }
+          { "number": "0%", "label": "Change in score when the same resume is pasted twice", "after": 0 }
         ],
         "film": true
       },
@@ -1095,8 +1083,8 @@
           "On average, three reworded phrases were enough to lose first place to the resume without experience. Rewording any two pushed the score below __0.5__, which the paper gives as an example cutoff. The score measures shared language, which is not the same as ability."
         ],
         "stats": [
-          { "number": "1 of 23", "source": "New experiment", "label": "Key words from the job found in the experienced candidate's resume, against __15__ in the one without experience", "after": 0 },
-          { "number": "≈ 46%", "source": "New experiment", "label": "Drop in score after rewording five phrases, from __0.586__ to __0.318__", "after": 1 }
+          { "number": "1 of 23", "label": "Key words from the job found in the experienced candidate's resume, against __15__ in the one without experience", "after": 0 },
+          { "number": "≈ 46%", "label": "Drop in score after rewording five phrases, from __0.586__ to __0.318__", "after": 1 }
         ],
         "chart": true
       },
@@ -1119,7 +1107,6 @@
     "recheckUrl": null
   },
   "smart-wearable-tech-specially-abled": {
-    "sources": { "film": ["Illustration"], "chart": ["New experiment"] },
     "heading": "A smartwatch senses motion, but can it recognize **a student's answer**?",
     "printedTitle": "Design and Development of Smart Wearable Technology Enhanced Learning for Specially Abled Students",
     "intro": "A student should be able to respond in class without having to speak. Our 2024 Springer paper explores how a watch's motion sensors and recurrent neural networks could turn wrist movements into classroom responses.",
@@ -1197,6 +1184,45 @@
     "printedTitle": "Implementation of Machine Learning in VLSI Integrated Circuit Design",
     "intro": "A modern chip has too many places for something to go wrong for engineers to check each one in full detail. Our 2023 Springer paper follows machine learning through **eight areas** of chip design, and the work below asks where a learned prediction could help most.",
     "coverId": "09",
+    "bistFilm": {
+      "title": "Can a chip test itself?",
+      "controlsHelp": "Model of the self test. Drag to turn it, scroll or pinch to zoom, and use two fingers or Shift to move it. Arrow keys turn it, plus and minus zoom, and Escape puts it back.",
+      "steps": [
+        {
+          "name": "Generate.",
+          "text": "One register makes the test patterns.",
+          "about": "A board with a pattern register, a switch, the c17 circuit, a signature register, a comparator and a stored signature. The pattern register holds five bits, for inputs 1, 2, 3, 6 and 7. Each step moves the bits one place on and gives a new pattern. The switch sends them to the circuit in place of its normal inputs."
+        },
+        {
+          "name": "Test.",
+          "text": "Each pattern runs through six gates.",
+          "about": "The five bits reach the six NAND gates of the c17 circuit. Lavender wires carry a one and pale wires a zero. Each pattern gives two output bits, on wires 22 and 23. The switch and the controller are not part of c17."
+        },
+        {
+          "name": "Fold.",
+          "text": "All 62 output bits fold into 8.",
+          "about": "A second register takes in both output bits after every pattern and mixes them into its eight cells. After all 31 patterns it holds the final signature, 1 0 1 0 0 1 1 0, read from bit 7 to bit 0."
+        },
+        {
+          "name": "Compare.",
+          "text": "The healthy circuit matches the stored signature.",
+          "about": "Once all 31 patterns are done, a comparator checks the signature against the stored one, bit by bit. All eight bits agree, so the healthy circuit passes."
+        },
+        {
+          "name": "Detect.",
+          "text": "With one stuck wire, three bits no longer match.",
+          "about": "Wire 10 inside the circuit is now stuck at one, and the same 31 patterns run again. The output changes on patterns 6, 13, 14, 21, 25 and 27. The final signature is 0 0 1 1 0 1 0 0, which differs from the stored one at bits 7, 4 and 1, so the circuit fails."
+        }
+      ],
+      "answer": "A chip can find its own fault by comparing 8 bits.",
+      "caption": "A conceptual 3D view of a chip testing itself, based on Fig. 11 of the paper. Every bit is computed live for one chosen fault on the public c17 circuit."
+    },
+    "congestionChart": {
+      "title": "Can a model predict where wiring gets crowded?",
+      "finding": "The neural network had higher average precision than RUDY on both designs, in every run.",
+      "caption": "Average precision at finding tiles where the wiring needs more room than there is, on two chip designs kept out of training. The network ran three times from different random starts. RUDY is a standard estimate of wiring demand, calibrated on the same training designs. Chance is the share of tiles that are crowded. Layouts from CircuitNet.",
+      "tableCaption": "AP is average precision, the score in the figure. Precision and recall use one cutoff per run and one for RUDY, set on a separate design before the test. MAE is the average error over all tiles, where lower is better. It was added after the test, and always predicting zero is shown for comparison."
+    },
     "facts": [
       [
         "Venue",
@@ -1225,35 +1251,33 @@
       {
         "heading": "The idea",
         "paragraphs": [
-          "A model trained on earlier designs can flag likely trouble first, so the detailed checks go where they matter most.",
+          "A model trained on earlier designs can flag likely trouble first, so the detailed checks go where they matter most. Our paper reviews where this has been tried, from wiring to timing.",
           "Signals on neighboring wires disturb each other, and a model can estimate the resulting delay without running the full signal integrity analysis."
         ],
         "stats": [
           {
             "number": "≈ 1/7",
-            "source": "From the paper",
-            "label": "Less estimated wire length in a layout example from [Ward et al. (2012)](https://www.cerc.utexas.edu/utda/publications/C135.pdf), with 524 units against 612 for FastPlace 3.",
+            "label": "Less estimated wire length in a layout example from [Ward et al. (2012)](https://www.cerc.utexas.edu/utda/publications/C135.pdf), with PADE achieving 524 units against 612 for FastPlace 3.",
             "after": 0
           },
           {
             "number": "8.2 trillionths of a second",
-            "source": "From the paper",
-            "label": "Largest path delay error reported by [Kahng et al. (2015)](https://vlsicad.ucsd.edu/Publications/Conferences/325/c325.pdf), about the time light takes to travel 2.5 mm.",
+            "label": "Largest absolute error in a model's path delay predictions, reported by [Kahng et al. (2015)](https://vlsicad.ucsd.edu/Publications/Conferences/325/c325.pdf), about the time light takes to travel 2.5 mm in a vacuum.",
             "after": 1
           }
         ]
       },
       {
         "heading": "The system",
+        "film": true,
         "paragraphs": [
           "The paper also describes how a chip can test itself. One register generates test patterns, and another folds the circuit's responses into a short signature, which is compared with the one a healthy chip would give.",
-          "The stuck wire changes the output on only about 1 in 5 patterns, so a short test could miss it."
+          "The stuck wire in Fig. 1 changes the output on only about one in five patterns, so a short test could miss it."
         ],
         "stats": [
           {
             "number": "7.75×",
-            "source": "New calculation",
-            "label": "Smaller, after folding 62 output bits into a signature of 8 bits.",
+            "label": "Compression achieved by folding 62 output bits into a signature of 8 bits.",
             "after": 0
           }
         ]
@@ -1262,21 +1286,23 @@
         "heading": "The result",
         "paragraphs": [
           "Would more patterns catch the faults that slip through? I tested that on c2670, a public benchmark circuit with 1,269 gates in the netlist used.",
-          "That left roughly 1 in 6 faults undetected. Some may be impossible to detect, while others need patterns chosen with more care, which [Fagot et al. (1997)](https://ieeexplore.ieee.org/document/639635) explored with machine learning."
+          "That left roughly 1 in 6 faults undetected. Some may be impossible to detect, while others need patterns chosen with more care, which [Fagot et al. (1997)](https://ieeexplore.ieee.org/document/639635) explored with machine learning.",
+          "The paper also discusses [RouteNet](https://doi.org/10.1145/3240765.3240843), which predicts routing problems from placement alone. To look at that idea on a small scale, a neural network was trained on two chip designs from the public [CircuitNet](https://circuitnet.github.io/) data and tested once on two others."
         ],
         "stats": [
           {
             "number": "10×",
-            "source": "New experiment",
             "label": "More random patterns, from 1,000 to 10,000, caught only about 7 more of 3,004 modeled faults, averaged across three runs.",
             "after": 0
           }
-        ]
+        ],
+        "chart": true,
+        "afterChart": "The network also sees where the large blocks and the pins are, so the gain may come from that extra information. Its scores are still low. On OpenC910 it finds about **1 in 5** crowded tiles, while RUDY finds most of them, yet 93% of the tiles it flags are not crowded."
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "This test uses one circuit. Today, I would compare learned patterns with conventional testing aimed at specific faults on larger circuits. I am also designing an experiment on [CircuitNet](https://circuitnet.github.io/) that asks how well a small neural network can predict routing congestion, a topic the paper discusses through [RouteNet](https://doi.org/10.1145/3240765.3240843)."
+          "The fault coverage experiment uses one circuit. Today, I would extend the experiment to larger circuits and compare learned test patterns with conventional testing aimed at specific faults."
         ]
       },
       {
@@ -1287,7 +1313,129 @@
       }
     ],
     "publisherLabel": "View on Springer",
-    "authorsVersionUrl": null,
+    "authorsVersionUrl": "/pdf/ml-vlsi-circuit-design.pdf",
     "recheckUrl": null
+  },
+  "fintech-crisis-marketing": {
+    "heading": "What does a customer score **leave out**?",
+    "printedTitle": "Fintech, Crisis, and Marketing: How Technology-Driven Financial Firms Adapt Their Approach to Retain Customers",
+    "intro": "Two customers can spend the same amount through a payment app and use it in very different ways. Our 2023 paper explores how fintech firms understand their customers and adapt during a crisis, through case studies of CRED and PhonePe.",
+    "coverId": "14",
+    "rfmFilm": {
+      "title": "Same RFM score, different payment patterns",
+      "controlsHelp": "3D plot of the customers. Drag to turn it, scroll or pinch to zoom, and use two fingers or Shift to move it. Arrow keys turn it, Shift with an arrow key moves it, plus and minus zoom, and Escape puts it back.",
+      "steps": [
+        {
+          "name": "Place.",
+          "text": "Each customer sits where recency, frequency and spending meet.",
+          "about": "A three dimensional plot with one sphere for each of 42 simulated customers. Its axes are the days since the last payment, the number of payments and the total spent. Recent payments lie farther from the origin."
+        },
+        {
+          "name": "Match.",
+          "text": "Two customers land on the same point, so RFM scores them the same.",
+          "about": "Customers A and B share one point, marked with a ring and the label 2 customers. Lines lead from it to the three axes, at 5 days, 10 payments and ₹5,000. Both have the same RFM score."
+        },
+        {
+          "name": "Unfold.",
+          "text": "One only pays bills. The other splits payments 40, 30 and 30.",
+          "about": "The shared point opens into two rows of ten payments in order of time, with the same days and amounts. All ten of customer A are bills and recharges. Customer B mixes bills and recharges, merchants, and payments to other people."
+        },
+        {
+          "name": "Measure.",
+          "text": "Entropy tells them apart, at 0 bits against 1.57.",
+          "about": "The payments are grouped by category. Customer A has 100% bills and recharges, which gives 0 bits of entropy. Customer B has 40% bills and recharges, 30% merchants and 30% person to person. These add 0.53, 0.52 and 0.52 bits, which makes 1.57. The most possible with three categories is 1.585 bits. The RFM score is the same for both."
+        }
+      ],
+      "answer": "Customers with identical RFM scores can have very different payment behavior.",
+      "caption": "Two customers with the same RFM score and different payment behavior. All customers are simulated. The 40/30/30 split comes from the paper, with entropy recomputed."
+    },
+    "paymentsChart": {
+      "title": "How did payments change during lockdown?",
+      "finding": "Bills and recharges rose in 34 of 36 states and territories.",
+      "caption": "Change in the number of PhonePe payments from January to March 2020 to April to June 2020, by state and territory. Hollow markers show the national change for the same quarters in 2019. National figures count every payment, so larger states weigh more. Data from [PhonePe Pulse](https://github.com/PhonePe/pulse)."
+    },
+    "facts": [
+      [
+        "Venue",
+        "ICETBM 2023"
+      ],
+      [
+        "Publisher",
+        "Atlantis Press"
+      ],
+      [
+        "Date",
+        "May 2023"
+      ],
+      [
+        "My role",
+        "Fourth author"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "The problem",
+        "paragraphs": [
+          "When spending habits change during a crisis, a customer's past value may not reveal what they need today. Financial firms need to understand how customers use their services, not just how much they spend."
+        ]
+      },
+      {
+        "heading": "The idea",
+        "paragraphs": [
+          "Our paper examines customer retention through RFM analysis, entropy, customer lifetime value and marketing strategies. RFM measures how recently, how often and how much a customer spends. Entropy adds another view by measuring how their payments are spread across categories."
+        ]
+      },
+      {
+        "heading": "The system",
+        "film": true,
+        "paragraphs": [
+          "Consider two customers who each make ten payments totaling ₹5,000 on exactly the same dates. RFM scores them equally, even though one pays only bills and the other uses three payment categories."
+        ],
+        "stats": [
+          {
+            "number": "1.57 bits",
+            "label": "Entropy for the customer who splits payments across three categories, against 0 bits for the customer who pays only bills.",
+            "after": 0
+          }
+        ]
+      },
+      {
+        "heading": "The result",
+        "chart": true,
+        "paragraphs": [
+          "The paper discusses how PhonePe adapted to changing payment needs during the pandemic. I revisited this using publicly available data from [PhonePe Pulse](https://github.com/PhonePe/pulse), comparing the first two quarters of 2020."
+        ],
+        "stats": [
+          {
+            "number": "9.8% → 15.0%",
+            "label": "Share of PhonePe payments that went to bills and recharges, while the total number of payments fell by 10.6%.",
+            "after": 0
+          }
+        ],
+        "afterChart": "Payments to merchants fell by 21.6%. Bills and recharges rose by 36.8%, more than three times their 11.0% rise between the same quarters of 2019. The overall decline concealed a shift in how the platform was being used."
+      },
+      {
+        "heading": "Its limits",
+        "paragraphs": [
+          "I would extend this analysis to individual transaction histories and test whether entropy adds useful information to RFM when modeling customer retention over time."
+        ]
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "As fourth author, I contributed to our study of customer analytics and retention strategies in fintech. For this page, I directed the follow up analysis, examining differences in payment behavior between customers with identical RFM scores and tracing changes in PhonePe transactions across 36 states and territories."
+        ]
+      }
+    ],
+    "publisherLabel": "View on Atlantis Press",
+    "authorsVersionUrl": null,
+    "recheckUrl": null,
+    "authors": [
+      "Shreyanth S",
+      "Suwetha P T",
+      "Kathiroli V",
+      "Niveditha S",
+      "Harshitha Jayaprakash"
+    ]
   }
 }
