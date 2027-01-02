@@ -459,8 +459,6 @@
     "intro": "At AIQuantalytics, I worked on machine learning research in cybersecurity, medical imaging and natural language processing. I prepared the data, built models and tested how well they worked.",
     "role": "Research and Data Science Associate",
     "where": "Coimbatore, TN",
-    "type": "Part time",
-    "factsOrder": ["type", "where", "when"],
     "coverId": "13",
     "sections": [
       {
