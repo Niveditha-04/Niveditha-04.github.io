@@ -99,7 +99,10 @@
     // A story may also set how long the camera travels, how long it takes to come
     // in at the start, when the closing line opens, that the last view is
     // trimmed to the model, and that turning labels look further for clear space.
-    const { STARTS, DURATIONS, TOTAL, WHOLE, GROUPED, CLOSING, LABELS, arrange, scene, TRAVEL = 2.6, OPENING = 0, ANSWER = WHOLE + 2.4, TRIM = false, CLEAR = false } = story;
+    // SAY holds sentences for the line above the drawing, STILLS the finished
+    // moment of each step, which its button then shows, and STEADY keeps the
+    // stage at one height.
+    const { STARTS, DURATIONS, TOTAL, WHOLE, GROUPED, CLOSING, LABELS, arrange, scene, TRAVEL = 2.6, OPENING = 0, ANSWER = WHOLE + 2.4, TRIM = false, CLEAR = false, SAY = null, STILLS = null, STEADY = false } = story;
     const AREAS = GROUPED.length; // close views, before the one of the whole model
     const find = (name) => film.querySelector("[data-career-" + name + "]");
     const stage = find("stage");
@@ -117,6 +120,7 @@
     const captionName = find("name");
     const captionText = find("text");
     const position = find("position");
+    const line = SAY && find("say");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const parts = story.parts();
 
@@ -188,8 +192,10 @@
       const below = 48; // room for the corner buttons
       const { low, high } = views[AREAS];
       const spare = high - low + 12 + below;
-      L.closing = TRIM && spare < full ? [low - 12, spare] : [0, full]; // the last view, from the top, and its height
+      const around = STEADY ? 24 : 0;
+      L.closing = TRIM && spare + around * 2 < full ? [low - 12 - around, spare + around * 2] : [0, full]; // the last view, from the top, and its height
       L.frames = views.map(({ low, high, floor, under }, i) => {
+        if (STEADY) return i < AREAS ? { top: () => 0, height: () => full } : { top: () => L.closing[0], height: () => L.closing[1] };
         const top = (i < AREAS || TRIM) && high - low + 12 + below < full ? low - 12 : 0;
         // Room for a label opens as the label comes in.
         const depth = () => Math.max(...under.map(([from, end]) => lerp(floor, Math.max(floor, end), seg(time, from - 0.6, from + 0.2))));
@@ -259,6 +265,10 @@
         floor: Math.max(...spots.map((p) => p[1])) * k + y, under: Object.entries(settle(k, names, all)).map(([name, b]) => [LABELS.find((l) => l[0] === name)[1], b[3] + y]) };
     }
 
+    const together = (a, b) => {
+      const [[, from, to = 1e9], [, start, end = 1e9]] = [a, b].map((name) => LABELS.find((l) => l[0] === name));
+      return from < end + 0.5 && start < to + 0.5;
+    };
     // Where the labels rest at one scale, facing front. Each clears the edges
     // it was given, then the labels before it.
     function settle(k, names, all) {
@@ -285,7 +295,9 @@
             });
           });
         });
-        Object.values(boxes).forEach((o) => {
+        Object.entries(boxes).forEach(([other, o]) => {
+          // On a steady stage, labels that are never shown together can share a place.
+          if (STEADY && !all && !together(name, other)) return;
           if (left < o[2] + 6 && left + w + 6 > o[0] && up < o[3] + 5 && up + h + 5 > o[1]) up = way > 0 ? o[3] + 5 : o[1] - 5 - h;
         });
         boxes[name] = [left, up, left + w, up + h];
@@ -375,6 +387,7 @@
     const closest = () => Math.max(5, 300 / lens(home).scale);
 
     function render() {
+      if (!width) return; // the page has not been laid out yet
       frameStage();
       const { turned, k, scale, cy, sy, ct, st, project } = lens(view);
       const pen = clamp(scale / 52, 0.45, 1.8);
@@ -489,7 +502,7 @@
         context.save();
         context.globalAlpha = opacity * (mark.o === undefined ? 1 : mark.o) * clear;
         context.transform((u[0] - o[0]) / 100, (u[1] - o[1]) / 100, -(v[0] - o[0]) / 100, -(v[1] - o[1]) / 100, o[0], o[1]);
-        context.font = mark.weight + " " + mark.h * 135 + "px " + family;
+        context.font = mark.weight + " " + mark.h * 135 + "px " + (mark.face || family);
         context.textAlign = mark.align;
         context.fillStyle = mark.fill;
         context.fillText(mark.t, 0, 0);
@@ -548,11 +561,24 @@
         painted.push(nodes[i]);
       }
       nodes.forEach((_, i) => visit(i));
-      // Lines through the air are drawn over the solids.
+      // Lines through the air are drawn over the solids, but not over a screen
+      // that stands between them and the viewer.
+      const screens = nodes.filter((n) => n.screen);
       wires.forEach((n) => {
+        const ends = [Math.min, Math.max].map((pick) => [0, 1, 2].map((i) => pick(...n.wire.map((p) => p[i]))));
+        const over = screens.filter((s) => inFront(s, { lo: ends[0], hi: ends[1] }) === true);
+        if (over.length) context.save();
+        over.forEach((s) => {
+          context.beginPath();
+          context.rect(0, 0, width, height);
+          outline(s.world.map(project)).forEach((p, i) => context[i ? "lineTo" : "moveTo"](...p));
+          context.closePath();
+          context.clip("evenodd");
+        });
         context.setLineDash((n.dash || []).map((v) => v * pen));
         paint(n.wire.map(project), n, 1);
         context.setLineDash([]);
+        if (over.length) context.restore();
       });
 
       // While the view is close, the drawing fades into the page at its edges.
@@ -688,7 +714,7 @@
         const group = GROUPED.findIndex((g) => g.includes(name));
         const passed = group >= 0 && group < AREAS - 1 ? seg(time, STARTS[group + 1], STARTS[group + 1] + 0.6) : 0;
         const shown = group < 0 ? seg(pulled, 0.6, 1) : (1 - passed) * (1 - seg(pulled, 0, 0.35));
-        const opacity = seg(time, from, from + 0.6) * (1 - seg(time, to, to + 0.4)) * shown * (CLEAR ? 1 - seg(view.zoom, 1.6, 2.1) : 1);
+        const opacity = seg(time, from, from + 0.6) * (1 - seg(time, to, to + 0.4)) * shown * (CLEAR ? 1 - seg(view.zoom, ...(STEADY ? [1.2, 1.5] : [1.6, 2.1])) : 1);
         const rest = rests[name];
         const dx = rest ? zero[0] + (rest[0] + rest[2]) / 2 - q[0] : 0;
         const dy = rest ? zero[1] + (rest[1] + rest[3]) / 2 - q[1] : 0;
@@ -855,7 +881,15 @@
       context.globalAlpha = 1;
     }
 
+    // The sentence above the drawing. It fades out just before the next one.
+    function say() {
+      const i = SAY.filter(([from]) => time >= from).length - 1;
+      const next = SAY[i + 1] ? SAY[i + 1][0] : Infinity;
+      if (line.textContent !== SAY[i][1]) line.textContent = SAY[i][1];
+      line.style.opacity = Math.min(1, i ? (time - SAY[i][0]) / 0.25 : 1, (next - time) / 0.2);
+    }
     function showStep() {
+      if (line) say();
       // The answer takes the place of the last step's text.
       const answered = time >= ANSWER;
       answer.classList.toggle("is-revealed", answered);
@@ -937,13 +971,14 @@
       wake();
     }
     function still(step) {
-      time = STARTS[step] + DURATIONS[step] - 0.001;
+      // After the last finished step comes the whole model.
+      time = STILLS ? (step < STILLS.length ? STILLS[step] : TOTAL - 0.001) : STARTS[step] + DURATIONS[step] - 0.001;
       setPlaying(false);
       render();
     }
     function goTo(step) {
       autoplayed = true;
-      if (reduceMotion) return still(step);
+      if (reduceMotion || STILLS) return still(step);
       time = STARTS[step];
       stopAt = STARTS[step] + DURATIONS[step]; // a chosen step plays through and stops
       hovering = false;

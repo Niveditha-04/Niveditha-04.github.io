@@ -124,163 +124,6 @@
       "answer": "A lead tells investigators where to look first, not what to conclude."
     }
   },
-  "ai-quantalytics": {
-    "heading": "I turned machine learning experiments into **scientific research**.",
-    "intro": "At AI Quantalytics, I worked on machine learning research in malware analysis, natural language processing, reinforcement learning and distributed learning. I prepared the data, built the models and evaluated the results.",
-    "role": "Research & Data Science Associate (Part-time)",
-    "coverId": "09",
-    "sections": [
-      {
-        "heading": "Building and evaluating models",
-        "paragraphs": [
-          "I developed and evaluated classification, clustering and anomaly detection models using TensorFlow and scikit-learn. I also built __3+ ETL pipelines__ across __5+ research projects__."
-        ],
-        "figureCaption": "A schematic of three separate experiments. All data shown is synthetic, and the memory network is conceptual."
-      },
-      {
-        "heading": "Classifying malware by behavior",
-        "paragraphs": [
-          "I investigated malware classification and family prediction using dynamic behavioral analysis in a Cuckoo Sandbox environment. Automated feature selection with Boruta kept the features that mattered, and machine learning classifiers then made the predictions. This became my [first author paper in Procedia Computer Science](/papers/malware-classification-cuckoo)."
-        ]
-      },
-      {
-        "heading": "Learning from language",
-        "paragraphs": [
-          "I worked on named entity recognition and automated candidate ranking, which led to a [co-authored paper in the ICICT 2024 proceedings](/papers/nlp-resume-screening).",
-          "I also researched memory-augmented recurrent neural networks for long-term dependency learning. A co-author presented this work at a conference, and it is unpublished."
-        ]
-      },
-      {
-        "heading": "From analysis to publication",
-        "paragraphs": [
-          "I carried out statistical analysis and model evaluation across reinforcement learning, distributed machine learning and NLP research. This work contributed to Elsevier and Springer publications and a patent filing."
-        ]
-      }
-    ],
-    "film": {
-      "title": "From computational experiments to scientific evidence",
-      "description": "A 3D research workbench that holds three separate experiments. In the first, made-up malware samples run inside a sandbox, their behavior fills a feature matrix, Boruta keeps the features that beat the shadow features, and a classifier sorts the samples by category and family. In the second, a made-up resume is split into words, skills, education and experience are found in it, and candidates are ranked. In the third, a sentence passes through a recurrent network while a memory keeps an early word within reach of the last one. At the end a small research paper stands beside each experiment.",
-      "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
-      "scripts": [
-        "/career-engine.js",
-        "/research-film.js"
-      ],
-      "tone": "lavender",
-      "labels": {
-        "sandbox": {
-          "name": "Cuckoo Sandbox",
-          "notes": [],
-          "impact": null
-        },
-        "behaviour": {
-          "name": "Behavioral features",
-          "notes": [],
-          "impact": null
-        },
-        "boruta": {
-          "name": "Boruta feature selection",
-          "notes": [],
-          "impact": null
-        },
-        "classes": {
-          "name": "Malware classification",
-          "notes": [
-            "By category and family"
-          ],
-          "impact": null
-        },
-        "tokens": {
-          "name": "Text preprocessing",
-          "notes": [],
-          "impact": null
-        },
-        "spacy": {
-          "name": "spaCy NER",
-          "notes": [],
-          "impact": null
-        },
-        "entities": {
-          "name": "Entity extraction",
-          "notes": [],
-          "impact": null
-        },
-        "ranking": {
-          "name": "Candidate ranking",
-          "notes": [],
-          "impact": null
-        },
-        "sequence": {
-          "name": "Sequential input",
-          "notes": [],
-          "impact": null
-        },
-        "network": {
-          "name": "Recurrent network",
-          "notes": [],
-          "impact": null
-        },
-        "memory": {
-          "name": "Memory augmentation",
-          "notes": [],
-          "impact": null
-        },
-        "distance": {
-          "name": "Long-term dependencies",
-          "notes": [],
-          "impact": null
-        },
-        "malware-paper": {
-          "name": "Malware classification",
-          "notes": [
-            "Elsevier, Procedia Computer Science",
-            "First author"
-          ],
-          "impact": null
-        },
-        "resume-paper": {
-          "name": "NLP-based resume screening",
-          "notes": [
-            "Springer, ICICT 2024",
-            "Co-author"
-          ],
-          "impact": null
-        },
-        "memory-paper": {
-          "name": "Memory-augmented neural networks",
-          "notes": [
-            "Conference presentation",
-            "Unpublished"
-          ],
-          "impact": null
-        },
-        "projects": {
-          "name": "5+ research projects",
-          "notes": [
-            "3+ ETL pipelines",
-            "Classification, clustering and anomaly detection",
-            "Statistical analysis and model evaluation"
-          ],
-          "impact": null
-        }
-      },
-      "stages": [
-        {
-          "name": "Malware classification",
-          "caption": "Samples run inside a sandbox, Boruta keeps the features that matter, and a classifier predicts each category and family."
-        },
-        {
-          "name": "Resume screening",
-          "caption": "A made-up resume is split into words, its skills, education and experience are found, and candidates are ranked."
-        },
-        {
-          "name": "Memory-augmented networks",
-          "caption": "A sentence passes through a recurrent network, and a memory keeps an early word within reach of a later one."
-        }
-      ],
-      "answerName": "Research output",
-      "answer": "Three separate experiments, each with its own data, method and findings."
-    }
-  },
   "rec-research-assistant": {
     "heading": "I led an **Elsevier** book chapter and registered my stroke prognosis software as its sole author.",
     "intro": "As a research assistant at Rajalakshmi Engineering College, I worked on two published studies. One compared machine learning models for stroke classification, and the other reviewed brain computer interfaces for older adults and people with disabilities.",
@@ -466,7 +309,7 @@
         "paragraphs": [
           "Under Dr. Karthikeyan Saminathan, I led a study that turned 248 GB of sandbox reports into a __2.2 MB__ table of API call counts. With cross validation in place, keeping only the useful features raised reported F1 by __2 to 4 percentage points__ in all six malware categories. I was first author of the paper, published in Elsevier's Procedia Computer Science."
         ],
-        "figureCaption": "A schematic of three separate experiments. All data shown is synthetic, and the memory network is conceptual."
+        "figureCaption": "How my research moved from an idea to a tested model. Code and values are illustrative."
       },
       {
         "heading": "Building models for images and language",
@@ -497,127 +340,131 @@
       "Model Evaluation"
     ],
     "film": {
-      "title": "From computational experiments to scientific evidence",
-      "description": "A 3D research workbench that holds three separate experiments. In the first, made-up malware samples run inside a sandbox, their behavior fills a feature matrix, Boruta keeps the features that beat the shadow features, and a classifier sorts the samples by category and family. In the second, a made-up resume is split into words, skills, education and experience are found in it, and candidates are ranked. In the third, a sentence passes through a recurrent network while a memory keeps an early word within reach of the last one. At the end a small research paper stands beside each experiment.",
+      "title": "How an idea becomes a tested model",
+      "description": "A 3D research lab with four desks. A small tag, Me, with an arrow marks the researcher, who moves from desk to desk. Each desk has a screen with code, and the line at work lights up. At the first, beside a mentor, a program is watched in a sandbox. It opens files, scrambles them and deletes the originals. Each action is counted, actions that help less than a shuffled copy are dropped, and the five closest known programs vote for ransomware. At the second, a drawn brain slice passes through two network blocks. Each one adds its result to what came in, and round by round the network's line around the tumor moves closer to an expert's line. At the third, a network reads the sentence The key that opened the old wooden door was lost. A memory stores the word key, and the network looks it up when it reaches was. At the fourth, messy rows pass through a pipeline that extracts, cleans and loads them for three kinds of models, and repeated runs show which gains are real. The view then opens to the whole lab.",
       "controlsHelp": "Interactive drawing. Arrow keys turn it, Shift and arrow keys move it, plus and minus zoom, and Escape puts it back.",
       "scripts": [
         "/career-engine.js",
         "/research-film.js"
       ],
-      "tone": "lavender",
+      "tone": "steel",
       "labels": {
-        "sandbox": {
-          "name": "Cuckoo Sandbox",
+        "watched": {
+          "name": "Every action is written down",
           "notes": [],
           "impact": null
         },
-        "behaviour": {
-          "name": "Behavioral features",
+        "counted": {
+          "name": "Each action becomes a count",
           "notes": [],
           "impact": null
         },
-        "boruta": {
-          "name": "Boruta feature selection",
+        "shuffled": {
+          "name": "Does it beat a shuffled copy?",
           "notes": [],
           "impact": null
         },
-        "classes": {
-          "name": "Malware classification",
-          "notes": [
-            "By category and family"
-          ],
-          "impact": null
-        },
-        "tokens": {
-          "name": "Text preprocessing",
+        "named": {
+          "name": "The five closest get a vote",
           "notes": [],
           "impact": null
         },
-        "spacy": {
-          "name": "spaCy NER",
+        "opened": {
+          "name": "One block of the network",
           "notes": [],
           "impact": null
         },
-        "entities": {
-          "name": "Entity extraction",
+        "jump": {
+          "name": "What came in is added back",
           "notes": [],
           "impact": null
         },
-        "ranking": {
-          "name": "Candidate ranking",
+        "closer": {
+          "name": "Each round moves the line closer",
           "notes": [],
           "impact": null
         },
-        "sequence": {
-          "name": "Sequential input",
+        "reads": {
+          "name": "One word at a time",
           "notes": [],
           "impact": null
         },
-        "network": {
-          "name": "Recurrent network",
+        "writes": {
+          "name": "Key words are written down",
           "notes": [],
           "impact": null
         },
-        "memory": {
-          "name": "Memory augmentation",
+        "found": {
+          "name": "“was” looks up “key”",
           "notes": [],
           "impact": null
         },
-        "distance": {
-          "name": "Long-term dependencies",
+        "kept": {
+          "name": "Without a memory, it fades",
           "notes": [],
           "impact": null
         },
-        "malware-paper": {
-          "name": "Malware classification",
-          "notes": [
-            "Elsevier, Procedia Computer Science",
-            "First author"
-          ],
+        "messy": {
+          "name": "Repeats, gaps and mixed formats",
+          "notes": [],
           "impact": null
         },
-        "resume-paper": {
-          "name": "NLP-based resume screening",
-          "notes": [
-            "Springer, ICICT 2024",
-            "Co-author"
-          ],
+        "fixed": {
+          "name": "Each line repairs one problem",
+          "notes": [],
           "impact": null
         },
-        "memory-paper": {
-          "name": "Memory-augmented neural networks",
-          "notes": [
-            "Conference presentation",
-            "Unpublished"
-          ],
+        "feeds": {
+          "name": "Clean rows, three uses",
+          "notes": [],
           "impact": null
         },
-        "projects": {
-          "name": "5+ research projects",
-          "notes": [
-            "3+ ETL pipelines",
-            "Classification, clustering and anomaly detection",
-            "Statistical analysis and model evaluation"
-          ],
+        "fair": {
+          "name": "Only steady gains count",
+          "notes": [],
+          "impact": null
+        },
+        "security": {
+          "name": "Cybersecurity",
+          "notes": [],
+          "impact": null
+        },
+        "imaging": {
+          "name": "Medical imaging",
+          "notes": [],
+          "impact": null
+        },
+        "language": {
+          "name": "Language",
+          "notes": [],
+          "impact": null
+        },
+        "data": {
+          "name": "Data and statistics",
+          "notes": [],
           "impact": null
         }
       },
       "stages": [
         {
-          "name": "Malware classification",
-          "caption": "Samples run inside a sandbox, Boruta keeps the features that matter, and a classifier predicts each category and family."
+          "name": "Sort",
+          "caption": "One program is followed until it gets a name."
         },
         {
-          "name": "Resume screening",
-          "caption": "A made-up resume is split into words, its skills, education and experience are found, and candidates are ranked."
+          "name": "Outline",
+          "caption": "A network practices drawing the line an expert drew."
         },
         {
-          "name": "Memory-augmented networks",
-          "caption": "A sentence passes through a recurrent network, and a memory keeps an early word within reach of a later one."
+          "name": "Remember",
+          "caption": "A word is stored early and looked up when it matters."
+        },
+        {
+          "name": "Prepare",
+          "caption": "Messy rows are repaired, used and checked."
         }
       ],
-      "answerName": "Research output",
-      "answer": "Three separate experiments, each with its own data, method and findings."
+      "answer": "Different fields, one habit. Build a small version first, then test it.",
+      "says": "counts = Counter()"
     }
   }
 }
