@@ -64,16 +64,16 @@ const alt = `Dot plot of average precision, where higher is better. ${rows.map((
     <table>
       <caption>{chart.tableCaption}</caption>
       <thead>
-        <tr><td></td><th scope="col">AP</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">MAE</th></tr>
+        <tr><td></td><th scope="col">AP</th><th scope="col"><span class="long">Precision</span><abbr class="short" title="Precision">Prec.</abbr></th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">MAE</th></tr>
       </thead>
       {rows.map(({ name, runs, mean, rudy, crowded, alwaysZero }) => (
         <tbody>
-          <tr><th class="design" scope="rowgroup" colspan="5">{name}</th></tr>
+          <tr><th class="design" scope="rowgroup" colspan="6">{name}</th></tr>
           {[...runs.map((r, i) => ({ row: `Run\u00a0${i + 1}`, ...r })), { row: "Mean", ...mean }, { row: "RUDY", ...rudy }].map((r) => (
-            <tr><th scope="row">{r.row}</th><td>{r.ap.toFixed(3)}</td><td>{share(r.precision)}</td><td>{share(r.recall)}</td><td>{r.mae.toFixed(5)}</td></tr>
+            <tr><th scope="row">{r.row}</th><td>{r.ap.toFixed(3)}</td><td>{share(r.precision)}</td><td>{share(r.recall)}</td><td>{r.f1.toFixed(3)}</td><td>{r.mae.toFixed(5)}</td></tr>
           ))}
-          <tr><th scope="row">Chance</th><td data-chance>{crowded.toFixed(3)}</td><td></td><td></td><td></td></tr>
-          <tr><th scope="row">Always zero</th><td></td><td></td><td></td><td>{alwaysZero.toFixed(5)}</td></tr>
+          <tr><th scope="row">Chance</th><td data-chance>{crowded.toFixed(3)}</td><td></td><td></td><td></td><td></td></tr>
+          <tr><th scope="row">Always zero</th><td></td><td></td><td></td><td></td><td>{alwaysZero.toFixed(5)}</td></tr>
         </tbody>
       ))}
     </table>
@@ -244,5 +244,27 @@ const alt = `Dot plot of average precision, where higher is better. ${rows.map((
 
   .design {
     padding-top: 1rem;
+  }
+
+  .short {
+    display: none;
+    text-decoration: none;
+  }
+
+  @media (max-width: 374px) {
+    .long {
+      display: none;
+    }
+
+    .short {
+      display: inline;
+    }
+  }
+
+  /* On the smallest phones the last column reaches a little into the side margin. */
+  @media (max-width: 345px) {
+    table {
+      width: calc(100% + 16px);
+    }
   }
 </style>

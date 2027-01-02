@@ -1182,7 +1182,7 @@
   "ml-vlsi-circuit-design": {
     "heading": "Can machine learning tell a chip designer **where to look**?",
     "printedTitle": "Implementation of Machine Learning in VLSI Integrated Circuit Design",
-    "intro": "A modern chip has too many places for something to go wrong for engineers to check each one in full detail. Our 2023 Springer paper follows machine learning through **eight areas** of chip design, and the work below asks where a learned prediction could help most.",
+    "intro": "A modern chip has too many places for something to go wrong for engineers to check each one in full detail. Our 2023 Springer paper reviews machine learning across **eight areas** of chip design, and the new experiments below explore two of them.",
     "coverId": "09",
     "bistFilm": {
       "title": "Can a chip test itself?",
@@ -1221,7 +1221,7 @@
       "title": "Can a model predict where wiring gets crowded?",
       "finding": "The neural network had higher average precision than RUDY on both designs, in every run.",
       "caption": "Average precision at finding tiles where the wiring needs more room than there is, on two chip designs kept out of training. The network ran three times from different random starts. RUDY is a standard estimate of wiring demand, calibrated on the same training designs. Chance is the share of tiles that are crowded. Layouts from CircuitNet.",
-      "tableCaption": "AP is average precision, the score in the figure. Precision and recall use one cutoff per run and one for RUDY, set on a separate design before the test. MAE is the average error over all tiles, where lower is better. It was added after the test, and always predicting zero is shown for comparison."
+      "tableCaption": "AP is average precision, the score in the figure. Precision, recall and F1 use one cutoff per run and one for RUDY, set on a separate design before the test. MAE is the average error over all tiles, where lower is better. It was added after the test, and always predicting zero is shown for comparison."
     },
     "facts": [
       [
@@ -1255,11 +1255,6 @@
           "Signals on neighboring wires disturb each other, and a model can estimate the resulting delay without running the full signal integrity analysis."
         ],
         "stats": [
-          {
-            "number": "≈ 1/7",
-            "label": "Less estimated wire length in a layout example from [Ward et al. (2012)](https://www.cerc.utexas.edu/utda/publications/C135.pdf), with PADE achieving 524 units against 612 for FastPlace 3.",
-            "after": 0
-          },
           {
             "number": "8.2 trillionths of a second",
             "label": "Largest absolute error in a model's path delay predictions, reported by [Kahng et al. (2015)](https://vlsicad.ucsd.edu/Publications/Conferences/325/c325.pdf), about the time light takes to travel 2.5 mm in a vacuum.",
@@ -1297,10 +1292,7 @@
           }
         ],
         "chart": true,
-        "afterChart": [
-          "The network also sees where the large blocks and pins are, so the gain may come from that extra information. Its scores are still low. On OpenC910 it finds about **1 in 5** crowded tiles, and about a third of the tiles it flags are crowded. RUDY finds **92%** of them, but only **7%** of the tiles it flags are crowded.",
-          "RUDY has the lower average error on zero-riscy, but predicting no crowding anywhere beats both methods on that measure. Crowded tiles are so rare that average error says little about finding them."
-        ]
+        "afterChart": "The network achieved higher average precision than RUDY on both designs, while RUDY found more crowded tiles at its chosen cutoff. The network also incorporates information about macro blocks and pins, which may explain part of the improvement."
       },
       {
         "heading": "Its limits",
@@ -1317,7 +1309,7 @@
     ],
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": "/pdf/ml-vlsi-circuit-design.pdf",
-    "recheckUrl": null
+    "recheckUrl": "https://github.com/Niveditha-04/vlsi-ml-experiments"
   },
   "fintech-crisis-marketing": {
     "heading": "What does a customer score **leave out**?",
