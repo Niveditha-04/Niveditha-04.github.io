@@ -1,7 +1,7 @@
 ---
 // Fig. 2 of the grid computing page, how much longer clustering lasts as a
-// leader forwards more of the data it receives. Positions are percentages of
-// the plot, so the line stays straight and text keeps its size at any width.
+// leader forwards more of the data it receives. Places are percentages of the
+// plot, so the line stays straight and text keeps its size at any width.
 import { merging } from "../data/clusterLifetime.json";
 import ValuesTable from "./ValuesTable.astro";
 import { withSourceLink } from "../lib/richtext";
@@ -14,47 +14,69 @@ interface Props {
 const { chart } = Astro.props;
 const TOP = 4.5, TICKS = [0, 1, 2, 3, 4];
 const last = merging.length - 1;
-const x = (i: number) => `${(i / last) * 100}%`;
-const y = (v: number) => `${100 - (v / TOP) * 100}%`;
+const px = (i: number) => (i / last) * 100;
+const py = (v: number) => 100 - (v / TOP) * 100;
+const x = (i: number) => `${px(i)}%`;
+const y = (v: number) => `${py(v)}%`;
 const pct = (kept: number) => `${Math.round(kept * 100)}%`;
+const path = (points: [number, number][]) => points.map(([i, v], n) => `${n ? "L" : "M"}${px(i).toFixed(3)} ${py(v).toFixed(3)}`).join("");
+const line = path(merging.map((m, i) => [i, m.mean]));
+const band = `${path([...merging.map((m, i): [number, number] => [i, m.high]), ...merging.map((m, i): [number, number] => [i, m.low]).reverse()])}Z`;
+// Where the straight line between two measured points meets 1.
+const before = merging.findLastIndex((m) => m.mean > 1);
+const meets = before + (merging[before].mean - 1) / (merging[before].mean - merging[before + 1].mean);
 const alt = `Line plot of lifetime relative to direct transmission, as a leader forwards more of the data it receives. ${merging.map((m) => `At ${pct(m.kept)} forwarded, the mean is ${m.mean.toFixed(2)} times, from ${m.low.toFixed(2)} to ${m.high.toFixed(2)}.`).join(" ")}`;
 ---
 
-<figure class="merging-chart" data-result-chart>
+<figure class="merging-chart" data-merging-chart>
   <h3 class="chart-title">{chart.title}</h3>
 
   <ul class="legend" aria-hidden="true">
-    <li><svg viewBox="0 0 16 16"><circle class="mean" cx="8" cy="8" r="5" /></svg>Mean of 30 layouts</li>
-    <li><svg viewBox="0 0 16 16"><path class="range" d="M8 1V15" /></svg>Lowest to highest</li>
-    <li><svg viewBox="0 0 16 16"><path class="same" d="M8 0V16" /></svg>Same as direct transmission</li>
+    <li><svg viewBox="0 0 26 16"><path class="mean-line" d="M0 8H26" /><circle class="mean" cx="13" cy="8" r="4.5" /></svg>Mean of 30 layouts</li>
+    <li><svg viewBox="0 0 26 16"><rect class="band" width="26" height="16" /></svg>Lowest to highest</li>
+    <li><svg viewBox="0 0 26 16"><path class="same" d="M0 8H26" /></svg>Same as direct transmission</li>
   </ul>
 
-  <div class="plot" data-chart-rows role="img" aria-label={alt}>
-    <svg class="layer grid-layer" aria-hidden="true">
+  <p class="axis-name" aria-hidden="true">Lifetime relative to direct transmission</p>
+  <div class="plot" data-plot tabindex="0" role="group" aria-label={`${alt} Use the arrow keys to read each point.`}>
+    <svg class="layer" aria-hidden="true">
       {TICKS.map((v) => (
         <>
           <line class="grid" x1="0" x2="100%" y1={y(v)} y2={y(v)} />
           <text class="tick" x="-10" y={y(v)} dy="0.35em" text-anchor="end">{v}×</text>
         </>
       ))}
-      <line class="same" x1="0" x2="100%" y1={y(1)} y2={y(1)} />
-      <text class="same-label" x="0" y={y(1)} dy="-0.6em" text-anchor="start">Same as direct transmission</text>
-      {merging.map((m, i) => <text class="tick x-tick" data-i={i} x={x(i)} y="100%" dy="1.75em" text-anchor="middle">{pct(m.kept)}</text>)}
+      {merging.map((m, i) => (
+        <>
+          <text class:list={["tick", { odd: i % 2 }]} x={x(i)} y="100%" dy="1.75em" text-anchor="middle">{pct(m.kept)}</text>
+        </>
+      ))}
     </svg>
-    <svg class="layer curves" aria-hidden="true">
-      {merging.slice(1).map((m, i) => <line class="mean-line" x1={x(i)} y1={y(merging[i].mean)} x2={x(i + 1)} y2={y(m.mean)} />)}
+    <svg class="layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="band" d={band} />
+      <path class="edge" d={path(merging.map((m, i) => [i, m.high]))} />
+      <path class="edge" d={path(merging.map((m, i) => [i, m.low]))} />
+      <path class="same" d={`M0 ${py(1)}H100`} />
     </svg>
+    <svg class="layer drawn" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="mean-line" d={line} /></svg>
     <svg class="layer" aria-hidden="true">
-      {merging.map((m, i) => <line class="range" x1={x(i)} x2={x(i)} y1={y(m.low)} y2={y(m.high)} />)}
-      {merging.map((m, i) => <circle class="mean" cx={x(i)} cy={y(m.mean)} r="5" />)}
+      <line class="guide" data-guide x1="0" x2="0" y1="0" y2="100%" />
+      <line class="lead" x1={x(0)} y1={y(merging[0].mean)} x2={x(0.5)} y2={y(3.84)} />
+      {merging.map((m, i) => <circle class="mean" data-point data-values={`${pct(m.kept)}|${m.mean.toFixed(2)}×|${m.low.toFixed(2)}×|${m.high.toFixed(2)}×`} cx={x(i)} cy={y(m.mean)} r="5" />)}
+      <circle class="meet" cx={x(meets)} cy={y(1)} r="11" />
+      <line class="lead" x1={x(meets)} x2={x(meets)} y1={y(1)} y2={y(0.5)} transform="translate(0 11)" />
+<text class="value" x={x(0.56)} y={y(3.84)} dy="0.1em">{merging[0].mean.toFixed(1)}× on average</text>
+      <text class="note" x="100%" y={y(0.5)} dy="1.9em" text-anchor="end">Average advantage gone</text>
     </svg>
-    <svg class="layer end-labels" aria-hidden="true">
-      <text class="value" x={x(0)} y={y(merging[0].mean)} dy="-1em" text-anchor="start">{merging[0].mean.toFixed(1)}×</text>
-      <text class="value" x={x(last)} y={y(merging[last].mean)} dy="1.7em" text-anchor="end">{merging[last].mean.toFixed(2)}×</text>
-    </svg>
-    <p class="axis-name">Lifetime relative to direct transmission</p>
-    <p class="share-name">Share of incoming data the leader still forwards</p>
+    <dl class="reading" data-reading hidden>
+      <div><dt>Forwarded</dt><dd></dd></div>
+      <div><dt>Mean</dt><dd></dd></div>
+      <div><dt>Lowest</dt><dd></dd></div>
+      <div><dt>Highest</dt><dd></dd></div>
+    </dl>
+    <p class="spoken" data-spoken aria-live="polite"></p>
   </div>
+  <p class="share-name" aria-hidden="true">Share of incoming data the leader still forwards</p>
 
   <p class="finding">{chart.finding}</p>
   <figcaption><span class="figure-number">Fig. 2</span> <Fragment set:html={withSourceLink(chart.caption)} /></figcaption>
@@ -74,12 +96,11 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
   </ValuesTable>
 </figure>
 
-<script is:inline src={withBase("/malware-chart.js")}></script>
+<script is:inline src={withBase("/merging-chart.js")}></script>
 
 <style>
   .merging-chart {
     --accent: #e2652b;
-    --ink: #0a0a0a;
     container-type: inline-size;
     margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0 0;
     padding-top: 1.25rem;
@@ -97,7 +118,7 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem 1.4rem;
-    margin: 0 0 1.75rem;
+    margin: 0;
     padding: 0;
     list-style: none;
     font-size: max(14px, var(--text-small));
@@ -106,35 +127,44 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
   .legend li {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
 
   .legend svg {
-    width: 16px;
+    flex: none;
+    width: 26px;
     height: 16px;
-    overflow: visible;
   }
 
-  .legend .mean {
-    fill: var(--accent);
+  .axis-name,
+  .share-name {
+    color: var(--color-muted);
+    font-size: max(14px, var(--text-small));
+    line-height: 1.35;
   }
 
-  .legend :is(.range, .same) {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
+  .axis-name {
+    margin: 2rem 0 1rem;
   }
 
-  .legend .same {
-    stroke-dasharray: 2.5 2.5;
+  .share-name {
+    margin: 2.6rem 0 0;
+    padding-left: 2.3rem;
+    text-align: center;
+    text-wrap: balance;
   }
 
   .plot {
     position: relative;
-    height: 300px;
-    margin: 2.5rem 3rem 3.6rem 2.3rem;
-    font-size: max(14px, var(--text-small));
-    line-height: 1.3;
+    height: 340px;
+    margin: 0 1.25rem 0 2.3rem;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .plot:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 6px;
   }
 
   .layer {
@@ -158,27 +188,32 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
     stroke: #ededed;
   }
 
-  .same {
-    stroke: #8b8b96;
-    stroke-width: 1.5;
-    stroke-dasharray: 5 4;
+
+  .band {
+    fill: #f9d9c8;
   }
 
-  .same-label {
-    fill: var(--color-muted);
-    font-size: max(13px, var(--text-small));
+  .edge {
+    fill: none;
+    stroke: #efb08f;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .same {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
   }
 
   .mean-line {
+    fill: none;
     stroke: var(--accent);
     stroke-width: 2.5;
-    stroke-linecap: round;
-  }
-
-  .range {
-    stroke: var(--accent);
-    stroke-opacity: 0.3;
-    stroke-width: 5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
   }
 
   circle.mean {
@@ -187,30 +222,83 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
     stroke-width: 1.5;
   }
 
-  .value {
+  circle.mean.is-chosen {
+    r: 7.5px;
+    stroke: var(--color-text);
+    stroke-width: 2;
+  }
+
+  .meet {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-width: 2;
+  }
+
+  .lead {
+    stroke: var(--color-text);
+    stroke-width: 1.5;
+  }
+
+  .value,
+  .note {
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .guide {
+    stroke: var(--color-text);
+    visibility: hidden;
+  }
+
+  .guide.is-on {
+    visibility: visible;
+  }
+
+  .reading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--color-text);
+    background: #fff;
+    font-size: 14px;
+    line-height: 1.45;
+    pointer-events: none;
+  }
+
+  .reading[hidden] {
+    display: none;
+  }
+
+  .reading div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .reading dt {
+    color: var(--color-muted);
+  }
+
+  .reading dd {
+    margin: 0;
     font-weight: 600;
   }
 
-  .axis-name {
+  .spoken {
     position: absolute;
-    bottom: calc(100% + 0.75rem);
-    left: -2.3rem;
-    margin: 0;
-    color: var(--color-muted);
-  }
-
-  .share-name {
-    position: absolute;
-    top: calc(100% + 2.2rem);
-    left: 0;
-    width: 100%;
-    margin: 0;
-    text-align: center;
-    color: var(--color-muted);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .finding {
-    margin: 0 0 0.75rem;
+    margin: 2rem 0 0.75rem;
     font-weight: 600;
   }
 
@@ -254,24 +342,11 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
 
   @container (max-width: 479.98px) {
     .plot {
-      height: 290px;
-      margin: 2.5rem 1.6rem 5.6rem 2rem;
+      height: 300px;
+      margin: 0 1.1rem 0 2rem;
     }
 
-    .same-label {
-      display: none;
-    }
-
-    .share-name {
-      top: calc(100% + 1.4rem);
-      font-size: 12.5px;
-    }
-
-    .x-tick[data-i="1"],
-    .x-tick[data-i="3"],
-    .x-tick[data-i="5"],
-    .x-tick[data-i="7"],
-    .x-tick[data-i="9"] {
+    .odd {
       display: none;
     }
   }
@@ -282,24 +357,16 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
     }
   }
 
-  /* The line draws once, left to right, then the dots and labels settle in. */
-  .curves {
+  /* Only the line draws itself, once and quickly. Everything else is there from the start. */
+  .drawn {
     clip-path: inset(-10px);
   }
 
-  .is-revealed .curves {
-    transition: clip-path 2.2s linear;
-  }
-
-  .is-priming .curves {
+  .is-waiting .drawn {
     clip-path: inset(-10px 100% -10px -10px);
   }
 
-  .is-priming :is(.range, circle.mean, .end-labels) {
-    opacity: 0;
-  }
-
-  .is-revealed :is(.range, circle.mean, .end-labels) {
-    transition: opacity 0.3s ease 2.2s;
+  .is-drawing .drawn {
+    transition: clip-path 1s ease-in-out;
   }
 </style>

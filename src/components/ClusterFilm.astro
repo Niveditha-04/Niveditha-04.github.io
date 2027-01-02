@@ -2,6 +2,7 @@
 import PaperFilmPlayer from "./PaperFilmPlayer.astro";
 import type { MalwareFilm } from "../lib/types";
 import { withBase } from "../lib/url";
+import { film as layout } from "../data/clusterLifetime.json";
 import { checkLifetime } from "../../tools/cluster_check.mjs";
 
 interface Props {
@@ -13,7 +14,7 @@ checkLifetime();
 
 const { film } = Astro.props;
 const still = (step: number, form: string) => withBase(`/images/papers/cluster-film/step-${step + 1}-${form}.webp`);
-const STRATEGIES: [string, string][] = [
+const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
   ["direct", "Direct"],
   ["fixed", "Fixed leaders"],
   ["turns", "Taking turns"],
@@ -32,10 +33,9 @@ const STRATEGIES: [string, string][] = [
   <p class="film-say" data-say aria-hidden="true"></p>
   <div class="film-frame" data-frame>
     <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
-      <p class="hud" data-hud aria-hidden="true"></p>
+      <p class="hud" data-hud aria-hidden="true"><b data-strategy-name></b><span>Round <strong data-round></strong></span><span data-alive></span></p>
       <div data-labels aria-hidden="true"></div>
     </div>
-  </div>
   <div class="film-corner">
     <div class="camera" role="group" aria-label="Camera">
       <button type="button" data-reset aria-label="Reset the view" title="Reset the view" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
@@ -43,19 +43,22 @@ const STRATEGIES: [string, string][] = [
     </div>
   </div>
 
+  </div>
+  <div class="lives" aria-hidden="true">
+    <p class="lives-name">Rounds until the first battery is empty</p>
+    {STRATEGIES.map(([key, label]) => <div class="life" data-bar={key} data-first={layout[key][0]}><span>{label}</span><div><i></i><b data-mark hidden></b><output></output></div></div>)}
+    <div class="life lives-scale"><span></span><div>{[0, 250, 500, 750, 1000].map((n) => <small>{n.toLocaleString("en-US")}</small>)}</div></div>
+  </div>
   <PaperFilmPlayer steps={film.steps} answer={film.answer} caption={film.caption} quiet />
 
-  <div class="explorer" data-explorer hidden>
-    <p class="explorer-label">Choose a strategy and move through its rounds.</p>
-    <div class="explorer-row" role="group" aria-label="Strategy">
-      {STRATEGIES.map(([key, label]) => (
-        <button type="button" data-strategy={key} aria-pressed="false">{label}</button>
-      ))}
+  <div class="explorer" role="group" aria-label="Choose a strategy and a round">
+    <div class="choice" role="group" aria-label="Strategy">
+      {STRATEGIES.map(([key, label]) => <button type="button" data-strategy={key} aria-pressed="false">{label}</button>)}
     </div>
-    <div class="explorer-row explorer-slider">
+    <div class="rounds">
       <label for="cluster-round">Round</label>
       <input type="range" id="cluster-round" data-slider min="0" max="1" step="1" value="0" />
-      <output data-round-out>Round 0</output>
+      <output for="cluster-round" data-round-out>0</output>
     </div>
   </div>
 
@@ -72,6 +75,7 @@ const STRATEGIES: [string, string][] = [
 
 <script>
   import { filmSteps } from "../scripts/film-steps.js";
+  import { writeBars } from "../scripts/cluster-bars.js";
   import { startStills } from "../scripts/malware-stills.js";
 
   // The 3D library loads only once the film is about to come into view, and
@@ -87,6 +91,12 @@ const STRATEGIES: [string, string][] = [
     steps.reveal(false);
 
     function still() {
+      // Without the model, each still comes with the bars as they stand at its moment.
+      const show = steps.show, order = ["direct", "fixed", "fixed", "turns", "energy"];
+      steps.show = (i: number) => {
+        show(i);
+        writeBars(root, { current: order[i], round: 1, done: i === 1 ? ["direct"] : [...new Set(order.slice(0, i + 1))], winner: i === 4 });
+      };
       startStills(root, steps);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) steps.ticks.at(-1)!.click();
     }
@@ -170,15 +180,27 @@ const STRATEGIES: [string, string][] = [
 
   .hud {
     position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
+    z-index: 1;
+    top: 0;
+    left: 0;
     margin: 0;
-    padding: 0.2rem 0.55rem;
-    background: rgba(255, 255, 255, 0.86);
-    border-radius: 3px;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    display: grid;
+    padding: 0 0.5rem 0.25rem 0;
+    line-height: 1.35;
     font-variant-numeric: tabular-nums;
+  }
+
+  .hud.is-over {
+    border-radius: 0 0 3px;
+    background: rgba(255, 255, 255, 0.86);
+  }
+
+  .hud span {
+    color: var(--color-muted);
+  }
+
+  .hud strong {
+    font-size: 1.5rem;
     color: var(--color-text);
   }
 
@@ -186,20 +208,123 @@ const STRATEGIES: [string, string][] = [
     position: absolute;
     top: 0;
     left: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-text);
-    padding: 0 0.2rem;
+    padding: 0 0.3rem;
     border-radius: 3px;
-    background: rgba(255, 255, 255, 0.86);
+    background: rgba(255, 255, 255, 0.82);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--color-text);
+    white-space: nowrap;
     pointer-events: none;
-    user-select: none;
+  }
+
+  .film-stage :global(.film-label.is-key) {
+    font-weight: 700;
+  }
+
+  .film-stage :global(.film-label.is-soft) {
+    background: none;
+    color: var(--color-muted);
+  }
+
+  .lives {
+    margin: 1rem 0;
+    font-size: max(14px, var(--text-small));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lives-name {
+    margin: 0 0 0.5rem;
+    color: var(--color-muted);
+  }
+
+  .life {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    align-items: center;
+    height: 1.75rem;
+  }
+
+  .life > div {
+    position: relative;
+    height: 12px;
+    margin-right: 2.6rem;
+    background: #f3efeb;
+    border-radius: 2px;
+  }
+
+  .life i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 2px;
+    background: #b9a89c;
+  }
+
+  .life output {
+    position: absolute;
+    top: 50%;
+    margin-left: 0.5rem;
+    transform: translateY(-50%);
+    font-weight: 600;
+  }
+
+  .life b {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--color-text);
+  }
+
+  .life:is(.is-now, .is-winner) i {
+    background: #e2652b;
+  }
+
+  .life:is(.is-now, .is-winner) span {
+    font-weight: 700;
+  }
+
+  .life.is-done i {
+    border-right: 3px solid #600012;
+  }
+
+  .life.is-waiting span {
+    color: var(--color-muted);
+  }
+
+  .life.lives-scale {
+    height: 1.25rem;
+  }
+
+  .lives-scale > div {
+    height: auto;
+    display: flex;
+    justify-content: space-between;
+    background: none;
+  }
+
+  .lives-scale small {
+    width: 0;
+    display: flex;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  .lives-scale small:first-child {
+    justify-content: flex-start;
+  }
+
+  .film-frame {
+    position: relative;
   }
 
   .film-corner {
-    margin-top: 1.25rem;
-    display: flex;
-    justify-content: flex-end;
+    position: absolute;
+    bottom: 0;
+    right: 0;
   }
 
   .camera {
@@ -214,7 +339,7 @@ const STRATEGIES: [string, string][] = [
     height: var(--touch-target);
     padding: 0;
     border: none;
-    background: none;
+    background: rgba(255, 255, 255, 0.86);
     color: var(--color-text);
     cursor: pointer;
   }
@@ -249,79 +374,101 @@ const STRATEGIES: [string, string][] = [
   }
 
   .explorer {
-    margin-top: 1.1rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--color-rule);
-  }
-
-  .explorer[hidden] {
-    display: none;
-  }
-
-  .explorer-label {
-    margin: 0 0 0.75rem;
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-
-  .explorer-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.9rem 1.75rem;
+    margin-top: 1.25rem;
+    font-size: max(14px, var(--text-small));
   }
 
-  .explorer-row + .explorer-row {
-    margin-top: 0.85rem;
+  .choice {
+    display: flex;
   }
 
-  .explorer button {
+  .choice button {
     min-height: var(--touch-target);
     padding: 0 0.85rem;
     border: 1px solid var(--color-text);
     background: #fff;
     color: var(--color-text);
     font: inherit;
-    font-size: var(--text-small);
     white-space: nowrap;
     cursor: pointer;
   }
 
-  .explorer button[aria-pressed="true"] {
+  .choice button + button {
+    border-left: none;
+  }
+
+  .choice button[aria-pressed="true"] {
     background: var(--color-text);
     color: #fff;
   }
 
-  .explorer button:focus-visible {
+  .explorer :is(button, input):focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 2px;
   }
 
-  .explorer-slider {
-    flex-wrap: nowrap;
+  .rounds {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
-  .explorer-slider label {
-    color: var(--color-muted);
-    font-size: var(--text-small);
-  }
-
-  .explorer-slider input[type="range"] {
+  .rounds input {
     flex: 1;
     min-width: 0;
+    height: var(--touch-target);
+    margin: 0;
+    accent-color: var(--color-text);
   }
 
-  .explorer-slider output {
-    min-width: 5.5em;
+  .rounds output {
+    min-width: 2rem;
+    font-weight: 600;
     text-align: right;
-    font-size: var(--text-small);
     font-variant-numeric: tabular-nums;
-    color: var(--color-muted);
+  }
+
+  .no-model .explorer {
+    display: none;
+  }
+
+  @container (max-width: 767.98px) {
+    .explorer {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @container (max-width: 599.98px) {
     .film-stage {
-      height: clamp(380px, 130cqw, 480px);
+      height: clamp(440px, 156cqw, 540px);
+    }
+
+    .choice {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .choice button {
+      padding: 0 0.25rem;
+    }
+
+    .choice button:nth-child(odd) {
+      border-left: 1px solid var(--color-text);
+    }
+
+    .choice button:nth-child(n + 3) {
+      border-top: none;
+    }
+
+    .life {
+      grid-template-columns: 1fr;
+      height: auto;
+      margin-top: 0.45rem;
+      gap: 0.15rem;
     }
   }
 
@@ -332,7 +479,7 @@ const STRATEGIES: [string, string][] = [
   }
 
   @media (scripting: none) {
-    :is(.film-frame, .film-say, .film-corner, .explorer) {
+    :is(.film-frame, .film-say, .film-corner, .lives, .explorer) {
       display: none;
     }
   }

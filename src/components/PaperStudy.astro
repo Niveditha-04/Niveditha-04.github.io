@@ -608,6 +608,10 @@ const sections = detail.sections.map((section, i) => {
       height: var(--film-height);
     }
 
+    .wide-film > :global(figure.cluster-film .film-stage) {
+      height: clamp(430px, 100svh - 400px, 580px);
+    }
+
     .wide-film > :global(figure.bist-film .film-stage) {
       height: clamp(420px, 100svh - 430px, 560px);
     }
