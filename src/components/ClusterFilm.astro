@@ -10,7 +10,7 @@ interface Props {
 }
 
 // The page isn't built when the live calculation doesn't match the data file's own layout.
-checkLifetime();
+const checked = checkLifetime();
 
 const { film } = Astro.props;
 const still = (step: number, form: string) => withBase(`/images/papers/cluster-film/step-${step + 1}-${form}.webp`);
@@ -31,9 +31,12 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
     {film.steps.map((step) => <p>{step.about}</p>)}
   </div>
   <p class="film-say" data-say aria-hidden="true"></p>
+  <p class="hud" data-hud aria-hidden="true">
+    <b data-strategy-name></b><span>Round <strong data-round></strong></span><span class="alive" data-alive></span>
+    <span class="left" data-left>Battery left across the field <i><i></i></i> <strong></strong></span>
+  </p>
   <div class="film-frame" data-frame>
     <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
-      <p class="hud" data-hud aria-hidden="true"><b data-strategy-name></b><span>Round <strong data-round></strong></span><span data-alive></span></p>
       <div data-labels aria-hidden="true"></div>
     </div>
   <div class="film-corner">
@@ -46,7 +49,7 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
   </div>
   <div class="lives" aria-hidden="true">
     <p class="lives-name">Rounds until the first battery is empty</p>
-    {STRATEGIES.map(([key, label]) => <div class="life" data-bar={key} data-first={layout[key][0]}><span>{label}</span><div><i></i><b data-mark hidden></b><output></output></div></div>)}
+    {STRATEGIES.map(([key, label]) => <div class="life" data-bar={key} data-first={layout[key][0]} data-full={checked[key].left}><span>{label}</span><div><i></i><b data-mark hidden></b><output></output></div></div>)}
     <div class="life lives-scale"><span></span><div>{[0, 250, 500, 750, 1000].map((n) => <small>{n.toLocaleString("en-US")}</small>)}</div></div>
   </div>
   <PaperFilmPlayer steps={film.steps} answer={film.answer} caption={film.caption} quiet />
@@ -75,7 +78,7 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
 
 <script>
   import { filmSteps } from "../scripts/film-steps.js";
-  import { writeBars } from "../scripts/cluster-bars.js";
+  import { writeBars, writeLeft } from "../scripts/cluster-bars.js";
   import { startStills } from "../scripts/malware-stills.js";
 
   // The 3D library loads only once the film is about to come into view, and
@@ -96,6 +99,11 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
       steps.show = (i: number) => {
         show(i);
         writeBars(root, { current: order[i], round: 1, done: i === 1 ? ["direct"] : [...new Set(order.slice(0, i + 1))], winner: i === 4 });
+        // The first still is at the end of the first run, the second is taken while a run goes on.
+        const row = root.querySelector<HTMLElement>(`[data-bar="${order[i]}"]`)!;
+        root.querySelector("[data-strategy-name]")!.textContent = row.querySelector("span")!.textContent;
+        root.querySelector("[data-round]")!.textContent = i === 1 ? "1" : row.dataset.first!;
+        writeLeft(root, i === 1 ? null : +row.dataset.full!);
       };
       startStills(root, steps);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) steps.ticks.at(-1)!.click();
@@ -179,20 +187,19 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
   }
 
   .hud {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem 1.5rem;
+    height: 2.25rem;
     margin: 0;
-    display: grid;
-    padding: 0 0.5rem 0.25rem 0;
-    line-height: 1.35;
+    font-size: max(14px, var(--text-small));
+    line-height: 2.25rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
-  .hud.is-over {
-    border-radius: 0 0 3px;
-    background: rgba(255, 255, 255, 0.86);
+  .hud > b {
+    font-size: var(--text-body);
   }
 
   .hud span {
@@ -200,8 +207,52 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
   }
 
   .hud strong {
-    font-size: 1.5rem;
+    font-size: var(--text-body);
     color: var(--color-text);
+  }
+
+  .hud span:nth-child(2) strong {
+    display: inline-block;
+    min-width: 2.1em;
+    font-size: 1.5rem;
+  }
+
+  .hud .left {
+    margin-left: auto;
+    color: var(--color-text);
+  }
+
+  /* A small battery, filled to the same share. */
+  .left > i {
+    display: inline-block;
+    width: 34px;
+    height: 14px;
+    margin: 0 0.3rem 0 0.4rem;
+    padding: 2px;
+    border: 1.5px solid var(--color-text);
+    border-radius: 3px;
+    box-shadow: 3px 0 0 -0.5px #fff, 4.5px 0 0 -3px var(--color-text);
+    vertical-align: -2px;
+  }
+
+  .left > i > i {
+    display: block;
+    height: 100%;
+    background: #e2652b;
+  }
+
+  .film-stage :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .film-stage :global(svg path) {
+    fill: var(--color-text);
+    stroke: var(--color-text);
+    stroke-width: 1.5;
   }
 
   .film-stage :global(.film-label) {
@@ -249,7 +300,7 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
   .life > div {
     position: relative;
     height: 12px;
-    margin-right: 2.6rem;
+    margin-right: 2.9rem;
     background: #f3efeb;
     border-radius: 2px;
   }
@@ -436,6 +487,12 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
     display: none;
   }
 
+  @container (max-width: 719.98px) {
+    .alive {
+      display: none;
+    }
+  }
+
   @container (max-width: 767.98px) {
     .explorer {
       grid-template-columns: minmax(0, 1fr);
@@ -444,7 +501,25 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
 
   @container (max-width: 599.98px) {
     .film-stage {
-      height: clamp(440px, 156cqw, 540px);
+      height: clamp(400px, 142cqw, 500px);
+    }
+
+    .hud {
+      height: 3.75rem;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: space-between;
+      row-gap: 0;
+      line-height: 1.875rem;
+    }
+
+    .hud span:nth-child(2) strong {
+      min-width: 0;
+    }
+
+    .hud .left {
+      width: 100%;
+      margin: 0;
     }
 
     .choice {
@@ -481,6 +556,17 @@ const STRATEGIES: [keyof Omit<typeof layout, "positions">, string][] = [
   @media (scripting: none) {
     :is(.film-frame, .film-say, .film-corner, .lives, .explorer) {
       display: none;
+    }
+  }
+
+  @container (max-width: 299.98px) {
+    .film-say {
+      min-height: 4.5em;
+    }
+
+    /* The round moves under the name, so the strip needs a third line. */
+    .hud {
+      height: 5.625rem;
     }
   }
 </style>

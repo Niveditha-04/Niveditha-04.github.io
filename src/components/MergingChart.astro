@@ -33,8 +33,6 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
 
   <ul class="legend" aria-hidden="true">
     <li><svg viewBox="0 0 26 16"><path class="mean-line" d="M0 8H26" /><circle class="mean" cx="13" cy="8" r="4.5" /></svg>Mean of 30 layouts</li>
-    <li><svg viewBox="0 0 26 16"><rect class="band" width="26" height="16" /></svg>Lowest to highest</li>
-    <li><svg viewBox="0 0 26 16"><path class="same" d="M0 8H26" /></svg>Same as direct transmission</li>
   </ul>
 
   <p class="axis-name" aria-hidden="true">Lifetime relative to direct transmission</p>
@@ -63,10 +61,13 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
       <line class="guide" data-guide x1="0" x2="0" y1="0" y2="100%" />
       <line class="lead" x1={x(0)} y1={y(merging[0].mean)} x2={x(0.5)} y2={y(3.84)} />
       {merging.map((m, i) => <circle class="mean" data-point data-values={`${pct(m.kept)}|${m.mean.toFixed(2)}×|${m.low.toFixed(2)}×|${m.high.toFixed(2)}×`} cx={x(i)} cy={y(m.mean)} r="5" />)}
-      <circle class="meet" cx={x(meets)} cy={y(1)} r="11" />
-      <line class="lead" x1={x(meets)} x2={x(meets)} y1={y(1)} y2={y(0.5)} transform="translate(0 11)" />
-<text class="value" x={x(0.56)} y={y(3.84)} dy="0.1em">{merging[0].mean.toFixed(1)}× on average</text>
-      <text class="note" x="100%" y={y(0.5)} dy="1.9em" text-anchor="end">Average advantage gone</text>
+      {/* An arrow from below marks the spot, so it never hides a point. */}
+      <svg class="meet" x={x(meets)} y={y(1)} overflow="visible"><path d="M0 9V34M-4.5 15L0 8.5L4.5 15" /></svg>
+      <text class="value" x={x(0.56)} y={y(3.84)} dy="0.1em">{merging[0].mean.toFixed(1)}× on average</text>
+      <text class="note" x="100%" y={y(1)} dy="50" text-anchor="end">Average advantage gone</text>
+      <text class="note" x="0.5rem" y={y(1)} dy="1.35em">Same as sending directly</text>
+      <line class="lead" x1={x(3)} y1={y(2)} x2={x(3.4)} y2={y(2.72)} />
+      <text class="value" x={x(2.7)} y={y(2.8)} dy="-0.2em">Full range of 30 layouts</text>
     </svg>
     <dl class="reading" data-reading hidden>
       <div><dt>Forwarded</dt><dd></dd></div>
@@ -76,6 +77,7 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
     </dl>
     <p class="spoken" data-spoken aria-live="polite"></p>
   </div>
+  <p class="ends" aria-hidden="true"><span>combines everything</span><span>passes everything on</span></p>
   <p class="share-name" aria-hidden="true">Share of incoming data the leader still forwards</p>
 
   <p class="finding">{chart.finding}</p>
@@ -147,8 +149,27 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
     margin: 2rem 0 1rem;
   }
 
+  /* What the two ends of the scale mean, each under its own number. */
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2rem 0 0;
+    padding-left: 1.2rem;
+    font-size: max(14px, var(--text-small));
+    line-height: 1.35;
+  }
+
+  .ends span {
+    text-wrap: balance;
+  }
+
+  .ends span:last-child {
+    text-align: right;
+  }
+
   .share-name {
-    margin: 2.6rem 0 0;
+    margin: 0.6rem 0 0;
     padding-left: 2.3rem;
     text-align: center;
     text-wrap: balance;
@@ -228,7 +249,7 @@ const alt = `Line plot of lifetime relative to direct transmission, as a leader 
     stroke-width: 2;
   }
 
-  .meet {
+  .meet path {
     fill: none;
     stroke: var(--color-text);
     stroke-width: 2;

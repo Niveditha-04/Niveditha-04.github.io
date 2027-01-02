@@ -80,7 +80,7 @@ const sections = detail.sections.map((section, i) => {
       ) : (
         <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-role-below": detail.facts.length === 4 && detail.facts[0][0] === "Venue" && detail.facts[3][0] === "My role" && detail.facts.some(([name]) => name === "Publisher"), "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan, "has-venue-grow": detail.factsVenueGrows }]}>
           {detail.facts.map(([name, value]) => (
-            <div>
+            <div class:list={[{ "is-role": name === "My role" }]}>
               <dt>{name}</dt>
               <dd>{value}</dd>
             </div>
@@ -218,6 +218,15 @@ const sections = detail.sections.map((section, i) => {
     grid-template-columns: repeat(3, auto);
     justify-content: space-between;
     column-gap: 0.75rem;
+  }
+
+  .paper-facts.has-role-below > .is-role {
+    grid-column: 1 / -1;
+  }
+
+  /* A role such as "Second author" never breaks over two lines. */
+  .paper-facts .is-role dd {
+    white-space: nowrap;
   }
 
   /* Each of the three sits at its own natural width, left-aligned, with the same gap between each pair. */
@@ -609,7 +618,7 @@ const sections = detail.sections.map((section, i) => {
     }
 
     .wide-film > :global(figure.cluster-film .film-stage) {
-      height: clamp(430px, 100svh - 400px, 580px);
+      height: clamp(430px, 100svh - 430px, 580px);
     }
 
     .wide-film > :global(figure.bist-film .film-stage) {

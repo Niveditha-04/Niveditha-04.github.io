@@ -1607,7 +1607,7 @@
         {
           "name": "Drain.",
           "text": "The same five lead every round, and the first dies at round 48.",
-          "about": "The same five sensors lead every round. Their columns shrink fastest, and by round 48 the first one has used up its battery and is marked with a cross."
+          "about": "The same five sensors lead every round. Their battery levels drop fastest, and by round 48 the first one has used up its battery and is marked with a cross."
         },
         {
           "name": "Take turns.",
@@ -1621,7 +1621,7 @@
         }
       ],
       "answer": "Give the hardest job to whoever has the most energy left.",
-      "caption": "One of the 30 simulated layouts. Taller columns have more battery left."
+      "caption": "One of the 30 simulated layouts. Fuller tubes have more battery left."
     },
     "mergingChart": {
       "title": "When does clustering stop paying off?",
