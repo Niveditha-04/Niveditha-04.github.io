@@ -6,7 +6,7 @@ export default defineConfig({
   site: "https://niveditha-04.github.io",
   base: "/",
   trailingSlash: "ignore",
-  // Keeps links to the earlier address of the Cigna page working.
+  // Keeps links to the earlier address of one career page working.
   redirects: {
     "/career/cigna-payment-integrity": "/career/cigna-healthcare/",
   },

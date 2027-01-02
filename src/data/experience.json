@@ -97,8 +97,8 @@
   },
   {
     "slug": "ai-quantalytics-research-data-science",
-    "org": "AI Quantalytics (VihaanAI CyberLabs Pvt Ltd.)",
-    "orgShort": "AI Quantalytics",
+    "org": "AIQuantalytics (VihaanAI CyberLabs Pvt Ltd.)",
+    "orgShort": "AIQuantalytics",
     "title": "Research and Data Science Associate",
     "shortTitle": null,
     "team": null,
@@ -108,13 +108,12 @@
     "endDate": "2024-04",
     "current": false,
     "bullets": [
-      "Constructed a Fully Residual CNN for brain tumor segmentation. Integrated MDRNNs to enhance NLP model performance for malware classification and family prediction",
-      "Developed and evaluated ML models for classification, clustering, and anomaly detection. Built 3+ ETL pipelines",
-      "Conducted statistical analysis across RL, Distributed ML, and NLP research tracks supporting 5+ projects",
-      "Co-authored manuscripts including one under review at Computers in Biology and Medicine. Contributed to a UK registered design."
+      "Led mentored malware classification research, turning 248 GB of sandbox logs into a 2.2 MB dataset and raising reported F1 by 2 to 4 percentage points across six threat categories, published in Elsevier's Procedia Computer Science with me as first author",
+      "Helped develop fully residual convolutional networks for brain tumor segmentation and memory augmented recurrent networks (MDRNNs) for learning long term dependencies in language",
+      "Built 3+ ETL pipelines for classification, clustering and anomaly detection, and conducted statistical analysis across 5+ projects in natural language processing, reinforcement learning and distributed machine learning"
     ],
     "tags": ["Python", "CNN", "NLP", "MDRNN", "ETL Pipelines", "Scikit-learn", "TensorFlow"],
-    "oneLiner": "Built CNN and RNN models for brain tumor segmentation and malware classification, across __5+ research projects__.",
+    "oneLiner": "**AIQuantalytics** was where I built a malware analysis pipeline that turned __248 GB__ of sandbox logs into a 2.2 MB dataset, alongside work on __5+ research projects__.",
     "cvOnly": false,
     "order": 5
   }

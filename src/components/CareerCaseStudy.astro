@@ -42,6 +42,12 @@ const { exp, detail, when } = Astro.props;
             <dd>{when}</dd>
           </div>
         )}
+        {detail.type && (
+          <div>
+            <dt>{site.careerDetail.typeLabel}</dt>
+            <dd>{detail.type}</dd>
+          </div>
+        )}
       </dl>
     </div>
   </div>

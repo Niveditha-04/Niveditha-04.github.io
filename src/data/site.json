@@ -49,7 +49,7 @@
   "home": {
     "headline": "Data Science & Applied ML at **PayPal**. Open to **research assistant** roles.",
     "careerEyebrow": "Experience",
-    "careerHeading": "Research at AI Quantalytics, then **modeling how money moves** at PayPal.",
+    "careerHeading": "Research at AIQuantalytics, then **modeling how money moves** at PayPal.",
     "projectsEyebrow": "Projects",
     "projectsHeading": "Things I built to catch what the baseline **misses**.",
     "newsEyebrow": "News",
@@ -169,7 +169,7 @@
   },
   "career": {
     "eyebrow": "Career",
-    "heading": "Research at **AI Quantalytics**, then modeling how money moves at **PayPal**.",
+    "heading": "Research at **AIQuantalytics**, then modeling how money moves at **PayPal**.",
     "intro": "Research and engineering roles, the most recent first.",
     "countStat": "Count",
     "sinceStat": "Since",
@@ -180,6 +180,7 @@
     "roleLabel": "Role",
     "whereLabel": "Where",
     "whenLabel": "When",
+    "typeLabel": "Type",
     "whatIDidHeading": "What I did"
   },
   "research": {

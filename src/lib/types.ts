@@ -251,14 +251,15 @@ export interface CareerFilm {
   answer: string; // closing line, shown once the whole model is in view
   answerName?: string; // the bold words before it, "Answer" when omitted
   scripts?: string[]; // the files that draw it, career-film.js when omitted
-  tone?: "forest"; // the accent of its labels, teal when omitted
+  tone?: "lavender" | "forest"; // the accent of its labels, teal when omitted
 }
 
 export interface CareerDetail {
   heading: string; // page title, with **bold** markup
   intro: string; // here and in the sections, **result** is black and __count__ dark grey
   role: string;
-  where?: string; // replaces the longer location from experience.json
+  where?: string; // replaces the longer location from experience.json, empty string hides it
+  type?: string; // e.g. "Part time", shown after When
   coverId: string; // a coverLibrary.json id, e.g. "02"
   roomBelow?: boolean; // more space between the chips and the footer
   factsInRow?: boolean; // When joins Role and Where on one row, if there is room

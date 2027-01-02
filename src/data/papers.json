@@ -362,38 +362,6 @@
     "oneLiner": "**Mclust clustering** on __49,000+ genes__ surfaces immune-checkpoint regulators in T2D-associated atherosclerosis, under review."
   },
   {
-    "slug": "fully-residual-cnn-brain-tumor-modalities",
-    "title": "An Advanced Fully Residual Convolutional Neural Network for Segmentation and Classification of Brain Tumors Across Diverse Medical Image Modalities",
-    "authors": [
-      "Karthikeyan S",
-      "Shreyanth S",
-      "Niveditha S",
-      "Naveen S",
-      "Santhi G B",
-      "Gopirajan PV"
-    ],
-    "myName": "Niveditha S",
-    "venue": "Computers in Biology and Medicine",
-    "year": null,
-    "type": "journal",
-    "status": "under_review",
-    "selected": false,
-    "order": null,
-    "doi": null,
-    "paperUrl": null,
-    "codeUrl": null,
-    "finding": null,
-    "role": null,
-    "award": null,
-    "citation": null,
-    "bibtex": null,
-    "abstract": null,
-    "figure": null,
-    "reproducibility": null,
-    "figureCaption": null,
-    "oneLiner": "**Fully residual CNN** segments and classifies brain tumors across diverse imaging modalities, under review at Computers in Biology and Medicine."
-  },
-  {
     "slug": "neural-image-caption-generation",
     "title": "Neural Image Caption Generation with Visual Attention: Enabling Image Accessibility for the Visually Impaired",
     "authors": [
