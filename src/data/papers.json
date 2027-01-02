@@ -477,11 +477,11 @@
     "award": null,
     "citation": "Shreyanth S., Niveditha S. (2023). Cluster-Based Grid Computing on Wireless Network Data Transmission with Routing Analysis Protocol and Deep Learning. International Journal of Advanced Research, 11(06), 517-534. https://doi.org/10.21474/IJAR01/17096",
     "bibtex": "@article{shreyanth2023cluster,\n  author = {Shreyanth S and Niveditha S},\n  title = {Cluster-Based Grid Computing on Wireless Network Data Transmission with Routing Analysis Protocol and Deep Learning},\n  journal = {International Journal of Advanced Research},\n  volume = {11},\n  number = {6},\n  pages = {517--534},\n  year = {2023},\n  doi = {10.21474/IJAR01/17096}\n}",
-    "abstract": "Combines cluster-based grid computing with a routing analysis protocol and deep learning to optimize wireless network data transmission, improving throughput, latency, and energy efficiency over existing methods.",
-    "figure": "/images/papers/cluster-grid-computing-autoencoder.webp",
+    "abstract": "Explores a framework that combines cluster based grid computing, a routing analysis protocol and deep learning for wireless network data transmission.",
+    "figure": "/images/papers/cluster-sensor-lifetime.webp",
     "reproducibility": null,
-    "figureCaption": "The deep learning autoencoder used in the routing framework, from Shreyanth & Niveditha, IJAR 2023.",
-    "oneLiner": "**Cluster-based grid computing** routes wireless network traffic with deep learning, improving throughput and latency over existing methods, in IJAR."
+    "figureCaption": "Simulated battery energy across 100 sensors, from the page's Fig. 1.",
+    "oneLiner": "**Cluster based wireless networks** explores how grouping sensors, adaptive routing and deep learning can support data transmission, in IJAR."
   },
   {
     "slug": "memory-augmented-rnn-nlp",

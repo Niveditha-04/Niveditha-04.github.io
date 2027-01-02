@@ -6,6 +6,7 @@ import SignalFilm from "./SignalFilm.astro";
 import SensorFilm from "./SensorFilm.astro";
 import EdgeFilm from "./EdgeFilm.astro";
 import MalwareScene3D from "./MalwareScene3D.astro";
+import ClusterFilm from "./ClusterFilm.astro";
 import AttentionFilm from "./AttentionFilm.astro";
 import SpeechFilm from "./SpeechFilm.astro";
 import BrainFilm from "./BrainFilm.astro";
@@ -15,6 +16,7 @@ import BistFilm from "./BistFilm.astro";
 import RfmFilm from "./RfmFilm.astro";
 import PaymentsChart from "./PaymentsChart.astro";
 import CongestionChart from "./CongestionChart.astro";
+import MergingChart from "./MergingChart.astro";
 import NoiseChart from "./NoiseChart.astro";
 import OverlapChart from "./OverlapChart.astro";
 import WordingChart from "./WordingChart.astro";
@@ -48,7 +50,7 @@ const rich = (text: string) => withSourceLink(text).replace(/\*\*(.+?)\*\*/g, '<
 const beside = Boolean(detail.signalFilm || detail.sensorFilm || detail.edgeFilm);
 const sections = detail.sections.map((section, i) => {
   const wide = section.film && !beside;
-  const split = wide && detail.bistFilm ? 1 : section.paragraphs.length;
+  const split = wide && (detail.bistFilm || detail.clusterFilm) ? 1 : section.paragraphs.length;
   const extra = section.chart || section.figure || section.table;
   const rows = wide ? [[0, split], ...(extra || split < section.paragraphs.length ? [[split, section.paragraphs.length]] : [])] : [[0, section.paragraphs.length]];
   return { section, i, rows, wide };
@@ -64,11 +66,11 @@ const sections = detail.sections.map((section, i) => {
     </div>
     <div>
       <p class="split-lede" set:html={rich(detail.intro)} />
-      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-role-below": detail.facts.length === 4 && detail.facts[0][0] === "Venue" && detail.facts[3][0] === "My role" && detail.facts.some(([name]) => name === "Publisher"), "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
+      <dl class:list={["stat-row", "paper-facts", { "has-book": detail.facts[0][0] === "Book" && detail.facts[1][0] !== "Type", "has-book-type": detail.facts[1][0] === "Type", "has-role-below": detail.factsRoleBelow !== false && detail.facts.length === 4 && detail.facts[0][0] === "Venue" && detail.facts[3][0] === "My role" && detail.facts.some(([name]) => name === "Publisher"), "has-span-first": detail.factsSpanFirst, "has-last-span": detail.factsLastSpan }]}>
         {detail.facts.map(([name, value]) => (
           <div>
             <dt>{name}</dt>
-            <dd>{value}</dd>
+            <dd class:list={{ "is-long": value.length > 17, "is-very-long": value.length > 26 }}>{value}</dd>
           </div>
         ))}
       </dl>
@@ -119,6 +121,7 @@ const sections = detail.sections.map((section, i) => {
         {row === rows.length - 1 && <>
         {section.chart && detail.paymentsChart && <PaymentsChart chart={detail.paymentsChart} />}
         {section.chart && detail.congestionChart && <CongestionChart chart={detail.congestionChart} />}
+        {section.chart && detail.mergingChart && <MergingChart chart={detail.mergingChart} />}
         {section.chart && detail.noiseChart && <NoiseChart chart={detail.noiseChart} />}
         {section.chart && detail.wordingChart && <WordingChart chart={detail.wordingChart} />}
         {section.chart && detail.gestureChart && <GestureChart chart={detail.gestureChart} />}
@@ -155,6 +158,7 @@ const sections = detail.sections.map((section, i) => {
       <div class="wide-film">
         {detail.film && <PaperFilm film={detail.film} />}
         {detail.malwareFilm && <MalwareScene3D film={detail.malwareFilm} />}
+        {detail.clusterFilm && <ClusterFilm film={detail.clusterFilm} />}
         {detail.attentionFilm && <AttentionFilm film={detail.attentionFilm} />}
         {detail.speechFilm && <SpeechFilm film={detail.speechFilm} />}
         {detail.brainFilm && <BrainFilm film={detail.brainFilm} />}
@@ -196,19 +200,27 @@ const sections = detail.sections.map((section, i) => {
     text-wrap: balance;
   }
 
-  /* Venue, date and publisher share the first row at every width, with the role below. */
-  .paper-facts.has-role-below {
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
-    column-gap: 0.75rem;
+  /* A value too long to stay on one line in a half-width column, such as a full journal name. */
+  .paper-facts dd.is-long {
+    font-size: 15px;
   }
 
+  /* An exceptionally long value, such as a full publisher name, needs more room still. */
+  .paper-facts dd.is-very-long {
+    font-size: 13px;
+  }
+
+  /* Below 560px, two facts to a row avoids squeezing three into columns too narrow for their text. */
   @media (min-width: 560px) {
     .paper-facts {
       grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem 1.5rem;
     }
+  }
 
+  /* Below 1150px the hero row's two columns leave too little room for three or four facts across a row,
+     so only here do book titles, venue/date/publisher, and four-across layouts earn their own columns. */
+  @media (min-width: 1150px) {
     /* A long book title takes two places in the first row. */
     .paper-facts.has-book-type {
       grid-template-columns: 1.35fr 1fr 1fr;
@@ -218,8 +230,11 @@ const sections = detail.sections.map((section, i) => {
       grid-column: span 2;
     }
 
+    /* Venue, date and publisher share the first row from here up, with the role below. */
     .paper-facts.has-role-below {
       grid-template-columns: repeat(3, 1fr);
+      justify-content: space-between;
+      column-gap: 0.75rem;
     }
 
     .paper-facts.has-span-first {
@@ -237,7 +252,7 @@ const sections = detail.sections.map((section, i) => {
   }
 
   /* Upright screens keep two facts to a row. Wide ones fit the date beside a long book title. */
-  @media (min-width: 560px) and (orientation: landscape) {
+  @media (min-width: 1150px) and (orientation: landscape) {
     .paper-facts.has-book {
       grid-template-columns: 2fr 1fr minmax(max-content, 1fr);
       row-gap: 1.25rem;

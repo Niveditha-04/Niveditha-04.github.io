@@ -1,0 +1,339 @@
+---
+import PaperFilmPlayer from "./PaperFilmPlayer.astro";
+import type { MalwareFilm } from "../lib/types";
+import { withBase } from "../lib/url";
+import { checkLifetime } from "../../tools/cluster_check.mjs";
+
+interface Props {
+  film: MalwareFilm;
+}
+
+// The page isn't built when the live calculation doesn't match the data file's own layout.
+checkLifetime();
+
+const { film } = Astro.props;
+const still = (step: number, form: string) => withBase(`/images/papers/cluster-film/step-${step + 1}-${form}.webp`);
+const STRATEGIES: [string, string][] = [
+  ["direct", "Direct"],
+  ["fixed", "Fixed leaders"],
+  ["turns", "Taking turns"],
+  ["energy", "Following the energy"],
+];
+---
+
+<figure class="cluster-film" data-cluster-film>
+  <div class="film-header">
+    <h3 class="film-title">{film.title}</h3>
+    <span class="film-kicker">Film</span>
+  </div>
+  <div class="film-words" data-words aria-live="polite">
+    {film.steps.map((step) => <p>{step.about}</p>)}
+  </div>
+  <p class="film-say" data-say aria-hidden="true"></p>
+  <div class="film-frame" data-frame>
+    <div class="film-stage" data-stage tabindex="-1" role="group" aria-label={film.controlsHelp}>
+      <p class="hud" data-hud aria-hidden="true"></p>
+      <div data-labels aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="film-corner">
+    <div class="camera" role="group" aria-label="Camera">
+      <button type="button" data-reset aria-label="Reset the view" title="Reset the view" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H9V6H6V9H3ZM15 3H21V9H18V6H15ZM21 15V21H15V18H18V15ZM9 21H3V15H6V18H9ZM9.5 9.5H14.5V14.5H9.5Z" /></svg></button>
+      <button type="button" data-cube aria-pressed="false" aria-label="Turn and zoom the field in 3D" title="Turn and zoom the field in 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L20.3 6.6L12 11.2L3.7 6.6ZM2.9 8.2L11.2 12.8V22L2.9 17.4ZM21.1 8.2V17.4L12.8 22V12.8Z" /></svg></button>
+    </div>
+  </div>
+
+  <PaperFilmPlayer steps={film.steps} answer={film.answer} caption={film.caption} quiet />
+
+  <div class="explorer" data-explorer hidden>
+    <p class="explorer-label">Choose a strategy and move through its rounds.</p>
+    <div class="explorer-row" role="group" aria-label="Strategy">
+      {STRATEGIES.map(([key, label]) => (
+        <button type="button" data-strategy={key} aria-pressed="false">{label}</button>
+      ))}
+    </div>
+    <div class="explorer-row explorer-slider">
+      <label for="cluster-round">Round</label>
+      <input type="range" id="cluster-round" data-slider min="0" max="1" step="1" value="0" />
+      <output data-round-out>Round 0</output>
+    </div>
+  </div>
+
+  <!-- One image for each step, loaded only when the model can't be drawn. -->
+  <template data-stills>
+    {film.steps.map((_, i) => (
+      <picture class="film-still" data-still hidden>
+        <source media="(max-width: 599.98px)" srcset={still(i, "narrow")} />
+        <img src={still(i, "wide")} alt="" />
+      </picture>
+    ))}
+  </template>
+</figure>
+
+<script>
+  import { filmSteps } from "../scripts/film-steps.js";
+  import { startStills } from "../scripts/malware-stills.js";
+
+  // The 3D library loads only once the film is about to come into view, and
+  // only where the browser can draw with it.
+  function canDraw() {
+    const context = document.createElement("canvas").getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return !!context;
+  }
+  document.querySelectorAll<HTMLElement>("[data-cluster-film]").forEach((root) => {
+    const steps = filmSteps(root);
+    steps.show(0);
+    steps.reveal(false);
+
+    function still() {
+      startStills(root, steps);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) steps.ticks.at(-1)!.click();
+    }
+    if (!canDraw()) return still();
+    const near = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { start } = await import("../scripts/cluster-scene.js");
+        start(root, steps);
+      } catch {
+        still();
+      }
+    }, { rootMargin: "600px" });
+    near.observe(root);
+  });
+</script>
+
+<style>
+  .cluster-film {
+    container-type: inline-size;
+    margin: clamp(2rem, 1.75rem + 1vw, 2.75rem) 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .film-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .film-title {
+    margin: 0;
+    font-size: var(--text-body);
+    text-wrap: balance;
+  }
+
+  .film-kicker {
+    color: var(--color-muted);
+  }
+
+  .film-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .film-frame {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .film-stage {
+    position: relative;
+    height: clamp(340px, 58cqw, 460px);
+    outline-offset: -2px;
+  }
+
+  .film-stage.is-open {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .film-stage.is-open:active {
+    cursor: grabbing;
+  }
+
+  .film-stage:focus-visible {
+    outline: 2px solid var(--color-text);
+  }
+
+  .film-stage :global(canvas) {
+    display: block;
+  }
+
+  .hud {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    margin: 0;
+    padding: 0.2rem 0.55rem;
+    background: rgba(255, 255, 255, 0.86);
+    border-radius: 3px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  .film-stage :global(.film-label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    padding: 0 0.2rem;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.86);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .film-corner {
+    margin-top: 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .camera {
+    display: flex;
+  }
+
+  .camera button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .camera button[hidden] {
+    display: none;
+  }
+
+  .camera button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -2px;
+  }
+
+  .camera svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  .no-model :is(.film-stage, .film-say, .camera) {
+    display: none;
+  }
+
+  .film-still:not([hidden]) {
+    display: block;
+  }
+
+  .film-still img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .explorer {
+    margin-top: 1.1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .explorer[hidden] {
+    display: none;
+  }
+
+  .explorer-label {
+    margin: 0 0 0.75rem;
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .explorer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .explorer-row + .explorer-row {
+    margin-top: 0.85rem;
+  }
+
+  .explorer button {
+    min-height: var(--touch-target);
+    padding: 0 0.85rem;
+    border: 1px solid var(--color-text);
+    background: #fff;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-small);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .explorer button[aria-pressed="true"] {
+    background: var(--color-text);
+    color: #fff;
+  }
+
+  .explorer button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .explorer-slider {
+    flex-wrap: nowrap;
+  }
+
+  .explorer-slider label {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+  }
+
+  .explorer-slider input[type="range"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .explorer-slider output {
+    min-width: 5.5em;
+    text-align: right;
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  @container (max-width: 599.98px) {
+    .film-stage {
+      height: clamp(380px, 130cqw, 480px);
+    }
+  }
+
+  @media (max-height: 480px) and (orientation: landscape) {
+    .film-stage {
+      height: clamp(230px, 72svh, 300px);
+    }
+  }
+
+  @media (scripting: none) {
+    :is(.film-frame, .film-say, .film-corner, .explorer) {
+      display: none;
+    }
+  }
+</style>

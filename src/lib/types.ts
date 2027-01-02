@@ -371,6 +371,13 @@ export interface MalwareChart {
   caption: string;
 }
 
+export interface MergingChart {
+  title: string;
+  finding: string;
+  caption: string;
+  tableCaption: string;
+}
+
 export interface NoiseChart {
   title: string;
   levels: number[]; // signal to noise ratio in dB, from quiet to loud noise
@@ -395,11 +402,13 @@ export interface PaperDetail {
   facts: [string, string][];
   factsSpanFirst?: boolean; // the first fact spans two grid columns, splitting the rest into a 3-and-2 layout
   factsLastSpan?: boolean; // the last fact spans two grid columns and moves to the row's far side, instead of sitting beside the one before it
+  factsRoleBelow?: boolean; // set false to opt a Venue/Publisher/Date/My role page out of the 3-column row, when a long value there would wrap
   film?: PaperFilm;
   signalFilm?: SignalFilm;
   sensorFilm?: SensorFilm;
   edgeFilm?: EdgeFilm;
   malwareFilm?: MalwareFilm;
+  clusterFilm?: MalwareFilm;
   attentionFilm?: AttentionFilm;
   speechFilm?: MalwareFilm;
   overlapChart?: { title: string; caption: string } | null; // Fig. 2 on the brain tumor page, its values come from boundaryExperiment.json
@@ -410,6 +419,7 @@ export interface PaperDetail {
   rfmFilm?: MalwareFilm;
   paymentsChart?: { title: string; finding: string; caption: string }; // Fig. 2 on the fintech page, its values come from pulse-lockdown.json
   congestionChart?: { title: string; finding: string; caption: string; tableCaption: string }; // Fig. 2 on the VLSI page, its values come from congestionExperiment.json
+  mergingChart?: MergingChart; // Fig. 2 on the grid computing page, its values come from clusterLifetime.json
   malwareChart?: MalwareChart;
   noiseChart?: NoiseChart;
   wordingChart?: { title: string; caption: string };

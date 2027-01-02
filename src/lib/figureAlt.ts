@@ -22,7 +22,7 @@ export const figureAlt: Record<string, string> = {
   "fintech-crisis-marketing":
     "Diagram of a promotions, rewards, and retention loop: content marketing and TV ads drive referrals and CRED coins, which drive client satisfaction and loyalty programs.",
   "cluster-grid-computing-wireless-routing":
-    "Diagram of an autoencoder with an encoder half narrowing to a bottleneck layer and a decoder half expanding back to reconstruct the input.",
+    "Overhead view of 100 wireless sensors as columns of varying height across a field, with the base station outside it, showing simulated battery energy.",
   "malware-classification-cuckoo":
     "Grouped bar chart of KNN-Boruta accuracy, precision, recall, specificity and F1-score across six malware families: ransomware, trojan horse, phishing, botnets, spyware and adware.",
   "brain-computer-interfaces-elderly-disabled":

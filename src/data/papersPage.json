@@ -72,7 +72,7 @@
           },
           {
             "slug": "cluster-grid-computing-wireless-routing",
-            "line": "**Grid computing** routes wireless network data with clustering and deep learning to improve throughput, latency and energy use, in IJAR.",
+            "line": "**Cluster based wireless networks** explores how grouping sensors, adaptive routing and deep learning can support data transmission, in IJAR.",
             "domain": "systems",
             "venue": "IJAR",
             "date": "2023-06-30"

@@ -1435,4 +1435,125 @@
       "Harshitha Jayaprakash"
     ]
   }
+,
+  "cluster-grid-computing-wireless-routing": {
+    "heading": "A wireless network can last longer when its **hardest job moves around**",
+    "intro": "A wireless sensor spends energy every time it sends data. Our 2023 paper explores how clusters, adaptive routing and deep learning can improve wireless communication. I returned to one part of that problem: how sharing the work of sending data affects network lifetime.",
+    "coverId": "04",
+    "facts": [
+      [
+        "Venue",
+        "International Journal of Advanced Research"
+      ],
+      [
+        "Date",
+        "June 2023"
+      ],
+      [
+        "Publisher",
+        "Jana Publication and Research LLP"
+      ],
+      [
+        "My role",
+        "Second author"
+      ]
+    ],
+    "publisherLabel": "View on ResearchGate",
+    "clusterFilm": {
+      "title": "Who should speak for the group?",
+      "controlsHelp": "3D view of 100 sensors in a field, with the base station outside it. Press the cube button, then drag or use the arrow keys to turn it, and plus or minus to zoom.",
+      "steps": [
+        {
+          "name": "Send.",
+          "text": "Every sensor sends its own data to a distant station.",
+          "about": "All 100 sensors start with a full battery. Each one sends its own reading straight to the base station, which stands well outside the field."
+        },
+        {
+          "name": "Group.",
+          "text": "Now five leaders collect the data and send it on.",
+          "about": "Five sensors become leaders. Every other sensor sends its reading to its nearest leader, and the leaders combine what they receive before forwarding it to the base station."
+        },
+        {
+          "name": "Drain.",
+          "text": "The leaders never change, so the first one dies at round 48.",
+          "about": "The same five sensors lead every round. Their columns shrink fastest, and by round 48 the first one has used up its battery and is marked with a cross."
+        },
+        {
+          "name": "Take turns.",
+          "text": "When sensors take turns, the first loss comes at round 472.",
+          "about": "Leadership now passes around the living sensors in order. Energy drains more evenly across the field, and the first sensor dies only at round 472."
+        },
+        {
+          "name": "Follow the energy.",
+          "text": "When the fullest batteries lead, it comes at round 961.",
+          "about": "The five sensors with the most energy left lead each round. The first death is delayed the furthest of the four strategies, to round 961."
+        }
+      ],
+      "answer": "Sharing the work helps most when the hardest job moves around.",
+      "caption": "Simulated battery use in one of the 30 layouts, under four ways of sending data. Sensors stay in place, and height shows remaining battery energy."
+    },
+    "mergingChart": {
+      "title": "When does clustering stop paying off?",
+      "finding": "The less the leaders combine, the less clustering helps.",
+      "caption": "Rounds until half the sensors die, relative to direct transmission, as leaders forward more of the data they receive. Leaders are the sensors with the most energy. The line is the mean of 30 layouts, and the band runs from the lowest to the highest.",
+      "tableCaption": "Mean, lowest and highest lifetime ratio across the 30 layouts, at each share of data a leader still forwards."
+    },
+    "sections": [
+      {
+        "heading": "The problem",
+        "paragraphs": [
+          "Sending data directly to a distant base station consumes battery energy. Grouping nearby sensors into clusters reduces the need for long distance transmissions, but one sensor must carry the group's workload."
+        ]
+      },
+      {
+        "heading": "The idea",
+        "paragraphs": [
+          "A cluster leader collects readings from nearby sensors and forwards their data to the base station. Changing the leader distributes this energy cost, while combining readings reduces the amount of data transmitted.",
+          "Rotating the leader is an established idea, introduced by [LEACH](https://ieeexplore.ieee.org/document/926982) in 2000."
+        ]
+      },
+      {
+        "heading": "The system",
+        "paragraphs": [
+          "In a follow up simulation, I compared four ways of organizing **100 wireless sensors** across **30 random layouts**, with the base station well outside the field.",
+          "With fixed leaders, the first sensor died sooner than when every sensor sent its own data. Taking turns spreads the work, and choosing the sensor with the most energy delays that first loss even further."
+        ],
+        "stat": {
+          "number": "958 rounds",
+          "label": "Until the first sensor dies when leadership follows the remaining battery energy, against 52 with fixed leaders.",
+          "inline": true
+        },
+        "film": true
+      },
+      {
+        "heading": "The result",
+        "paragraphs": [
+          "Leadership is only part of the equation. The benefit also depends on how much data the leader can combine before transmitting it to the base station."
+        ],
+        "stat": {
+          "number": "3.2×",
+          "label": "As many rounds before half the sensors die when each group's readings are combined into one outgoing packet, compared with direct transmission.",
+          "inline": true
+        },
+        "chart": true,
+        "afterChart": "Without combining any data, the network lasts about as long as it does with direct transmission. Moving the job around delays the first loss, but keeping half the network alive for longer depends on sending less data."
+      },
+      {
+        "heading": "Its limits",
+        "paragraphs": [
+          "The result depends on distance, and sending directly works better when the base station is close. The simulation also leaves out the cost of choosing leaders and listening, and it does not use deep learning. Today, I would add changing link quality and compare these rules with learned ones."
+        ]
+      },
+      {
+        "heading": "My part",
+        "paragraphs": [
+          "As second author, I contributed to our study of cluster based wireless communication and adaptive routing. For this page, I directed a follow up simulation examining battery depletion, energy aware leadership and the relationship between data aggregation and network lifetime."
+        ]
+      }
+    ],
+    "authorsVersionUrl": "/pdf/cluster-grid-computing-wireless-routing.pdf",
+    "recheckUrl": "https://github.com/Niveditha-04/cluster-grid-computing",
+    "recheckLabel": "GitHub",
+    "factsRoleBelow": false
+  }
 }
