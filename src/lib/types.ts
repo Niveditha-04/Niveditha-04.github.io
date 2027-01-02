@@ -402,7 +402,8 @@ export interface PaperDetail {
   facts: [string, string][];
   factsSpanFirst?: boolean; // the first fact spans two grid columns, splitting the rest into a 3-and-2 layout
   factsLastSpan?: boolean; // the last fact spans two grid columns and moves to the row's far side, instead of sitting beside the one before it
-  factsRoleBelow?: boolean; // set false to opt a Venue/Publisher/Date/My role page out of the 3-column row, when a long value there would wrap
+  factsVenueGrows?: boolean; // in the venue/publisher/date row, venue takes all the room the other two don't need, so a long venue never wraps
+  factsTwoRows?: boolean; // facts are exactly [Venue, Date, My role, Publisher], laid out as two rows (Venue+Date, then My role+Publisher); Venue and Publisher take all the room Date and My role don't need, so neither wraps
   film?: PaperFilm;
   signalFilm?: SignalFilm;
   sensorFilm?: SensorFilm;

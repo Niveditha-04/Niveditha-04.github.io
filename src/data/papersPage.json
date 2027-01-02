@@ -72,7 +72,7 @@
           },
           {
             "slug": "cluster-grid-computing-wireless-routing",
-            "line": "**Cluster based wireless networks** explores how grouping sensors, adaptive routing and deep learning can support data transmission, in IJAR.",
+            "line": "**Wireless sensor clustering** asks who should do a network's hardest job, with a follow up to our IJAR paper where letting the fullest batteries lead kept every sensor alive, on average, more than __18 times__ as long as fixed leaders.",
             "domain": "systems",
             "venue": "IJAR",
             "date": "2023-06-30"

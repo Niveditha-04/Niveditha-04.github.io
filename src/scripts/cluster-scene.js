@@ -35,9 +35,9 @@ const PLAN = [
   { strategy: "energy", from: STARTS[4], to: DONE, round: "play" },
 ];
 const SAY = [
-  [0.2, "Every sensor sends its own data to a distant station."], [4.6, "Now five leaders collect the data and send it on."],
-  [9.6, "The leaders never change, so the first one dies at round 48."], [17.8, "When sensors take turns, the first loss comes at round 472."],
-  [26.8, "When the fullest batteries lead, it comes at round 961."],
+  [0.2, "Every sensor sends its own data to a distant station."], [4.6, "Five leaders collect the data and send it on."],
+  [9.6, "The same five lead every round, and the first dies at round 48."], [17.8, "Sharing the lead delays the first loss to round 472."],
+  [26.8, "Letting the fullest batteries lead delays it to round 961."],
 ];
 
 // ---- The frames of one strategy's run, computed live and cached. ----

@@ -275,17 +275,58 @@
     },
     "malwareChart": {
       "title": "Reported F1 with and without Boruta",
-      "legend": ["All features", "Boruta"],
-      "rows": [
-        { "name": "Phishing", "before": 90, "after": 92, "gain": 2 },
-        { "name": "Ransomware", "before": 86, "after": 89, "gain": 3 },
-        { "name": "Spyware", "before": 85, "after": 87, "gain": 2 },
-        { "name": "Botnets", "before": 80, "after": 84, "gain": 4, "strong": true },
-        { "name": "Trojan horse", "before": 81, "after": 83, "gain": 2 },
-        { "name": "Adware", "before": 72, "after": 74, "gain": 2 }
+      "legend": [
+        "All features",
+        "Boruta"
       ],
-      "mean": { "before": 82.3, "after": 84.8 },
-      "axis": { "min": 70, "max": 95, "step": 5 },
+      "rows": [
+        {
+          "name": "Phishing",
+          "before": 90,
+          "after": 92,
+          "gain": 2
+        },
+        {
+          "name": "Ransomware",
+          "before": 86,
+          "after": 89,
+          "gain": 3
+        },
+        {
+          "name": "Spyware",
+          "before": 85,
+          "after": 87,
+          "gain": 2
+        },
+        {
+          "name": "Botnets",
+          "before": 80,
+          "after": 84,
+          "gain": 4,
+          "strong": true
+        },
+        {
+          "name": "Trojan horse",
+          "before": 81,
+          "after": 83,
+          "gain": 2
+        },
+        {
+          "name": "Adware",
+          "before": 72,
+          "after": 74,
+          "gain": 2
+        }
+      ],
+      "mean": {
+        "before": 82.3,
+        "after": 84.8
+      },
+      "axis": {
+        "min": 70,
+        "max": 95,
+        "step": 5
+      },
       "caption": "F1 by category under tenfold CV, as reported in Table 2 of the paper. The mean is unweighted, and the axis starts at **70%**."
     },
     "sections": [
@@ -297,7 +338,11 @@
       },
       {
         "heading": "The system",
-        "stat": { "number": ">110,000×", "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts", "inline": true },
+        "stat": {
+          "number": ">110,000×",
+          "label": "Smaller than the raw reports, after turning __248 GB__ of logs into a __2.2 MB__ table of API call counts",
+          "inline": true
+        },
         "paragraphs": [
           "We built a standalone Windows application that analyzes unknown executables and predicts their threat category.",
           "Each executable runs in an isolated Windows 10 virtual machine controlled by Cuckoo, and our parser converts its JSON report into a row of API call counts. We ran Boruta and kNN in R using the Boruta and caret packages. Table 1 summarizes 2,810 malware samples across six threat categories."
@@ -474,10 +519,34 @@
       "reference": "A man climbs over snow covered rocks by a shore.",
       "model": "A person is standing on a snowy landscape.",
       "rows": [
-        { "label": "Subject", "reference": "Man", "model": "Person", "match": "Broader", "outcome": "agree" },
-        { "label": "Action", "reference": "Climbs", "model": "Standing", "match": "Different", "outcome": "differ" },
-        { "label": "Environment", "reference": "Snow covered", "model": "Snowy", "match": "Retained", "outcome": "agree" },
-        { "label": "Specific details", "reference": "Rocks, shoreline", "model": "–", "match": "Missing", "outcome": "omit" }
+        {
+          "label": "Subject",
+          "reference": "Man",
+          "model": "Person",
+          "match": "Broader",
+          "outcome": "agree"
+        },
+        {
+          "label": "Action",
+          "reference": "Climbs",
+          "model": "Standing",
+          "match": "Different",
+          "outcome": "differ"
+        },
+        {
+          "label": "Environment",
+          "reference": "Snow covered",
+          "model": "Snowy",
+          "match": "Retained",
+          "outcome": "agree"
+        },
+        {
+          "label": "Specific details",
+          "reference": "Rocks, shoreline",
+          "model": "–",
+          "match": "Missing",
+          "outcome": "omit"
+        }
       ],
       "bleu": "BLEU 1 19.5/100 · BLEU 2 to 4 ≈ 0",
       "caption": "The paper's Fig. 9 example, compared with its human reference. BLEU scores apply to this example only. The word comparison was added for this page."
@@ -1071,7 +1140,11 @@
           "Cosine similarity compares each resume with the job by direction rather than length, so a longer copy of the same resume earns nothing extra."
         ],
         "stats": [
-          { "number": "0%", "label": "Change in score when the same resume is pasted twice", "after": 0 }
+          {
+            "number": "0%",
+            "label": "Change in score when the same resume is pasted twice",
+            "after": 0
+          }
         ],
         "film": true
       },
@@ -1083,8 +1156,16 @@
           "On average, three reworded phrases were enough to lose first place to the resume without experience. Rewording any two pushed the score below __0.5__, which the paper gives as an example cutoff. The score measures shared language, which is not the same as ability."
         ],
         "stats": [
-          { "number": "1 of 23", "label": "Key words from the job found in the experienced candidate's resume, against __15__ in the one without experience", "after": 0 },
-          { "number": "≈ 46%", "label": "Drop in score after rewording five phrases, from __0.586__ to __0.318__", "after": 1 }
+          {
+            "number": "1 of 23",
+            "label": "Key words from the job found in the experienced candidate's resume, against __15__ in the one without experience",
+            "after": 0
+          },
+          {
+            "number": "≈ 46%",
+            "label": "Drop in score after rewording five phrases, from __0.586__ to __0.318__",
+            "after": 1
+          }
         ],
         "chart": true
       },
@@ -1112,12 +1193,30 @@
     "intro": "A student should be able to respond in class without having to speak. Our 2024 Springer paper explores how a watch's motion sensors and recurrent neural networks could turn wrist movements into classroom responses.",
     "coverId": "03",
     "facts": [
-      ["Venue", "ICON BITS 2023"],
-      ["Publisher", "Springer"],
-      ["Date", "October 2024"],
-      ["My role", "Fifth author"]
+      [
+        "Venue",
+        "ICON BITS 2023"
+      ],
+      [
+        "Publisher",
+        "Springer"
+      ],
+      [
+        "Date",
+        "October 2024"
+      ],
+      [
+        "My role",
+        "Fifth author"
+      ]
     ],
-    "authors": ["Shreyanth S", "Harshitha D S", "Priyanka Agarwal", "Kathiroli V", "**Niveditha S**"],
+    "authors": [
+      "Shreyanth S",
+      "Harshitha D S",
+      "Priyanka Agarwal",
+      "Kathiroli V",
+      "**Niveditha S**"
+    ],
     "sections": [
       {
         "heading": "The problem",
@@ -1132,7 +1231,11 @@
           "An accelerometer measures acceleration, including gravity, while a gyroscope measures how fast the wrist turns. Together they give __six channels__ of movement over time.",
           "We explore two networks that pair convolutional layers with bidirectional LSTM or GRU layers. The convolutions pick out short patterns, and the recurrent layers read each window forward and backward, so the start and end of a movement can inform each other. The gestures and classroom procedure closely match earlier work by [Liang et al. (2019)](https://doi.org/10.3390/s19153260)."
         ],
-        "stat": { "number": "2 seconds", "label": "Of wrist motion captured in each window", "inline": true }
+        "stat": {
+          "number": "2 seconds",
+          "label": "Of wrist motion captured in each window",
+          "inline": true
+        }
       },
       {
         "heading": "The result",
@@ -1140,7 +1243,11 @@
           "The paper describes gestures for asking a question, requesting help, or saying that a task is finished.",
           "As a next step, I compared two network types with a simple baseline on public smartwatch recordings. With 1.5 seconds of movement, logistic regression reached a macro F1 of 0.45, against 0.40 for CNN + BiGRU and 0.39 for CNN + BiLSTM."
         ],
-        "stat": { "number": "14 labels", "label": "10 classroom responses, 3 everyday actions and 1 for no gesture", "inline": true },
+        "stat": {
+          "number": "14 labels",
+          "label": "10 classroom responses, 3 everyday actions and 1 for no gesture",
+          "inline": true
+        },
         "chart": true
       },
       {
@@ -1159,12 +1266,36 @@
     "wristFilm": {
       "title": "Can a smartwatch tell a gesture from an ordinary movement?",
       "steps": [
-        { "name": "Ask.", "text": "A student can answer by drawing in the air, without speaking.", "about": "Step 1, Ask. A classroom screen asks a yes or no question, do plants need light. A circle means yes and a cross means no. A student with a smartwatch lifts an arm from the desk and draws a circle in the air." },
-        { "name": "Sense.", "text": "One sensor in the watch feels movement, the other feels turning.", "about": "Step 2, Sense. The watch screen lifts off and shows two sensors, an accelerometer and a gyroscope. They are drawn larger than real ones. When the wrist slides, the accelerometer reacts. When the wrist turns, the gyroscope reacts. Each one measures three directions, x along the arm, y out of the screen and z across the wrist, which makes six signals." },
-        { "name": "Record.", "text": "One circle becomes six signals over time.", "about": "Step 3, Record. The student draws the circle again at half speed, and six traces are written at the same moment. The numbers 1, 2 and 3 mark the same three moments on the circle and in the traces. The traces are calculated from the animated wrist, with gravity included." },
-        { "name": "Read.", "text": "The network looks for change, reads both ways and picks one gesture.", "about": "Step 4, Read. A window of two seconds is marked around the movement. A narrow filter slides over all six traces and leaves tiles, darker and thicker where a signal changes more. The tiles are read from start to end and then from end to start. Out of a circle, a cross, four arrows and no gesture, the circle lights up as the closest match." },
-        { "name": "Answer.", "text": "The circle reaches the teacher as the student's answer.", "about": "Step 5, Answer. The circle flies to the classroom screen and lands on yes. The watch shows that the answer was sent and buzzes to confirm." },
-        { "name": "Ignore.", "text": "Reaching for a pen moves the watch too, but it should send nothing.", "about": "Step 6, Ignore. The same student reaches for a pen on a notebook and lifts it. All six traces move again, with the earlier circle behind them in gray. This time no gesture lights up, and the classroom screen stays without an answer." }
+        {
+          "name": "Ask.",
+          "text": "A student can answer by drawing in the air, without speaking.",
+          "about": "Step 1, Ask. A classroom screen asks a yes or no question, do plants need light. A circle means yes and a cross means no. A student with a smartwatch lifts an arm from the desk and draws a circle in the air."
+        },
+        {
+          "name": "Sense.",
+          "text": "One sensor in the watch feels movement, the other feels turning.",
+          "about": "Step 2, Sense. The watch screen lifts off and shows two sensors, an accelerometer and a gyroscope. They are drawn larger than real ones. When the wrist slides, the accelerometer reacts. When the wrist turns, the gyroscope reacts. Each one measures three directions, x along the arm, y out of the screen and z across the wrist, which makes six signals."
+        },
+        {
+          "name": "Record.",
+          "text": "One circle becomes six signals over time.",
+          "about": "Step 3, Record. The student draws the circle again at half speed, and six traces are written at the same moment. The numbers 1, 2 and 3 mark the same three moments on the circle and in the traces. The traces are calculated from the animated wrist, with gravity included."
+        },
+        {
+          "name": "Read.",
+          "text": "The network looks for change, reads both ways and picks one gesture.",
+          "about": "Step 4, Read. A window of two seconds is marked around the movement. A narrow filter slides over all six traces and leaves tiles, darker and thicker where a signal changes more. The tiles are read from start to end and then from end to start. Out of a circle, a cross, four arrows and no gesture, the circle lights up as the closest match."
+        },
+        {
+          "name": "Answer.",
+          "text": "The circle reaches the teacher as the student's answer.",
+          "about": "Step 5, Answer. The circle flies to the classroom screen and lands on yes. The watch shows that the answer was sent and buzzes to confirm."
+        },
+        {
+          "name": "Ignore.",
+          "text": "Reaching for a pen moves the watch too, but it should send nothing.",
+          "about": "Step 6, Ignore. The same student reaches for a pen on a notebook and lifts it. All six traces move again, with the earlier circle behind them in gray. This time no gesture lights up, and the classroom screen stays without an answer."
+        }
       ],
       "answer": "The challenge is not sensing movement, but recognizing when movement carries meaning.",
       "caption": "From wrist motion to a classroom response. The sensor traces are calculated from the animated movement, and the network's response is illustrative.",
@@ -1310,7 +1441,8 @@
     "publisherLabel": "View on Springer",
     "authorsVersionUrl": "/pdf/ml-vlsi-circuit-design.pdf",
     "recheckLabel": "GitHub",
-    "recheckUrl": "https://github.com/Niveditha-04/vlsi-ml-experiments"
+    "recheckUrl": "https://github.com/Niveditha-04/vlsi-ml-experiments",
+    "factsVenueGrows": true
   },
   "fintech-crisis-marketing": {
     "heading": "What does a customer score **leave out**?",
@@ -1434,11 +1566,10 @@
       "Niveditha S",
       "Harshitha Jayaprakash"
     ]
-  }
-,
+  },
   "cluster-grid-computing-wireless-routing": {
     "heading": "A wireless network can last longer when its **hardest job moves around**",
-    "intro": "A wireless sensor spends energy every time it sends data. Our 2023 paper explores how clusters, adaptive routing and deep learning can improve wireless communication. I returned to one part of that problem: how sharing the work of sending data affects network lifetime.",
+    "intro": "Every message a wireless sensor sends uses up some of its battery. Our 2023 paper explores how clusters, adaptive routing and deep learning can make wireless networks more efficient, and the simulation below asks how long a network lasts when its sensors share the work.",
     "coverId": "04",
     "facts": [
       [
@@ -1450,12 +1581,12 @@
         "June 2023"
       ],
       [
-        "Publisher",
-        "Jana Publication and Research LLP"
-      ],
-      [
         "My role",
         "Second author"
+      ],
+      [
+        "Publisher",
+        "Jana Publication and Research LLP"
       ]
     ],
     "publisherLabel": "View on ResearchGate",
@@ -1470,57 +1601,56 @@
         },
         {
           "name": "Group.",
-          "text": "Now five leaders collect the data and send it on.",
+          "text": "Five leaders collect the data and send it on.",
           "about": "Five sensors become leaders. Every other sensor sends its reading to its nearest leader, and the leaders combine what they receive before forwarding it to the base station."
         },
         {
           "name": "Drain.",
-          "text": "The leaders never change, so the first one dies at round 48.",
+          "text": "The same five lead every round, and the first dies at round 48.",
           "about": "The same five sensors lead every round. Their columns shrink fastest, and by round 48 the first one has used up its battery and is marked with a cross."
         },
         {
           "name": "Take turns.",
-          "text": "When sensors take turns, the first loss comes at round 472.",
+          "text": "Sharing the lead delays the first loss to round 472.",
           "about": "Leadership now passes around the living sensors in order. Energy drains more evenly across the field, and the first sensor dies only at round 472."
         },
         {
           "name": "Follow the energy.",
-          "text": "When the fullest batteries lead, it comes at round 961.",
+          "text": "Letting the fullest batteries lead delays it to round 961.",
           "about": "The five sensors with the most energy left lead each round. The first death is delayed the furthest of the four strategies, to round 961."
         }
       ],
-      "answer": "Sharing the work helps most when the hardest job moves around.",
-      "caption": "Simulated battery use in one of the 30 layouts, under four ways of sending data. Sensors stay in place, and height shows remaining battery energy."
+      "answer": "Give the hardest job to whoever has the most energy left.",
+      "caption": "One of the 30 simulated layouts. Taller columns have more battery left."
     },
     "mergingChart": {
       "title": "When does clustering stop paying off?",
-      "finding": "The less the leaders combine, the less clustering helps.",
-      "caption": "Rounds until half the sensors die, relative to direct transmission, as leaders forward more of the data they receive. Leaders are the sensors with the most energy. The line is the mean of 30 layouts, and the band runs from the lowest to the highest.",
+      "finding": "Clustering pays off when leaders combine what they receive.",
+      "caption": "Network lifetime until half the sensors die, compared with sending directly. The line is the average of 30 layouts, and the band shows the full range.",
       "tableCaption": "Mean, lowest and highest lifetime ratio across the 30 layouts, at each share of data a leader still forwards."
     },
     "sections": [
       {
         "heading": "The problem",
         "paragraphs": [
-          "Sending data directly to a distant base station consumes battery energy. Grouping nearby sensors into clusters reduces the need for long distance transmissions, but one sensor must carry the group's workload."
+          "The farther a sensor has to send its data, the faster its battery drains. Grouping sensors into clusters shortens most of those trips, but it leaves one sensor in each group carrying everyone else's load."
         ]
       },
       {
         "heading": "The idea",
         "paragraphs": [
-          "A cluster leader collects readings from nearby sensors and forwards their data to the base station. Changing the leader distributes this energy cost, while combining readings reduces the amount of data transmitted.",
-          "Rotating the leader is an established idea, introduced by [LEACH](https://ieeexplore.ieee.org/document/926982) in 2000."
+          "Each cluster has a leader that collects nearby readings, combines them and sends the result to the base station. Passing that role from sensor to sensor, an idea introduced by [LEACH](https://ieeexplore.ieee.org/document/926982) in 2000, spreads the energy cost across the group."
         ]
       },
       {
         "heading": "The system",
         "paragraphs": [
-          "In a follow up simulation, I compared four ways of organizing **100 wireless sensors** across **30 random layouts**, with the base station well outside the field.",
-          "With fixed leaders, the first sensor died sooner than when every sensor sent its own data. Taking turns spreads the work, and choosing the sensor with the most energy delays that first loss even further."
+          "In a follow up simulation, I gave __100 sensors__ four ways to send their data to a distant base station and repeated the test across __30 random layouts__.",
+          "Clustering alone can backfire. With leaders that never change, the first sensor died after 52 rounds on average, sooner than the 94 it lasted when every sensor worked alone. Letting the fullest batteries lead raised that to __958__."
         ],
         "stat": {
-          "number": "958 rounds",
-          "label": "Until the first sensor dies when leadership follows the remaining battery energy, against 52 with fixed leaders.",
+          "number": "> 18×",
+          "label": "As many rounds before the first sensor dies when the fullest batteries lead, compared with leaders that never change",
           "inline": true
         },
         "film": true
@@ -1528,32 +1658,32 @@
       {
         "heading": "The result",
         "paragraphs": [
-          "Leadership is only part of the equation. The benefit also depends on how much data the leader can combine before transmitting it to the base station."
+          "Choosing the leader well is only part of the answer. The rest depends on how much data the leader can combine before sending it on."
         ],
         "stat": {
           "number": "3.2×",
-          "label": "As many rounds before half the sensors die when each group's readings are combined into one outgoing packet, compared with direct transmission.",
+          "label": "As long before half the sensors die when each leader combines its group's readings into one packet, compared with sending directly",
           "inline": true
         },
         "chart": true,
-        "afterChart": "Without combining any data, the network lasts about as long as it does with direct transmission. Moving the job around delays the first loss, but keeping half the network alive for longer depends on sending less data."
+        "afterChart": "When leaders pass everything on without combining it, the average advantage disappears and the network lasts about as long as it would without clusters. Clusters save energy by sending less, and moving the job around decides which sensor pays for it."
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "The result depends on distance, and sending directly works better when the base station is close. The simulation also leaves out the cost of choosing leaders and listening, and it does not use deep learning. Today, I would add changing link quality and compare these rules with learned ones."
+          "Clustering pays off most when the base station is far away. The follow up simulation focuses on radio energy and simple leadership rules. Today, I would account for changing link quality and the cost of listening and choosing leaders, then compare these rules with learned ones."
         ]
       },
       {
         "heading": "My part",
         "paragraphs": [
-          "As second author, I contributed to our study of cluster based wireless communication and adaptive routing. For this page, I directed a follow up simulation examining battery depletion, energy aware leadership and the relationship between data aggregation and network lifetime."
+          "As second author, I contributed to our study of cluster based wireless communication and adaptive routing. For this page, I directed a follow up simulation of how leadership, battery use and data combining shape network lifetime."
         ]
       }
     ],
     "authorsVersionUrl": "/pdf/cluster-grid-computing-wireless-routing.pdf",
     "recheckUrl": "https://github.com/Niveditha-04/cluster-grid-computing",
     "recheckLabel": "GitHub",
-    "factsRoleBelow": false
+    "factsTwoRows": true
   }
 }
