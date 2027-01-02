@@ -15,6 +15,16 @@ interface Props {
 }
 
 const { exp, detail, when } = Astro.props;
+
+// Role always comes first. The rest follow detail.factsOrder when given,
+// so one page can reorder its own facts without moving anyone else's.
+const where = detail.where ?? exp.location;
+const facts: Record<string, { label: string; value: string } | null> = {
+  where: where ? { label: site.careerDetail.whereLabel, value: where } : null,
+  when: when ? { label: site.careerDetail.whenLabel, value: when } : null,
+  type: detail.type ? { label: site.careerDetail.typeLabel, value: detail.type } : null,
+};
+const factsOrder = detail.factsOrder ?? ["where", "when", "type"];
 ---
 
 <div class:list={["index-column page-pad case-study", { "has-room": detail.roomBelow }]}>
@@ -30,24 +40,12 @@ const { exp, detail, when } = Astro.props;
           <dt>{site.careerDetail.roleLabel}</dt>
           <dd>{detail.role}</dd>
         </div>
-        {(detail.where ?? exp.location) && (
+        {factsOrder.map((key) => facts[key] && (
           <div>
-            <dt>{site.careerDetail.whereLabel}</dt>
-            <dd>{detail.where ?? exp.location}</dd>
+            <dt>{facts[key]!.label}</dt>
+            <dd>{facts[key]!.value}</dd>
           </div>
-        )}
-        {when && (
-          <div>
-            <dt>{site.careerDetail.whenLabel}</dt>
-            <dd>{when}</dd>
-          </div>
-        )}
-        {detail.type && (
-          <div>
-            <dt>{site.careerDetail.typeLabel}</dt>
-            <dd>{detail.type}</dd>
-          </div>
-        )}
+        ))}
       </dl>
     </div>
   </div>
