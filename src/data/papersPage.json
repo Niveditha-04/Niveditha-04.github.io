@@ -58,7 +58,7 @@
           },
           {
             "slug": "fintech-crisis-marketing",
-            "line": "**Fintech customer retention** examines how RFM and entropy can describe customers during a crisis, with case studies of CRED and PhonePe, at ICETBM.",
+            "line": "**Fintech customer retention** asks what a customer score leaves out, with a follow up to our ICETBM paper showing bills reaching 15% of PhonePe payments during lockdown before falling back.",
             "domain": "data-science",
             "venue": "ICETBM",
             "date": "2023-05"

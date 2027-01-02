@@ -176,9 +176,9 @@
     "citation": "Shreyanth, S., Harshitha, D.S. & Niveditha, S. Implementation of Machine Learning in VLSI Integrated Circuit Design. SN COMPUT. SCI. 4, 137 (2023).",
     "bibtex": "@article{s2023implementation,\n  author = {Shreyanth S and Harshitha D S and Niveditha S},\n  title = {Implementation of Machine Learning in VLSI Integrated Circuit Design},\n  journal = {SN Computer Science},\n  volume = {4},\n  pages = {137},\n  year = {2023}\n}",
     "abstract": "Machine learning has made an impact in the microchip area and will eventually supplant current VLSI design concepts. Design creation has been automated by substituting time-consuming traditional concepts developed by experts. Several major firms including IBM and Intel have their own CAD division for design automation. The article discusses where machine learning can be applied in VLSI chip design and development, and describes built in self test.",
-    "figure": "/images/papers/bist-film/step-5-wide.webp",
+    "figure": "/images/papers/vlsi-mask-bias-design.webp",
     "reproducibility": null,
-    "figureCaption": "A chip testing itself, from the page's Fig. 1.",
+    "figureCaption": "The mask bias model trained on fragment and arrangement parameterizations, from Shreyanth, Harshitha & Niveditha, SN Computer Science 2023.",
     "oneLiner": "**Machine learning in VLSI design** explores where learned predictions can help across eight areas of chip design, in SN Computer Science."
   },
   {
@@ -453,7 +453,7 @@
     "figure": "/images/papers/fintech-retention-strategy.webp",
     "reproducibility": null,
     "figureCaption": "Promotions, rewards and retention strategy, from Shreyanth et al., ICETBM 2023.",
-    "oneLiner": "**Fintech customer retention** examines how RFM and entropy can describe customers during a crisis, with case studies of CRED and PhonePe, at ICETBM."
+    "oneLiner": "**Fintech customer retention** asks what a customer score leaves out, with a follow up to our ICETBM paper showing bills reaching 15% of PhonePe payments during lockdown before falling back."
   },
   {
     "slug": "cluster-grid-computing-wireless-routing",

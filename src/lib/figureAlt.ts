@@ -18,7 +18,7 @@ export const figureAlt: Record<string, string> = {
   "neural-image-caption-generation":
     "Diagram of a CNN encoder producing a feature vector from an image of a tiger, fed into an RNN decoder that generates the caption word by word.",
   "ml-vlsi-circuit-design":
-    "Six NAND gates with one wire stuck at 1, and the signature they give beside the stored one, where three of eight bits differ and the circuit fails.",
+    "Diagram of a mask bias model for optical proximity correction, trained on layout fragments and their bias and then used to predict the bias of a new fragment.",
   "fintech-crisis-marketing":
     "Diagram of a promotions, rewards, and retention loop: content marketing and TV ads drive referrals and CRED coins, which drive client satisfaction and loyalty programs.",
   "cluster-grid-computing-wireless-routing":

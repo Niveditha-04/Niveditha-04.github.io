@@ -1355,7 +1355,7 @@
     "paymentsChart": {
       "title": "How did payments change during lockdown?",
       "finding": "Bills and recharges rose in 34 of 36 states and territories.",
-      "caption": "Change in the number of PhonePe payments from January to March 2020 to April to June 2020, by state and territory. Hollow markers show the national change for the same quarters in 2019. National figures count every payment, so larger states weigh more. Data from [PhonePe Pulse](https://github.com/PhonePe/pulse)."
+      "caption": "Change in the number of PhonePe payments from January to March 2020 to April to June 2020, by state and territory. Hollow markers show the national change for the same quarters in 2019. National figures count every payment, so larger states weigh more. Merchants include financial services and other payments. Data from [PhonePe Pulse](https://github.com/PhonePe/pulse)."
     },
     "facts": [
       [
@@ -1385,7 +1385,7 @@
       {
         "heading": "The idea",
         "paragraphs": [
-          "Our paper examines customer retention through RFM analysis, entropy, customer lifetime value and marketing strategies. RFM measures how recently, how often and how much a customer spends. Entropy adds another view by measuring how their payments are spread across categories."
+          "Our paper examines customer retention through RFM analysis, entropy, customer lifetime value and marketing strategies. RFM measures how recently, how often and how much a customer spends. Entropy adds another view by measuring how varied a customer's behavior is, and here I apply it to payment categories."
         ]
       },
       {
@@ -1415,12 +1415,12 @@
             "after": 0
           }
         ],
-        "afterChart": "Payments to merchants fell by 21.6%. Bills and recharges rose by 36.8%, more than three times their 11.0% rise between the same quarters of 2019. The overall decline concealed a shift in how the platform was being used."
+        "afterChart": "Bill payments were already growing quickly, so their rise alone does not show what lockdown changed. The mix does. Merchant payments fell by 21.6% while bills kept growing, and when total payments recovered the next quarter, the share for bills dropped back to 10.7%."
       },
       {
         "heading": "Its limits",
         "paragraphs": [
-          "I would extend this analysis to individual transaction histories and test whether entropy adds useful information to RFM when modeling customer retention over time."
+          "State totals show what changed, but not which customers changed. I would extend this analysis to individual transaction histories and test whether entropy adds useful information to RFM when modeling customer retention over time."
         ]
       },
       {
